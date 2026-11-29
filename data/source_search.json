@@ -5043,6 +5043,23 @@
 "title": null,
 "why": "no arXiv paper mentions this name"
 },
+"id:r-bdeec33179": {
+"arxiv": null,
+"considered": [
+"No Time for Time from No-Time",
+"One time, two times, or no time?",
+"The Time in Thermal Time",
+"Physical Time and Human Time",
+"On Time. 5b: Electromagnetic Time"
+],
+"date": "2026-11-29",
+"name": "TIME",
+"query": "TIME",
+"repo": null,
+"searched": "arXiv",
+"title": null,
+"why": "None of the papers presents a time-series forecasting benchmark named TIME."
+},
 "id:r-c256e884ba": {
 "arxiv": "2609.10092",
 "considered": [
@@ -5841,6 +5858,17 @@
 "searched": "arXiv",
 "title": "LiveCodeBench Pro: How Do Olympiad Medalists Judge LLMs in Competitive Programming?",
 "why": "Introduces LiveCodeBench Pro benchmark for competitive programming evaluation."
+},
+"livecraft": {
+"arxiv": null,
+"considered": [],
+"date": "2026-11-29",
+"name": "LiveCraft",
+"query": "LiveCraft",
+"repo": null,
+"searched": "arXiv",
+"title": null,
+"why": "no arXiv paper mentions this name"
 },
 "liveeventsllmbenchmarks": {
 "arxiv": null,
@@ -7769,6 +7797,17 @@
 "title": "NoLiMa: Long-Context Evaluation Beyond Literal Matching",
 "why": "Introduces NoLiMa, a long-context needle benchmark requiring inference beyond literal matches."
 },
+"nomosagentgovernanceverificationbenchmarks": {
+"arxiv": null,
+"considered": [],
+"date": "2026-11-29",
+"name": "Nomos Agent Governance & Verification Benchmarks",
+"query": "Nomos Agent Governance   Verification Benchmarks",
+"repo": null,
+"searched": "arXiv",
+"title": null,
+"why": "no arXiv paper mentions this name"
+},
 "nova63": {
 "arxiv": null,
 "considered": [],
@@ -8664,6 +8703,17 @@
 "title": null,
 "why": "no arXiv paper mentions this name"
 },
+"projecteuler1k": {
+"arxiv": null,
+"considered": [],
+"date": "2026-11-29",
+"name": "Project Euler 1k Benchmark",
+"query": "Project Euler 1k Benchmark",
+"repo": null,
+"searched": "arXiv",
+"title": null,
+"why": "no arXiv paper mentions this name"
+},
 "projectevalplus": {
 "arxiv": null,
 "considered": [],
@@ -9001,6 +9051,17 @@
 "date": "2026-11-16",
 "name": "RCA-Bench",
 "query": "RCA-Bench",
+"repo": null,
+"searched": "arXiv",
+"title": null,
+"why": "no arXiv paper mentions this name"
+},
+"reactabstention": {
+"arxiv": null,
+"considered": [],
+"date": "2026-11-29",
+"name": "ReAct Abstention Benchmark",
+"query": "ReAct Abstention Benchmark",
 "repo": null,
 "searched": "arXiv",
 "title": null,
@@ -9746,6 +9807,17 @@
 "searched": "arXiv",
 "title": null,
 "why": "Paper introduces WoW, not Silent Constraints."
+},
+"silentfailgym": {
+"arxiv": null,
+"considered": [],
+"date": "2026-11-29",
+"name": "silentfail-gym",
+"query": "silentfail-gym",
+"repo": null,
+"searched": "arXiv",
+"title": null,
+"why": "no arXiv paper mentions this name"
 },
 "simplebench": {
 "arxiv": null,
@@ -11605,6 +11677,19 @@
 "searched": "arXiv",
 "title": "The Tool Decathlon: Benchmarking Language Agents for Diverse, Realistic, and Long-Horizon Task Execution",
 "why": "Introduces Tool Decathlon, dubbed Toolathlon, a benchmark for diverse long-horizon agent tasks."
+},
+"toolguard": {
+"arxiv": null,
+"considered": [
+"Near-Miss: Latent Policy Failure Detection in Agentic Workflows"
+],
+"date": "2026-11-29",
+"name": "ToolGuard",
+"query": "ToolGuard",
+"repo": null,
+"searched": "arXiv",
+"title": null,
+"why": "Paper builds on ToolGuard framework; does not introduce a benchmark named ToolGuard."
 },
 "tooluselaw": {
 "arxiv": null,

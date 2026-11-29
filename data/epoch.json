@@ -1,5 +1,5 @@
 {
- "as_of": "2026-11-28",
+ "as_of": "2026-11-29",
  "source": "https://epoch.ai/data/benchmark_data.zip",
  "licence": "CC BY 4.0, Epoch AI",
  "benchmarks": [
@@ -3239,7 +3239,7 @@
      "model": "Fable 5.1 (Max)"
     }
    ],
-   "velocity": 2.86,
+   "velocity": 2.85,
    "models": 25,
    "page": {
     "slug": "posttrainbench",
@@ -3630,7 +3630,7 @@
      "model": "Claude Opus 5 (max)"
     }
    ],
-   "velocity": 2.37,
+   "velocity": 2.36,
    "models": 14,
    "page": {
     "slug": "osworld-2-0",
@@ -3958,7 +3958,7 @@
      "model": "Claude Opus 5.5"
     }
    ],
-   "velocity": 2.88,
+   "velocity": 2.87,
    "models": 46,
    "page": {
     "slug": "frontiercode",
@@ -4451,7 +4451,7 @@
      "model": "Claude Fable 5.2"
     }
    ],
-   "velocity": 4.07,
+   "velocity": 4.04,
    "models": 27,
    "page": {
     "slug": "frontierswe",
@@ -4901,7 +4901,7 @@
      "model": "gemini-4-neon_xhigh"
     }
    ],
-   "velocity": 17.01,
+   "velocity": 16.82,
    "models": 17,
    "page": {
     "slug": "spireclimb",

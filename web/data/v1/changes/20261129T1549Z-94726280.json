@@ -1,0 +1,190 @@
+{
+ "schema_version": 1,
+ "build_id": "20261129T1549Z-94726280",
+ "generated_at": "2026-11-29T15:49:37Z",
+ "previous_build_id": "20261128T1622Z-9287bff1",
+ "data_generated": "2026-11-29 15:49 UTC",
+ "counts": {
+  "benchmarks": 2709,
+  "events": 12
+ },
+ "files": {
+  "benchmarks": "data/benchmarks.json",
+  "changes": "data/v1/changes/20261129T1549Z-94726280.json",
+  "index": "data/v1/changes/index.json"
+ },
+ "events": [
+  {
+   "kind": "discovered",
+   "pid": "bp-002943",
+   "name": "silentfail-gym",
+   "after": {
+    "name": "silentfail-gym",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002945",
+   "name": "ToolGuard",
+   "after": {
+    "name": "ToolGuard",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002942",
+   "name": "ReAct Abstention Benchmark",
+   "after": {
+    "name": "ReAct Abstention Benchmark",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002941",
+   "name": "Project Euler 1k Benchmark",
+   "after": {
+    "name": "Project Euler 1k Benchmark",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002940",
+   "name": "Nomos Agent Governance & Verification Benchmarks",
+   "after": {
+    "name": "Nomos Agent Governance & Verification Benchmarks",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002939",
+   "name": "mcp-bench",
+   "after": {
+    "name": "mcp-bench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002937",
+   "name": "dsh-benchmark",
+   "after": {
+    "name": "dsh-benchmark",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002935",
+   "name": "BanglaTau",
+   "after": {
+    "name": "BanglaTau",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002938",
+   "name": "LiveCraft",
+   "after": {
+    "name": "LiveCraft",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002936",
+   "name": "Cyber Defense Benchmark",
+   "after": {
+    "name": "Cyber Defense Benchmark",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002944",
+   "name": "TIME",
+   "after": {
+    "name": "TIME",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "harbor_changed",
+   "pid": "bp-002353",
+   "name": "Tau3 Banking",
+   "before": "hub",
+   "after": null
+  }
+ ]
+}

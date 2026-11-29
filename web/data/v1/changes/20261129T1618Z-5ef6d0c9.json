@@ -1,0 +1,151 @@
+{
+ "schema_version": 1,
+ "build_id": "20261129T1618Z-5ef6d0c9",
+ "generated_at": "2026-11-29T16:18:48Z",
+ "previous_build_id": "20261129T1549Z-94726280",
+ "data_generated": "2026-11-29 16:18 UTC",
+ "counts": {
+  "benchmarks": 2709,
+  "events": 19
+ },
+ "files": {
+  "benchmarks": "data/benchmarks.json",
+  "changes": "data/v1/changes/20261129T1618Z-5ef6d0c9.json",
+  "index": "data/v1/changes/index.json"
+ },
+ "events": [
+  {
+   "kind": "tier_changed",
+   "pid": "bp-002943",
+   "name": "silentfail-gym",
+   "before": null,
+   "after": "hold"
+  },
+  {
+   "kind": "tier_changed",
+   "pid": "bp-002945",
+   "name": "ToolGuard",
+   "before": null,
+   "after": "hold"
+  },
+  {
+   "kind": "tier_changed",
+   "pid": "bp-002942",
+   "name": "ReAct Abstention Benchmark",
+   "before": null,
+   "after": "hold"
+  },
+  {
+   "kind": "tier_changed",
+   "pid": "bp-002941",
+   "name": "Project Euler 1k Benchmark",
+   "before": null,
+   "after": "hold"
+  },
+  {
+   "kind": "tier_changed",
+   "pid": "bp-002940",
+   "name": "Nomos Agent Governance & Verification Benchmarks",
+   "before": null,
+   "after": "no"
+  },
+  {
+   "kind": "tier_changed",
+   "pid": "bp-002939",
+   "name": "mcp-bench",
+   "before": null,
+   "after": "no"
+  },
+  {
+   "kind": "tier_changed",
+   "pid": "bp-002937",
+   "name": "dsh-benchmark",
+   "before": null,
+   "after": "hold"
+  },
+  {
+   "kind": "tier_changed",
+   "pid": "bp-002935",
+   "name": "BanglaTau",
+   "before": null,
+   "after": "hold"
+  },
+  {
+   "kind": "tier_changed",
+   "pid": "bp-002938",
+   "name": "LiveCraft",
+   "before": null,
+   "after": "hold"
+  },
+  {
+   "kind": "tier_changed",
+   "pid": "bp-001985",
+   "name": "GeoMind",
+   "before": "hold",
+   "after": "no"
+  },
+  {
+   "kind": "tier_changed",
+   "pid": "bp-001643",
+   "name": "ParetoRSI-Gym",
+   "before": "no",
+   "after": "hold"
+  },
+  {
+   "kind": "tier_changed",
+   "pid": "bp-001629",
+   "name": "voice-tau2-bench",
+   "before": "hold",
+   "after": "no"
+  },
+  {
+   "kind": "tier_changed",
+   "pid": "bp-001360",
+   "name": "RMBench-Compose",
+   "before": "hold",
+   "after": "no"
+  },
+  {
+   "kind": "tier_changed",
+   "pid": "bp-001289",
+   "name": "FrontierVideo",
+   "before": "hold",
+   "after": "no"
+  },
+  {
+   "kind": "tier_changed",
+   "pid": "bp-000718",
+   "name": "small-ow-agent-bench",
+   "before": "hold",
+   "after": "recommend"
+  },
+  {
+   "kind": "band_changed",
+   "pid": "bp-000718",
+   "name": "small-ow-agent-bench",
+   "before": null,
+   "after": "noscore"
+  },
+  {
+   "kind": "tier_changed",
+   "pid": "bp-000490",
+   "name": "agent-bench",
+   "before": "hold",
+   "after": "no"
+  },
+  {
+   "kind": "tier_changed",
+   "pid": "bp-002936",
+   "name": "Cyber Defense Benchmark",
+   "before": null,
+   "after": "hold"
+  },
+  {
+   "kind": "tier_changed",
+   "pid": "bp-002944",
+   "name": "TIME",
+   "before": null,
+   "after": "no"
+  }
+ ]
+}

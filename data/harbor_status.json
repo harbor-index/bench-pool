@@ -1,5 +1,5 @@
 {
- "as_of": "2026-11-28",
+ "as_of": "2026-11-29",
  "registry": [
   {
    "name": "aider-polyglot",
@@ -486,7 +486,6 @@
   "LiteCoder/LiteCoder-rl",
   "adyen/dabstep",
   "aider/aider-polyglot",
-  "arcus-labs/tau3-banking",
   "birdsql/bird-mini-dev",
   "cais/swebenchpro",
   "datacurve/deep-swe",
@@ -500,6 +499,7 @@
   "letta-ai/frontier-memory",
   "mercor/apex-agents-1-1",
   "openthoughts/openthoughts-tblite",
+  "replicationbench/replicationbench",
   "scale-ai/swe-atlas-qna",
   "scale-ai/swe-atlas-rf",
   "scale-ai/swe-atlas-tw",
@@ -529,13 +529,6 @@
    "tasks": 225,
    "version": "1.0.0",
    "description": "A collection of evaluation tasks on Harbor.",
-   "links": []
-  },
-  "arcus-labs/tau3-banking": {
-   "checked": "2026-11-17",
-   "tasks": 97,
-   "version": "1.0.0",
-   "description": "Sierra v1.0.1 banking; full97; unchanged split-v2 membership.",
    "links": []
   },
   "cais/swebenchpro": {
@@ -759,6 +752,13 @@
   "gaia/gaia": {
    "checked": "2026-11-27",
    "tasks": 165,
+   "version": "1.0.0",
+   "description": "A collection of evaluation tasks on Harbor.",
+   "links": []
+  },
+  "replicationbench/replicationbench": {
+   "checked": "2026-11-29",
+   "tasks": 90,
    "version": "1.0.0",
    "description": "A collection of evaluation tasks on Harbor.",
    "links": []

@@ -851,6 +851,9 @@
 "from": "https://balrogai.com/",
 "repo": "balrog-ai/BALROG"
 },
+"banglatau": {
+"from": null
+},
 "bankbench": {
 "from": null
 },
@@ -1802,6 +1805,9 @@
 "cyberclear": {
 "from": null
 },
+"cyberdefense": {
+"from": null
+},
 "cyberdefensebench": {
 "from": null
 },
@@ -2095,6 +2101,9 @@
 "from": null
 },
 "dsbifeval": {
+"from": null
+},
+"dshbenchmark": {
 "from": null
 },
 "dualexam": {
@@ -3505,6 +3514,9 @@
 "id:r-af517c1ee8": {
 "from": null
 },
+"id:r-bdeec33179": {
+"from": null
+},
 "id:r-c0e8d956b0": {
 "from": null
 },
@@ -4006,6 +4018,9 @@
 "livecodebenchpro": {
 "from": null
 },
+"livecraft": {
+"from": null
+},
 "livedrbench": {
 "from": null
 },
@@ -4333,6 +4348,9 @@
 "repo": "scaleapi/mcp-atlas"
 },
 "mcpatlasharbor": {
+"from": null
+},
+"mcpbench": {
 "from": null
 },
 "mcphallu": {
@@ -5002,6 +5020,9 @@
 "nolima": {
 "from": null
 },
+"nomosagentgovernanceverificationbenchmarks": {
+"from": null
+},
 "normgym": {
 "from": null
 },
@@ -5647,6 +5668,9 @@
 "programselectbench": {
 "from": null
 },
+"projecteuler1k": {
+"from": null
+},
 "projectevalplus": {
 "from": null
 },
@@ -5813,6 +5837,9 @@
 "from": null
 },
 "reabench": {
+"from": null
+},
+"reactabstention": {
 "from": null
 },
 "reactbench": {
@@ -6453,6 +6480,9 @@
 "from": null
 },
 "silentconstraints": {
+"from": null
+},
+"silentfailgym": {
 "from": null
 },
 "silverquillmbench": {
@@ -7464,6 +7494,9 @@
 "from": null
 },
 "toolfault": {
+"from": null
+},
+"toolguard": {
 "from": null
 },
 "toolrobustbench": {
