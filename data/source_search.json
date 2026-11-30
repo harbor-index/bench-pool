@@ -4610,6 +4610,17 @@
 "title": null,
 "why": "no arXiv paper mentions this name"
 },
+"hlabvals11": {
+"arxiv": null,
+"considered": [],
+"date": "2026-11-30",
+"name": "HLAB-Vals-1.1",
+"query": "HLAB-Vals-1.1",
+"repo": null,
+"searched": "arXiv",
+"title": null,
+"why": "no arXiv paper mentions this name"
+},
 "hleverified": {
 "arxiv": "2602.13964",
 "considered": [

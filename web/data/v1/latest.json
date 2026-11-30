@@ -1,16 +1,16 @@
 {
  "schema_version": 1,
- "build_id": "20261129T1619Z-90982177",
- "generated_at": "2026-11-29T16:19:54Z",
- "previous_build_id": "20261129T1618Z-5ef6d0c9",
- "data_generated": "2026-11-29 16:19 UTC",
+ "build_id": "20261130T2012Z-3765f87c",
+ "generated_at": "2026-11-30T20:12:38Z",
+ "previous_build_id": "20261130T2008Z-44da360a",
+ "data_generated": "2026-11-30 20:12 UTC",
  "counts": {
-  "benchmarks": 2709,
-  "events": 1
+  "benchmarks": 2736,
+  "events": 19
  },
  "files": {
   "benchmarks": "data/benchmarks.json",
-  "changes": "data/v1/changes/20261129T1619Z-90982177.json",
+  "changes": "data/v1/changes/20261130T2012Z-3765f87c.json",
   "index": "data/v1/changes/index.json"
  }
 }

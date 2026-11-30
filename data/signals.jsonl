@@ -6593,3 +6593,56 @@
 {"key": "reactabstention", "date": "2026-11-29", "tried": ["hf"], "hf": {"dataset": "MHkhan50/react-abstention-benchmark", "likes": 1, "downloads": 18, "gated": false, "private": false}}
 {"key": "mcpbench", "date": "2026-11-29", "tried": ["github"], "github": {"repo": "Adjureee/mcp-bench", "stars": 24, "forks": 0, "created": "2026-11-28", "pushed": "2026-11-28", "archived": false}}
 {"key": "livecraft", "date": "2026-11-29", "tried": ["hf"], "hf": {"dataset": "livecraft-benchmark/livecraft-maps", "likes": 0, "downloads": 11, "gated": false, "private": false}}
+{"key": "locabench256k", "date": "2026-11-30", "tried": ["github"], "github": {"repo": "hkust-nlp/LOCA-bench", "stars": 69, "forks": 11, "created": "2026-02-01", "pushed": "2026-04-29", "archived": false}}
+{"key": "mubench", "date": "2026-11-30", "tried": ["github"], "github": {"repo": "lqh1106/mu-bench", "stars": 11, "forks": 0, "created": "2026-11-18", "pushed": "2026-11-27", "archived": false}}
+{"key": "longfact", "date": "2026-11-30", "tried": ["github"], "github": {"repo": "google-deepmind/long-form-factuality", "stars": 699, "forks": 89, "created": "2024-03-25", "pushed": "2026-06-18", "archived": false}}
+{"key": "hipho", "date": "2026-11-30", "tried": ["github"], "github": {"repo": "SciYu/HiPhO", "stars": 26, "forks": 1, "created": "2025-09-09", "pushed": "2025-12-19", "archived": false}}
+{"key": "vibeprevisbench", "date": "2026-11-30", "tried": ["github"], "github": {"repo": "vibeprevisbench/vibeprevisbench", "stars": 35, "forks": 0, "created": "2026-11-02", "pushed": "2026-11-19", "archived": false}}
+{"key": "sentinel3", "date": "2026-11-30", "tried": ["hf"], "hf": {"dataset": "Rishi-123/sentinel-v3-benchmark", "likes": 0, "downloads": 49, "gated": false, "private": false}}
+{"key": "squadstackconversationalllm", "date": "2026-11-30", "tried": ["hf"], "hf": {"dataset": "Squadstack/conversational-llm-benchmark", "likes": 0, "downloads": 571, "gated": true, "private": false}}
+{"key": "parallax", "date": "2026-11-30", "tried": ["github"], "github": {"repo": "agent-labs-dev/parallax", "stars": 0, "forks": 0, "created": "2026-11-13", "pushed": "2026-11-30", "archived": false}}
+{"key": "underwateriqa", "date": "2026-11-30", "tried": ["github", "hf"], "github": {"repo": "TrustUIQA/TrustUIQA", "stars": 2, "forks": 0, "created": "2026-10-17", "pushed": "2026-11-16", "archived": false}, "hf": {"dataset": "TrustUIQA/TrustUIQA", "likes": 0, "downloads": 9321, "gated": false, "private": false}}
+{"key": "100scenarioagent", "date": "2026-11-30", "tried": ["github"], "github": {"repo": "Davedave001/agent-evaluation-lab", "stars": 0, "forks": 0, "created": "2026-11-12", "pushed": "2026-11-16", "archived": false}}
+{"key": "lilavati", "date": "2026-11-30", "tried": ["github"], "github": {"repo": "revendrat/lilavati", "stars": 0, "forks": 1, "created": "2026-11-12", "pushed": "2026-11-30", "archived": false}}
+{"key": "chatbaseagent", "date": "2026-11-30", "tried": ["github"], "github": {"repo": "Chatbase-co/agent-benchmark", "stars": 0, "forks": 0, "created": "2026-11-16", "pushed": "2026-11-17", "archived": false}}
+{"key": "plantagentbenchcore3k", "date": "2026-11-30", "tried": ["hf"], "hf": {"dataset": "benchmarkanon/PlantAgentBench-Core3K", "likes": 0, "downloads": 134, "gated": false, "private": false}}
+{"key": "enterprisemcpaiagentfunctioncallingpolicybenchmark1", "date": "2026-11-30", "tried": ["hf"], "hf": {"dataset": "Offlin33er/mcp-agent-tool-policy-benchmark-v1-sample", "likes": 0, "downloads": 124, "gated": false, "private": false}}
+{"key": "id:r-0f9f62695d", "date": "2026-11-30", "tried": ["hf"], "hf": {"dataset": "HYUKI5/nvidia__cvdp-benchmark-dataset", "likes": 0, "downloads": 109, "gated": false, "private": false}}
+{"key": "nextunitbench", "date": "2026-11-30", "tried": ["github"], "github": {"repo": "JialingRichard/nextunit-bench", "stars": 4, "forks": 0, "created": "2026-11-11", "pushed": "2026-11-28", "archived": false}}
+{"key": "uavagentmixed120", "date": "2026-11-30", "tried": ["hf"], "hf": {"dataset": "zbbwww23/uav-agent-mixed120-benchmark", "likes": 0, "downloads": 37, "gated": false, "private": false}}
+{"key": "videotempbench", "date": "2026-11-30", "tried": ["hf", "s2"], "hf": {"dataset": "Kling-Keye/VideoTemp-Bench", "likes": 0, "downloads": 58, "gated": false, "private": false}, "s2": {"citations": 10, "influential": 1, "published": "2026-02-08", "venue": "arXiv.org", "arxiv": "2602.07801"}}
+{"key": "autoontologybench", "date": "2026-11-30", "tried": ["s2"], "s2": {"citations": 0, "influential": 0, "published": "2026-11-20", "venue": null, "arxiv": "2611.27734"}}
+{"key": "id:arxiv-2611-27166", "date": "2026-11-30", "tried": ["s2"], "s2": {"citations": 0, "influential": 0, "published": "2026-11-20", "venue": null, "arxiv": "2611.27166"}}
+{"key": "codereviewbench", "date": "2026-11-30", "tried": ["s2"], "s2": {"citations": 0, "influential": 0, "published": "2026-11-20", "venue": null, "arxiv": "2611.26942"}}
+{"key": "s3bench", "date": "2026-11-30", "tried": ["s2"], "s2": {"citations": 8, "influential": 0, "published": "2026-03-25", "venue": "arXiv.org", "arxiv": "2603.23864"}}
+{"key": "nopebench", "date": "2026-11-30", "tried": ["github", "s2"], "github": {"repo": "yuhangdai427/NoPeWorld", "stars": 100, "forks": 2, "created": "2026-11-20", "pushed": "2026-11-23", "archived": false}, "s2": {"citations": 0, "influential": 0, "published": "2026-11-20", "venue": null, "arxiv": "2611.27963"}}
+{"key": "dynamisbenchsoccer", "date": "2026-11-30", "tried": ["github"], "github": {"repo": "Litju/DynamisSignalBench", "stars": 0, "forks": 0, "created": "2026-11-14", "pushed": "2026-11-25", "archived": false}}
+{"key": "epistemicguard", "date": "2026-11-30", "tried": ["hf", "s2"], "hf": {"dataset": "RollSolo/epistemic-guard-benchmarks", "likes": 0, "downloads": 283, "gated": false, "private": false}, "s2": {"citations": 0, "influential": 0, "published": "2026-11-20", "venue": null, "arxiv": "2611.27095"}}
+{"key": "reasontext", "date": "2026-11-30", "tried": ["github", "s2"], "github": {"repo": "jasonleex1995/TAISR_needs_Reasoning", "stars": 8, "forks": 0, "created": "2026-08-12", "pushed": "2026-11-28", "archived": false}, "s2": {"citations": 0, "influential": 0, "published": "2026-11-11", "venue": null, "arxiv": "2611.15449"}}
+{"key": "id:arxiv-2611-34646", "date": "2026-11-30", "tried": ["github"], "github": {"repo": "TokenWave-AI/REE", "stars": 1, "forks": 0, "created": "2026-11-25", "pushed": "2026-11-27", "archived": false}}
+{"key": "umwagent", "date": "2026-11-30", "tried": ["github"], "github": {"repo": "Bfujah/umw-agent-benchmark", "stars": 0, "forks": 0, "created": "2026-11-30", "pushed": "2026-11-30", "archived": false}}
+{"key": "hlabvals11", "date": "2026-11-30", "tried": ["hf"], "hf": {"dataset": "vals-ai/legal_agent_benchmark", "likes": 0, "downloads": 14, "gated": false, "private": false}}
+{"key": "multiverse", "date": "2026-11-30", "tried": ["s2"]}
+{"key": "autoalphabench", "date": "2026-11-30", "tried": ["s2"]}
+{"key": "embodiedmonitor", "date": "2026-11-30", "tried": ["s2"]}
+{"key": "robomite", "date": "2026-11-30", "tried": ["s2"]}
+{"key": "chainvul", "date": "2026-11-30", "tried": ["s2"]}
+{"key": "dsarena", "date": "2026-11-30", "tried": ["s2"]}
+{"key": "spatialtom", "date": "2026-11-30", "tried": ["s2"]}
+{"key": "coworkerbench", "date": "2026-11-30", "tried": ["s2"]}
+{"key": "blenderfacebench", "date": "2026-11-30", "tried": ["s2"]}
+{"key": "sudobench", "date": "2026-11-30", "tried": ["s2"]}
+{"key": "nftbench", "date": "2026-11-30", "tried": ["s2"]}
+{"key": "longbusbench", "date": "2026-11-30", "tried": ["s2"]}
+{"key": "guitarbench", "date": "2026-11-30", "tried": ["s2"]}
+{"key": "clawshiftbench", "date": "2026-11-30", "tried": ["s2"]}
+{"key": "a11ydetectbench", "date": "2026-11-30", "tried": ["s2"]}
+{"key": "swesweep", "date": "2026-11-30", "tried": ["s2"]}
+{"key": "brokenmath", "date": "2026-11-30", "tried": ["s2"], "s2": {"citations": 40, "influential": 0, "published": "2025-10-06", "venue": "arXiv.org", "arxiv": "2510.04721"}}
+{"key": "selfimprovingagents", "date": "2026-11-30", "tried": ["github"], "github": {"repo": "travisim/awesome-self-improving-agents", "stars": 1, "forks": 0, "created": "2026-11-26", "pushed": "2026-11-30", "archived": false}}
+{"key": "longwmbench", "date": "2026-11-30", "tried": ["github", "s2"], "github": {"repo": "NJU-LINK/LongWM-Bench", "stars": 7, "forks": 0, "created": "2026-10-27", "pushed": "2026-11-30", "archived": false}}
+{"key": "osworldjev", "date": "2026-11-30", "tried": ["github", "s2"], "github": {"repo": "XD111ds/GUI-JEV-REPO", "stars": 20, "forks": 0, "created": "2026-11-26", "pushed": "2026-11-30", "archived": false}}
+{"key": "id:arxiv-2611-35765", "date": "2026-11-30", "tried": ["github", "s2"], "github": {"repo": "trxcc/SRE", "stars": 12, "forks": 0, "created": "2026-11-23", "pushed": "2026-11-30", "archived": false}}
+{"key": "cameralogbench", "date": "2026-11-30", "tried": ["github", "s2"], "github": {"repo": "MediaStorm-Tech/MediaStormBench", "stars": 74, "forks": 3, "created": "2026-11-23", "pushed": "2026-11-26", "archived": false}, "s2": {"citations": 0, "influential": 0, "published": "2026-11-24", "venue": null, "arxiv": "2611.32172"}}
+{"key": "dataanalystagent", "date": "2026-11-30", "tried": ["github"], "github": {"repo": "mohammadazam7/data-analyst-agent", "stars": 0, "forks": 0, "created": "2026-11-09", "pushed": "2026-11-30", "archived": false}}
+{"key": "scamworld", "date": "2026-11-30", "tried": ["github", "s2"], "github": {"repo": "wuyoscar/scamworld-bench", "stars": 10, "forks": 2, "created": "2026-11-03", "pushed": "2026-11-13", "archived": false}, "s2": {"citations": 0, "influential": 0, "published": "2026-11-03", "venue": null, "arxiv": "2611.04879"}}

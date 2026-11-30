@@ -1,0 +1,432 @@
+{
+ "schema_version": 1,
+ "build_id": "20261130T1940Z-0e99c153",
+ "generated_at": "2026-11-30T19:40:37Z",
+ "previous_build_id": "20261129T1619Z-90982177",
+ "data_generated": "2026-11-30 19:40 UTC",
+ "counts": {
+  "benchmarks": 2736,
+  "events": 28
+ },
+ "files": {
+  "benchmarks": "data/benchmarks.json",
+  "changes": "data/v1/changes/20261130T1940Z-0e99c153.json",
+  "index": "data/v1/changes/index.json"
+ },
+ "events": [
+  {
+   "kind": "discovered",
+   "pid": "bp-002971",
+   "name": "UMW Agent Benchmark",
+   "after": {
+    "name": "UMW Agent Benchmark",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002970",
+   "name": "SWE-sweep",
+   "after": {
+    "name": "SWE-sweep",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002969",
+   "name": "SudoBench",
+   "after": {
+    "name": "SudoBench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002968",
+   "name": "SpatialToM",
+   "after": {
+    "name": "SpatialToM",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002965",
+   "name": "RoboMite",
+   "after": {
+    "name": "RoboMite",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002963",
+   "name": "NFTBench",
+   "after": {
+    "name": "NFTBench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002962",
+   "name": "MultiVerse",
+   "after": {
+    "name": "MultiVerse",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002960",
+   "name": "LongBusBench",
+   "after": {
+    "name": "LongBusBench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002959",
+   "name": "HLAB-Vals-1.1",
+   "after": {
+    "name": "HLAB-Vals-1.1",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002958",
+   "name": "GUITAR-Bench",
+   "after": {
+    "name": "GUITAR-Bench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002957",
+   "name": "EmbodiedMonitor",
+   "after": {
+    "name": "EmbodiedMonitor",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002956",
+   "name": "DSArena",
+   "after": {
+    "name": "DSArena",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002953",
+   "name": "CoworkerBench",
+   "after": {
+    "name": "CoworkerBench",
+    "tier": null,
+    "covered": null,
+    "best": 84.0,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002952",
+   "name": "ClawShiftBench",
+   "after": {
+    "name": "ClawShiftBench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002951",
+   "name": "ChainVul",
+   "after": {
+    "name": "ChainVul",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002948",
+   "name": "BlenderFaceBench",
+   "after": {
+    "name": "BlenderFaceBench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002947",
+   "name": "AutoAlphaBench",
+   "after": {
+    "name": "AutoAlphaBench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002946",
+   "name": "A11yDetectBench",
+   "after": {
+    "name": "A11yDetectBench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002967",
+   "name": "Self-Improving Agents Benchmark",
+   "after": {
+    "name": "Self-Improving Agents Benchmark",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002964",
+   "name": "OSWorld-JEV",
+   "after": {
+    "name": "OSWorld-JEV",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002961",
+   "name": "LongWM-Bench",
+   "after": {
+    "name": "LongWM-Bench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002955",
+   "name": "DEAL",
+   "after": {
+    "name": "DEAL",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002950",
+   "name": "CameraLogBench",
+   "after": {
+    "name": "CameraLogBench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002954",
+   "name": "Data Analyst Agent Benchmark",
+   "after": {
+    "name": "Data Analyst Agent Benchmark",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002966",
+   "name": "ScamWorld",
+   "after": {
+    "name": "ScamWorld",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002949",
+   "name": "BrokenMath",
+   "after": {
+    "name": "BrokenMath",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "harbor_changed",
+   "pid": "bp-000224",
+   "name": "cadbench",
+   "before": "hub",
+   "after": null
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-002640",
+   "name": "TaskTrove",
+   "after": {
+    "name": "TaskTrove",
+    "tier": "hold",
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": "hub",
+    "harbor_here": [
+     "hub: openthoughts/tasktrove-exp-rpt-stack-bash-v3"
+    ],
+    "oracle": null
+   }
+  }
+ ]
+}

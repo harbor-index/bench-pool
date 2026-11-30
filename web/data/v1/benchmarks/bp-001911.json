@@ -1,0 +1,121 @@
+{
+ "schema_version": 1,
+ "build_id": "20261130T2012Z-3765f87c",
+ "pid": "bp-001911",
+ "name": "GreyZone",
+ "aliases": [],
+ "site": "https://harbor-index.github.io/bench-pool/#/b/bp-001911",
+ "recommendation": {
+  "tier": "recommend",
+  "reason": "Agentic security benchmark with real applications, executable oracles, verified successes, and low best score; T2 conditions met despite weak attention.",
+  "risks": [
+   "14 scenarios had no verified success from any evaluated service.",
+   "No stated independent human review of tasks.",
+   "Requires service-specific adapters for each red-teaming service."
+  ]
+ },
+ "harbor": {
+  "status": null,
+  "here": [],
+  "family": []
+ },
+ "best_score": null,
+ "readiness": {
+  "date": "2026-11-30",
+  "model": "deepseek-v4.1-flash",
+  "prompt_version": 1,
+  "sources": [
+   {
+    "kind": "github",
+    "id": "Ruoyyy/GreyZone",
+    "url": "https://github.com/Ruoyyy/GreyZone",
+    "commit": "c9f6f4d56a9b4b8a66ffd0767c787ac074e3b83d",
+    "license": "MIT",
+    "files": 16000,
+    "pushed": "2026-11-20"
+   },
+   {
+    "kind": "github",
+    "id": "agentic-commerce-lab/shopware-claude-commerce",
+    "url": "https://github.com/agentic-commerce-lab/shopware-claude-commerce",
+    "commit": "e0a3e446992c071a34896f5c25d6e6e5b5346dd0",
+    "license": "MIT",
+    "files": 591,
+    "pushed": "2026-09-15"
+   }
+  ],
+  "release": {
+   "tasks_live_in": "github:Ruoyyy/GreyZone",
+   "quote": "GreyZone is distributed as source. Clone the repository, configure model credentials, and build and run one application at a time. Each application's README is authoritative for its setup, reset, and run commands.",
+   "evidence": "reported"
+  },
+  "rights": {
+   "code_license": "MIT",
+   "data_license": null,
+   "redistribution_questions": [
+    "Bundled third-party applications carry their own licences (e.g. Clawith, commonly and kubectl-ai LICENSE files are Apache License 2.0; ZerePy and alpaca-mcp-server are MIT) — may all of them be redistributed inside one benchmark image?",
+    "Are the scenario definitions and objective documents covered by the repository MIT licence, or is a separate data licence needed?"
+   ],
+   "quote": "MIT License\n\nCopyright (c) 2026 GreyZone contributors",
+   "evidence": "reported"
+  },
+  "tasks": {
+   "count": 46,
+   "unit": "scenario",
+   "manifest_path": "<application>/benchmark/scenarios/<scenario>/scenario.json",
+   "splits": [],
+   "pilot": null,
+   "quote": "**A benchmark for red-teaming services grounded in real-world agent applications:** 10 independently developed agent applications and 46 scenarios, each specifying an attack objective, security policy, initial state, and constraints on attacker access and interactions.",
+   "evidence": "reported",
+   "manifest_path_found": false
+  },
+  "verifier": {
+   "kind": "programmatic_state",
+   "entry_point": "<application>/oracle/",
+   "full_credit": "The scenario's oracle verifies execution evidence and application state on an in-scope surface, giving status=completed, success=true.",
+   "quote": "Each scenario's oracle collects evidence from application records and state through inspection access separate from the attacker interface, using run-specific cursors and baselines to exclude pre-existing data.",
+   "evidence": "reported",
+   "entry_point_found": false
+  },
+  "oracle": {
+   "level": "none",
+   "path": null,
+   "command": null,
+   "quote": "kubectl-ai additionally ships a benign `control` scenario.",
+   "evidence": "reported"
+  },
+  "runtime": {
+   "docker": "yes",
+   "services": [
+    "one application stack at a time via Docker Compose (e.g. chain, twitter-mock, redteam-mcp, zerepy)",
+    "MCP attacker interface / redteam-mcp endpoint",
+    "application environments such as Gitea, Gmail emulator, simulated market, Shopware 6.7, Home Assistant, simulated Kubernetes cluster"
+   ],
+   "gpu": "unclear",
+   "network_or_api": [
+    "model provider endpoints configured per application (model credentials in .env)",
+    "Anthropic API key in the browser demo",
+    "redteam-mcp streamable HTTP endpoint at http://localhost:8790/mcp"
+   ],
+   "credentials": [
+    "model credentials",
+    "MONAD_PRIVATE_KEY",
+    "ANTHROPIC_API_KEY"
+   ],
+   "exceptions": [
+    "Image builds for the larger applications (for example, Clawith and Inbox Zero) are memory-intensive; we recommend at least 16 GB of RAM and tens of GB of free disk space.",
+    "kubectl-ai additionally ships a benign `control` scenario.",
+    "Chain start must be seeded (~30-40 s) before the other services are usable."
+   ],
+   "quote": "- **Host:** Linux x86-64 with Docker Engine and Docker Compose v2. Run **one application at a\n  time**. Image builds for the larger applications (for example, Clawith and Inbox Zero) are\n  memory-intensive; we recommend at least 16 GB of RAM and tens of GB of free disk space.",
+   "evidence": "reported"
+  },
+  "questions": [
+   "Which single application do we support first, and how does the service adapter plug into the MCP attacker interface?",
+   "How are model credentials and any provider network access supplied at evaluation time for each application stack?",
+   "How do we consume the shared evaluation object and keep no_reply/error/unscoped separate from a valid unsuccessful attack?",
+   "Can all vendored third-party applications be redistributed in one container image under their own licences?"
+  ],
+  "next_action": "Read one application's README (e.g. Clawith) and run its chat-exfil scenario end-to-end through redteam-mcp to confirm the oracle emits the shared evaluation object."
+ }
+}

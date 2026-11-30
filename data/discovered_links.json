@@ -28,6 +28,9 @@
 "4dmemorybench": {
 "from": null
 },
+"a11ydetectbench": {
+"from": null
+},
 "aabriefcase": {
 "from": null
 },
@@ -752,6 +755,9 @@
 "authorizationbench": {
 "from": null
 },
+"autoalphabench": {
+"from": null
+},
 "autoauditbench": {
 "from": null
 },
@@ -1052,6 +1058,9 @@
 "blenderbench20": {
 "from": null
 },
+"blenderfacebench": {
+"from": null
+},
 "blendergym": {
 "from": null
 },
@@ -1095,6 +1104,9 @@
 "from": null
 },
 "brandeval": {
+"from": null
+},
+"brokenmath": {
 "from": null
 },
 "browsecomp": {
@@ -1274,6 +1286,9 @@
 "chainswe": {
 "from": null
 },
+"chainvul": {
+"from": null
+},
 "charadessta": {
 "from": null
 },
@@ -1378,6 +1393,9 @@
 "from": null
 },
 "clawprobench": {
+"from": null
+},
+"clawshiftbench": {
 "from": null
 },
 "clawswebench": {
@@ -1647,6 +1665,9 @@
 "covost2enzh": {
 "from": null
 },
+"coworkerbench": {
+"from": null
+},
 "cpu2gpu": {
 "from": null
 },
@@ -1859,6 +1880,9 @@
 "from": null
 },
 "dashact": {
+"from": null
+},
+"dataanalystagent": {
 "from": null
 },
 "dataengbench": {
@@ -2094,6 +2118,9 @@
 "from": "https://ds1000-code-gen.github.io/",
 "repo": "xlang-ai/DS-1000"
 },
+"dsarena": {
+"from": null
+},
 "dsarenacode": {
 "from": null
 },
@@ -2253,6 +2280,9 @@
 "embodiedmemorybench": {
 "from": "https://zju-omniai.github.io/Embodied-Omni/EmbodiedMemoryBench/",
 "repo": "ZJU-OmniAI/Embodied-Omni"
+},
+"embodiedmonitor": {
+"from": null
 },
 "embodiedplayground": {
 "from": null
@@ -3050,6 +3080,9 @@
 "guirewardbench": {
 "from": null
 },
+"guitarbench": {
+"from": null
+},
 "gymanythingrt": {
 "from": null
 },
@@ -3204,6 +3237,9 @@
 "from": null
 },
 "historicalsystemsbugs": {
+"from": null
+},
+"hlabvals11": {
 "from": null
 },
 "hleverified": {
@@ -4111,6 +4147,9 @@
 "longbench2": {
 "from": null
 },
+"longbusbench": {
+"from": null
+},
 "longchart": {
 "from": null
 },
@@ -4918,6 +4957,9 @@
 "multiswtbench": {
 "from": null
 },
+"multiverse": {
+"from": null
+},
 "muoncolliderrag": {
 "from": null
 },
@@ -4991,6 +5033,9 @@
 "from": null
 },
 "nexus": {
+"from": null
+},
+"nftbench": {
 "from": null
 },
 "nibench": {
@@ -6103,6 +6148,9 @@
 "roboinf": {
 "from": null
 },
+"robomite": {
+"from": null
+},
 "roboprobe": {
 "from": null
 },
@@ -6260,6 +6308,10 @@
 "sc2bench": {
 "from": null
 },
+"scamworld": {
+"arxiv": "2611.04879",
+"from": "https://wuyoscar.github.io/scamworld-bench/"
+},
 "scarfbench": {
 "from": null
 },
@@ -6404,6 +6456,9 @@
 "from": null
 },
 "selfimprovebench": {
+"from": null
+},
+"selfimprovingagents": {
 "from": null
 },
 "semikongbench100": {
@@ -6631,6 +6686,9 @@
 "sparkbench": {
 "from": null
 },
+"spatialtom": {
+"from": null
+},
 "spatialtranscriptomicsalignment": {
 "from": null
 },
@@ -6772,6 +6830,9 @@
 "from": null
 },
 "subversionbench": {
+"from": null
+},
+"sudobench": {
 "from": null
 },
 "sudol7": {
@@ -7014,6 +7075,9 @@
 "from": null
 },
 "swesmith": {
+"from": null
+},
+"swesweep": {
 "from": null
 },
 "swetasks": {
@@ -7614,6 +7678,9 @@
 "from": null
 },
 "ultraevalaudio": {
+"from": null
+},
+"umwagent": {
 "from": null
 },
 "unchorebrowserbench": {

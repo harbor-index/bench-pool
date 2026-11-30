@@ -1,5 +1,5 @@
 {
- "as_of": "2026-11-29",
+ "as_of": "2026-11-30",
  "source": "https://epoch.ai/data/benchmark_data.zip",
  "licence": "CC BY 4.0, Epoch AI",
  "benchmarks": [
@@ -140,7 +140,7 @@
     }
    ],
    "velocity": 0.35,
-   "models": 344,
+   "models": 345,
    "page": {
     "slug": "gpqa-diamond",
     "checked": "2026-11-17",
@@ -405,7 +405,7 @@
     }
    ],
    "velocity": 3.28,
-   "models": 129,
+   "models": 131,
    "page": {
     "slug": "frontiermath-tiers-1-3-v2-private",
     "checked": "2026-11-17",
@@ -476,7 +476,7 @@
     }
    ],
    "velocity": 6.51,
-   "models": 85,
+   "models": 87,
    "page": {
     "slug": "frontiermath-tier-4-v2-private",
     "checked": "2026-11-17",
@@ -583,9 +583,9 @@
    "file": "otis_mock_aime_2024_2025.csv",
    "top": {
     "score": 1.0,
-    "model": "qwen4-max_xhigh",
-    "org": "Alibaba",
-    "date": "2026-11-16"
+    "model": "gpt-6.2-sol_max",
+    "org": "OpenAI",
+    "date": "2026-11-17"
    },
    "history": [
     {
@@ -695,7 +695,7 @@
     }
    ],
    "velocity": 0.72,
-   "models": 322,
+   "models": 323,
    "page": {
     "slug": "otis-mock-aime-2024-2025",
     "checked": "2026-11-17",
@@ -796,7 +796,7 @@
     }
    ],
    "velocity": 3.66,
-   "models": 108,
+   "models": 109,
    "page": {
     "slug": "simpleqa-verified",
     "checked": "2026-11-17",
@@ -885,7 +885,7 @@
     }
    ],
    "velocity": 2.92,
-   "models": 171,
+   "models": 172,
    "page": {
     "slug": "chess-puzzles",
     "checked": "2026-11-17",
@@ -1064,7 +1064,7 @@
     }
    ],
    "velocity": 5.5,
-   "models": 151,
+   "models": 152,
    "page": {
     "slug": "mystery-game-puzzles",
     "checked": "2026-11-17",
@@ -1140,7 +1140,7 @@
     }
    ],
    "velocity": 7.78,
-   "models": 51,
+   "models": 52,
    "page": {
     "slug": "mirrorcode",
     "checked": "2026-11-17",
@@ -3239,7 +3239,7 @@
      "model": "Fable 5.1 (Max)"
     }
    ],
-   "velocity": 2.85,
+   "velocity": 2.84,
    "models": 25,
    "page": {
     "slug": "posttrainbench",
@@ -3958,7 +3958,7 @@
      "model": "Claude Opus 5.5"
     }
    ],
-   "velocity": 2.87,
+   "velocity": 2.86,
    "models": 46,
    "page": {
     "slug": "frontiercode",
@@ -4328,10 +4328,10 @@
    "in_index": true,
    "file": "furniture_assembly.csv",
    "top": {
-    "score": 0.9,
-    "model": "claude-fable-5-2_max",
-    "org": "Anthropic",
-    "date": "2026-11-09"
+    "score": 0.9083,
+    "model": "gpt-6.2-sol_max",
+    "org": "OpenAI",
+    "date": "2026-11-17"
    },
    "history": [
     {
@@ -4378,10 +4378,15 @@
      "date": "2026-11-09",
      "score": 0.9,
      "model": "claude-fable-5-2_max"
+    },
+    {
+     "date": "2026-11-17",
+     "score": 0.9083,
+     "model": "gpt-6.2-sol_max"
     }
    ],
-   "velocity": 5.14,
-   "models": 44,
+   "velocity": 5.21,
+   "models": 45,
    "page": {
     "slug": "furniture-assembly",
     "checked": "2026-11-17",
@@ -4451,7 +4456,7 @@
      "model": "Claude Fable 5.2"
     }
    ],
-   "velocity": 4.04,
+   "velocity": 4.02,
    "models": 27,
    "page": {
     "slug": "frontierswe",
@@ -4901,8 +4906,8 @@
      "model": "gemini-4-neon_xhigh"
     }
    ],
-   "velocity": 16.82,
-   "models": 17,
+   "velocity": 16.63,
+   "models": 18,
    "page": {
     "slug": "spireclimb",
     "checked": "2026-11-17",
