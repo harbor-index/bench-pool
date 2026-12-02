@@ -25,6 +25,9 @@
 "from": "https://4dcodebench.com/",
 "repo": "4DCodeBench/4DCodeBench"
 },
+"4dfilmintent": {
+"from": null
+},
 "4dmemorybench": {
 "from": null
 },
@@ -344,6 +347,9 @@
 "agentrecoverybench": {
 "from": null
 },
+"agentreliabilitybench": {
+"from": null
+},
 "agentretrievalbench": {
 "from": null
 },
@@ -566,6 +572,9 @@
 "from": null
 },
 "answerladder": {
+"from": null
+},
+"antimicrobialstewardshipcausalinference": {
 "from": null
 },
 "antiskillbench": {
@@ -816,6 +825,9 @@
 "autoworldmodelbench": {
 "from": null
 },
+"avcodeedit": {
+"from": null
+},
 "avfable": {
 "from": null
 },
@@ -856,6 +868,9 @@
 "arxiv": "2411.13543",
 "from": "https://balrogai.com/",
 "repo": "balrog-ai/BALROG"
+},
+"banglallm": {
+"from": null
 },
 "banglatau": {
 "from": null
@@ -1572,6 +1587,9 @@
 "congopeatpollenevaltask": {
 "from": null
 },
+"context2agentbench": {
+"from": null
+},
 "contextclash": {
 "from": null
 },
@@ -1744,6 +1762,9 @@
 "from": null
 },
 "cryptotradingbacktesttolive": {
+"from": null
+},
+"csbench": {
 "from": null
 },
 "csegbench": {
@@ -2065,6 +2086,9 @@
 "domainbench24": {
 "from": null
 },
+"domino": {
+"from": null
+},
 "doubaomultiturnbench": {
 "from": null
 },
@@ -2164,6 +2188,9 @@
 "from": null
 },
 "dvtebench": {
+"from": null
+},
+"dynadrivebench": {
 "from": null
 },
 "dynamath": {
@@ -2336,6 +2363,9 @@
 "envsimbench": {
 "from": null
 },
+"eovbench": {
+"from": null
+},
 "epbench": {
 "from": null
 },
@@ -2396,6 +2426,9 @@
 "evalplus": {
 "from": null
 },
+"evidenceagentbench": {
+"from": null
+},
 "evidencelabretrieval": {
 "from": null
 },
@@ -2425,6 +2458,9 @@
 "from": null
 },
 "evoriskbench": {
+"from": null
+},
+"evoskill3dbench": {
 "from": null
 },
 "evoskillbench": {
@@ -2657,6 +2693,9 @@
 "flores101": {
 "from": null
 },
+"flowmedic": {
+"from": null
+},
 "flywheel": {
 "from": null
 },
@@ -2725,6 +2764,9 @@
 "from": null
 },
 "frontiercode11": {
+"from": null
+},
+"frontiercowork": {
 "from": null
 },
 "frontiercs": {
@@ -2826,7 +2868,13 @@
 "gameagentcodingleaguegacl": {
 "from": null
 },
+"gamerecreationbench": {
+"from": null
+},
 "gamereplica": {
+"from": null
+},
+"gameswe": {
 "from": null
 },
 "gameworld": {
@@ -3034,6 +3082,9 @@
 "gridworld3denv": {
 "from": null
 },
+"gripv": {
+"from": null
+},
 "groundedvdr": {
 "from": null
 },
@@ -3076,6 +3127,9 @@
 "gui360": {
 "from": "https://underline.io/lecture/166897-gui-360degree-a-comprehensive-dataset-and-benchmark-for-desktop-productivity-computer-using-agents",
 "repo": "2020-qqtcg/GUI-360"
+},
+"guiopsbench": {
+"from": null
 },
 "guirewardbench": {
 "from": null
@@ -3261,6 +3315,9 @@
 "from": null
 },
 "holmessql": {
+"from": null
+},
+"holotype": {
 "from": null
 },
 "homesafebench": {
@@ -3747,6 +3804,9 @@
 "jarvis": {
 "from": null
 },
+"jarvisbench": {
+"from": null
+},
 "jarvisgui": {
 "from": null
 },
@@ -3804,6 +3864,9 @@
 "from": null
 },
 "kernelgenbench": {
+"from": null
+},
+"kernelquest": {
 "from": null
 },
 "kexbench": {
@@ -3911,6 +3974,9 @@
 "lawbench": {
 "from": null
 },
+"lbjbench": {
+"from": null
+},
 "leadbench": {
 "from": "https://huggingface.co/papers/2611.30149",
 "repo": "louiszengCN/LeadVLA_CODE"
@@ -3998,6 +4064,9 @@
 "from": null
 },
 "lifeagentbench": {
+"from": null
+},
+"lifecycleskillbench": {
 "from": null
 },
 "lifescibench": {
@@ -4160,6 +4229,9 @@
 "from": null
 },
 "longdsbench": {
+"from": null
+},
+"longeditbench": {
 "from": null
 },
 "longfact": {
@@ -4398,6 +4470,9 @@
 "mcpmark": {
 "from": null
 },
+"mcprepairbench": {
+"from": null
+},
 "mcpsafety": {
 "from": null
 },
@@ -4530,6 +4605,9 @@
 "memphis": {
 "from": null
 },
+"memrr": {
+"from": null
+},
 "memsecbench": {
 "from": null
 },
@@ -4565,6 +4643,9 @@
 "from": null
 },
 "mewc": {
+"from": null
+},
+"mexas": {
 "from": null
 },
 "mgsm": {
@@ -5026,6 +5107,9 @@
 "netconfarena": {
 "from": null
 },
+"netreason": {
+"from": null
+},
 "nextunitbench": {
 "from": null
 },
@@ -5105,6 +5189,9 @@
 "from": null
 },
 "obligationbench": {
+"from": null
+},
+"observationlocktestbed": {
 "from": null
 },
 "oceangym": {
@@ -5189,6 +5276,9 @@
 "omnimath": {
 "from": null
 },
+"omnimembench": {
+"from": null
+},
 "omnipiano": {
 "from": null
 },
@@ -5221,6 +5311,9 @@
 "from": null
 },
 "ood45": {
+"from": null
+},
+"opalbench": {
 "from": null
 },
 "openaimmlu": {
@@ -5458,6 +5551,9 @@
 "perfrace": {
 "from": null
 },
+"peripherybench": {
+"from": null
+},
 "personacodebench": {
 "from": null
 },
@@ -5490,6 +5586,9 @@
 "phmforge": {
 "from": null
 },
+"phonebench": {
+"from": null
+},
 "phybench": {
 "from": null
 },
@@ -5505,6 +5604,9 @@
 "physcodegym": {
 "from": null
 },
+"physdesignbench": {
+"from": null
+},
 "physfieldbench": {
 "from": null
 },
@@ -5515,6 +5617,9 @@
 "from": null
 },
 "physicsiq": {
+"from": null
+},
+"physiomniduplexbench": {
 "from": null
 },
 "physrsieval": {
@@ -5555,6 +5660,9 @@
 "from": null
 },
 "plaicraft": {
+"from": null
+},
+"planax": {
 "from": null
 },
 "planbench": {
@@ -5785,6 +5893,9 @@
 "pyrite": {
 "from": null
 },
+"pyswbench": {
+"from": null
+},
 "q2dweb": {
 "from": null
 },
@@ -5792,6 +5903,9 @@
 "from": null
 },
 "qasper": {
+"from": null
+},
+"qbench2": {
 "from": null
 },
 "qcircuitbench": {
@@ -5935,6 +6049,9 @@
 "from": null
 },
 "rebench": {
+"from": null
+},
+"recon": {
 "from": null
 },
 "reconstruction": {
@@ -6318,6 +6435,9 @@
 "scenemembenchmark": {
 "from": null
 },
+"scenewright": {
+"from": null
+},
 "schedopsbench": {
 "from": null
 },
@@ -6516,6 +6636,9 @@
 "shellbench": {
 "from": null
 },
+"shoptrajqa": {
+"from": null
+},
 "shp2proteinfunction": {
 "from": null
 },
@@ -6653,6 +6776,9 @@
 "smoke24": {
 "from": null
 },
+"sneak": {
+"from": null
+},
 "snykvulnbench": {
 "from": null
 },
@@ -6772,6 +6898,9 @@
 "stalebench": {
 "from": null
 },
+"staleworld": {
+"from": null
+},
 "startupbench": {
 "from": null
 },
@@ -6863,6 +6992,9 @@
 "from": null
 },
 "surgagentgym": {
+"from": null
+},
+"survaival01": {
 "from": null
 },
 "surveilbench": {
@@ -6989,6 +7121,9 @@
 "from": "https://huggingface.co/SWE-Gym",
 "repo": "SWE-Gym/SWE-Gym"
 },
+"sweinteract": {
+"from": null
+},
 "swejourney": {
 "from": null
 },
@@ -7083,6 +7218,9 @@
 "swetasks": {
 "from": null
 },
+"sweteambench": {
+"from": null
+},
 "swetest": {
 "from": null
 },
@@ -7118,6 +7256,9 @@
 "from": null
 },
 "tactbench": {
+"from": null
+},
+"takeover520": {
 "from": null
 },
 "talk2agent": {
@@ -7429,6 +7570,9 @@
 "telcogaia": {
 "from": null
 },
+"telemedbench": {
+"from": null
+},
 "telephonyvoiceagent": {
 "from": null
 },
@@ -7496,6 +7640,9 @@
 "from": null
 },
 "theoremqa": {
+"from": null
+},
+"theweightroom": {
 "from": null
 },
 "thinkingboxbench": {
@@ -7672,6 +7819,9 @@
 "from": null
 },
 "uavvisloc": {
+"from": null
+},
+"uecbench": {
 "from": null
 },
 "uitaubench": {
@@ -7910,6 +8060,9 @@
 "videommmu": {
 "from": null
 },
+"videomotionediting": {
+"from": null
+},
 "videosimpleqa": {
 "from": null
 },
@@ -8020,6 +8173,9 @@
 "from": null
 },
 "weave": {
+"from": null
+},
+"web3dbenchmark": {
 "from": null
 },
 "webagentattack": {

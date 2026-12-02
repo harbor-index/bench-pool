@@ -1,5 +1,5 @@
 {
- "as_of": "2026-11-30",
+ "as_of": "2026-12-02",
  "source": "https://epoch.ai/data/benchmark_data.zip",
  "licence": "CC BY 4.0, Epoch AI",
  "benchmarks": [
@@ -140,7 +140,7 @@
     }
    ],
    "velocity": 0.35,
-   "models": 345,
+   "models": 346,
    "page": {
     "slug": "gpqa-diamond",
     "checked": "2026-11-17",
@@ -405,7 +405,7 @@
     }
    ],
    "velocity": 3.28,
-   "models": 131,
+   "models": 132,
    "page": {
     "slug": "frontiermath-tiers-1-3-v2-private",
     "checked": "2026-11-17",
@@ -476,7 +476,7 @@
     }
    ],
    "velocity": 6.51,
-   "models": 87,
+   "models": 88,
    "page": {
     "slug": "frontiermath-tier-4-v2-private",
     "checked": "2026-11-17",
@@ -695,7 +695,7 @@
     }
    ],
    "velocity": 0.72,
-   "models": 323,
+   "models": 324,
    "page": {
     "slug": "otis-mock-aime-2024-2025",
     "checked": "2026-11-17",
@@ -796,7 +796,7 @@
     }
    ],
    "velocity": 3.66,
-   "models": 109,
+   "models": 110,
    "page": {
     "slug": "simpleqa-verified",
     "checked": "2026-11-17",
@@ -885,7 +885,7 @@
     }
    ],
    "velocity": 2.92,
-   "models": 172,
+   "models": 173,
    "page": {
     "slug": "chess-puzzles",
     "checked": "2026-11-17",
@@ -988,7 +988,7 @@
     }
    ],
    "velocity": 6.99,
-   "models": 37,
+   "models": 38,
    "page": {
     "slug": "ebr-bench",
     "checked": "2026-11-17",
@@ -3052,7 +3052,7 @@
      "model": "Gemini 4 Carbon"
     }
    ],
-   "velocity": 6.66,
+   "velocity": 5.25,
    "models": 72,
    "page": {
     "slug": "apex-agents",
@@ -3239,7 +3239,7 @@
      "model": "Fable 5.1 (Max)"
     }
    ],
-   "velocity": 2.84,
+   "velocity": 2.82,
    "models": 25,
    "page": {
     "slug": "posttrainbench",
@@ -3630,7 +3630,7 @@
      "model": "Claude Opus 5 (max)"
     }
    ],
-   "velocity": 2.36,
+   "velocity": 2.34,
    "models": 14,
    "page": {
     "slug": "osworld-2-0",
@@ -3958,7 +3958,7 @@
      "model": "Claude Opus 5.5"
     }
    ],
-   "velocity": 2.86,
+   "velocity": 2.84,
    "models": 46,
    "page": {
     "slug": "frontiercode",
@@ -4386,7 +4386,7 @@
     }
    ],
    "velocity": 5.21,
-   "models": 45,
+   "models": 46,
    "page": {
     "slug": "furniture-assembly",
     "checked": "2026-11-17",
@@ -4456,7 +4456,7 @@
      "model": "Claude Fable 5.2"
     }
    ],
-   "velocity": 4.02,
+   "velocity": 3.97,
    "models": 27,
    "page": {
     "slug": "frontierswe",
@@ -4906,7 +4906,7 @@
      "model": "gemini-4-neon_xhigh"
     }
    ],
-   "velocity": 16.63,
+   "velocity": 16.27,
    "models": 18,
    "page": {
     "slug": "spireclimb",
