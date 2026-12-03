@@ -1,0 +1,102 @@
+{
+ "schema_version": 1,
+ "build_id": "20261203T0846Z-68caad8c",
+ "generated_at": "2026-12-03T08:46:12Z",
+ "previous_build_id": "20261203T0842Z-b33331f0",
+ "data_generated": "2026-12-03 08:46 UTC",
+ "counts": {
+  "benchmarks": 2832,
+  "events": 12
+ },
+ "files": {
+  "benchmarks": "data/benchmarks.json",
+  "changes": "data/v1/changes/20261203T0846Z-68caad8c.json",
+  "index": "data/v1/changes/index.json"
+ },
+ "events": [
+  {
+   "kind": "readiness_changed",
+   "pid": "bp-003058",
+   "name": "MEDSWE-BENCH",
+   "before": null,
+   "after": "none"
+  },
+  {
+   "kind": "readiness_changed",
+   "pid": "bp-003044",
+   "name": "AutoEmbed",
+   "before": null,
+   "after": "reference_solution"
+  },
+  {
+   "kind": "readiness_changed",
+   "pid": "bp-003037",
+   "name": "HandsOffBench",
+   "before": null,
+   "after": "none"
+  },
+  {
+   "kind": "readiness_changed",
+   "pid": "bp-003034",
+   "name": "3AGameFactory-GameBench",
+   "before": null,
+   "after": "none"
+  },
+  {
+   "kind": "readiness_changed",
+   "pid": "bp-001394",
+   "name": "PROTEAN",
+   "before": null,
+   "after": "none"
+  },
+  {
+   "kind": "readiness_changed",
+   "pid": "bp-001346",
+   "name": "I2O2I-Nav",
+   "before": null,
+   "after": "none"
+  },
+  {
+   "kind": "readiness_changed",
+   "pid": "bp-001350",
+   "name": "MARL-BattleGrounds",
+   "before": null,
+   "after": "none"
+  },
+  {
+   "kind": "readiness_changed",
+   "pid": "bp-001340",
+   "name": "EvoCowork",
+   "before": null,
+   "after": "reference_solution"
+  },
+  {
+   "kind": "readiness_changed",
+   "pid": "bp-001235",
+   "name": "ST-Bench",
+   "before": null,
+   "after": "none"
+  },
+  {
+   "kind": "readiness_changed",
+   "pid": "bp-001218",
+   "name": "MedImageOSWorld",
+   "before": null,
+   "after": "reference_passes_reported"
+  },
+  {
+   "kind": "readiness_changed",
+   "pid": "bp-001171",
+   "name": "HyperBrowseComp",
+   "before": null,
+   "after": "none"
+  },
+  {
+   "kind": "readiness_changed",
+   "pid": "bp-001122",
+   "name": "DoGBench",
+   "before": null,
+   "after": "none"
+  }
+ ]
+}

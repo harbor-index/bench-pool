@@ -209,6 +209,17 @@
 "title": "Agentic Relationship Harm: Benchmarking and Gating Relational Manipulation in AI Agents",
 "why": "Introduces the Agentic Relationship Harm benchmark with prompts on relational manipulation."
 },
+"agenticscore": {
+"arxiv": null,
+"considered": [],
+"date": "2026-12-03",
+"name": "Agentic Score Leaderboard",
+"query": "Agentic Score Leaderboard",
+"repo": null,
+"searched": "arXiv",
+"title": null,
+"why": "no arXiv paper mentions this name"
+},
 "agentloc": {
 "arxiv": null,
 "considered": [],
@@ -2262,6 +2273,17 @@
 "title": null,
 "why": "no arXiv paper mentions this name"
 },
+"cooperationbench": {
+"arxiv": null,
+"considered": [],
+"date": "2026-12-03",
+"name": "Cooperation Bench",
+"query": "Cooperation Bench",
+"repo": null,
+"searched": "arXiv",
+"title": null,
+"why": "no arXiv paper mentions this name"
+},
 "corporatestageharbor": {
 "arxiv": null,
 "considered": [],
@@ -2315,6 +2337,17 @@
 "searched": "arXiv",
 "title": null,
 "why": "No paper introduces a benchmark named Cost Per Correct; mentions are incidental metrics or unrelated."
+},
+"costpercorrect2": {
+"arxiv": null,
+"considered": [],
+"date": "2026-12-03",
+"name": "Cost Per Correct v2",
+"query": "Cost Per Correct v2",
+"repo": null,
+"searched": "arXiv",
+"title": null,
+"why": "no arXiv paper mentions this name"
 },
 "costperverifiedtask": {
 "arxiv": null,
@@ -2973,6 +3006,20 @@
 "searched": "arXiv",
 "title": null,
 "why": "no arXiv paper mentions this name"
+},
+"drylabbench": {
+"arxiv": "2610.13116",
+"considered": [
+"DRYLAB-Bench: Benchmarking the Biosecurity Risk of Agentic LLM Mutation Design"
+],
+"date": "2026-12-03",
+"name": "DRYLAB-Bench",
+"published": "2026-10-09",
+"query": "DRYLAB-Bench",
+"repo": "drylab-bio/DRYLAB-Bench",
+"searched": "arXiv",
+"title": "DRYLAB-Bench: Benchmarking the Biosecurity Risk of Agentic LLM Mutation Design",
+"why": "Exact-name paper introduces DRYLAB-Bench for benchmarking agentic LLM mutation design biosecurity risk."
 },
 "dsarenacode": {
 "arxiv": null,
@@ -5981,6 +6028,20 @@
 "title": null,
 "why": "no arXiv paper mentions this name"
 },
+"llmtoanimation": {
+"arxiv": null,
+"considered": [
+"MapStory: Prototyping Editable Map Animations with LLM Agents",
+"GPT-4o: Visual perception performance of multimodal large language models in piglet activity understanding"
+],
+"date": "2026-12-03",
+"name": "LLM to Animation",
+"query": "LLM to Animation",
+"repo": null,
+"searched": "arXiv",
+"title": null,
+"why": "Neither paper introduces a benchmark named LLM to Animation for Three.js clips."
+},
 "llmtradingagent": {
 "arxiv": null,
 "considered": [],
@@ -6370,6 +6431,17 @@
 "searched": "arXiv",
 "title": "MathVista: Evaluating Mathematical Reasoning of Foundation Models in Visual Contexts",
 "why": "Introduces MathVista benchmark evaluating mathematical reasoning in visual contexts."
+},
+"mauibench": {
+"arxiv": null,
+"considered": [],
+"date": "2026-12-03",
+"name": "MAUI-Bench",
+"query": "MAUI-Bench",
+"repo": null,
+"searched": "arXiv",
+"title": null,
+"why": "no arXiv paper mentions this name"
 },
 "maverix": {
 "arxiv": "2503.21699",
@@ -8184,6 +8256,17 @@
 "date": "2026-11-18",
 "name": "Open Design Benchmark",
 "query": "Open Design Benchmark",
+"repo": null,
+"searched": "arXiv",
+"title": null,
+"why": "no arXiv paper mentions this name"
+},
+"openphysicsbench": {
+"arxiv": null,
+"considered": [],
+"date": "2026-12-03",
+"name": "OpenPhysics-Bench",
+"query": "OpenPhysics-Bench",
 "repo": null,
 "searched": "arXiv",
 "title": null,

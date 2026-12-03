@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-02",
+ "as_of": "2026-12-03",
  "source": "https://epoch.ai/data/benchmark_data.zip",
  "licence": "CC BY 4.0, Epoch AI",
  "benchmarks": [
@@ -3239,7 +3239,7 @@
      "model": "Fable 5.1 (Max)"
     }
    ],
-   "velocity": 2.82,
+   "velocity": 2.81,
    "models": 25,
    "page": {
     "slug": "posttrainbench",
@@ -3630,7 +3630,7 @@
      "model": "Claude Opus 5 (max)"
     }
    ],
-   "velocity": 2.34,
+   "velocity": 2.33,
    "models": 14,
    "page": {
     "slug": "osworld-2-0",
@@ -3958,7 +3958,7 @@
      "model": "Claude Opus 5.5"
     }
    ],
-   "velocity": 2.84,
+   "velocity": 2.83,
    "models": 46,
    "page": {
     "slug": "frontiercode",
@@ -4386,7 +4386,7 @@
     }
    ],
    "velocity": 5.21,
-   "models": 46,
+   "models": 47,
    "page": {
     "slug": "furniture-assembly",
     "checked": "2026-11-17",
@@ -4456,7 +4456,7 @@
      "model": "Claude Fable 5.2"
     }
    ],
-   "velocity": 3.97,
+   "velocity": 3.95,
    "models": 27,
    "page": {
     "slug": "frontierswe",
@@ -4906,7 +4906,7 @@
      "model": "gemini-4-neon_xhigh"
     }
    ],
-   "velocity": 16.27,
+   "velocity": 16.09,
    "models": 18,
    "page": {
     "slug": "spireclimb",

@@ -20,6 +20,9 @@
 "3dscenebenchmini": {
 "from": null
 },
+"48lawsbench": {
+"from": null
+},
 "4dcodebench": {
 "arxiv": "2610.03715",
 "from": "https://4dcodebench.com/",
@@ -279,6 +282,9 @@
 "from": null
 },
 "agenticsafetybench": {
+"from": null
+},
+"agenticscore": {
 "from": null
 },
 "agenticsurfacecatalysis": {
@@ -686,6 +692,9 @@
 "ariadnebench": {
 "from": null
 },
+"arkbench": {
+"from": null
+},
 "arkitscenes": {
 "from": null
 },
@@ -696,6 +705,9 @@
 "from": null
 },
 "ascendgym": {
+"from": null
+},
+"ascendinfrabench": {
 "from": null
 },
 "ask2decide": {
@@ -778,6 +790,9 @@
 "repo": "Tencent-Hunyuan/AutoCodeBenchmark"
 },
 "autodojo": {
+"from": null
+},
+"autoembed": {
 "from": null
 },
 "autoflow6universal": {
@@ -1238,6 +1253,9 @@
 "carefulbench": {
 "from": null
 },
+"caresagentbench": {
+"from": null
+},
 "carryoverbench": {
 "from": null
 },
@@ -1599,6 +1617,9 @@
 "contextprogressbench": {
 "from": null
 },
+"continualorchestrationbench": {
+"from": null
+},
 "contphy": {
 "from": null
 },
@@ -1614,6 +1635,9 @@
 "from": null
 },
 "controlharbor": {
+"from": null
+},
+"cooperationbench": {
 "from": null
 },
 "cooperbench": {
@@ -1651,6 +1675,9 @@
 "from": null
 },
 "costpercorrect": {
+"from": null
+},
+"costpercorrect2": {
 "from": null
 },
 "costperverifiedtask": {
@@ -1756,6 +1783,9 @@
 "from": null
 },
 "crustbench": {
+"from": null
+},
+"cruxsearch": {
 "from": null
 },
 "cryptomisuserepair": {
@@ -1930,6 +1960,9 @@
 "dbtlbench": {
 "from": null
 },
+"dcbench": {
+"from": null
+},
 "ddbench": {
 "from": null
 },
@@ -2074,6 +2107,9 @@
 "dnbench": {
 "from": null
 },
+"docgallery": {
+"from": null
+},
 "docvqa": {
 "from": null
 },
@@ -2135,6 +2171,9 @@
 "from": null
 },
 "drugtargetbench": {
+"from": null
+},
+"drylabbench": {
 "from": null
 },
 "ds1000": {
@@ -3155,6 +3194,9 @@
 "handbookmd": {
 "from": null
 },
+"handsoffbench": {
+"from": null
+},
 "happyworldbench": {
 "from": null
 },
@@ -3747,6 +3789,9 @@
 "insight": {
 "from": null
 },
+"insitebench": {
+"from": null
+},
 "inspire": {
 "from": null
 },
@@ -3763,6 +3808,9 @@
 "from": null
 },
 "intentflux": {
+"from": null
+},
+"interactmedqa": {
 "from": null
 },
 "interpretercommunicativesuccess": {
@@ -4153,6 +4201,9 @@
 "livesqlbench": {
 "from": null
 },
+"livestreamproductqa": {
+"from": null
+},
 "livetradebench": {
 "from": null
 },
@@ -4181,6 +4232,9 @@
 "from": null
 },
 "llmsrbench": {
+"from": null
+},
+"llmtoanimation": {
 "from": null
 },
 "llmtradingagent": {
@@ -4427,6 +4481,9 @@
 "mattoolbench": {
 "from": null
 },
+"mauibench": {
+"from": null
+},
 "mavebench": {
 "from": null
 },
@@ -4522,6 +4579,9 @@
 "from": null
 },
 "medmcpcalc": {
+"from": null
+},
+"medswebench": {
 "from": null
 },
 "meduigym": {
@@ -4621,6 +4681,9 @@
 "from": null
 },
 "mergegym": {
+"from": null
+},
+"mergereadybench": {
 "from": null
 },
 "mesh2cad": {
@@ -4799,6 +4862,9 @@
 "from": null
 },
 "mmclawbench": {
+"from": null
+},
+"mmdeepresearchbench": {
 "from": null
 },
 "mme": {
@@ -5353,6 +5419,9 @@
 "openmasgapp": {
 "from": null
 },
+"openphysicsbench": {
+"from": null
+},
 "openpolytgcase": {
 "from": null
 },
@@ -5767,6 +5836,9 @@
 "from": null
 },
 "presentbench": {
+"from": null
+},
+"previsworld": {
 "from": null
 },
 "pricebench": {
@@ -6232,6 +6304,9 @@
 "from": null
 },
 "rewardhackbenchcontrol": {
+"from": null
+},
+"reworldbench": {
 "from": null
 },
 "rexbench": {
@@ -6761,6 +6836,9 @@
 "smallowagentbench": {
 "from": null
 },
+"smartgridbench": {
+"from": null
+},
 "smartportcertified": {
 "from": null
 },
@@ -7007,6 +7085,9 @@
 "from": null
 },
 "svgapresetrelease": {
+"from": null
+},
+"swaybench": {
 "from": null
 },
 "sweadv": {
@@ -8082,6 +8163,9 @@
 "from": null
 },
 "visfactor": {
+"from": null
+},
+"vishingarena": {
 "from": null
 },
 "visinteractbench": {

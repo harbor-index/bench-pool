@@ -1,0 +1,589 @@
+{
+ "schema_version": 1,
+ "build_id": "20261203T0818Z-3a106359",
+ "generated_at": "2026-12-03T08:18:42Z",
+ "previous_build_id": "20261202T0358Z-7f495a26",
+ "data_generated": "2026-12-03 08:18 UTC",
+ "counts": {
+  "benchmarks": 2832,
+  "events": 41
+ },
+ "files": {
+  "benchmarks": "data/benchmarks.json",
+  "changes": "data/v1/changes/20261203T0818Z-3a106359.json",
+  "index": "data/v1/changes/index.json"
+ },
+ "events": [
+  {
+   "kind": "discovered",
+   "pid": "bp-003045",
+   "name": "CaresAgentBench",
+   "after": {
+    "name": "CaresAgentBench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003068",
+   "name": "VishingArena",
+   "after": {
+    "name": "VishingArena",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003066",
+   "name": "SwayBench",
+   "after": {
+    "name": "SwayBench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003065",
+   "name": "SmartGridBench",
+   "after": {
+    "name": "SmartGridBench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003062",
+   "name": "PrevisWorld",
+   "after": {
+    "name": "PrevisWorld",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003060",
+   "name": "MMDeepResearch-Bench",
+   "after": {
+    "name": "MMDeepResearch-Bench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003058",
+   "name": "MEDSWE-BENCH",
+   "after": {
+    "name": "MEDSWE-BENCH",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003057",
+   "name": "MAUI-Bench",
+   "after": {
+    "name": "MAUI-Bench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003055",
+   "name": "Livestream Product QA",
+   "after": {
+    "name": "Livestream Product QA",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003054",
+   "name": "INTERACT-MedQA",
+   "after": {
+    "name": "INTERACT-MedQA",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003053",
+   "name": "InSite-Bench",
+   "after": {
+    "name": "InSite-Bench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003051",
+   "name": "DocGallery",
+   "after": {
+    "name": "DocGallery",
+    "tier": null,
+    "covered": null,
+    "best": 88.7,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003050",
+   "name": "DC-Bench",
+   "after": {
+    "name": "DC-Bench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003049",
+   "name": "CruxSearch",
+   "after": {
+    "name": "CruxSearch",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003048",
+   "name": "Cost Per Correct v2",
+   "after": {
+    "name": "Cost Per Correct v2",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003046",
+   "name": "Continual Orchestration Bench",
+   "after": {
+    "name": "Continual Orchestration Bench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003044",
+   "name": "AutoEmbed",
+   "after": {
+    "name": "AutoEmbed",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003043",
+   "name": "AscendInfraBench",
+   "after": {
+    "name": "AscendInfraBench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003042",
+   "name": "ArkBench",
+   "after": {
+    "name": "ArkBench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003040",
+   "name": "48LawsBench",
+   "after": {
+    "name": "48LawsBench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003063",
+   "name": "RoboEscape",
+   "after": {
+    "name": "RoboEscape",
+    "tier": null,
+    "covered": null,
+    "best": 60.0,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003037",
+   "name": "HandsOffBench",
+   "after": {
+    "name": "HandsOffBench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003035",
+   "name": "EnterpriseSim",
+   "after": {
+    "name": "EnterpriseSim",
+    "tier": null,
+    "covered": null,
+    "best": 98.1,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003069",
+   "name": "WorldOlympiad 2.0",
+   "after": {
+    "name": "WorldOlympiad 2.0",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003039",
+   "name": "TerminalWorld Multimodal",
+   "after": {
+    "name": "TerminalWorld Multimodal",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003061",
+   "name": "OpenPhysics-Bench",
+   "after": {
+    "name": "OpenPhysics-Bench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003059",
+   "name": "MergeReady-Bench",
+   "after": {
+    "name": "MergeReady-Bench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003036",
+   "name": "EZCAM Photography Benchmark",
+   "after": {
+    "name": "EZCAM Photography Benchmark",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003067",
+   "name": "SWR-Bench",
+   "after": {
+    "name": "SWR-Bench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003064",
+   "name": "SCENARIO-Bench",
+   "after": {
+    "name": "SCENARIO-Bench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003047",
+   "name": "Cooperation Bench",
+   "after": {
+    "name": "Cooperation Bench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003038",
+   "name": "ReWorldBench",
+   "after": {
+    "name": "ReWorldBench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003056",
+   "name": "LLM to Animation",
+   "after": {
+    "name": "LLM to Animation",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003052",
+   "name": "DRYLAB-Bench",
+   "after": {
+    "name": "DRYLAB-Bench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003034",
+   "name": "3AGameFactory-GameBench",
+   "after": {
+    "name": "3AGameFactory-GameBench",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "discovered",
+   "pid": "bp-003041",
+   "name": "Agentic Score Leaderboard",
+   "after": {
+    "name": "Agentic Score Leaderboard",
+    "tier": null,
+    "covered": null,
+    "best": null,
+    "band": null,
+    "harbor": null,
+    "harbor_here": [],
+    "oracle": null
+   }
+  },
+  {
+   "kind": "score_changed",
+   "pid": "bp-000365",
+   "name": "WebArena-Verified",
+   "before": 64.8,
+   "after": null
+  },
+  {
+   "kind": "band_changed",
+   "pid": "bp-000689",
+   "name": "SUSVIBES",
+   "before": "real",
+   "after": "noscore"
+  },
+  {
+   "kind": "score_changed",
+   "pid": "bp-000689",
+   "name": "SUSVIBES",
+   "before": 11.8,
+   "after": null
+  },
+  {
+   "kind": "removed",
+   "pid": "bp-002928",
+   "name": "Context Clash"
+  },
+  {
+   "kind": "removed",
+   "pid": "bp-002824",
+   "name": "DivDynBench"
+  }
+ ]
+}

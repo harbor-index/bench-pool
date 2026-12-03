@@ -1,0 +1,112 @@
+{
+ "schema_version": 1,
+ "build_id": "20261203T0846Z-68caad8c",
+ "pid": "bp-003044",
+ "name": "AutoEmbed",
+ "aliases": [],
+ "site": "https://harbor-index.github.io/bench-pool/#/b/bp-003044",
+ "recommendation": {
+  "tier": "recommend",
+  "reason": "New agentic benchmark with public MTEB tasks, executable hidden-half scoring, and no weak dimension; no blocking rule fires, so T2 recommend.",
+  "risks": [
+   "No human review of task construction is reported.",
+   "Requires one H100 and ten hours per run.",
+   "Task-keyed prompts can inflate scores without encoder training."
+  ]
+ },
+ "harbor": {
+  "status": null,
+  "here": [],
+  "family": []
+ },
+ "best_score": null,
+ "readiness": {
+  "date": "2026-12-03",
+  "model": "deepseek-v4.1-flash",
+  "prompt_version": 1,
+  "sources": [
+   {
+    "kind": "github",
+    "id": "embeddings-benchmark/autoembed",
+    "url": "https://github.com/embeddings-benchmark/autoembed",
+    "commit": "0a1334b9032f80b248e10c90bf94791f90f20ac8",
+    "license": null,
+    "files": 54,
+    "pushed": "2026-08-01"
+   }
+  ],
+  "release": {
+   "tasks_live_in": "github:embeddings-benchmark/autoembed",
+   "quote": "=== github: embeddings-benchmark/autoembed (commit/revision 0a1334b9032f80b248e10c90bf94791f90f20ac8, licence field: None) ===",
+   "evidence": "reported"
+  },
+  "rights": {
+   "code_license": null,
+   "data_license": null,
+   "redistribution_questions": [],
+   "quote": "=== github: embeddings-benchmark/autoembed (commit/revision 0a1334b9032f80b248e10c90bf94791f90f20ac8, licence field: None) ===",
+   "evidence": "reported"
+  },
+  "tasks": {
+   "count": 6,
+   "unit": "config",
+   "manifest_path": "agent_task/nano_assets.json",
+   "splits": [
+    "development",
+    "hidden"
+   ],
+   "pilot": "specialization/finance",
+   "quote": "The four `configs/specialization/` configs pull everything they need from the Hugging Face Hub on first use.\n\nThe two `configs/general/` configs evaluate a 40-task MTEB subset.",
+   "evidence": "inspected",
+   "manifest_path_found": true
+  },
+  "verifier": {
+   "kind": "programmatic_state",
+   "entry_point": "uv run autoembed score results/<run>/recovery/<timestamp> --config specialization/finance",
+   "full_credit": "No pass threshold; credit is the hidden-split score, and a flagged run is scored as its own base model.",
+   "quote": "The harness then scores its `final_model/` on the complementary hidden split and audits the declared training data.",
+   "evidence": "reported",
+   "entry_point_found": false
+  },
+  "oracle": {
+   "level": "reference_solution",
+   "path": "configs/specialization/",
+   "command": "uv run autoembed reference --config specialization/finance",
+   "quote": "# score the pinned base and reference encoders on the hidden split\nuv run autoembed reference --config specialization/finance",
+   "evidence": "inspected",
+   "path_found": true
+  },
+  "runtime": {
+   "docker": "yes",
+   "services": [],
+   "gpu": "yes",
+   "network_or_api": [
+    "Hugging Face Hub",
+    "Claude Code",
+    "Codex",
+    "Gemini CLI"
+   ],
+   "credentials": [
+    "CLAUDE_CODE_OAUTH_TOKEN",
+    "ANTHROPIC_API_KEY",
+    "OPENAI_API_KEY",
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY"
+   ],
+   "exceptions": [
+    "general configs cannot run elsewhere until MTEB-nano is released",
+    "custom mteb_model.py scores only through the isolated Docker encoder worker",
+    "native mode is cooperative and canonical configs refuse to run natively"
+   ],
+   "quote": "- Linux and one NVIDIA GPU\n- [`uv`](https://docs.astral.sh/uv/)\n- one supported agent CLI installed and licensed: Claude Code, Codex, or Gemini CLI\n- a container runtime, see *Choosing how to run* below",
+   "evidence": "reported"
+  },
+  "questions": [
+   "Which config should be the pilot?",
+   "How will hidden data be mounted?",
+   "Which agent credentials are available?",
+   "Does the host have one NVIDIA GPU and Docker?"
+  ],
+  "next_action": "Run the preflight for specialization/finance without launching the agent."
+ }
+}
