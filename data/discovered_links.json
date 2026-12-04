@@ -314,6 +314,9 @@
 "agentmembench": {
 "from": null
 },
+"agentmemorybenchmarks": {
+"from": null
+},
 "agentmemoryresiliencepoisoning": {
 "from": null
 },
@@ -767,6 +770,9 @@
 "aubench": {
 "from": null
 },
+"audioagentbench": {
+"from": null
+},
 "auditbench": {
 "from": null
 },
@@ -897,6 +903,9 @@
 "from": null
 },
 "bankerverifierbench": {
+"from": null
+},
+"bankgatebench": {
 "from": null
 },
 "bankworld": {
@@ -1205,6 +1214,9 @@
 "cacebench": {
 "from": null
 },
+"cadagentbench": {
+"from": null
+},
 "cadbench": {
 "from": null
 },
@@ -1277,6 +1289,9 @@
 "from": null
 },
 "causalds": {
+"from": null
+},
+"causaltrustbench": {
 "from": null
 },
 "cautiousbench": {
@@ -1449,6 +1464,9 @@
 "clinicalhealthcarefhirdiagnostictriageagent": {
 "from": null
 },
+"clinicalstudyreproduction": {
+"from": null
+},
 "clinicarebench": {
 "from": null
 },
@@ -1540,6 +1558,9 @@
 "from": null
 },
 "cogarena": {
+"from": null
+},
+"cogloadb": {
 "from": null
 },
 "colabench": {
@@ -2110,6 +2131,9 @@
 "docgallery": {
 "from": null
 },
+"doctorgym": {
+"from": null
+},
 "docvqa": {
 "from": null
 },
@@ -2424,6 +2448,9 @@
 "from": null
 },
 "erabyeonalignment": {
+"from": null
+},
+"erdostackbench": {
 "from": null
 },
 "erosionbench": {
@@ -2971,6 +2998,9 @@
 "gemma4ghpr": {
 "from": null
 },
+"gemma4swe": {
+"from": null
+},
 "gemsbench": {
 "from": null
 },
@@ -3287,6 +3317,9 @@
 "healthjevlongitudinal": {
 "from": null
 },
+"healthopsbench": {
+"from": null
+},
 "heams": {
 "from": null
 },
@@ -3580,6 +3613,9 @@
 "id:arxiv-2611-34690": {
 "from": null
 },
+"id:arxiv-2612-03204": {
+"from": null
+},
 "id:r-0d426f76fc": {
 "from": null
 },
@@ -3638,6 +3674,9 @@
 "from": null
 },
 "id:r-936b15e1aa": {
+"from": null
+},
+"id:r-98c61164b7": {
 "from": null
 },
 "id:r-ac96df6b9c": {
@@ -3884,6 +3923,9 @@
 "jrdbavr": {
 "from": null
 },
+"kacobench": {
+"from": null
+},
 "kamibench": {
 "from": null
 },
@@ -4004,6 +4046,9 @@
 "latencybudget": {
 "from": null
 },
+"latentcommbench": {
+"from": null
+},
 "latentguiworld": {
 "from": null
 },
@@ -4070,6 +4115,9 @@
 "from": null
 },
 "lendingdeskbench": {
+"from": null
+},
+"lensaudit": {
 "from": null
 },
 "lexagenthallu": {
@@ -5041,6 +5089,9 @@
 "mubench": {
 "from": null
 },
+"muddlebench": {
+"from": null
+},
 "muirbench": {
 "from": null
 },
@@ -5078,6 +5129,9 @@
 "from": null
 },
 "multimediaterminalbench": {
+"from": null
+},
+"multimodaldrivingscenario": {
 "from": null
 },
 "multimodalsea": {
@@ -5171,6 +5225,9 @@
 "from": null
 },
 "netconfarena": {
+"from": null
+},
+"nethack": {
 "from": null
 },
 "netreason": {
@@ -5434,6 +5491,9 @@
 "openrewrite": {
 "from": null
 },
+"openrsiaiinfrabench": {
+"from": null
+},
 "openthoughtstblite": {
 "from": null
 },
@@ -5453,6 +5513,9 @@
 "from": null
 },
 "orchbench": {
+"from": null
+},
+"orgworld": {
 "from": null
 },
 "original30": {
@@ -5532,6 +5595,9 @@
 "from": null
 },
 "painterbench": {
+"from": null
+},
+"pairvuln": {
 "from": null
 },
 "panovideobench": {
@@ -5629,6 +5695,9 @@
 "personalagentbenchmark": {
 "from": null
 },
+"personalvisualmemory": {
+"from": null
+},
 "personasciencebench": {
 "from": null
 },
@@ -5650,6 +5719,9 @@
 "from": null
 },
 "phantombench": {
+"from": null
+},
+"philivebench": {
 "from": null
 },
 "phmforge": {
@@ -5707,6 +5779,9 @@
 "pinchbench": {
 "from": null
 },
+"pingparty": {
+"from": null
+},
 "pinnedemailinjection": {
 "from": null
 },
@@ -5729,6 +5804,9 @@
 "from": null
 },
 "plaicraft": {
+"from": null
+},
+"plaideval": {
 "from": null
 },
 "planax": {
@@ -5818,6 +5896,12 @@
 "from": null
 },
 "pptbench": {
+"from": null
+},
+"pqcimplementbench": {
+"from": null
+},
+"pqcmigratebench": {
 "from": null
 },
 "pramana": {
@@ -6237,6 +6321,9 @@
 "reprobench": {
 "from": null
 },
+"reproboundary": {
+"from": null
+},
 "reprobridgebench": {
 "from": null
 },
@@ -6314,6 +6401,9 @@
 "from": "https://rexbench.com/"
 },
 "rgbttiny": {
+"from": null
+},
+"rhobench": {
 "from": null
 },
 "rhswebench": {
@@ -6435,6 +6525,9 @@
 "from": null
 },
 "rtabench1": {
+"from": null
+},
+"rtlbenchls": {
 "from": null
 },
 "rtsafe": {
@@ -6709,6 +6802,9 @@
 "from": null
 },
 "shellbench": {
+"from": null
+},
+"shellorscreen": {
 "from": null
 },
 "shoptrajqa": {
@@ -7579,6 +7675,9 @@
 "tau2telecom": {
 "from": null
 },
+"tau2telecomhy": {
+"from": null
+},
 "tau3airline": {
 "from": null
 },
@@ -7779,6 +7878,9 @@
 "toolcallparameter": {
 "from": null
 },
+"toolcraftbench": {
+"from": null
+},
 "tooldecathlon": {
 "from": null
 },
@@ -7806,6 +7908,9 @@
 "torrent": {
 "from": null
 },
+"touchmembench": {
+"from": null
+},
 "towermind": {
 "from": null
 },
@@ -7816,6 +7921,9 @@
 "from": null
 },
 "traceprobe": {
+"from": null
+},
+"tracewitness": {
 "from": null
 },
 "traderace": {
@@ -8019,6 +8127,9 @@
 "vehiclefunctioncall": {
 "from": null
 },
+"veilprbench": {
+"from": null
+},
 "veldqa": {
 "from": null
 },
@@ -8033,6 +8144,9 @@
 "from": null
 },
 "veribench": {
+"from": null
+},
+"verifieddpconfiguration": {
 "from": null
 },
 "veriharmbench": {
@@ -8160,6 +8274,9 @@
 "from": null
 },
 "virologycapabilitiestest": {
+"from": null
+},
+"visaagenticcommerce": {
 "from": null
 },
 "visfactor": {
@@ -8328,7 +8445,13 @@
 "werewolfbeliefshift": {
 "from": null
 },
+"wetopbench": {
+"from": null
+},
 "whaleyingbenchmarklab": {
+"from": null
+},
+"whosasking": {
 "from": null
 },
 "whowhenpro": {

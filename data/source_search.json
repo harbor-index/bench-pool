@@ -231,6 +231,19 @@
 "title": null,
 "why": "no arXiv paper mentions this name"
 },
+"agentmemorybenchmarks": {
+"arxiv": null,
+"considered": [
+"ATANT v1.1: Positioning Continuity Evaluation Against Memory, Long-Context, and Agentic-Memory Benchmarks"
+],
+"date": "2026-12-04",
+"name": "Agent Memory Benchmarks",
+"query": "Agent Memory Benchmarks",
+"repo": null,
+"searched": "arXiv",
+"title": null,
+"why": "Paper only surveys and compares existing memory benchmarks; it does not introduce a benchmark named Agent Memory Benchmarks."
+},
 "agentmemoryresiliencepoisoning": {
 "arxiv": null,
 "considered": [],
@@ -3972,6 +3985,17 @@
 "title": null,
 "why": "no arXiv paper mentions this name"
 },
+"gemma4swe": {
+"arxiv": null,
+"considered": [],
+"date": "2026-12-04",
+"name": "Gemma 4 SWE",
+"query": "Gemma 4 SWE",
+"repo": null,
+"searched": "arXiv",
+"title": null,
+"why": "no arXiv paper mentions this name"
+},
 "gemsger": {
 "arxiv": null,
 "considered": [],
@@ -5122,6 +5146,17 @@
 "searched": "arXiv",
 "title": null,
 "why": "Paper is about graphene density of states, not a driving-video benchmark named SPDO."
+},
+"id:r-98c61164b7": {
+"arxiv": null,
+"considered": [],
+"date": "2026-12-04",
+"name": "DOFT",
+"query": "DOFT",
+"repo": null,
+"searched": "arXiv",
+"title": null,
+"why": "no arXiv paper mentions this name"
 },
 "id:r-ad881f01b5": {
 "arxiv": null,
@@ -11488,6 +11523,17 @@
 "searched": "arXiv",
 "title": null,
 "why": "Neither paper introduces the Tau2 Telecom benchmark; both concern tool-agent RL/harness optimization."
+},
+"tau2telecomhy": {
+"arxiv": null,
+"considered": [],
+"date": "2026-12-04",
+"name": "tau2-telecom-hy",
+"query": "tau2-telecom-hy",
+"repo": null,
+"searched": "arXiv",
+"title": null,
+"why": "no arXiv paper mentions this name"
 },
 "tau3airline": {
 "arxiv": null,

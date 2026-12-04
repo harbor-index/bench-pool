@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-03",
+ "as_of": "2026-12-04",
  "source": "https://epoch.ai/data/benchmark_data.zip",
  "licence": "CC BY 4.0, Epoch AI",
  "benchmarks": [
@@ -140,7 +140,7 @@
     }
    ],
    "velocity": 0.35,
-   "models": 346,
+   "models": 349,
    "page": {
     "slug": "gpqa-diamond",
     "checked": "2026-11-17",
@@ -405,7 +405,7 @@
     }
    ],
    "velocity": 3.28,
-   "models": 132,
+   "models": 134,
    "page": {
     "slug": "frontiermath-tiers-1-3-v2-private",
     "checked": "2026-11-17",
@@ -476,7 +476,7 @@
     }
    ],
    "velocity": 6.51,
-   "models": 88,
+   "models": 90,
    "page": {
     "slug": "frontiermath-tier-4-v2-private",
     "checked": "2026-11-17",
@@ -695,7 +695,7 @@
     }
    ],
    "velocity": 0.72,
-   "models": 324,
+   "models": 327,
    "page": {
     "slug": "otis-mock-aime-2024-2025",
     "checked": "2026-11-17",
@@ -796,7 +796,7 @@
     }
    ],
    "velocity": 3.66,
-   "models": 110,
+   "models": 113,
    "page": {
     "slug": "simpleqa-verified",
     "checked": "2026-11-17",
@@ -885,7 +885,7 @@
     }
    ],
    "velocity": 2.92,
-   "models": 173,
+   "models": 174,
    "page": {
     "slug": "chess-puzzles",
     "checked": "2026-11-17",
@@ -1064,7 +1064,7 @@
     }
    ],
    "velocity": 5.5,
-   "models": 152,
+   "models": 155,
    "page": {
     "slug": "mystery-game-puzzles",
     "checked": "2026-11-17",
@@ -3630,7 +3630,7 @@
      "model": "Claude Opus 5 (max)"
     }
    ],
-   "velocity": 2.33,
+   "velocity": 2.32,
    "models": 14,
    "page": {
     "slug": "osworld-2-0",
@@ -3958,7 +3958,7 @@
      "model": "Claude Opus 5.5"
     }
    ],
-   "velocity": 2.83,
+   "velocity": 2.82,
    "models": 46,
    "page": {
     "slug": "frontiercode",
@@ -4386,7 +4386,7 @@
     }
    ],
    "velocity": 5.21,
-   "models": 47,
+   "models": 48,
    "page": {
     "slug": "furniture-assembly",
     "checked": "2026-11-17",
@@ -4456,7 +4456,7 @@
      "model": "Claude Fable 5.2"
     }
    ],
-   "velocity": 3.95,
+   "velocity": 3.93,
    "models": 27,
    "page": {
     "slug": "frontierswe",
@@ -4906,7 +4906,7 @@
      "model": "gemini-4-neon_xhigh"
     }
    ],
-   "velocity": 16.09,
+   "velocity": 15.92,
    "models": 18,
    "page": {
     "slug": "spireclimb",
