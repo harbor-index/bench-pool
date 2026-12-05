@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "build_id": "20261204T1556Z-260bce80",
+ "build_id": "20261205T1601Z-a18d98f6",
  "pid": "bp-003094",
  "name": "HealthOpsBench",
  "aliases": [],
@@ -23,7 +23,7 @@
   "pct": 46.7,
   "source": "paper",
   "model": "Gemini 4 Neon",
-  "as_of": "2026-12-03",
+  "as_of": "2026-12-04",
   "systems": null,
   "url": null
  },

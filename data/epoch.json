@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-04",
+ "as_of": "2026-12-05",
  "source": "https://epoch.ai/data/benchmark_data.zip",
  "licence": "CC BY 4.0, Epoch AI",
  "benchmarks": [
@@ -885,7 +885,7 @@
     }
    ],
    "velocity": 2.92,
-   "models": 174,
+   "models": 175,
    "page": {
     "slug": "chess-puzzles",
     "checked": "2026-11-17",
@@ -995,6 +995,25 @@
     "description": "A test of AI systems' learning capabilities, measuring whether their scores improve across repeated playthroughs of the relatively obscure game Earthborne Rangers.",
     "links": [],
     "url": "https://epoch.ai/benchmarks/ebr-bench"
+   }
+  },
+  {
+   "name": "EBR-bench (before practice)",
+   "ceiling": 1.0,
+   "baseline": 0.0,
+   "released": "2026-07-01",
+   "superseded_by": null,
+   "in_index": false,
+   "file": null,
+   "top": null,
+   "history": [],
+   "velocity": null,
+   "models": 0,
+   "page": {
+    "slug": "ebr-bench-before-practice",
+    "checked": "2026-12-05",
+    "description": null,
+    "links": []
    }
   },
   {
@@ -3239,7 +3258,7 @@
      "model": "Fable 5.1 (Max)"
     }
    ],
-   "velocity": 2.81,
+   "velocity": 2.8,
    "models": 25,
    "page": {
     "slug": "posttrainbench",
@@ -3630,7 +3649,7 @@
      "model": "Claude Opus 5 (max)"
     }
    ],
-   "velocity": 2.32,
+   "velocity": 2.31,
    "models": 14,
    "page": {
     "slug": "osworld-2-0",
@@ -3958,7 +3977,7 @@
      "model": "Claude Opus 5.5"
     }
    ],
-   "velocity": 2.82,
+   "velocity": 2.81,
    "models": 46,
    "page": {
     "slug": "frontiercode",
@@ -4456,7 +4475,7 @@
      "model": "Claude Fable 5.2"
     }
    ],
-   "velocity": 3.93,
+   "velocity": 3.91,
    "models": 27,
    "page": {
     "slug": "frontierswe",
@@ -4906,7 +4925,7 @@
      "model": "gemini-4-neon_xhigh"
     }
    ],
-   "velocity": 15.92,
+   "velocity": 15.76,
    "models": 18,
    "page": {
     "slug": "spireclimb",
