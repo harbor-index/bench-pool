@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the day's report: what is new, what was recommended, what changed tier.
 
-Reads  web/data/benchmarks.json   (run scripts/build.py first)
+Reads  web/data/benchmarks.json and web/data/v1/changes/   (run scripts/build.py first)
 Writes reports/<date>.md          one file per day; a later run on the same day replaces it
 
 "New" means first seen by Radar after the snapshot the previous report ended on.
@@ -18,6 +18,8 @@ import json
 import re
 from collections import Counter
 from pathlib import Path
+
+from pool import effective_tier
 
 ROOT = Path(__file__).resolve().parent.parent
 POOL = ROOT / "web" / "data" / "benchmarks.json"
@@ -79,14 +81,31 @@ def score(item: dict) -> str:
 
 
 def tier_of(item: dict) -> str | None:
-    return item["tier"]["tier"] if item.get("tier") else None
+    return effective_tier(item).get("tier")
+
+
+def reason(item: dict) -> str | None:
+    if item.get("manual_tier"):
+        return item["manual_tier"].get("reason")
+    return plain(item["tier"]["reason"]) if item.get("tier") else item.get("does")
+
+
+def previous_tiers(today: str) -> dict[str, str | None]:
+    changes = POOL.parent / "v1" / "changes"
+    before = {}
+    for build in reversed(json.loads((changes / "index.json").read_text())):
+        if build["generated_at"][:10] != today:
+            continue
+        for event in json.loads((changes / f"{build['build_id']}.json").read_text())["events"]:
+            if event["kind"] == "tier_changed":
+                before.setdefault(event["pid"], event["before"])
+    return before
 
 
 def table(items: list[dict]) -> list[str]:
     lines = ["| Benchmark | Type | Class | Best score | Why |", "|---|---|---|---|---|"]
     for it in items:
-        why = plain(it["tier"]["reason"]) if it.get("tier") else it.get("does")
-        lines.append(f"| {link(it)} | {MODE[it['mode']]} | {cell(it['class_name'])} | {score(it)} | {cell(why)} |")
+        lines.append(f"| {link(it)} | {MODE[it['mode']]} | {cell(it['class_name'])} | {score(it)} | {cell(reason(it))} |")
     return lines
 
 
@@ -112,9 +131,9 @@ def main() -> None:
         new = [i for i in candidates if i.get("seen") == last]
         window = f"first seen on {last}"
     new.sort(key=lambda i: (ORDER.index(tier_of(i)), i["name"].lower()))
-    moved = [i for i in candidates if len(i["tier_trail"]) > 1 and i["tier_trail"][-1][0] == today]
-    waiting = [i for i in candidates if not i.get("tier")]
-    tiering = meta["tiering"]
+    before = previous_tiers(today)
+    moved = [i for i in candidates if i["pid"] in before and before[i["pid"]] != tier_of(i)]
+    counts = Counter(tier_of(i) for i in candidates)
     by_tier = Counter(tier_of(i) for i in new)
 
     out = [
@@ -128,7 +147,7 @@ def main() -> None:
         f"- **{len(new)} new benchmarks** ({window}): "
         + ", ".join(f"{by_tier[t]} {TIER[t].lower()}" for t in ORDER if by_tier[t]) + ("." if new else "none."),
         f"- {len(moved)} changed tier today.",
-        f"- {len(waiting)} candidates are waiting to be judged.",
+        f"- {counts[None]} candidates are waiting to be judged.",
         "",
         "## The pool",
         "",
@@ -137,9 +156,9 @@ def main() -> None:
         f"| Benchmarks in the pool | {len(items):,} |",
         f"| Already covered by Harbor Index v1 or a Harbor adapter | {len(items) - len(candidates):,} |",
         f"| New candidates | {len(candidates):,} |",
-        f"| Recommend | {tiering['tiers'].get('recommend', 0):,} |",
-        f"| Hold | {tiering['tiers'].get('hold', 0):,} |",
-        f"| No | {tiering['tiers'].get('no', 0):,} |",
+        f"| Recommend | {counts['recommend']:,} |",
+        f"| Hold | {counts['hold']:,} |",
+        f"| No | {counts['no']:,} |",
         "",
     ]
     for tier in ORDER:
@@ -151,14 +170,14 @@ def main() -> None:
     if moved:
         out += ["## Changed tier today", "", "| Benchmark | Was | Now | Why |", "|---|---|---|---|"]
         for it in moved:
-            out.append(f"| {link(it)} | {TIER[it['tier_trail'][-2][1]]} | **{TIER[tier_of(it)]}** | {cell(plain(it['tier']['reason']))} |")
+            out.append(f"| {link(it)} | {TIER[before[it['pid']]]} | **{TIER[tier_of(it)]}** | {cell(reason(it))} |")
         out.append("")
     out += ["\"Why\" is a one-line reason; each benchmark's page has the quotes behind it.", ""]
 
     OUT.mkdir(exist_ok=True)
     path = OUT / f"{today}.md"
     path.write_text("\n".join(out))
-    print(f"wrote {path.relative_to(ROOT)}: {len(new)} new ({window}), {len(moved)} changed tier, {len(waiting)} waiting")
+    print(f"wrote {path.relative_to(ROOT)}: {len(new)} new ({window}), {len(moved)} changed tier, {counts[None]} waiting")
 
 
 if __name__ == "__main__":

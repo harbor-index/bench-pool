@@ -24,11 +24,12 @@
       .sort((a, b) => BP.TIER_RANK[a.tier.tier] - BP.TIER_RANK[b.tier.tier]);
   };
   const changeRows = (list, max) => list.length ? `<ul class="changes">${list.slice(0, max).map((it) => { const a = it.tier_trail[it.tier_trail.length - 2];
-    return `<li><a class="cn" href="#/board/${encodeURIComponent(it.id)}">${esc(it.name)}</a><span class="cw"><span class="tp ${a[1]} ghost"><i></i>${BP.TIER[a[1]][0]}</span><span class="arrow">→</span>${BP.tierPill(it)}</span><span class="cr">${esc(BP.plain(it.tier.reason))}</span></li>`; }).join("")}</ul>${list.length > max ? `<p class="hint">${num(list.length - max)} more.</p>` : ""}` : `<p class="hint">No benchmark changed tier this week.</p>`;
+    return `<li><a class="cn" href="#/board/${encodeURIComponent(it.id)}">${esc(it.name)}</a><span class="cw"><span class="tp ${a[1]} ghost"><i></i>${BP.TIER[a[1]][0]}</span><span class="arrow">→</span>${BP.tierPill(it, false, it.tier.tier)}</span><span class="cr">${esc(BP.plain(it.tier.reason))}</span></li>`; }).join("")}</ul>${list.length > max ? `<p class="hint">${num(list.length - max)} more.</p>` : ""}` : `<p class="hint">No automatic tier changes this week.</p>`;
 
   // ---------- overview ----------
   function overview() {
     const T = BP.DATA.meta.tiering;
+    const recommended = BP.DATA.items.filter((it) => !it.covered && BP.tierOf(it) === "recommend").length;
     const wk = BP.DATA.items.filter((it) => it.seen && it.seen >= since(6));
     const wkOpen = wk.filter((it) => !it.covered);
     const sat = BP.DATA.items.filter((it) => it.sat && !it.covered).length;
@@ -36,13 +37,13 @@
     app.innerHTML = `
       <div class="page">
         <header class="hero2 rise">
-          <h1><span class="h-a">${num(T.candidates)} candidate benchmarks for Harbor Index v2, ${num(T.tiers.recommend || 0)} recommended.</span>
+          <h1><span class="h-a">${num(T.candidates)} candidate benchmarks for Harbor Index v2, ${num(recommended)} recommended.</span>
           <span class="h-b">Collected every day from Benchmark Radar, arXiv, Hugging Face, GitHub and lab blogs, and judged by a model that reads each paper and repository.</span></h1>
           <p class="updated">Updated ${esc(BP.DATA.meta.generated.slice(0, 10))} · records from ${esc(BP.DATA.meta.snapshots.first)} to ${esc(lastDay())}</p>
         </header>
         <div class="stats rise" style="--i:1">
           <a class="stat" href="#/board" data-preset="open"><b data-count="${T.candidates}">0</b><span>new candidates</span></a>
-          <a class="stat rec" href="#/board" data-preset="recommend"><b data-count="${T.tiers.recommend || 0}">0</b><span>recommended</span></a>
+          <a class="stat rec" href="#/board" data-preset="recommend"><b data-count="${recommended}">0</b><span>recommended</span></a>
           <a class="stat" href="#/new?win=week&by=seen"><b data-count="${wkOpen.length}">0</b><span>new this week</span></a>
           <a class="stat" href="#/board" data-preset="sat"><b data-count="${sat}">0</b><span>saturated, 90% or more</span></a>
           <a class="stat" href="#/board" data-preset="covered"><b data-count="${(T.covered.v1 || 0) + (T.covered.adapter || 0)}">0</b><span>already in Harbor</span></a>
@@ -58,12 +59,12 @@
           <div class="tiersum">${["recommend", "hold", "no"].map((t) => `<span class="tp ${t}"><i></i>${BP.TIER[t][0]} <b>${cnt(t)}</b></span>`).join("")}</div>
           ${recs.length ? `<div class="cards">${recs.slice(0, 6).map((it, i) => `<a class="card rise" style="--i:${i}" href="#/board/${encodeURIComponent(it.id)}">
             <span class="card-h">${BP.icon(it.cls, 15)}<b>${esc(it.name)}</b>${BP.modeTag(it.mode)}</span>
-            <span class="card-r">${esc(BP.plain(it.tier.reason))}</span></a>`).join("")}</div>` : `<p class="hint">Nothing new was recommended this week.</p>`}` ; } },
-      { id: "changes", title: "Tier changes this week", x: 7, y: 0, w: 5, h: 9, fit: true, maxH: 16,
+            ${BP.tierReason(it) ? `<span class="card-r">${esc(BP.tierReason(it))}</span>` : ""}</a>`).join("")}</div>` : `<p class="hint">Nothing new was recommended this week.</p>`}` ; } },
+      { id: "changes", title: "Automatic tier changes this week", x: 7, y: 0, w: 5, h: 9, fit: true, maxH: 16,
         render: (b) => { b.innerHTML = changeRows(tierChanges(7), 8); } },
       { id: "ready", title: "Ready to adapt", sub: "recommended, not in Harbor, ordered by solvability evidence", x: 0, y: 9, w: 12, h: 7, fit: true, maxH: 14, render: readyPanel },
       { id: "rank", title: "Most real headroom among popular benchmarks", sub: "best score against the reachable ceiling", x: 0, y: 16, w: 12, h: 9, fit: true, expand: "#/rank", render: rankPanel },
-      { id: "flow", title: "How screening works", sub: "click a step", x: 0, y: 25, w: 12, h: 9, fit: true, expand: "#/filter",
+      { id: "flow", title: "How automatic screening works", sub: "click a step", x: 0, y: 25, w: 12, h: 9, fit: true, expand: "#/filter",
         render: (b) => { b.innerHTML = `<div class="flowwrap">${BP.flow.svg({ compact: true, rules: false })}</div>`; } },
       { id: "classes", title: "By class", sub: "new candidates", x: 0, y: 34, w: 6, h: 10, fit: true, render: classesPanel },
       { id: "weeks", title: "New per week", sub: "by publication week", x: 6, y: 34, w: 6, h: 8, fit: true, render: weeksPanel },
@@ -73,7 +74,7 @@
 
   function readyPanel(b) {
     const lv = (it) => BP.ORACLE.findIndex((o) => o[0] === it.readiness.oracle.level);
-    const items = BP.DATA.items.filter((it) => it.readiness && !it.covered && !(it.harbor && it.harbor.status))
+    const items = BP.DATA.items.filter((it) => it.readiness && BP.tierOf(it) === "recommend" && !it.covered && !(it.harbor && it.harbor.status))
       .sort((x, y) => lv(y) - lv(x) || BP.attention(y) - BP.attention(x)).slice(0, 8);
     if (!items.length) { b.innerHTML = '<p class="hint">No adapter readiness records yet.</p>'; return; }
     b.innerHTML = `<div class="rk-mini">${items.map((it, i) => { const r = it.readiness;
@@ -86,7 +87,7 @@
   }
 
   function rankPanel(b) {
-    const items = BP.DATA.items.filter((it) => it.rank && it.rank.sota && ["real", "unverified"].includes(it.rank.band))
+    const items = BP.DATA.items.filter((it) => ranked(it) && it.rank.sota && ["real", "unverified"].includes(it.rank.band))
       .sort((x, y) => (x.rank.band === "real" ? 0 : 1) - (y.rank.band === "real" ? 0 : 1) || y.rank.headroom - x.rank.headroom).slice(0, 10);
     b.innerHTML = `<div class="rk-mini">${items.map((it, i) => `<a class="rkm" href="#/rank/${encodeURIComponent(it.id)}" style="--i:${i}">
       <span class="rkm-n">${esc(it.name)}${it.covered ? '<span class="fl hi">in Harbor</span>' : ""}</span>${BP.ceilBar(it.rank)}<span class="rkm-v"><b>${BP.num(it.rank.headroom)}</b> pts</span>${BP.bandPill(it.rank.band)}</a>`).join("")}</div>`;
@@ -139,7 +140,7 @@
   const SPLIT_KEY = "bp.split.v1";
   function splitFrame(kind) {
     const saved = BP.store.get(SPLIT_KEY, {});
-    app.innerHTML = `<div class="split${saved.hideSb ? " no-sb" : ""}${saved.hideIns ? " no-ins" : ""}" id="split" style="--sb:${saved.sb || 248}px;--ins:${saved.ins || 470}px">
+    app.innerHTML = `<div class="split${saved.hideSb ? " no-sb" : ""}${saved.hideIns ? " no-ins" : ""}" id="split" style="--sb:${Number(saved.sb) || 248}px;--ins:${Number(saved.ins) || 470}px">
       <aside class="sb" id="sb" aria-label="Filters"></aside>
       <div class="dv" data-dv="sb" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
       <section class="center" id="center"><div class="ch" id="ch"></div><div class="cb" id="cb"></div></section>
@@ -187,7 +188,7 @@
         <button type="button" data-cover="open" aria-pressed="${S.cover === "open"}" data-tip="Not yet in Harbor Index v1 and no merged Harbor adapter">Candidates <b>${num(every.filter((i) => !i.covered).length)}</b></button>
         <button type="button" data-cover="covered" aria-pressed="${S.cover === "covered"}" data-tip="${num(every.filter((i) => i.covered).length)} in Harbor Index v1 or with a merged adapter">In Harbor</button>
         <button type="button" data-cover="all" aria-pressed="${S.cover === "all"}">All</button></div>` : ""}
-      ${S.cover !== "covered" ? `<div class="sg"><div class="sg-h">Tier</div>${tierRows}</div>` : ""}
+      <div class="sg"><div class="sg-h">Tier</div>${tierRows}</div>
       <div class="sg"><div class="sg-h">Mode</div>${modeRows}</div>
       ${kind === "board" ? `<div class="sg"><div class="sg-h">Class</div>${clsRows}</div><div class="sg"><div class="sg-h">Narrow down</div>${quick}</div>` : ""}
       ${dirty ? `<button type="button" class="clear" data-clear>Clear filters</button>` : ""}`;
@@ -311,17 +312,18 @@
 
   // ---------- ranking ----------
   const R = { band: null, cover: "all", scope: "all" };
-  const isRec = (it) => it.rank && it.rank.why.length === 1 && it.rank.why[0] === "Recommended new candidate";
+  const recOnly = (it) => it.rank.why.length === 1 && it.rank.why[0] === "Recommended new candidate";
+  const ranked = (it) => it.rank && (!recOnly(it) || BP.tierOf(it) === "recommend");
   const BAND_ORDER = ["real", "unverified", "suspect", "saturated", "noscore"];
   function rankPool() {
     if (BP.QS) { if (BP.QS.band) R.band = BP.QS.band; if (BP.QS.scope) R.scope = BP.QS.scope; if (BP.QS.rcover) R.cover = BP.QS.rcover; BP.QS = null; }
-    return BP.DATA.items.filter((it) => it.rank && (R.scope === "all" || (R.scope === "rec" ? isRec(it) || (it.tier && it.tier.tier === "recommend" && !it.covered) : !isRec(it))) && (!S.cls || it.cls === S.cls) && (!S.mode || it.mode === S.mode)
+    return BP.DATA.items.filter((it) => ranked(it) && (R.scope === "all" || (R.scope === "rec" ? !it.covered && BP.tierOf(it) === "recommend" : !recOnly(it))) && (!S.cls || it.cls === S.cls) && (!S.mode || it.mode === S.mode)
       && (R.cover === "all" || (R.cover === "in" ? it.covered : !it.covered))
       && (!S.q || (it.name + " " + it.title).toLowerCase().includes(S.q.toLowerCase())));
   }
   function rankSidebar(pool) {
     const row = (attr, val, on, label, n, extra) => `<button type="button" class="sr${on ? " on" : ""}" ${attr}="${val}">${extra || ""}<span class="sr-l">${label}</span><span class="sr-n">${n == null ? "" : num(n)}</span></button>`;
-    const all = BP.DATA.items.filter((it) => it.rank);
+    const all = BP.DATA.items.filter(ranked);
     document.getElementById("sb").innerHTML = `
       <label class="search"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
         <input id="q" type="search" placeholder="Search benchmarks" autocomplete="off" aria-label="Search benchmarks" value="${esc(S.q)}"><kbd>/</kbd></label>
@@ -353,13 +355,13 @@
         ${rows.map((it, i) => { const r = it.rank;
           return `<tr data-id="${esc(it.id)}" class="${S.sel === it.id ? "sel" : ""}">
             <td class="r rk-n">${b === "noscore" ? "" : i + 1}</td>
-            <td class="nm">${BP.star(it)}<span class="nm-t" title="${esc(it.name)}">${BP.mid(it.name, 30)}</span>${BP.harborTag(it)}${isRec(it) ? '<span class="fl new" data-tip="A recommended new candidate, not one of the popular benchmarks">rec</span>' : ""}${it.mode === "agentic" ? '<span class="fl ag" data-tip="Agentic">agentic</span>' : ""}</td>
+            <td class="nm">${BP.star(it)}<span class="nm-t" title="${esc(it.name)}">${BP.mid(it.name, 30)}</span>${BP.harborTag(it)}${recOnly(it) ? '<span class="fl new" data-tip="A recommended new candidate, not one of the popular benchmarks">rec</span>' : ""}${it.mode === "agentic" ? '<span class="fl ag" data-tip="Agentic">agentic</span>' : ""}</td>
             <td class="r"><b>${r.sota ? BP.pct(r.sota.pct) : "—"}</b></td>
             <td class="cbcell">${BP.ceilBar(r)}</td>
             <td class="r hrn ${b}">${r.headroom != null ? BP.num(r.headroom) : "—"}</td>
             <td class="hide-n">${BP.spark(r)}</td>
             <td class="r hide-n pace">${r.velocity != null ? (r.velocity > 0 ? "+" : "") + BP.num(r.velocity) + "<i>/mo</i>" : "—"}</td>
-            <td class="hide-m">${it.covered ? "" : BP.tierPill(it)}</td></tr>`; }).join("") || `<tr><td colspan="8" class="empty">None.</td></tr>`}</tbody>`;
+            <td class="hide-m">${BP.tierPill(it)}</td></tr>`; }).join("") || `<tr><td colspan="8" class="empty">None.</td></tr>`}</tbody>`;
     }).join("");
     const M = BP.DATA.meta.ranking;
     centerHead(`${num(total)} benchmarks, ranked by real headroom`, `· ${num(pool.filter((i) => i.rank.band === "real").length)} with verified real headroom · ${M.judged} of ${M.popular} checked`, false);
@@ -376,7 +378,7 @@
     const c = (it, k) => { const v = it.tier && it.tier.checks && it.tier.checks[k]; return v ? I_fact(v, k) : '<span class="muted">—</span>'; };
     const I_fact = (v, k) => { const d = BP.CHECK[k]; return `<span class="fact sm ${d[2][v.value] || "na"}" ${v.quote ? `data-tip="${esc("“" + v.quote + "”")}"` : ""}><span class="fv">${esc(d[1][v.value] || "not stated")}</span></span>`; };
     const rows = [
-      ["Tier", (it) => BP.tierPill(it) + `<p class="small">${esc(BP.plain((it.tier || {}).reason || ""))}</p>`],
+      ["Tier", (it) => { const reason = BP.tierReason(it); return BP.tierPill(it) + (reason ? `<p class="small">${esc(reason)}</p>` : ""); }],
       ["Harbor", (it) => BP.harborTag(it) || '<span class="muted">not in Harbor</span>'],
       ["Mode · class", (it) => BP.modeTag(it.mode) + " " + esc(BP.SHORT[it.cls])],
       ["Best score", (it) => BP.scoreCell(it) + (it.score ? `<p class="small">${esc(it.score.source || "")}${it.score.as_of ? ", " + esc(it.score.as_of) : ""}</p>` : "")],
@@ -397,9 +399,9 @@
   function exportRows(kind) {
     const ids = BP.rows && BP.rows.length ? BP.rows : [];
     const items = ids.map((id) => BP.byId(id)).filter(Boolean);
-    const pick = (it) => ({ id: it.id, name: it.name, tier: BP.tierOf(it), reason: BP.plain((it.tier || {}).reason || ""), mode: it.mode,
+    const pick = (it) => ({ id: it.id, name: it.name, tier: BP.tierOf(it), reason: BP.tierReason(it), mode: it.mode,
       class: BP.CLASS[it.cls].name, best: it.best, best_source: it.score ? it.score.source : null, best_as_of: it.score ? it.score.as_of : null,
-      band: it.rank ? it.rank.band : null, headroom: it.rank ? it.rank.headroom : null, harbor: (it.harbor || {}).status || ((it.harbor || {}).family || []).length ? "family" : null,
+      band: it.rank ? it.rank.band : null, headroom: it.rank ? it.rank.headroom : null, harbor: it.harbor?.status || (it.harbor?.family?.length ? "family" : null),
       tasks: (((it.tier || {}).checks || {}).size || {}).tasks ?? null, verifier: ((((it.tier || {}).checks || {}).verifier) || {}).value ?? null,
       published: it.date, first_seen: it.seen, links: it.links.map((l) => l.url).join(" "), url: location.origin + location.pathname + "#/b/" + it.id,
       note: (BP.shortlist.get()[it.id] || {}).note || "" });
@@ -442,7 +444,7 @@
       <div class="seg" role="group" aria-label="Window"><button type="button" data-nwin="week" aria-pressed="${N.win === "week"}">This week</button><button type="button" data-nwin="month" aria-pressed="${N.win === "month"}">Four weeks</button></div>
       <div class="seg" role="group" aria-label="Date"><button type="button" data-nby="seen" aria-pressed="${N.by === "seen"}" data-tip="When our sources first saw it. An older paper can be first seen today.">First seen</button><button type="button" data-nby="date" aria-pressed="${N.by === "date"}" data-tip="When the paper or repository was published">Published</button></div></div>`);
     document.getElementById("cb").innerHTML = `
-      <details class="chg" ${ch.length ? "open" : ""}><summary><span>Tier changes this week</span><b>${ch.length}</b></summary>${changeRows(ch, 40)}</details>
+      <details class="chg" ${ch.length ? "open" : ""}><summary><span>Automatic tier changes this week</span><b>${ch.length}</b></summary>${changeRows(ch, 40)}</details>
       <table class="tbl">${thead("both", true)}${secs}</table>`;
     inspector();
     setNav("new");
@@ -452,7 +454,7 @@
   let flowSel = "newc";
   function filterPage(node) {
     if (node) flowSel = node;
-    app.innerHTML = `<div class="page"><header class="hero2 sm rise"><h1><span class="h-a">How screening works.</span> <span class="h-b">What each step keeps, what it turns away and why. Click any step.</span></h1></header><div id="board"></div></div>`;
+    app.innerHTML = `<div class="page"><header class="hero2 sm rise"><h1><span class="h-a">How automatic screening works.</span> <span class="h-b">What each step keeps, what it turns away and why. Click any step.</span></h1></header><div id="board"></div></div>`;
     new BP.Board(document.getElementById("board"), { key: "filter", panels: [
       { id: "flow", title: "Flow", sub: "click a step · link thickness on a log scale", x: 0, y: 0, w: 12, h: 13, fit: true, render: (b) => { b.innerHTML = `<div class="flowwrap">${BP.flow.svg({ sel: flowSel })}</div>`; } },
       { id: "step", title: "Selected step", x: 0, y: 13, w: 5, h: 15, render: (b) => { b.id = "flow-detail"; b.innerHTML = BP.flow.detail(flowSel); hookDropped(); } },
@@ -510,7 +512,7 @@
       { id: "src", title: "Sources", x: 0, y: 0, w: 6, h: 8, fit: true, render: (b) => { b.innerHTML = card([
         ["Radar", `Most records come from <a href="https://benchmark-radar.org/" target="_blank" rel="noopener">Benchmark Radar</a>'s daily snapshots (CC BY-NC-SA 4.0), ${esc(BP.DATA.meta.snapshots.first)} to ${esc(lastDay())}: titles, dates, authors, links, attention counts and tags, unchanged.`],
         ["Our searches", "Since 2026-10-18 we also search every day ourselves: the arXiv API, Hugging Face Daily Papers and new benchmark datasets, GitHub repositories with at least 10 stars, and the blogs of OpenAI, Anthropic, Google Research, METR, Ai2, Epoch AI and others. Over the first 30 days these found 113 benchmarks Radar did not have."],
-        ["Model-read", "The benchmark gate, mode, class, multimodal tag, the realism and value lines and the tier were written by a language model."],
+        ["Model-read", "The benchmark gate, mode, class, multimodal tag, the realism and value lines and the automatic tier were written by a language model. Reviewers can set a shared tier and give their reason."],
         ["Attention", "GitHub stars and Semantic Scholar citations are fetched again for each benchmark; zero citations on a new paper says nothing."]]); } },
       { id: "lb", title: "Scores", x: 6, y: 0, w: 6, h: 8, fit: true, render: (b) => { b.innerHTML = card([
         ["Own leaderboard", `${num(L.own)} benchmarks with a top score; ${num(L.own_listed)} more where a leaderboard exists but its top score could not be read. A model reads the benchmark's own pages and keeps a score only when the quoted row is on the page.`],
@@ -618,6 +620,46 @@
   }
 
   // ---------- events ----------
+  document.addEventListener("click", async (e) => {
+    const button = e.target.closest("[data-review-login], [data-review-logout]");
+    if (!button) return;
+    if (button.hasAttribute("data-review-logout")) { BP.reviews.logout(); BP.route(); return; }
+    button.disabled = true;
+    try {
+      await BP.reviews.login();
+    } catch (error) {
+      button.closest(".tier-editor").querySelector('[role="status"]').textContent = error.message;
+      button.disabled = false;
+    }
+  });
+  document.addEventListener("change", (e) => {
+    const form = e.target.closest("form[data-review]");
+    if (!form || e.target.name !== "tier") return;
+    const { tier, reason } = form.elements;
+    reason.disabled = !tier.value;
+    reason.closest("label").hidden = reason.disabled;
+    form.querySelector("button").disabled = !tier.value && !BP.manualTier(BP.byId(form.dataset.review));
+  });
+  document.addEventListener("submit", async (e) => {
+    const form = e.target.closest("form[data-review]");
+    if (!form) return;
+    e.preventDefault();
+    const { tiers, tier, reason } = form.elements;
+    const status = form.closest(".tier-editor").querySelector('[role="status"]');
+    const button = form.querySelector("button");
+    tiers.disabled = reason.disabled = button.disabled = true;
+    status.textContent = "Saving…";
+    try {
+      await BP.reviews.save(form.dataset.review, tier.value || null, reason.value.trim());
+      BP.route();
+      toast("Tier saved");
+    } catch (error) {
+      if (!BP.reviews.user) { BP.route(); toast(error.message); return; }
+      status.textContent = error.message;
+      tiers.disabled = button.disabled = false;
+      reason.disabled = !tier.value;
+    }
+  });
   document.addEventListener("click", (e) => {
     const t = e.target.closest("[data-brief],[data-band],[data-rcover],[data-rscope],[data-nby],[data-nwin],[data-pin],[data-share],[data-export],[data-compare],[data-unpin],[data-theme-set],[data-panel-close],[data-panel-reset],#panels-btn,[data-preset],[data-cls-go],[data-week],[data-node],[data-node-go],[data-node-row],[data-goto-tier],[data-fmore],[data-cover],[data-tier],[data-mode],[data-cls],[data-sub],[data-quick],[data-mm],[data-clear],[data-unset],[data-view],[data-sort],[data-more],[data-basis],[data-cell],[data-pick],[data-desel],[data-sb-toggle],[data-dim],tr[data-id]");
     const pop = document.getElementById("panels-pop");
@@ -645,7 +687,7 @@
     else if (d.node || d.nodeGo || d.nodeRow) { const id = d.node || d.nodeGo || d.nodeRow; if (document.getElementById("flow-detail")) pickNode(id); else location.hash = "#/filter"; if (!document.getElementById("flow-detail")) setTimeout(() => pickNode(id), 60); }
     else if (d.gotoTier) { BP._preset = { tier: d.gotoTier }; PAGE_STATE.board = null; location.hash = "#/board"; }
     else if (d.fmore != null) { BP.flow.limit += 60; document.getElementById("dropped").innerHTML = BP.flow.dropped(); }
-    else if (d.cover) { S.cover = d.cover; if (d.cover === "covered") S.tier = null; refresh(); }
+    else if (d.cover) { S.cover = d.cover; refresh(); }
     else if (d.tier != null && t.matches("button")) { S.tier = S.tier === d.tier ? null : d.tier; refresh(); }
     else if (d.mode != null && t.matches("button")) { S.mode = S.mode === d.mode ? null : d.mode; refresh(); }
     else if (d.cls != null) { S.cls = +d.cls; S.sub = null; refresh(); }
@@ -709,16 +751,22 @@
     tip.style.left = Math.max(10, x) + "px";
     tip.style.top = (e.clientY + 18 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 12 : e.clientY + 18) + "px";
   });
-  window.addEventListener("hashchange", () => { tip.classList.remove("on"); BP.route(); });
 
-  fetch("data/benchmarks.json", { cache: "no-cache" })
-    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then((d) => {
+  const catalog = fetch("data/benchmarks.json", { cache: "no-cache" })
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  Promise.all([catalog, BP.reviews.load()])
+    .then(([d]) => {
       d.items.forEach((x) => { if (x.pid) { x.oid = x.id; x.id = x.pid; } });
       BP.DATA = d; BP.CLASS = {}; d.meta.classes.forEach((c) => { BP.CLASS[c.id] = c; });
       BP.CIDS = d.meta.classes.map((c) => c.id);
       d.newSince = BP.iso(BP.addDays(BP.day(d.meta.snapshots.last), -30));
       document.getElementById("foot-date").textContent = d.meta.generated.slice(0, 10);
+      window.addEventListener("hashchange", () => { tip.classList.remove("on"); BP.route(); });
+      if (BP.reviews.error) {
+        const notice = document.getElementById("review-notice");
+        notice.textContent = BP.reviews.error;
+        notice.hidden = false;
+      }
       BP.route();
     })
     .catch((err) => { app.innerHTML = `<div class="page"><div class="empty">Could not load data/benchmarks.json (${esc(err.message)}). Run scripts/build.py.</div></div>`; });

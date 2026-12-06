@@ -1,0 +1,8 @@
+{
+  "name": "bench-pool-auth",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-12-01",
+  "vars": {
+    "SITE_URL": "https://harbor-index.github.io/bench-pool/"
+  }
+}

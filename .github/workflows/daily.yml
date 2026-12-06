@@ -13,10 +13,17 @@
 name: daily
 
 on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/daily.yml"]
   schedule:
     - cron: "30 6 * * *"        # 06:30 UTC, after Radar's snapshot for the day
   workflow_dispatch:
     inputs:
+      pages_only:
+        description: "Publish the site without running the pipeline"
+        type: boolean
+        default: false
       weekly:
         description: "Also search for each benchmark's own leaderboard"
         type: boolean
@@ -39,30 +46,39 @@ jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    env:
+      PAGES_ONLY: ${{ github.event_name == 'push' || inputs.pages_only == true }}
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: PDF reader for papers without an HTML version
+        if: env.PAGES_ONLY != 'true'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
 
       # Radar snapshots and fetched papers are large and never change once written.
       - uses: actions/cache@v4
+        if: env.PAGES_ONLY != 'true'
         with:
           path: data/raw
           key: raw-${{ github.run_id }}
           restore-keys: raw-
 
       - name: Tests
-        run: python3 -m unittest discover -s tests
+        run: |
+          python3 -m unittest discover -s tests
+          node --test auth/worker.test.mjs tests/reviews.test.mjs
 
       - name: Pipeline
+        if: env.PAGES_ONLY != 'true'
         env:
           OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -81,7 +97,7 @@ jobs:
 
       # What the run learned: labels, verdicts, signals, leaderboards, and the site's data.
       - name: Save state
-        if: success()
+        if: env.PAGES_ONLY != 'true'
         run: |
           git config user.name "bench-pool daily"
           git config user.email "actions@users.noreply.github.com"
@@ -91,6 +107,18 @@ jobs:
           # Someone may have pushed while the pipeline ran; the run only touches data files.
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push
+
+      - name: Configure GitHub sign-in
+        env:
+          TIER_AUTH_URL: ${{ vars.TIER_AUTH_URL }}
+        run: |
+          python3 - <<'PY'
+          import html, os
+          from pathlib import Path
+          page = Path("web/index.html")
+          key = 'name="tier-auth-url" content="'
+          page.write_text(page.read_text().replace(key, key + html.escape(os.environ["TIER_AUTH_URL"], quote=True), 1))
+          PY
 
       - uses: actions/upload-pages-artifact@v3
         if: success()

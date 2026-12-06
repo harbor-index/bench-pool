@@ -6,6 +6,26 @@
   const I = (BP.item = {});
   const link = (url, text) => `<a href="${esc(BP.safeUrl(url))}" target="_blank" rel="noopener">${esc(text)}</a>`;
 
+  function tierEditor(it) {
+    const { configured, user } = BP.reviews;
+    const manual = BP.manualTier(it);
+    let controls;
+    if (!configured) controls = '<p class="small muted">GitHub sign-in has not been configured.</p>';
+    else if (!user) controls = '<button type="button" class="btn sm" data-review-login>Sign in with GitHub</button>';
+    else {
+      const account = `<div class="review-account"><span>${esc(user.login)}${user.canWrite ? "" : " · Repository write access required"}</span><button type="button" class="btn sm ghost" data-review-logout>Sign out</button></div>`;
+      const choices = ["", "recommend", "hold", "no"].map((key) => `<label>
+        <input type="radio" name="tier" value="${key}"${key ? "" : ` title="Use the automatic tier (${BP.TIER[BP.autoTier(it)][0]})"`}${key === (manual?.tier || "") ? " checked" : ""}>
+        <span class="btn sm tp ${key || "none"}">${key ? BP.TIER[key][0] : "Automatic"}</span></label>`).join("");
+      controls = account + (user.canWrite ? `<form data-review="${esc(it.id)}">
+        <fieldset class="tier-options" name="tiers" aria-label="Tier">${choices}</fieldset>
+        <label${manual ? "" : " hidden"}>Reason (optional)<textarea name="reason" class="note"${manual ? "" : " disabled"}>${esc(manual?.reason)}</textarea></label>
+        <button class="btn sm" type="submit"${manual ? "" : " disabled"}>Save</button>
+      </form>` : "");
+    }
+    return `<details class="tier-editor"><summary>Edit tier</summary>${controls}<p class="small" role="status"></p></details>`;
+  }
+
   I.head = (it, opts) => {
     opts = opts || {};
     const kindLabel = { paper: "Paper", code: "Code", data: "Data", leaderboard: "Leaderboard", space: "Space", web: "Link" };
@@ -29,6 +49,7 @@
       <h1 class="iname">${BP.star(it)}${esc(it.name)}</h1>
       ${it.title && it.title !== it.name ? `<p class="ititle">${esc(it.title)}</p>` : ""}
       <div class="itags">${BP.tierPill(it)}${BP.modeTag(it.mode)}${BP.flags(it)}${BP.harborTag(it)}</div>
+      ${tierEditor(it)}
       ${(it.harbor && ((it.harbor.here || []).length || (it.harbor.family || []).length)) ? `<p class="small">Already in Harbor: ${esc([...(it.harbor.here || []), ...(it.harbor.family || [])].slice(0, 5).join(" · "))}</p>` : ""}
       ${BP.shortlist.has(it.id) ? `<textarea class="note" data-note="${esc(it.id)}" placeholder="Your note on this benchmark (kept in this browser, exported with CSV/JSON)">${esc((BP.shortlist.get()[it.id] || {}).note || "")}</textarea>` : ""}
       <div class="ilinks">${links}${opts.full ? `<a class="btn sm ghost" href="#/b/${encodeURIComponent(it.id)}">Open full page</a>` : ""}</div>
@@ -37,10 +58,11 @@
 
   I.verdict = (it) => {
     const t = it.tier;
-    if (it.covered) return `<div class="verdict covered">${BP.tierPill(it, true)}<p class="reason">${esc(BP.COVER[it.covered])}, so it is not a new candidate. It stays on the board for reference.</p></div>`;
-    if (!t) return `<div class="verdict"><p class="muted">Not judged yet.</p></div>`;
-    return `<div class="verdict ${t.tier}">
-      <div class="vrow">${BP.tierPill(it, true)}<span class="decided">${esc(BP.RULE[t.rule] || "")}</span></div>
+    const manual = BP.manualTier(it);
+    const review = manual ? `<div class="verdict ${manual.tier}"><div class="vrow">${BP.tierPill(it, true)}<span class="decided">Manual review</span></div>${manual.reason ? `<p class="reason">${esc(manual.reason)}</p>` : ""}</div>` : "";
+    if (!t) return review + `<div class="verdict"><p class="muted">No automatic tier yet.</p></div>`;
+    return review + `<div class="verdict ${t.tier}">
+      <div class="vrow">${BP.tierPill(it, true, t.tier)}<span class="decided">${manual ? "Automatic · " : ""}${esc(BP.RULE[t.rule] || "")}</span></div>
       <p class="reason">${esc(BP.plain(t.reason))}</p>
       ${it.new ? `<p class="note-new"><span class="fl new">new</span>Under 15 days old with no leaderboard: missing scores and attention do not count against it.</p>` : ""}
     </div>`;
@@ -49,7 +71,7 @@
   // Flow from the six dimensions to the rule that decided, to the tier.
   I.path = (it) => {
     const t = it.tier;
-    if (!t || it.covered) return "";
+    if (!t) return "";
     const keys = Object.keys(BP.DIM).filter((k) => t.dimensions[k]);
     if (!keys.length) return "";
     const W = 520, rowH = 30, top = 10, H = Math.max(keys.length * rowH + top * 2, 120);
@@ -78,7 +100,7 @@
   // Each dimension next to the sentence it rests on and the looked-up facts that bear on it.
   I.evidence = (it) => {
     const t = it.tier;
-    if (!t || it.covered) return "";
+    if (!t) return "";
     const c = t.checks || {};
     const keys = Object.keys(BP.DIM).filter((k) => t.dimensions[k]);
     return `<div class="dims">${keys.map((k) => {
@@ -250,7 +272,7 @@
       ${r.summary ? `<p class="reason">${esc(r.summary)}</p>` : r.judged ? "" : `<p class="small muted">Not judged yet: whether the gap is real has not been checked.</p>`}
       ${ev ? `<ul class="risks ev">${ev}</ul>` : ""}
       ${aud ? `<details class="aud"><summary>Papers searched for audits (${(r.audits || []).length})</summary><ul>${aud}</ul></details>` : ""}
-      <p class="small muted">Popular because: ${esc(r.why.join(" · "))}.${r.superseded_by ? ` Superseded by ${esc(r.superseded_by)}.` : ""}${r.judged ? ` Judged ${esc(r.date)} by ${esc(r.model)}.` : ""}</p>
+      <p class="small muted">Selected for ranking: ${esc(r.why.join(" · "))}.${r.superseded_by ? ` Superseded by ${esc(r.superseded_by)}.` : ""}${r.judged ? ` Judged ${esc(r.date)} by ${esc(r.model)}.` : ""}</p>
     </div>`;
   };
 
@@ -285,8 +307,9 @@
   };
   BP.brief = (it) => {
     const r = it.readiness;
+    const reason = BP.tierReason(it);
     const L = [`## Adapter brief: ${it.name}`, "", `Site: ${location.origin + location.pathname}#/b/${it.id}`,
-      `Recommendation: ${BP.TIER[BP.tierOf(it)] ? BP.TIER[BP.tierOf(it)][0] : ""} — ${BP.plain((it.tier || {}).reason || "")}`,
+      `Recommendation: ${BP.TIER[BP.tierOf(it)][0]}${reason ? " — " + reason : ""}`,
       `Harbor: ${((it.harbor || {}).here || []).concat((it.harbor || {}).family || []).join("; ") || "nothing yet"}`, ""];
     if (r) {
       L.push("### Release", ...r.sources.map((s) => `- ${s.kind} ${s.id} @ ${s.commit || "?"} (licence: ${s.license || "not stated"}) ${s.url}`), "");

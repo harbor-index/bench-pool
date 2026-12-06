@@ -42,6 +42,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import llm
+from pool import effective_tier
 
 ROOT = Path(__file__).resolve().parent.parent
 POOL = ROOT / "web" / "data" / "benchmarks.json"
@@ -289,7 +290,7 @@ def main() -> int:
     args = ap.parse_args()
     llm.load_env()
     items = [i for i in json.loads(POOL.read_text())["items"]
-             if not i.get("covered") and (i.get("tier") or {}).get("tier") == "recommend"]
+             if not i.get("covered") and effective_tier(i).get("tier") == "recommend"]
     done = {}
     if OUT.exists():
         for line in OUT.read_text().splitlines():

@@ -30,7 +30,6 @@
     none: ["Not judged", "Not judged yet"],
   };
   BP.TIER_RANK = { recommend: 0, hold: 1, no: 2, none: 3 };
-  BP.COVER = { v1: "Harbor Index v1 already takes tasks from it", adapter: "It already has a merged Harbor adapter" };
   // What decided a tier, in plain words. The codes are internal and never shown.
   BP.RULE = {
     B1: "No task data is public", B2: "Cannot run in a container with a programmatic verifier", B3: "Saturated: 90% or more on a leaderboard",
@@ -85,7 +84,16 @@
   BP.addDays = (d, n) => new Date(d.getTime() + n * 864e5);
   BP.monday = (d) => BP.addDays(d, -((d.getUTCDay() + 6) % 7));
   BP.when = (it) => it.date || it.seen;
-  BP.tierOf = (it) => (it.covered ? "covered" : it.tier ? it.tier.tier : "none");
+  BP.manualTier = (it) => {
+    const live = BP.reviews.get(it.id);
+    return live === undefined ? it.manual_tier : live;
+  };
+  BP.autoTier = (it) => it.tier?.tier || "none";
+  BP.tierOf = (it) => BP.manualTier(it)?.tier || BP.autoTier(it);
+  BP.tierReason = (it) => {
+    const manual = BP.manualTier(it);
+    return manual ? manual.reason || "" : BP.plain(it.tier?.reason);
+  };
   BP.kindCls = (basis) => ({ aggregator: "agg", paper: "paper" }[basis] || "own");
   BP.hasLb = (it) => it.lb !== "none" && it.lb !== "unchecked";
   BP.attention = (it) => ((it.metrics && it.metrics.stars) || 0) + ((it.metrics && it.metrics.citations) || 0) * 5 + ((it.metrics && it.metrics.upvotes) || 0);
@@ -106,10 +114,8 @@
     .replace(/\bMode (?:is )?non\b/gi, "Non-agentic").replace(/\bmode non\b/gi, "non-agentic");
 
   // ---------- small render bits ----------
-  BP.tierPill = (it, big) => {
-    const t = BP.tierOf(it);
-    const label = t === "covered" ? "Covered" : BP.TIER[t][0];
-    const tip = t === "covered" ? BP.COVER[it.covered] + ", so it is not a new candidate" : BP.TIER[t][1];
+  BP.tierPill = (it, big, t = BP.tierOf(it)) => {
+    const [label, tip] = BP.TIER[t];
     return `<span class="tp ${t}${big ? " big" : ""}" data-tip="${esc(tip)}"><i></i>${label}</span>`;
   };
   BP.modeTag = (m) => `<span class="mt ${m}" data-tip="${esc(BP.MODE[m][1])}">${BP.MODE[m][0]}</span>`;

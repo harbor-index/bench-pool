@@ -41,6 +41,10 @@ Panels can be dragged, resized and hidden. Benchmarks can be starred, noted,
 compared side by side and exported as CSV or JSON; a filtered view has a link
 of its own.
 
+Open **Edit tier** on any benchmark to set its shared tier or restore the
+automatic verdict. Sign in with a GitHub account that has write access to this
+repository. Other readers see the saved tier when they refresh.
+
 For scripts: `data/benchmarks.json` has everything; `data/v1/latest.json`,
 `data/v1/changes/` and `data/v1/benchmarks/<id>.json` give the build id, what
 changed since the last build, and an adapter brief per recommended benchmark.
