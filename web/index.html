@@ -1,70 +1,106 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>bench-pool</title>
-<meta name="description" content="New benchmark candidates for Harbor Index, collected and screened every day.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='2' width='20' height='20' rx='6' fill='%233fb68f' fill-opacity='.18'/%3E%3Cpath d='M6.5 10.5c1.4-1.5 2.7-1.5 4 0s2.7 1.5 4 0 2.6-1.5 3.5-.6M6.5 15c1.4-1.5 2.7-1.5 4 0s2.7 1.5 4 0 2.6-1.5 3.5-.6' fill='none' stroke='%231d7a5c' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/gridstack.min.css">
+<meta name="description" content="Benchmark intelligence studio for Harbor Index: luminous aurora glass, rotating-beam Priority Spotlight, cursor-lit domain bento, clean Index explorer, and side-by-side comparison.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c3aed'/%3E%3Cstop offset='55' stop-color='%2306b6d4'/%3E%3Cstop offset='100' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='20' height='20' rx='6' fill='url(%23g)'/%3E%3Cpath d='M6 10.2c1.5-1.6 2.8-1.6 4.2 0s2.8 1.6 4.2 0 2.7-1.6 3.6-.6M6 15c1.5-1.6 2.8-1.6 4.2 0s2.8 1.6 4.2 0 2.7-1.6 3.6-.6' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <script>
-  // Theme before first paint.
   (function () {
-    var t = (location.search.match(/[?&]theme=(light|dark)\b/) || [])[1] || null;
-    if (!t) { try { t = JSON.parse(localStorage.getItem("bp.theme")); } catch (e) {} }
-    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    document.documentElement.dataset.theme = t;
+    var t = (location.search.match(/[?&]theme=(light|dark)\b/) || [])[1];
+    if (!t) { try { t = JSON.parse(localStorage.getItem("bp.finale.theme")); } catch (e) { t = null; } }
+    document.documentElement.dataset.theme = (t === "light" || t === "dark") ? t : "light";
   })();
+  window.addEventListener("error", function (e) { var b = document.getElementById("errors"); if (b) { b.hidden = false; b.textContent += "Error: " + (e.message || e) + "\n"; } });
+  window.addEventListener("unhandledrejection", function (e) { var b = document.getElementById("errors"); if (b) { b.hidden = false; b.textContent += "Error: " + ((e.reason && e.reason.message) || e.reason) + "\n"; } });
 </script>
 </head>
-<body>
-<header class="top">
-  <a class="logo" href="#/" aria-label="bench-pool overview">
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" class="logo-bg"/><path class="logo-w" d="M6.5 10.5c1.4-1.5 2.7-1.5 4 0s2.7 1.5 4 0 2.6-1.5 3.5-.6M6.5 15c1.4-1.5 2.7-1.5 4 0s2.7 1.5 4 0 2.6-1.5 3.5-.6"/></svg>
-    <span>bench-pool</span>
-  </a>
-  <nav class="nav" aria-label="Pages">
-    <a href="#/" data-nav="overview">Overview</a>
-    <a href="#/board" data-nav="board">Board</a>
-    <a href="#/rank" data-nav="rank">Ranking</a>
-    <a href="#/new" data-nav="new">New</a>
-    <a href="#/filter" data-nav="filter">Screening</a>
-    <a href="#/about" data-nav="about">About</a>
-  </nav>
-  <span class="grow"></span>
-  <div class="pop-wrap">
-    <button type="button" class="tbtn" id="panels-btn" hidden aria-haspopup="true">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
-      <span>Panels</span>
-    </button>
-    <div class="pop" id="panels-pop" hidden></div>
-  </div>
-  <div class="seg theme" role="group" aria-label="Theme">
-    <button type="button" data-theme-set="light" aria-label="Light theme" title="Light"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button>
-    <button type="button" data-theme-set="dark" aria-label="Dark theme" title="Dark"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+<body data-page="home">
+<div class="aurora-mesh" aria-hidden="true">
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+</div>
+
+<header class="nav-wrap" id="nav-wrap">
+  <div class="nav-bar" id="bar">
+    <a class="logo" href="#/" aria-label="bench-pool overview">
+      <span class="logo-gem">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M4.5 9.8c1.7-1.8 3.3-1.8 5 0s3.3 1.8 5 0 3.2-1.8 5 0M4.5 15c1.7-1.8 3.3-1.8 5 0s3.3 1.8 5 0 3.2-1.8 5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="logo-word">bench-pool</span>
+    </a>
+
+    <nav class="tabs" id="tabs" aria-label="Pages">
+      <span class="tab-pill" id="tab-pill" aria-hidden="true"></span>
+      <a href="#/" data-tab="home">Overview</a>
+      <a href="#/area/all" data-tab="index">Index</a>
+      <a href="#/adapters" data-tab="adapters">Adapters</a>
+      <a href="#/new" data-tab="new">New</a>
+      <a href="#/about" data-tab="about">About</a>
+    </nav>
+
+    <div class="nav-r">
+      <span class="pool-badge" id="pool"></span>
+      <div class="find-box" id="find" role="search">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+        <input id="q" type="search" placeholder="Find a benchmark…" autocomplete="off" spellcheck="false" aria-label="Find a benchmark by name" aria-controls="hits">
+        <kbd>/</kbd>
+        <div class="hits" id="hits" role="listbox" hidden></div>
+      </div>
+      <a id="language" lang="zh-CN" href="?lang=zh">中文</a>
+      <button type="button" class="ib" id="theme" aria-label="Switch light and dark">
+        <svg class="i-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      </button>
+    </div>
   </div>
 </header>
 
-<main id="app"><div class="page"><p class="loading">Loading the pool…</p></div></main>
+<main id="app" tabindex="-1"><p class="loading">Loading bench-pool…</p></main>
 
-<footer class="foot">
-  Data from <a href="https://benchmark-radar.org/" target="_blank" rel="noopener">Benchmark Radar</a>
-  (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) and <a href="https://epoch.ai/benchmarks" target="_blank" rel="noopener">Epoch AI</a> (CC BY 4.0) · built <span id="foot-date"></span>
-</footer>
+<!-- Floating Side-by-Side Compare Tray -->
+<div class="cmp-tray" id="cmp-tray" hidden>
+  <div class="cmp-items" id="cmp-items"></div>
+  <div class="cmp-acts">
+    <button type="button" class="cmp-clear" id="cmp-clear">Clear</button>
+    <button type="button" class="cmp-go" id="cmp-go">Compare side by side →</button>
+  </div>
+</div>
 
-<div id="tip" class="tip" role="tooltip"></div>
-<script src="vendor/gridstack-all.js"></script>
-<script src="js/core.js"></script>
-<script src="js/panels.js"></script>
-<script src="js/item.js"></script>
-<script src="js/flow.js"></script>
-<script src="js/views.js"></script>
-<script>
-  document.querySelectorAll("[data-theme-set]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.themeSet === document.documentElement.dataset.theme); });
-</script>
+<!-- Side-by-Side Compare Modal -->
+<div class="cmp-modal-wrap" id="cmp-modal-wrap" hidden>
+  <div class="drawer-scrim" data-cmp-close></div>
+  <div class="cmp-modal" role="dialog" aria-modal="true" aria-label="Side-by-side comparison">
+    <div class="drawer-bar">
+      <span class="drawer-k">Side-by-side benchmark comparison</span>
+      <button type="button" class="ib" data-cmp-close aria-label="Close">✕</button>
+    </div>
+    <div class="cmp-body" id="cmp-body"></div>
+  </div>
+</div>
+
+<!-- Slide-Over Benchmark Dossier Drawer -->
+<div class="drawer-wrap" id="drawer-wrap" hidden>
+  <div class="drawer-scrim" data-drawer-close></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Benchmark dossier">
+    <div class="drawer-bar">
+      <span class="drawer-k">Benchmark dossier</span>
+      <div class="drawer-acts">
+        <button type="button" class="cmp-btn" id="drawer-cmp">+ Compare</button>
+        <a class="drawer-open" id="drawer-open" href="#/">Full page ↗</a>
+        <button type="button" class="ib" data-drawer-close aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+</div>
+
+<pre class="errors" id="errors" hidden></pre>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>

@@ -1,0 +1,144 @@
+/* Translate authored UI chrome independently of exported benchmark records. */
+const preference = new URLSearchParams(location.search).get("lang");
+export const chinese = preference === "zh";
+let labels = {};
+let prose = {};
+let protectedNames = new Set();
+export const englishProse = new WeakMap();
+
+const months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const dateZh = (day, month, year) => (year ? year + "年" : "") + (months.indexOf(month) + 1) + "月" + (day ? day + "日" : "");
+const patterns = [
+  [/^and (.+) more · (.+) in Harbor$/, "另有 $1 项 · $2 项已收录于 Harbor"],
+  [/^this week · (.+) in 30d$/, "本周新增 · 近 30 天新增 $1 项"],
+  [/^Read from the team's sheet on (.+), with live pull request states from GitHub\. Click any pipeline stage to filter rows\.$/, "清单更新于 $1，PR 状态来自 GitHub。点击任一阶段可筛选条目。"],
+  [/^, plus (.+) read without becoming candidates$/, "，另有 $1 项已研读但未入选"],
+  [/^This week highlighted\. Average ~(.+) benchmarks per day\.$/, "图中突出显示本周数据，平均每天新增约 $1 个 benchmark。"],
+  [/^Profiled by (.+)\.$/, "研读模型与记录数：$1。"],
+  [/^Packaged by (.+)\.$/, (_, by) => "打包方：" + (labels[by] || by)],
+  [/^Adapter List (v[\d.]+), row (\d+)$/, "适配清单 $1，第 $2 行"],
+  [/^Published (.+) · first seen (.+) ·$/, "发布于 $1 · 首次发现于 $2 ·"],
+  [/^Waiting to be read: its paper or README has not been read for facts yet\. One of (.+) waiting in (.+)\.$/, (_, n, area) => "论文或 README 待研读。" + (labels[area] || area) + "领域共有 " + n + " 项待研读。"],
+
+  [/^· (.+) filtered out$/, "· 已筛除 $1 项"],
+  [/^(.+) benchmarks? matching “(.+)”\.$/, "找到 $1 个与“$2”匹配的 benchmark。"],
+  [/^Covers all (.+) benchmarks, versions and subsets including those not read yet\.$/, "搜索范围涵盖全部 $1 个 benchmark、版本和子集，包括尚未研读的记录。"],
+  [/^Part of (.+)$/, "属于 $1"],
+  [/^All (.+) results →$/, "查看全部 $1 条结果 →"],
+  [/^([1-6])\. (.+)$/, (_, n, title) => n + ". " + (labels[title] || title)],
+
+  // priority reasons: written by the pipeline from fixed templates, with numbers that change every day
+  [/^Named on the (.+) model card \((.+?)\)$/, "$1 模型卡提及 ($2)"],
+  [/^Named on the (.+) model card$/, "$1 模型卡提及"],
+  [/^Named on (\d+) frontier model cards in the last (\d+) months, most recently (.+?)(?: \(as (.+)\))?$/, (_, n, mo, last, via) => "近 " + mo + " 个月有 " + n + " 份前沿模型卡提及，最近为 " + last + (via ? "（以 " + via + " 的名义）" : "")],
+  [/^Tracked by (.+)$/, (_, s) => "收录于 " + s.replace(/, and by /g, "；").replace(/ and /g, "、").replace(/ as /g, "，名称为 ")],
+  [/^([\d,]+) GitHub stars, \+([\d,]+) in the last month$/, "$1 个 GitHub 星标，近一个月增加 $2"],
+  [/^([\d,]+) citations, \+([\d,]+) in the last month$/, "$1 次引用，近一个月增加 $2"],
+  [/^Published today$/, "今天发布"],
+  [/^Published (\d+) days? ago$/, "$1 天前发布"],
+  [/^First seen today$/, "今天首次发现"],
+  [/^First seen (\d+) days? ago$/, "$1 天前首次发现"],
+  [/^Best known score ([\d.]+)% (in the paper|on a model card|on a leaderboard)(?: \((.+?)\))?(?:: (far from solved|room to improve|close to solved))?$/, (_, p, src, via, tail) =>
+    "最佳得分 " + p + "%（" + ({ "in the paper": "论文报告", "on a model card": "来自模型卡", "on a leaderboard": "来自排行榜" })[src] + (via ? "，" + via : "") + "）" +
+    (tail ? "：" + ({ "far from solved": "远未解决", "room to improve": "仍有提升空间", "close to solved": "接近解决" })[tail] : "")],
+  [/^No adapter merged or in progress yet in (.+)$/, (_, a) => (labels[a] || a) + "领域尚无已合并或进行中的适配"],
+  [/^Only (\d+) adapters? merged or in progress in (.+)$/, (_, n, a) => (labels[a] || a) + "领域仅有 " + n + " 项适配已合并或正在进行"],
+  [/^Best known (in the paper|on a model card|on a leaderboard)(.*)$/, (_, src, rest) => "最佳得分" + ({ "in the paper": "，论文报告", "on a model card": "，来自模型卡", "on a leaderboard": "，来自排行榜" })[src] + rest],
+  [/^\+(\d+) more$/, "另有 $1 个"],
+  [/^Show (\d+) more$/, "再显示 $1 项"],
+  [/^(· )?([\d,]+) tasks$/, "$1$2 个任务"],
+
+  [/^([\d,]+) benchmarks?$/, "$1 个 benchmark"],
+  [/^([\d,]+) candidates?$/, "$1 个候选 benchmark"],
+  [/^([\d,]+) tasks?$/, "$1 个任务"],
+  [/^([\d,]+) citations?$/, "$1 次引用"],
+  [/^([\d,]+) GitHub stars?$/, "$1 个 GitHub 星标"],
+  [/^([\d,]+) (?:frontier )?model cards?$/, "$1 份模型卡"],
+  [/^([\d,]+) sheet rows$/, "清单共 $1 行"],
+  [/^([\d.]+)% Harbor cov\.$/, "Harbor 覆盖率 $1%"],
+  [/^([\d.]+)% headroom$/, "提升空间 $1%"],
+  [/^Priority Spotlight · (.*)$/, "优先推荐 · $1"],
+  [/^Critical only \((.*)\)$/, "仅最高优先级（$1）"],
+  [/^Suggested \((.*)\)$/, "建议适配（$1）"],
+  [/^Compare \((.*)\)$/, "对比（$1）"],
+  [/^Best known score: (.*)% \((.*)% headroom\)$/, "最佳得分 $1%（提升空间 $2%）"],
+  [/^([\d,]+) (critical|high|medium|low)$/i, (_, n, lv) => n + " 个" + labels[lv[0].toUpperCase()+lv.slice(1).toLowerCase()] + "优先级"],
+  [/^(\d+) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?: (\d{4}))?$/, (_, day, m, y) => dateZh(day,m,y)],
+  [/^([\d,]+) benchmarks? arrived (this week|in the last 30 days); ([\d,]+) (?:are candidates|is a candidate)\.$/, (_, a, span, b) => (span === "this week" ? "本周" : "近 30 天") + "新增 " + a + " 个 benchmark，其中 " + b + " 个入选。"],
+  [/^Harbor Index · ([\d,]+) of ([\d,]+) profiles read · (.*)$/, "Harbor Index · 已研读 $1 / $2 个 benchmark · $3"],
+];
+
+function translate(value) {
+  const clean = value.trim().replace(/\s+/g, " ");
+  if (!clean || protectedNames.has(clean)) return value;
+  let result = Object.hasOwn(labels, clean) ? labels[clean] : undefined;
+  if (!result && clean.endsWith(".") && Object.hasOwn(labels, clean.slice(0,-1))) result = labels[clean.slice(0,-1)] + "。";
+  if (!result) {
+    for (const [pattern, replacement] of patterns) {
+      if (pattern.test(clean)) { result = clean.replace(pattern, replacement); break; }
+    }
+  }
+  return result ? value.replace(value.trim(), result) : value;
+}
+
+const skip = "script,style,code,[lang=en],blockquote:not(.pull),#language,.nm-t,.dg-n,.bm-name,.ic-nm";
+const attrs = ["aria-label","placeholder","title"];
+function translateTree(root) {
+  if (!root.parentElement && root !== document.body) return;
+  if ((root.parentElement || root).closest(skip)) return;
+  if (root.nodeType === Node.TEXT_NODE) {
+    const next = translate(root.nodeValue);
+    if (next !== root.nodeValue) root.nodeValue = next;
+    return;
+  }
+  if (root.nodeType !== Node.ELEMENT_NODE || root.matches(skip)) return;
+  for (const attr of attrs) {
+    if (root.hasAttribute(attr)) {
+      const current = root.getAttribute(attr), next = translate(current);
+      if (next !== current) root.setAttribute(attr, next);
+    }
+  }
+  for (const child of root.childNodes) translateTree(child);
+}
+
+export async function loadLocale() {
+  if (!chinese) return;
+  [labels, prose] = await Promise.all(["zh-ui.json","zh-data.json"].map(async file => {
+    const r = await fetch(new URL("../" + file, import.meta.url));
+    if (!r.ok) throw new Error("Could not load " + file);
+    return r.json();
+  }));
+}
+
+export function localizePage(index) {
+  if (!chinese) return;
+  protectedNames = new Set(index.map(b => b.name));
+  translateTree(document.body);
+  new MutationObserver(records => {
+    for (const m of records) {
+      if (m.type === "childList") m.addedNodes.forEach(translateTree);
+      else if (m.type === "attributes") {
+        const val = m.target.getAttribute(m.attributeName);
+        if (val && !m.target.closest(skip)) {
+          const next = translate(val);
+          if (next !== val) m.target.setAttribute(m.attributeName, next);
+        }
+      } else translateTree(m.target);
+    }
+  }).observe(document.body, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:attrs});
+}
+
+const fields = new Set(["problem", "highlight", "design", "summary", "why_not", "origin_note", "verifier_note", "note", "mismatch"]);
+export function localizeRecords(obj) {
+  if (!chinese || !obj || typeof obj !== "object") return obj;
+  for (const [key, value] of Object.entries(obj)) {
+    if (fields.has(key) && typeof value === "string") {
+      if (!englishProse.has(obj)) englishProse.set(obj, {});
+      englishProse.get(obj)[key] = value;
+      obj[key] = prose[value] || value;
+    }
+    else if (key === "reasons" && Array.isArray(value)) obj[key] = value.map(s => prose[s] || s);
+    else if (!["quotes", "best_reported", "links"].includes(key)) localizeRecords(value);
+  }
+  return obj;
+}

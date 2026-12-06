@@ -1,0 +1,351 @@
+"""Stage 8, export: the files the site reads, in web/data/v2/.
+
+Reads  every file in data/state/ (and data/ids.json, data/work/candidates.jsonl for the funnel)
+Writes candidates.json, areas.json, adapter.json, new.json, index.json, meta.json,
+       and details.json (what is known of each benchmark that is not a candidate; the site loads it only for a
+       benchmark page, so the search index stays small)
+
+    python3 -m bp export
+    python3 -m bp export --state-dir tests/fixtures/state --out-dir /tmp/v2 --today 2026-12-05
+
+No personal names are exported: the Adapter List mirror holds none, and profiles name models, not people.
+`meta.json` is written last and records each file's size, so the health check can compare runs.
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import datetime as dt
+import json
+from pathlib import Path
+
+from . import common
+from . import priority as prio
+
+LEVEL_RANK = {lv: i for i, lv in enumerate(prio.LEVELS)}
+HARBOR_FORMAT = ("authors_harbor", "third_party_harbor")   # packaged by someone else: nothing for the team to adapt
+IN_PROGRESS = ("Working", "Under Review")
+FILES = ("candidates.json", "areas.json", "adapter.json", "new.json", "index.json", "details.json")
+SUMMARY_CHARS = 240   # details.json: a short summary per benchmark
+LINKS_MAX = 8         # details.json: at most this many links per benchmark
+CREDITS = [
+    {"name": "Benchmark Radar", "license": "CC BY-NC-SA 4.0", "use": "model cards, benchmark scores, leaderboard snapshots"},
+]
+EPOCH_CREDIT = {"name": "Epoch AI", "license": "CC BY 4.0", "use": "benchmark leaderboard"}
+
+
+def as_date(text) -> dt.date | None:
+    return prio.as_date(text)
+
+
+def within(text, days: int, today: dt.date) -> bool:
+    d = as_date(text)
+    return d is not None and 0 <= (today - d).days <= days
+
+
+def write(out: Path, name: str, obj, sizes: dict) -> None:
+    path = out / name
+    common.write_json(path, obj, indent=None)
+    sizes[name] = path.stat().st_size
+
+
+def state_of(b: dict, prof: dict | None) -> str:
+    if b.get("parent"):
+        return "child"
+    if not prof or (prof.get("include") == "yes" and not prio.was_read(prof)):
+        return "not_profiled"
+    return {"yes": "candidate", "no": "excluded", "unreadable": "unreadable"}.get(prof.get("include"), "not_profiled")
+
+
+def clip(text, n: int):
+    text = " ".join(str(text or "").split())
+    return text if len(text) <= n else text[: n - 1].rstrip() + "\u2026"
+
+
+def attention(b: dict, sig: dict, m: dict) -> dict:
+    """Compact attention numbers for index entries; zero and unknown values are left out."""
+    out = {"stars": (sig.get("github") or {}).get("stars"), "citations": (sig.get("citations") or {}).get("count"),
+           "model_cards": len({common.norm(c.get("model") or "") for c in m["cards"]} - {""}),
+           "leaderboards": len({x.get("source") for x in m["boards"] if x.get("source")})}
+    return {k: v for k, v in out.items() if v}
+
+
+def adapter_rows(st: dict) -> dict[tuple, dict]:
+    return {(r.get("sheet"), r.get("row")): r for r in st["adapter"].get("rows") or []}
+
+
+def linked_rows(st: dict) -> dict[tuple, str]:
+    """(sheet, row) -> benchmark id, from harbor_status."""
+    out = {}
+    for hs in st["harbor_status"].values():
+        ar = hs.get("adapter_row") or {}
+        if ar.get("sheet") is not None:
+            out[(ar["sheet"], ar.get("row"))] = hs["id"]
+    return out
+
+
+def family_row(bid: str, st: dict, children: dict) -> dict | None:
+    """The Adapter List row linked to this benchmark, or else to one of its children."""
+    for i in [bid, *[c["id"] for c in children.get(bid, [])]]:
+        ar = (st["harbor_status"].get(i) or {}).get("adapter_row")
+        if ar and ar.get("sheet") is not None:
+            return ar
+    return None
+
+
+def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> dict[str, object]:
+    by_id, profiles, signals = st["by_id"], st["profiles"], st["signals"]
+    ment = prio.mentions(st, today)
+    rows_by_key = adapter_rows(st)
+    children: dict[str, list] = collections.defaultdict(list)
+    for b in st["benchmarks"]:
+        if b.get("parent"):
+            children[prio.top_of(b["id"], by_id)].append({"id": b["id"], "name": b.get("name"), "relation": b.get("relation")})
+    top = [b for b in st["benchmarks"] if not b.get("parent")]
+
+    # ---- candidates
+    cands = []
+    for b in top:
+        prof = profiles.get(b["id"])
+        if not prof or prof.get("include") != "yes" or not prio.was_read(prof):
+            continue
+        p = prow.get(b["id"]) or {}
+        sig = signals.get(b["id"]) or {}
+        m = ment.get(b["id"]) or {"cards": [], "boards": []}
+        hs = st["harbor_status"].get(b["id"]) or {}
+        ar = family_row(b["id"], st, children)
+        row = rows_by_key.get((ar["sheet"], ar.get("row"))) if ar else None
+        hf = prof.get("harbor_format") or {}
+        br = prof.get("best_reported") or {}
+        quotes = {k: clip(v, 200) for k, v in (prof.get("quotes") or {}).items() if v}
+        if hf.get("quote"):
+            quotes["harbor"] = clip(hf["quote"], 200)
+        cands.append({
+            "id": b["id"], "name": b.get("name"), "area": b.get("area"), "sub": b.get("sub"), "mode": b.get("mode"), "mm": b.get("mm"),
+            "published": b.get("published"), "first_seen": b.get("first_seen"), "new": p.get("new"),
+            "links": b.get("links") or [], "problem": prof.get("problem"), "highlight": prof.get("highlight"),
+            "design": prof.get("design"), "tasks_count": prof.get("tasks_count"), "release": prof.get("release"),
+            "harbor_format": hf.get("value"), "harbor_format_url": hf.get("url"),
+            "saturation": p.get("saturation"), "best": p.get("best"),
+            "best_reported": {k: br.get(k) for k in ("score", "scale", "metric", "model")} if br.get("score") is not None else None,
+            "quotes": quotes,
+            "signals": {"stars": (sig.get("github") or {}).get("stars"), "citations": (sig.get("citations") or {}).get("count"),
+                        "likes": (sig.get("hf") or {}).get("likes"),
+                        "model_cards": len({common.norm(c.get("model") or "") for c in m["cards"]} - {""}),
+                        "leaderboards": sorted({x.get("source") for x in m["boards"] if x.get("source")})},
+            "harbor": hs.get("status") or "none", "packaged_by": hs.get("packaged_by"),
+            "adapter": {"sheet": row.get("sheet"), "row": row.get("row"), "status": row.get("status") or None,
+                        "name": row.get("name"), "link": row.get("link") or None, "pr": row.get("pr") or None,
+                        "pr_state": (row.get("pr_state") or {}).get("state")} if row else None,
+            "level": p.get("level"), "reasons": p.get("reasons") or [], "done": bool(p.get("done")),
+            "children": children.get(b["id"], []),
+        })
+    cands.sort(key=lambda c: c["id"])
+    cands.sort(key=lambda c: str(c.get("published") or c.get("first_seen") or ""), reverse=True)
+    cands.sort(key=lambda c: LEVEL_RANK.get(c["level"], 9))
+
+    # ---- areas
+    linked = linked_rows(st)
+    areas = []
+    for a, (aname, subs) in common.AREAS.items():
+        mine = [b for b in top if b.get("area") == a]
+        ids = {b["id"] for b in mine}
+        lv = collections.Counter(prow[i]["level"] for i in ids if i in prow)
+        hs = collections.Counter((st["harbor_status"].get(i) or {}).get("status") or "none" for i in ids)
+        ad = collections.Counter()
+        for key, bid in linked.items():
+            if prio.top_of(bid, by_id) in ids and key in rows_by_key:
+                status = rows_by_key[key].get("status") or ""
+                ad["merged" if status == "Merged" else "in_progress" if status in IN_PROGRESS
+                   else "to_be_taken" if status == "To be taken" else "other"] += 1
+        areas.append({"area": a, "name": aname, "subs": subs, "benchmarks": len(mine),
+                      "candidates": sum(1 for i in ids if (profiles.get(i) or {}).get("include") == "yes"),
+                      "levels": {k: lv.get(k, 0) for k in prio.LEVELS}, "harbor": dict(sorted(hs.items())),
+                      "adapters": {k: ad.get(k, 0) for k in ("merged", "in_progress", "to_be_taken", "other")},
+                      "new_7": sum(1 for b in mine if within(b.get("first_seen"), 7, today)),
+                      "new_30": sum(1 for b in mine if within(b.get("first_seen"), 30, today))})
+
+    unassigned = [b for b in top if b.get("area") not in common.AREAS]
+    if unassigned:
+        areas.append({"area": None, "name": "No area yet", "subs": [], "benchmarks": len(unassigned),
+                      "candidates": sum(1 for b in unassigned if (profiles.get(b["id"]) or {}).get("include") == "yes"),
+                      "levels": {k: sum(1 for b in unassigned if (prow.get(b["id"]) or {}).get("level") == k) for k in prio.LEVELS},
+                      "harbor": dict(sorted(collections.Counter((st["harbor_status"].get(b["id"]) or {}).get("status") or "none"
+                                                                for b in unassigned).items())),
+                      "adapters": None,
+                      "new_7": sum(1 for b in unassigned if within(b.get("first_seen"), 7, today)),
+                      "new_30": sum(1 for b in unassigned if within(b.get("first_seen"), 30, today))})
+
+    # ---- adapter mirror
+    level_of = {i: r["level"] for i, r in prow.items()}
+    arows = []
+    for r in st["adapter"].get("rows") or []:
+        bid = linked.get((r.get("sheet"), r.get("row")))
+        arows.append({"sheet": r.get("sheet"), "row": r.get("row"), "name": r.get("name"), "link": r.get("link"),
+                      "domain": r.get("domain"), "mode": r.get("mode"), "status": r.get("status"), "priority": r.get("priority"),
+                      "saturated": r.get("saturated"), "include": r.get("include"), "pr": r.get("pr"),
+                      "pr_state": (r.get("pr_state") or {}).get("state"), "mismatch": r.get("mismatch"),
+                      "benchmark": prio.top_of(bid, by_id) if bid else None,
+                      "level": level_of.get(prio.top_of(bid, by_id)) if bid else None})
+    by_sheet = collections.defaultdict(collections.Counter)
+    for r in arows:
+        by_sheet[r["sheet"] or ""][r["status"] or "(blank)"] += 1
+    in_list = {r["benchmark"] for r in arows if r["benchmark"]}
+    suggested = [{"id": c["id"], "name": c["name"], "area": c["area"], "level": c["level"], "reasons": c["reasons"]}
+                 for c in cands if c["level"] in ("critical", "high") and c["id"] not in in_list
+                 and c["harbor"] not in prio.DONE_STATUSES and c["harbor"] not in HARBOR_FORMAT and not c["done"]]
+    # Already runnable in Harbor without an adapter from the team: one entry per top-level benchmark, with who packaged it.
+    cand_level = {c["id"]: c["level"] for c in cands}
+    ready: dict[str, dict] = {}
+    for bid, hs in st["harbor_status"].items():
+        status, by = hs.get("status"), hs.get("packaged_by")
+        if by == "team" or bid not in by_id:
+            continue
+        if not (status in HARBOR_FORMAT or by in ("authors", "third_party") or status in ("hub", "registry")):
+            continue
+        who = by or ("authors" if status == "authors_harbor" else "third_party" if status == "third_party_harbor" else "unknown")
+        tid = prio.top_of(bid, by_id)
+        ev = next((e for e in hs.get("evidence") or [] if e.get("kind") in ("hub", "repo", "registry")), None) \
+            or next(iter(hs.get("evidence") or []), {})
+        ref = ev.get("ref") or ""
+        url = (ref if ref.startswith("http") else "https://hub.harborframework.com/datasets/" + ref if ev.get("kind") == "hub" and ref
+               else "https://github.com/" + ref if ev.get("kind") == "repo" and ref else None)
+        far = family_row(tid, st, children)
+        frow = rows_by_key.get((far["sheet"], far.get("row"))) if far else None
+        item = {"id": tid, "name": by_id[tid].get("name"), "area": by_id[tid].get("area"), "by": who,
+                "where": "hub" if ev.get("kind") == "hub" else "registry" if ev.get("kind") == "registry" else "repo",
+                "ref": ref if not ref.startswith("http") else None, "url": url, "level": cand_level.get(tid),
+                "sheet_status": (frow.get("status") or "No status") if frow else None}
+        rank = {"authors": 0, "third_party": 1, "unknown": 2}
+        if tid not in ready or rank[who] < rank[ready[tid]["by"]]:
+            ready[tid] = item
+    harbor_format = sorted(ready.values(), key=lambda x: ({"authors": 0, "third_party": 1, "unknown": 2}[x["by"]],
+                                                          LEVEL_RANK.get(x["level"], 9), str(x["name"]).lower()))
+    ready_ids = set(ready)
+    suggested = [x for x in suggested if x["id"] not in ready_ids]
+    adapter = {"as_of": st["adapter"].get("as_of"),
+               "counts": {"by_sheet_status": {s: dict(sorted(c.items())) for s, c in sorted(by_sheet.items())},
+                          "by_priority": dict(sorted(collections.Counter(r["priority"] or "(blank)" for r in arows).items())),
+                          "linked": sum(1 for r in arows if r["benchmark"]), "rows": len(arows)},
+               "rows": arows,
+               "mismatches": [{"sheet": r["sheet"], "row": r["row"], "name": r["name"], "mismatch": r["mismatch"]} for r in arows if r["mismatch"]],
+               "suggested": suggested, "harbor_format": harbor_format}
+
+    # ---- new
+    def new_item(b):
+        prof = profiles.get(b["id"]) or {}
+        return {"id": b["id"], "name": b.get("name"), "area": b.get("area"), "mode": b.get("mode"),
+                "published": b.get("published"), "first_seen": b.get("first_seen"), "state": state_of(b, profiles.get(b["id"])),
+                "level": (prow.get(b["id"]) or {}).get("level"), "highlight": prof.get("highlight") if prof.get("include") == "yes" else None}
+    recent = sorted((b for b in top if within(b.get("first_seen"), 30, today)), key=lambda b: (b.get("first_seen") or "", b["id"]), reverse=True)
+    new = {"today": today.isoformat(),
+           "last_7": [new_item(b) for b in recent if within(b.get("first_seen"), 7, today)],
+           "last_30": [new_item(b) for b in recent],
+           "by_day": dict(sorted(collections.Counter(b["first_seen"][:10] for b in recent).items()))}
+
+    # ---- index: every benchmark, small enough to search in the browser
+    def index_item(b):
+        hs = (st["harbor_status"].get(b["id"]) or {}).get("status")
+        return {"id": b["id"], "name": b.get("name"), "area": b.get("area"), "mode": b.get("mode"), "published": b.get("published"),
+                "state": state_of(b, profiles.get(b["id"])), **({"parent": b["parent"]} if b.get("parent") else {}),
+                **({"level": prow[b["id"]]["level"]} if b["id"] in prow else {}),
+                **({"first_seen": b["first_seen"]} if b.get("first_seen") else {}),
+                **({"harbor": hs} if hs and hs != "none" else {}),
+                **attention(b, signals.get(b["id"]) or {}, ment.get(b["id"]) or {"cards": [], "boards": []})}
+    index = [index_item(b) for b in sorted(st["benchmarks"], key=lambda b: b["id"])]
+
+    # ---- details: what is known of every benchmark that is not a candidate (candidates carry their own)
+    cand_ids = {c["id"] for c in cands}
+    details = {}
+    for b in sorted(st["benchmarks"], key=lambda b: b["id"]):
+        if b["id"] in cand_ids:
+            continue
+        prof = profiles.get(b["id"]) or {}
+        hs = st["harbor_status"].get(b["id"]) or {}
+        summary = clip(b.get("summary"), SUMMARY_CHARS)
+        d = {"summary": summary if summary and common.norm(summary) != common.norm(b.get("name") or "") else None,
+             "sources": b.get("sources") or [],
+             "links": [{"url": x.get("url"), "kind": x.get("kind")} for x in (b.get("links") or [])[:LINKS_MAX] if x.get("url")],
+             "relation": b.get("relation"), "packaged_by": hs.get("packaged_by"),
+             "why_not": prof.get("why_not") if prof.get("include") in ("no", "unreadable") else None,
+             "read_at": prof.get("judged_at")}
+        details[b["id"]] = {k: v for k, v in d.items() if v}
+
+    # ---- meta (sizes are added by main)
+    ids = common.read_json(state_dir.parent / "ids.json", {}) or {}
+    work = state_dir.parent / "work" / "candidates.jsonl"
+    screen = common.read_jsonl(state_dir / "screen.jsonl")
+    profiled = [i for i in profiles if i in by_id and not by_id[i].get("parent")]
+    judges = collections.Counter()
+    for task, rows in (("screen", screen), ("profile", profiles.values())):
+        for r in rows:
+            j = r.get("judged_by") or {}
+            judges[(task, j.get("backend"), j.get("model"), j.get("prompt"))] += 1
+    boards = st["leaderboards"]
+    sources = {"model_cards": st["model_cards"].get("as_of"), "leaderboards": boards.get("as_of"),
+               "leaderboard_snapshots": {s.get("source"): s.get("crawled") for s in boards.get("snapshots") or []},
+               "adapter_list": st["adapter"].get("as_of"),
+               "harbor": (common.read_json(state_dir / "harbor.json", {}) or {}).get("as_of"),
+               "signals": max((r.get("checked") or "" for r in signals.values()), default=None) or None}
+    runs = common.read_jsonl(state_dir / "runs.jsonl")
+    last = runs[-1] if runs else None
+    last_run = ({"started": last.get("started"), "ended": last.get("ended"), "partial": bool(last.get("partial")),
+                 "stopped": last.get("stopped"), "stages": len(last.get("stages") or []),
+                 "findings": len(last.get("findings") or []),
+                 "errors": sum(1 for f in last.get("findings") or [] if f.get("level") == "error")} if last else None)
+    uses_epoch = any(e.get("source") == "Epoch AI" for e in boards.get("benchmarks") or [])
+    meta = {"generated_at": common.now(), "today": today.isoformat(),
+            "funnel": {"records": len(ids.get("by_record") or {}) or None,
+                       "candidates": len(common.read_jsonl(work)) if work.exists() else None,
+                       "screened": len(screen),
+                       "benchmarks": len(top),
+                       "children": len(st["benchmarks"]) - len(top),
+                       "profiled": len(profiled),
+                       "included": sum(1 for i in profiled if profiles[i].get("include") == "yes"),
+                       "excluded": sum(1 for i in profiled if profiles[i].get("include") == "no"),
+                       "unreadable": sum(1 for i in profiled if profiles[i].get("include") == "unreadable"),
+                       "levels": {lv: sum(1 for r in prow.values() if r["level"] == lv) for lv in prio.LEVELS},
+                       "done": sum(1 for r in prow.values() if r.get("done"))},
+            "sources": sources, "last_run": last_run,
+            "judges": [{"task": t, "backend": b, "model": m, "prompt": p, "rows": n} for (t, b, m, p), n in sorted(judges.items(), key=str)],
+            "credits": CREDITS + ([EPOCH_CREDIT] if uses_epoch else [])}
+    return {"candidates.json": cands, "areas.json": areas, "adapter.json": adapter, "new.json": new, "index.json": index,
+            "details.json": details, "meta.json": meta}
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(prog="bp export", description=__doc__.splitlines()[0])
+    parser.add_argument("--state-dir", type=Path, default=common.STATE)
+    parser.add_argument("--out-dir", type=Path, default=common.WEB_DATA)
+    parser.add_argument("--today", help="pretend it is this day (YYYY-MM-DD)")
+    args = parser.parse_args(argv)
+    today = as_date(args.today) or common.today()
+    st = prio.load(args.state_dir)
+    if not st["benchmarks"]:
+        common.warn(f"no benchmarks in {args.state_dir}: nothing exported")
+        common.say("RESULT " + json.dumps({"attempted": 0, "ok": 0, "failed": 1, "note": "no benchmarks file"}))
+        return 1
+    prow_path = args.state_dir / "priority.jsonl"
+    prow = common.by_id(common.read_jsonl(prow_path))
+    if not prow:
+        common.warn(f"{prow_path} is missing or empty: levels and reasons are left blank")
+    out = build(st, prow, today, args.state_dir)
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    sizes: dict[str, int] = {}
+    for name in FILES:
+        write(args.out_dir, name, out[name], sizes)
+    meta = out["meta.json"]
+    meta["files"] = dict(sizes)
+    write(args.out_dir, "meta.json", meta, sizes)
+    for name, size in sizes.items():
+        common.say(f"  {name}: {size:,} bytes")
+    counts = {"candidates": len(out["candidates.json"]), "index": len(out["index.json"]),
+              "new_7": len(out["new.json"]["last_7"]), "new_30": len(out["new.json"]["last_30"]),
+              "adapter_rows": len(out["adapter.json"]["rows"]), "suggested": len(out["adapter.json"]["suggested"]),
+              "levels": meta["funnel"]["levels"]}
+    common.say("RESULT " + json.dumps({"attempted": len(sizes), "ok": len(sizes), "failed": 0, **counts, "bytes": sizes}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -17,6 +17,9 @@
   "FrontierMath-Tiers-1-3-v2-Private": "FrontierMath",
   "Tool Decathlon": "Toolathlon",
   "Big Bench Hard (BBH)": "BIG-Bench Hard",
-  "ANT-A Benchmark": "ANT-A"
+  "ANT-A Benchmark": "ANT-A",
+  "Parametric CAD Bench v3 (gNucleus)": "Parametric CAD Bench v3",
+  "BFCL": "Berkeley Function Calling Leaderboard",
+  "MBPP EvalPlus": "MBPP+"
  }
 }

@@ -1,0 +1,121 @@
+"""What is due for each task, and the paths and prompt files both backends share.
+
+screen:  candidates in `data/work/candidates.jsonl` with no row in `screen.jsonl`.
+profile: benchmarks in `benchmarks.jsonl` with `parent: null` that have
+         - no profile ("new"), or
+         - a profile made with another prompt version ("prompt"), or
+         - a profile whose `input` digest differs from what there is to read now ("input"), or
+         - an `unreadable` profile more than 7 days old ("retry").
+
+Working out what is due never touches the network: the current digest is rebuilt from the
+page cache. When the cache no longer holds a page the stored profile was made from (a fresh
+checkout, an evicted cache), nothing can be said and the profile is left alone.
+`refresh()` is the step that does fetch: it re-reads the sources that are missing or older
+than their refetch age, for a bounded number of benchmarks, so a changed README shows up as
+a changed digest on the next look.
+
+Order: ids named with --ids / --ids-file first, in the order given, then newest `first_seen` first.
+"""
+from __future__ import annotations
+
+import datetime as dt
+from pathlib import Path
+
+from bp import common
+from bp.judge import packets
+
+TASKS = ("screen", "profile")
+STATE_FILE = {"screen": "screen.jsonl", "profile": "profiles.jsonl"}
+PROMPTS = Path(__file__).resolve().parent / "prompts"
+RETRY_UNREADABLE_DAYS = 7
+
+
+def prompt(task: str) -> tuple[str, str]:
+    """(version, text) of a task's prompt file. The first line is `version: <name>`."""
+    first, _, rest = (PROMPTS / f"{task}.md").read_text().partition("\n")
+    if not first.startswith("version:"):
+        raise ValueError(f"{task}.md must start with a line 'version: ...'")
+    return first.split(":", 1)[1].strip(), rest.strip() + "\n"
+
+
+def read_ids(ids: str | None, ids_file: str | None) -> list[str]:
+    out: list[str] = []
+    if ids:
+        out += [p.strip() for p in ids.replace(",", " ").split() if p.strip()]
+    if ids_file:
+        for line in Path(ids_file).read_text().splitlines():
+            line = line.split("#", 1)[0].strip()
+            if line:
+                out += line.replace(",", " ").split()
+    return list(dict.fromkeys(out))
+
+
+def order(items: list[dict], ids: list[str], key: str) -> list[dict]:
+    rank = {v: i for i, v in enumerate(ids)}
+    newest = sorted(items, key=lambda r: str(r.get(key)))                                  # ties: by id
+    newest.sort(key=lambda r: str(r.get("first_seen") or r.get("published") or ""), reverse=True)
+    return sorted(newest, key=lambda r: rank.get(r.get(key), len(rank)))                    # stable: named ids first
+
+
+def screen_due(candidates: Path, state_dir: Path, ids: list[str] | None = None, force: bool = False) -> list[dict]:
+    done = {r["id"] for r in common.read_jsonl(Path(state_dir) / STATE_FILE["screen"])}
+    ids = ids or []
+    due = [c for c in common.read_jsonl(Path(candidates))
+           if c.get("rid") and (c["rid"] not in done or (force and c["rid"] in ids))]
+    return order(due, ids, "rid")
+
+
+def benchmarks(state_dir: Path) -> list[dict]:
+    return [b for b in common.read_jsonl(Path(state_dir) / "benchmarks.jsonl") if b.get("id") and not b.get("parent")]
+
+
+def profile_reason(bench: dict, row: dict | None, version: str, cache: packets.Cache, today: dt.date | None = None) -> str | None:
+    """Why this benchmark is due, or None. `cache` is only read."""
+    if row is None:
+        return "new"
+    if (row.get("judged_by") or {}).get("prompt") != version:
+        return "prompt"
+    if row.get("include") == "unreadable":
+        try:
+            age = ((today or common.today()) - dt.date.fromisoformat(str(row.get("judged_at"))[:10])).days
+        except ValueError:
+            age = RETRY_UNREADABLE_DAYS + 1
+        return "retry" if age > RETRY_UNREADABLE_DAYS else None
+    offline = packets.Cache(cache.root, offline=True)
+    now = packets.build(bench, offline)
+    if now["input"] == row.get("input"):
+        return None
+    was = set((row.get("read") or {}).get("pages") or [])
+    if not was <= set(now["read"]["pages"]):
+        return None                      # the cache lost a page the profile was made from: cannot tell
+    return "input"
+
+
+def profile_due(state_dir: Path, cache: packets.Cache, version: str, ids: list[str] | None = None,
+                force: bool = False, today: dt.date | None = None) -> list[tuple[dict, str]]:
+    rows = common.by_id(common.read_jsonl(Path(state_dir) / STATE_FILE["profile"]))
+    ids = ids or []
+    due = {}
+    for bench in benchmarks(state_dir):
+        reason = profile_reason(bench, rows.get(bench["id"]), version, cache, today)
+        if reason is None and force and bench["id"] in ids:
+            reason = "asked"
+        if reason:
+            due[bench["id"]] = (bench, reason)
+    return [due[b["id"]] for b in order([b for b, _ in due.values()], ids, "id")]
+
+
+def refresh(state_dir: Path, cache: packets.Cache, limit: int = 40) -> dict:
+    """Re-read stale or missing sources of benchmarks that already have a good profile."""
+    rows = common.by_id(common.read_jsonl(Path(state_dir) / STATE_FILE["profile"]))
+    stale = [b for b in benchmarks(state_dir)
+             if (rows.get(b["id"]) or {}).get("include") in ("yes", "no") and packets.needs_refresh(b, cache)]
+    stale.sort(key=lambda b: str(rows[b["id"]].get("judged_at")))
+    failed = 0
+    for bench in stale[:limit]:
+        try:
+            packets.build(bench, cache)
+        except Exception as err:  # noqa: BLE001 - one benchmark's sources must not stop the stage
+            failed += 1
+            common.warn(f"refresh {bench['id']}: {err!r}"[:300])
+    return {"stale": len(stale), "refreshed": min(len(stale), limit) - failed}

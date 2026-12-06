@@ -1,15 +1,15 @@
-# Runs the whole pipeline once a day, saves what it learned back to the
-# repository, and publishes web/ to GitHub Pages.
+# Runs the whole pipeline once a day (python3 -m bp daily), saves what it learned back to the
+# repository, publishes web/ to GitHub Pages, and only then fails the job if the health check
+# found an error, so a red run still keeps what it learned.
 #
 # Secrets needed (Settings > Secrets and variables > Actions):
 #   OPENAI_BASE_URL, OPENAI_API_KEY, OPENAI_MODEL   the language-model endpoint
-#   OPENAI_MAX_TOKENS                               optional, for models that reason at length
+#   OPENAI_MAX_TOKENS, OPENAI_THINKING              optional, for models that reason at length
 #   HF_TOKEN                                        optional, Hugging Face read token
 #   S2_API_KEY                                      optional, Semantic Scholar
-# GitHub's own token is used for reading repository stars.
+# GitHub's own token is used for reading repository stars and pull requests.
 #
 # Pages must be set to "GitHub Actions" under Settings > Pages.
-# scripts/setup_github.sh sets the secrets from .env and switches Pages on.
 name: daily
 
 on:
@@ -17,14 +17,14 @@ on:
     - cron: "30 6 * * *"        # 06:30 UTC, after Radar's snapshot for the day
   workflow_dispatch:
     inputs:
-      weekly:
-        description: "Also search for each benchmark's own leaderboard"
+      profile_limit:
+        description: "Judge at most this many profiles"
+        type: string
+        default: "150"
+      skip_model:
+        description: "Skip the model stages (screen and profile)"
         type: boolean
         default: false
-      tier_limit:
-        description: "Judge at most this many benchmarks (empty = no limit)"
-        type: string
-        default: ""
 
 permissions:
   contents: write
@@ -41,7 +41,7 @@ jobs:
     timeout-minutes: 300
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -59,10 +59,14 @@ jobs:
           key: raw-${{ github.run_id }}
           restore-keys: raw-
 
-      - name: Tests
+      - name: Unit tests
         run: python3 -m unittest discover -s tests
 
+      # Exits 1 when health finds an error or a stage stops the run. The job goes on regardless,
+      # so the state and the site are saved; the last step turns the job red.
       - name: Pipeline
+        id: pipeline
+        continue-on-error: true
         env:
           OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -72,31 +76,59 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           S2_API_KEY: ${{ secrets.S2_API_KEY }}
+          PROFILE_LIMIT: ${{ inputs.profile_limit }}
+          SKIP_MODEL: ${{ inputs.skip_model }}
         run: |
-          args=""
-          if [ "${{ github.event.schedule }}" != "" ] && [ "$(date -u +%u)" = "1" ]; then args="$args --weekly"; fi
-          if [ "${{ inputs.weekly }}" = "true" ]; then args="$args --weekly"; fi
-          if [ -n "${{ inputs.tier_limit }}" ]; then args="$args --tier-limit ${{ inputs.tier_limit }}"; fi
-          python3 scripts/daily.py $args
+          args="--profile-limit ${PROFILE_LIMIT:-150}"
+          if [ "$SKIP_MODEL" = "true" ]; then args="$args --skip-model"; fi
+          python3 -m bp daily $args
 
-      # What the run learned: labels, verdicts, signals, leaderboards, and the site's data.
+      # Saved whenever the export ran (bp daily writes exported=true to $GITHUB_OUTPUT), even if health failed.
       - name: Save state
-        if: success()
+        if: always() && steps.pipeline.outputs.exported == 'true'
         run: |
           git config user.name "bench-pool daily"
           git config user.email "actions@users.noreply.github.com"
-          git add data/labels.jsonl data/tiers.jsonl data/signals.jsonl data/leaderboard_search.jsonl \
-                  data/discovered_links.json data/source_search.json data/sources data/epoch.json data/harbor_status.json data/headroom.jsonl data/readiness.jsonl data/ids.json data/aliases.json web/data reports
+          paths=""
+          for p in data/state data/sources data/ids.json data/aliases.json data/families.json web/data/v2; do
+            if [ -e "$p" ]; then paths="$paths $p"; fi
+          done
+          git add $paths
           git diff --cached --quiet || git commit -m "Daily run $(date -u +%F)"
           # Someone may have pushed while the pipeline ran; the run only touches data files.
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push
 
-      - uses: actions/upload-pages-artifact@v3
-        if: success()
+      # State files are written through a temporary file (mode 0600); Pages needs them world-readable.
+      - name: Make the site readable
+        if: always() && steps.pipeline.outputs.exported == 'true'
+        run: chmod -R a+rX web
+
+      - name: Upload site
+        if: always() && steps.pipeline.outputs.exported == 'true'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: web
 
-      - id: deploy
-        if: success()
+      # deploy-pages sometimes reports "No artifacts named github-pages were found" right after a
+      # successful upload. Try once, and once more after 30 seconds; fail only if both fail.
+      - name: Deploy site
+        id: deploy
+        if: always() && steps.pipeline.outputs.exported == 'true'
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+
+      - name: Wait before the second deploy attempt
+        if: always() && steps.pipeline.outputs.exported == 'true' && steps.deploy.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy site (second attempt)
+        id: deploy_retry
+        if: always() && steps.pipeline.outputs.exported == 'true' && steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+
+      - name: Fail if the pipeline or health check failed
+        if: always() && steps.pipeline.outcome == 'failure'
+        run: |
+          echo "The pipeline or its health check found an error; see the step summary and the Pipeline log."
+          exit 1

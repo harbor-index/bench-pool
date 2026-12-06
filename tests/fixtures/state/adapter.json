@@ -1,0 +1,140 @@
+{
+ "as_of": "2026-12-05",
+ "rows": [
+  {
+   "sheet": "v2.0",
+   "row": 3,
+   "name": "SWE-Bench Pro",
+   "link": "https://example.org/swebenchpro",
+   "domain": "Software Engineering",
+   "mode": "agentic",
+   "priority": "Critical / ASAP",
+   "saturated": "Somewhat (20-50)",
+   "include": "Yes",
+   "status": "Merged",
+   "pr": "https://github.com/harbor-framework/harbor/pull/249",
+   "pr_state": {
+    "state": "merged",
+    "draft": false,
+    "merged_at": "2026-10-02T09:00:00Z",
+    "updated_at": "2026-11-30T10:00:00Z",
+    "title": "Adapter"
+   },
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 4,
+   "name": "OSWorld",
+   "link": "https://example.org/osworld",
+   "domain": "Computer Use",
+   "mode": "agentic",
+   "priority": "High",
+   "saturated": "Yes (>80)",
+   "include": "Yes",
+   "status": "Under Review",
+   "pr": "https://github.com/harbor-framework/harbor/pull/512",
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-11-30T10:00:00Z",
+    "title": "Adapter"
+   },
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 5,
+   "name": "Humanity's Last Exam",
+   "link": "https://example.org/humanityslastexam",
+   "domain": "Knowledge",
+   "mode": "non",
+   "priority": "High",
+   "saturated": "Somewhat (20-50)",
+   "include": "Yes",
+   "status": "Working",
+   "pr": "https://github.com/harbor-framework/harbor/pull/530",
+   "pr_state": {
+    "state": "open",
+    "draft": true,
+    "merged_at": null,
+    "updated_at": "2026-11-30T10:00:00Z",
+    "title": "Adapter"
+   },
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 6,
+   "name": "SWE-Atlas",
+   "link": "https://example.org/sweatlas",
+   "domain": "Software Engineering",
+   "mode": "agentic",
+   "priority": "Medium",
+   "saturated": "",
+   "include": "Yes",
+   "status": "To be taken",
+   "pr": null,
+   "pr_state": null,
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 7,
+   "name": "MCP Atlas",
+   "link": "https://example.org/mcpatlas",
+   "domain": "Agents",
+   "mode": "agentic",
+   "priority": "High",
+   "saturated": "Almost (50-80)",
+   "include": "Yes",
+   "status": "Working",
+   "pr": "https://github.com/harbor-framework/harbor/pull/498",
+   "pr_state": {
+    "state": "closed",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-11-30T10:00:00Z",
+    "title": "Adapter"
+   },
+   "mismatch": "The sheet says Working but the pull request was closed without merging."
+  },
+  {
+   "sheet": "v1.0",
+   "row": 2,
+   "name": "SWE-bench",
+   "link": "https://example.org/swebench",
+   "domain": "Software Engineering",
+   "mode": "agentic",
+   "priority": "Critical / ASAP",
+   "saturated": "Yes (>80)",
+   "include": "Yes",
+   "status": "Merged",
+   "pr": "https://github.com/harbor-framework/harbor/pull/41",
+   "pr_state": {
+    "state": "merged",
+    "draft": false,
+    "merged_at": "2026-03-01T09:00:00Z",
+    "updated_at": "2026-11-30T10:00:00Z",
+    "title": "Adapter"
+   },
+   "mismatch": null
+  },
+  {
+   "sheet": "v1.0",
+   "row": 9,
+   "name": "DataDive",
+   "link": "https://example.org/datadive",
+   "domain": "Data",
+   "mode": "agentic",
+   "priority": "Low",
+   "saturated": "No (<20)",
+   "include": "Yes",
+   "status": "Not adaptable right now",
+   "pr": null,
+   "pr_state": null,
+   "mismatch": null
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+"""Backend `api`: an OpenAI-compatible chat-completions endpoint, configured in `.env`.
+
+    OPENAI_BASE_URL=https://.../v1
+    OPENAI_API_KEY=...
+    OPENAI_MODEL=...
+    OPENAI_MAX_TOKENS=24000        # optional: room for the reply, for models that reason at length
+    OPENAI_THINKING=off            # optional: ask such a model to skip its long reasoning
+
+Ported from the first version's `scripts/llm.py`. Rate limits, overloads and network
+blips are waited out (`RETRY_WAITS`). A refusal for lack of credit or a rejected key
+(401; 402; 403 or 429 with quota wording) raises `Refused` at once, without retries: the
+stage then stops asking and exits with code 3.
+"""
+from __future__ import annotations
+
+import http.client
+import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+from urllib.parse import urlparse
+
+from bp import common
+
+RETRY_WAITS = (15, 45, 120, 300, 300)      # seconds; an overloaded endpoint is waited out, not skipped
+EFFORT = "medium"
+QUOTA_WORDS = re.compile(r"quota|credit|balance|billing|insufficient|payment|exceeded your|out of funds|recharge", re.I)
+
+
+class Unavailable(Exception):
+    """The endpoint will not answer anything now (no credit, key rejected, not configured)."""
+
+
+class Refused(Unavailable):
+    pass
+
+
+class CallError(Exception):
+    """This one call failed; others may still work."""
+
+
+def configured() -> tuple[str, str, str] | None:
+    common.load_env()
+    base, key, model = (os.environ.get(k, "").strip() for k in ("OPENAI_BASE_URL", "OPENAI_API_KEY", "OPENAI_MODEL"))
+    if not (base and key and model):
+        return None
+    base = base.rstrip("/")
+    if not urlparse(base).path.strip("/"):
+        base += "/v1"
+    return base, key, model
+
+
+def model_name() -> str | None:
+    conf = configured()
+    return conf[2] if conf else None
+
+
+def refusal(code: int, detail: str) -> bool:
+    """Does this HTTP error mean "no more calls will be answered" (as opposed to "try later")?"""
+    if code in (401, 402):
+        return True
+    if code == 403:
+        return True if QUOTA_WORDS.search(detail) or "key" in detail.lower() else False
+    if code == 429:
+        return bool(re.search(r"insufficient_quota|insufficient user quota|no credit|credit balance|billing", detail, re.I))
+    return False
+
+
+def complete(system: str, user: str, timeout: int = 900, waits=None) -> str:
+    """The model's reply as text. Raises Refused, Unavailable or CallError."""
+    conf = configured()
+    if not conf:
+        raise Unavailable("OPENAI_BASE_URL, OPENAI_API_KEY and OPENAI_MODEL must all be set (in .env or the environment)")
+    base, key, model = conf
+    body = {"model": model, "reasoning_effort": EFFORT,
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+    if os.environ.get("OPENAI_THINKING", "").strip().lower() in ("off", "false", "0", "no"):
+        body["enable_thinking"] = False
+    if os.environ.get("OPENAI_MAX_TOKENS", "").strip().isdigit():
+        body["max_tokens"] = int(os.environ["OPENAI_MAX_TOKENS"])
+    waits = list(RETRY_WAITS if waits is None else waits)
+    while True:
+        req = urllib.request.Request(base + "/chat/completions", data=json.dumps(body).encode(),
+                                     headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                                              "User-Agent": common.UA})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read())
+            try:
+                return data["choices"][0]["message"]["content"] or ""
+            except (KeyError, IndexError, TypeError):
+                raise CallError(f"the endpoint's answer has no message: {json.dumps(data)[:200]}") from None
+        except urllib.error.HTTPError as err:
+            detail = err.read().decode("utf-8", "replace")[:300]
+            if err.code == 400 and "reasoning" in detail.lower() and "reasoning_effort" in body:
+                body.pop("reasoning_effort")            # this model takes no effort setting
+                continue
+            if refusal(err.code, detail):
+                raise Refused(f"the endpoint refused the call ({err.code}): {detail}") from None
+            if "model_not_found" in detail or "no available channel" in detail:
+                raise Unavailable(f"the endpoint has no model named {model!r} for this key: {detail}") from None
+            if err.code in (429, 500, 502, 503, 504, 529) and waits:
+                time.sleep(waits.pop(0))
+                continue
+            raise CallError(f"endpoint answered {err.code}: {detail}") from None
+        except (urllib.error.URLError, http.client.HTTPException, OSError) as err:     # includes timeouts, resets, SSL errors
+            if waits:
+                time.sleep(waits.pop(0))
+                continue
+            raise CallError(f"endpoint not reachable: {err}") from None
+        except ValueError as err:
+            raise CallError(f"the endpoint's answer is not JSON: {err}") from None
