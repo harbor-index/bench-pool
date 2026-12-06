@@ -9,15 +9,16 @@
   function tierEditor(it) {
     const { configured, user } = BP.reviews;
     const manual = BP.manualTier(it);
-    const label = BP.TIER[BP.autoTier(it)][0];
     let controls;
     if (!configured) controls = '<p class="small muted">GitHub sign-in has not been configured.</p>';
     else if (!user) controls = '<button type="button" class="btn sm" data-review-login>Sign in with GitHub</button>';
     else {
       const account = `<div class="review-account"><span>${esc(user.login)}${user.canWrite ? "" : " · Repository write access required"}</span><button type="button" class="btn sm ghost" data-review-logout>Sign out</button></div>`;
-      const choices = ["recommend", "hold", "no"].map((key) => `<option value="${key}"${manual?.tier === key ? " selected" : ""}>${BP.TIER[key][0]}</option>`).join("");
+      const choices = ["", "recommend", "hold", "no"].map((key) => `<label>
+        <input type="radio" name="tier" value="${key}"${key ? "" : ` title="Use the automatic tier (${BP.TIER[BP.autoTier(it)][0]})"`}${key === (manual?.tier || "") ? " checked" : ""}>
+        <span class="btn sm tp ${key || "none"}">${key ? BP.TIER[key][0] : "Automatic"}</span></label>`).join("");
       controls = account + (user.canWrite ? `<form data-review="${esc(it.id)}">
-        <label>Tier<select name="tier"><option value="">Automatic (${esc(label)})</option>${choices}</select></label>
+        <fieldset class="tier-options" name="tiers" aria-label="Tier">${choices}</fieldset>
         <label${manual ? "" : " hidden"}>Reason (optional)<textarea name="reason" class="note"${manual ? "" : " disabled"}>${esc(manual?.reason)}</textarea></label>
         <button class="btn sm" type="submit"${manual ? "" : " disabled"}>Save</button>
       </form>` : "");

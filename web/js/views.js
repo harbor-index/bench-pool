@@ -644,10 +644,10 @@
     const form = e.target.closest("form[data-review]");
     if (!form) return;
     e.preventDefault();
-    const { tier, reason } = form.elements;
+    const { tiers, tier, reason } = form.elements;
     const status = form.closest(".tier-editor").querySelector('[role="status"]');
     const button = form.querySelector("button");
-    tier.disabled = reason.disabled = button.disabled = true;
+    tiers.disabled = reason.disabled = button.disabled = true;
     status.textContent = "Saving…";
     try {
       await BP.reviews.save(form.dataset.review, tier.value || null, reason.value.trim());
@@ -656,7 +656,7 @@
     } catch (error) {
       if (!BP.reviews.user) { BP.route(); toast(error.message); return; }
       status.textContent = error.message;
-      tier.disabled = button.disabled = false;
+      tiers.disabled = button.disabled = false;
       reason.disabled = !tier.value;
     }
   });

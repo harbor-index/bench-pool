@@ -615,8 +615,14 @@ main { flex: 1; min-width: 0; }
 .tier-editor summary { width: fit-content; cursor: pointer; color: var(--sky-ink); font-weight: 550; }
 .tier-editor[open] summary { margin-bottom: 8px; }
 .tier-editor form { display: grid; gap: 8px; justify-items: start; }
-.tier-editor label { width: 100%; color: var(--ink-2); }
-.tier-editor select { margin-left: 8px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); color: var(--ink); font: inherit; }
+.tier-editor form > label { width: 100%; color: var(--ink-2); }
+.tier-options { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.tier-options label { position: relative; }
+.tier-options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.tier-options label:hover .btn { box-shadow: inset 0 0 0 1px currentColor; }
+.tier-options input:checked + .btn { box-shadow: inset 0 0 0 2px currentColor; }
+.tier-options input:focus-visible + .btn { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tier-options:disabled { opacity: .55; }
 .tier-editor textarea { display: block; margin-top: 4px; }
 .tier-editor button:disabled { opacity: .55; cursor: default; }
 .tier-editor [role=status]:empty { display: none; }
