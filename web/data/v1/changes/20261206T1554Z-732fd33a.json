@@ -1,0 +1,23 @@
+{
+ "schema_version": 1,
+ "build_id": "20261206T1554Z-732fd33a",
+ "generated_at": "2026-12-06T15:54:49Z",
+ "previous_build_id": "20261205T1601Z-a18d98f6",
+ "data_generated": "2026-12-06 15:54 UTC",
+ "counts": {
+  "benchmarks": 2878,
+  "events": 1
+ },
+ "files": {
+  "benchmarks": "data/benchmarks.json",
+  "changes": "data/v1/changes/20261206T1554Z-732fd33a.json",
+  "index": "data/v1/changes/index.json"
+ },
+ "events": [
+  {
+   "kind": "removed",
+   "pid": "bp-003056",
+   "name": "LLM to Animation"
+  }
+ ]
+}
