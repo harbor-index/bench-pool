@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-05",
+ "as_of": "2026-12-06",
  "snapshots": [
   {
    "id": "llm_stats_2026-08-17",
@@ -52,7 +52,7 @@
   {
    "id": "epoch",
    "source": "Epoch AI",
-   "crawled": "2026-12-05",
+   "crawled": "2026-12-06",
    "url": "https://epoch.ai/benchmarks",
    "benchmarks": 92,
    "score_rows": null
@@ -8790,27 +8790,6 @@
    ]
   },
   {
-   "name": "HumanEval+",
-   "source": "LLM Stats",
-   "source_id": "humaneval+",
-   "snapshot": "llm_stats_2026-08-17",
-   "url": "https://llm-stats.com/benchmarks/humaneval+",
-   "released": "2023-05-02",
-   "models": 10,
-   "top": {
-    "model": "Phi 4 Reasoning",
-    "org": "Microsoft",
-    "score": 92.9,
-    "scale": 100,
-    "date": "2026-08-17",
-    "self_reported": true
-   },
-   "description": "Enhanced version of HumanEval that extends the original test cases by 80x using EvalPlus framework for rigorous evaluation of LLM-synthesized code functional correctness, detecting previously undetected wrong code",
-   "categories": [
-    "reasoning"
-   ]
-  },
-  {
    "name": "HumanEval-Average",
    "source": "LLM Stats",
    "source_id": "humaneval-average",
@@ -8890,6 +8869,27 @@
     "self_reported": true
    },
    "description": "A multilingual variant of the HumanEval benchmark that measures functional correctness for synthesizing programs from docstrings, consisting of 164 original programming problems assessing language comprehension, algorithms, and simple mathematics",
+   "categories": [
+    "reasoning"
+   ]
+  },
+  {
+   "name": "HumanEval+",
+   "source": "LLM Stats",
+   "source_id": "humaneval+",
+   "snapshot": "llm_stats_2026-08-17",
+   "url": "https://llm-stats.com/benchmarks/humaneval+",
+   "released": "2023-05-02",
+   "models": 10,
+   "top": {
+    "model": "Phi 4 Reasoning",
+    "org": "Microsoft",
+    "score": 92.9,
+    "scale": 100,
+    "date": "2026-08-17",
+    "self_reported": true
+   },
+   "description": "Enhanced version of HumanEval that extends the original test cases by 80x using EvalPlus framework for rigorous evaluation of LLM-synthesized code functional correctness, detecting previously undetected wrong code",
    "categories": [
     "reasoning"
    ]
@@ -10524,50 +10524,6 @@
    ]
   },
   {
-   "name": "MBPP+",
-   "source": "LLM Stats",
-   "source_id": "mbpp+",
-   "snapshot": "llm_stats_2026-08-17",
-   "url": "https://llm-stats.com/benchmarks/mbpp+",
-   "released": null,
-   "models": 4,
-   "top": {
-    "model": "MiMo-V2.5-Pro",
-    "org": "Xiaomi",
-    "score": 74.1,
-    "scale": 100,
-    "date": "2026-08-17",
-    "self_reported": true
-   },
-   "description": "MBPP+ is an enhanced version of MBPP (Mostly Basic Python Problems) with significantly more test cases (35x) for more rigorous evaluation. MBPP is a benchmark of 974 crowd-sourced Python programming problems designed to be solvable by entry-level programmers, covering programming fundamentals and standard library functionality.",
-   "categories": [
-    "reasoning",
-    "general"
-   ]
-  },
-  {
-   "name": "MBPP ++ base version",
-   "source": "LLM Stats",
-   "source_id": "mbpp-++-base-version",
-   "snapshot": "llm_stats_2026-08-17",
-   "url": "https://llm-stats.com/benchmarks/mbpp-++-base-version",
-   "released": null,
-   "models": 1,
-   "top": {
-    "model": "Llama 3.1 70B Instruct",
-    "org": "Meta",
-    "score": 86.0,
-    "scale": 100,
-    "date": "2026-08-17",
-    "self_reported": true
-   },
-   "description": "MBPP (Mostly Basic Python Problems) is a benchmark of 974 crowd-sourced Python programming problems designed to be solvable by entry-level programmers. Each problem consists of a task description, code solution, and 3 automated test cases covering programming fundamentals and standard library functionality. This is an enhanced version with additional test cases.",
-   "categories": [
-    "reasoning",
-    "general"
-   ]
-  },
-  {
    "name": "MBPP EvalPlus",
    "source": "LLM Stats",
    "source_id": "mbpp-evalplus",
@@ -10634,6 +10590,28 @@
    ]
   },
   {
+   "name": "MBPP+",
+   "source": "LLM Stats",
+   "source_id": "mbpp+",
+   "snapshot": "llm_stats_2026-08-17",
+   "url": "https://llm-stats.com/benchmarks/mbpp+",
+   "released": null,
+   "models": 4,
+   "top": {
+    "model": "MiMo-V2.5-Pro",
+    "org": "Xiaomi",
+    "score": 74.1,
+    "scale": 100,
+    "date": "2026-08-17",
+    "self_reported": true
+   },
+   "description": "MBPP+ is an enhanced version of MBPP (Mostly Basic Python Problems) with significantly more test cases (35x) for more rigorous evaluation. MBPP is a benchmark of 974 crowd-sourced Python programming problems designed to be solvable by entry-level programmers, covering programming fundamentals and standard library functionality.",
+   "categories": [
+    "reasoning",
+    "general"
+   ]
+  },
+  {
    "name": "MBPP Plus",
    "source": "LLM Stats",
    "source_id": "mbpp-plus",
@@ -10653,6 +10631,28 @@
    "categories": [
     "reasoning",
     "code"
+   ]
+  },
+  {
+   "name": "MBPP ++ base version",
+   "source": "LLM Stats",
+   "source_id": "mbpp-++-base-version",
+   "snapshot": "llm_stats_2026-08-17",
+   "url": "https://llm-stats.com/benchmarks/mbpp-++-base-version",
+   "released": null,
+   "models": 1,
+   "top": {
+    "model": "Llama 3.1 70B Instruct",
+    "org": "Meta",
+    "score": 86.0,
+    "scale": 100,
+    "date": "2026-08-17",
+    "self_reported": true
+   },
+   "description": "MBPP (Mostly Basic Python Problems) is a benchmark of 974 crowd-sourced Python programming problems designed to be solvable by entry-level programmers. Each problem consists of a task description, code solution, and 3 automated test cases covering programming fundamentals and standard library functionality. This is an enhanced version with additional test cases.",
+   "categories": [
+    "reasoning",
+    "general"
    ]
   },
   {

@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-05",
+ "as_of": "2026-12-06",
  "registry": [
   {
    "name": "ade-bench",
@@ -1794,10 +1794,10 @@
   {
    "slug": "gstar-2026-team-project/realtime-games",
    "title": "realtime-games",
-   "version": "26.0.0",
-   "tasks": 16,
+   "version": "46.0.0",
+   "tasks": 22,
    "description": "",
-   "published": "2026-12-05",
+   "published": "2026-12-06",
    "links": []
   },
   {
@@ -2320,6 +2320,33 @@
    "tasks": 100,
    "description": "ExtractBench Pro: 100 synthetic document extraction tasks across six challenges; deterministic Value F1 reward.",
    "published": "2026-11-02",
+   "links": []
+  },
+  {
+   "slug": "lohitha0607/rlm-evals",
+   "title": "rlm-evals",
+   "version": "1.0.0",
+   "tasks": 4,
+   "description": "Huge tool outputs (40,000-line logs): can a coding agent find the answer at the start, middle, end, or scattered? Companion tasks to the rlm-evals study of tail vs head+tail vs RLM-style output handling.",
+   "published": "2026-12-06",
+   "links": []
+  },
+  {
+   "slug": "lohitha0607/traces-eval-proof",
+   "title": "traces-eval-proof",
+   "version": "1.0.0",
+   "tasks": 2,
+   "description": "Does a missing detail in the issue cause the agent's failure? Two versions of one real Scale-SWE task (clusterscope): the original issue, and the same issue plus one sentence naming the renamed methods. Same image, same strict PR tests.",
+   "published": "2026-12-06",
+   "links": []
+  },
+  {
+   "slug": "lohitha0607/traces-eval-traps",
+   "title": "traces-eval-traps",
+   "version": "1.0.0",
+   "tasks": 6,
+   "description": "Six small coding tasks, each built around one common coding-agent mistake (missed part of the request, broken existing behaviour, wrong assumption), in a simple and a harder multi-file version. Agents also report a confidence, so false success can be measured.",
+   "published": "2026-12-06",
    "links": []
   },
   {

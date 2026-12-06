@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-05",
+ "as_of": "2026-12-06",
  "source": "https://docs.google.com/spreadsheets/d/1mJbiASPm32DDNzEnV6eDGwpEf3FlMUe5dhkZmFjjSoo (CSV export, read-only)",
  "summary": {
   "rows": 375,
@@ -30,8 +30,8 @@
   "by_pr_state": {
    "none": 206,
    "merged": 85,
-   "closed": 46,
-   "open": 38
+   "closed": 47,
+   "open": 37
   },
   "pull_requests": 179,
   "mismatches": 15,
@@ -3002,10 +3002,10 @@
    ],
    "pr_state": {
     "state": "open",
-    "draft": true,
+    "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-05T20:31:47Z",
-    "title": "[WIP] Adapter: deceptionbench",
+    "updated_at": "2026-12-05T23:33:23Z",
+    "title": "[Ready for Review] Adapter: deceptionbench",
     "url": "https://github.com/harbor-index/adapters/pull/4"
    },
    "pr_states": [],
@@ -3375,7 +3375,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-05T17:51:29Z",
+    "updated_at": "2026-12-05T23:30:03Z",
     "title": "[Ready for Review] Adapter: gdp-pdf",
     "url": "https://github.com/harbor-framework/adapters/pull/91"
    },
@@ -3955,11 +3955,11 @@
    "pr_other_links": [],
    "notes_links": [],
    "pr_state": {
-    "state": "open",
+    "state": "closed",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-05T01:16:43Z",
-    "title": "Add de-bench upgrade adapter with full oracle validation",
+    "updated_at": "2026-12-06T00:00:29Z",
+    "title": "Add de-bench upgrade adapter with three-round local parity",
     "url": "https://github.com/harbor-framework/adapters/pull/135"
    },
    "pr_states": [],
