@@ -30,6 +30,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
+import feed
 import pool
 from classify import CLASSES
 from signals import SHARED_REPOS
@@ -445,10 +446,6 @@ def main() -> None:
 
         tier, tier_trail = tier_view(tiers.get(key, []), version)
         covered = covered_by(hi1.get(key), adapter)
-        why_popular = popular.get(key, []) + (["Harbor Index v1"] if hi1.get(key) else [])
-        if not why_popular and tier and tier.get("tier") == "recommend" and not covered:
-            why_popular = ["Recommended new candidate"]      # so the Ranking also covers the recommendations
-        rank = ranking(key, why_popular, score, epoch.get(key), headroom.get(key))
 
         items.append({
             "id": lead["id"], "key": key, "name": bench["name"], "_records": [m["id"] for m in members],
@@ -477,17 +474,25 @@ def main() -> None:
             "lb": lb, "lb_hint": any(l.get("lb") == "yes" for l in member_labels),
             "agg": agg, "own": own, "paper": paper, "search": search, "best": best, "basis": basis, "score": score,
             "sat": (best > SATURATED_ABOVE) if best is not None else None,
-            "rank": rank,
             "readiness": {k: v for k, v in readiness[key].items() if k not in ("key", "name")} if key in readiness else None,
         })
 
     harbor_match(items)
     import tier as tiering
     today = dt.date.today()
+    items.sort(key=lambda i: (i["date"] or "0000", i["name"].lower()), reverse=True)
+    redirects = feed.assign_ids(items)
+    overrides = json.loads((DATA / "tier-overrides.json").read_text())
     for item in items:
+        key = item["key"]
+        if item["pid"] in overrides:
+            item["manual_tier"] = overrides[item["pid"]]
+        why_popular = popular.get(key, []) + (["Harbor Index v1"] if item["hi1"] else [])
+        if not why_popular and not item["covered"] and pool.effective_tier(item).get("tier") == "recommend":
+            why_popular = ["Recommended new candidate"]
+        item["rank"] = ranking(key, why_popular, item["score"], epoch.get(key), headroom.get(key))
         item["new"] = tiering.is_new(item, today)
     open_items = [i for i in items if not i["covered"]]
-    items.sort(key=lambda i: (i["date"] or "0000", i["name"].lower()), reverse=True)
     first_day, last_day, n_days = bundle["snapshots"]
     counts = bundle["counts"]
     ranked = [i for i in items if i["rank"]]
@@ -576,8 +581,6 @@ def main() -> None:
         "classes": [{"id": cid, "name": name, "subs": subs} for cid, (name, subs) in CLASSES.items()],
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    import feed
-    redirects = feed.assign_ids(items)
     for it in items:
         del it["_records"]
         for f in it.get("family") or []:

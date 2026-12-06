@@ -26,6 +26,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from pool import effective_tier
+
 ROOT = Path(__file__).resolve().parent.parent
 IDS = ROOT / "data" / "ids.json"
 V1 = ROOT / "web" / "data" / "v1"
@@ -74,10 +76,11 @@ def write_benchmarks(items: list[dict], build: str) -> int:
         if not r:
             continue
         sc = it.get("score") or {}
+        tier = effective_tier(it)
         doc = {
             "schema_version": 1, "build_id": build, "pid": it["pid"], "name": it["name"], "aliases": [f["name"] for f in it.get("family") or []],
             "site": f"https://harbor-index.github.io/bench-pool/#/b/{it['pid']}",
-            "recommendation": {"tier": (it.get("tier") or {}).get("tier"), "reason": (it.get("tier") or {}).get("reason"),
+            "recommendation": {"tier": tier.get("tier"), "reason": tier.get("reason"),
                                "risks": [x.get("risk") for x in (it.get("tier") or {}).get("risks") or []]},
             "harbor": it.get("harbor"),
             "best_score": {k: sc.get(k) for k in ("pct", "source", "model", "as_of", "systems", "url")} if sc else None,
@@ -93,7 +96,7 @@ def write_benchmarks(items: list[dict], build: str) -> int:
 
 def _state(it: dict) -> dict:
     r = it.get("rank") or {}
-    return {"name": it["name"], "tier": (it.get("tier") or {}).get("tier"), "covered": it.get("covered"),
+    return {"name": it["name"], "tier": effective_tier(it).get("tier"), "covered": it.get("covered"),
             "best": it.get("best"), "band": r.get("band"), "harbor": (it.get("harbor") or {}).get("status"),
             "harbor_here": (it.get("harbor") or {}).get("here") or [],
             "oracle": ((it.get("readiness") or {}).get("oracle") or {}).get("level")}

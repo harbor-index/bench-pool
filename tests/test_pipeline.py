@@ -396,3 +396,37 @@ class PermanentIds(unittest.TestCase):
         redirects = self.feed.assign_ids([merged])
         self.assertEqual(merged["pid"], min(pa, pb))
         self.assertEqual(redirects[max(pa, pb)], min(pa, pb))
+
+
+class ManualTiers(unittest.TestCase):
+    def test_effective_tier_in_feed_and_report(self):
+        import json
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        import feed
+        import report
+
+        pid = "bp-000001"
+        item = {"pid": pid, "name": "Example", "readiness": {"tasks": {}}}
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with (
+                patch.object(feed, "V1", root / "v1"),
+                patch.object(feed, "IDS", root / "ids.json"),
+                patch.object(report, "POOL", root / "benchmarks.json"),
+            ):
+                feed.write_feed([item], {})
+                item["manual_tier"] = {"tier": "recommend", "reason": "B1 is the name of this track."}
+                promoted = feed.write_feed([item], {})
+                item["tier"] = {"tier": "hold", "reason": "T4: More evidence needed."}
+                self.assertEqual(feed.write_feed([item], {}), promoted)
+                doc = json.loads((feed.V1 / "benchmarks" / f"{pid}.json").read_text())
+                self.assertEqual(doc["recommendation"]["tier"], "recommend")
+                self.assertEqual(report.reason(item), item["manual_tier"]["reason"])
+                del item["manual_tier"]
+                restored = feed.write_feed([item], {})
+                path = feed.V1 / "changes" / f"{restored['build_id']}.json"
+                event, = json.loads(path.read_text())["events"]
+                self.assertEqual((event["kind"], event["before"], event["after"]), ("tier_changed", "recommend", "hold"))
+                self.assertEqual(report.previous_tiers(restored["generated_at"][:10]), {pid: None})
+                self.assertEqual(report.tier_of(item), "hold")

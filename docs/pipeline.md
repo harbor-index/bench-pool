@@ -13,6 +13,31 @@ python3 -m http.server 8137 --bind 127.0.0.1 --directory web
 Then open <http://localhost:8137>. No install, no build step: `web/` is plain
 HTML, CSS and JavaScript that reads `web/data/benchmarks.json`.
 
+## Shared tier reviews
+
+The site reads manual decisions from `data/tier-overrides.json` on `main` each
+time it opens. Saving commits that file as the signed-in reviewer. Removing a
+decision restores the automatic verdict. The daily build also includes the
+effective tiers in its exports.
+
+To enable GitHub sign-in on Pages:
+
+1. Register a GitHub App with callback URL
+   `https://harbor-index.github.io/bench-pool/` and disable webhooks.
+   Grant **Contents: Read and write**, leave **Metadata: Read-only**, and
+   install it on `harbor-index/bench-pool` only.
+2. Generate a client secret. From `auth/`, run `npx wrangler deploy` to deploy
+   the OAuth code exchange Worker. Set its credentials with
+   `npx wrangler secret put GITHUB_CLIENT_ID` and
+   `npx wrangler secret put GITHUB_CLIENT_SECRET`.
+3. Set the repository's Actions variable `TIER_AUTH_URL` to the Worker's HTTPS
+   origin and run the **daily** workflow with **Publish the site without
+   running the pipeline** selected. Changes under `web/` also publish on merge.
+
+GitHub checks each write against the reviewer's permissions on the repository
+and branch. The app secret stays in the Worker. The site keeps the user token
+in memory while the page is open. After reloading, sign in again to edit.
+
 ## Daily run
 
 ```sh

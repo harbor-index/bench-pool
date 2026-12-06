@@ -105,7 +105,7 @@
       bench: `Candidates judged to release a benchmark, evaluation suite or environment others can run. This is the only inclusion rule.`,
       "x-merge": `Several records can describe the same benchmark (paper, repository, dataset, a later version). Same names are merged into one benchmark.`,
       pool: `${num(f.by_mode.agentic || 0)} agentic, ${num(f.by_mode.modified || 0)} modified-agentic and ${num(f.by_mode.non || 0)} non-agentic benchmarks. The mode is a signal for recommending, not a filter.`,
-      "x-cover": `${num(T.covered.v1 || 0)} benchmarks Harbor Index v1 already takes tasks from, and ${num(T.covered.adapter || 0)} more with a merged Harbor adapter. They stay on the board as reference and are not tiered.`,
+      "x-cover": `${num(T.covered.v1 || 0)} benchmarks Harbor Index v1 already takes tasks from, and ${num(T.covered.adapter || 0)} more with a merged Harbor adapter. Their tiers are available under In Harbor on the board.`,
       newc: `Every new candidate gets a tier. A model reads the whole paper (arXiv HTML or PDF) and the repository README, answers a fixed list of checks with quotes, then judges six dimensions. Rules turn the dimensions into a tier. The paper was read for ${num(T.read.paper)}, only a README for ${num(T.read.readme_only)}; ${num(T.read.nothing)} have neither.`,
     }[id];
     let body = "";
@@ -115,7 +115,7 @@
       const what = n.kind === "tier" ? BP.TIER[n.tier][1] + "." : esc(BP.RULE[n.rule]) + ".";
       const rules = n.kind === "tier" ? `<div class="chips">${M.nodes.filter((x) => x.kind === "rule" && x.tier === n.tier).map((x) => `<button type="button" class="chip" data-node-go="${x.id}">${esc(x.label)} <b>${num(x.n)}</b></button>`).join("")}</div>` : "";
       body = `<p>${what}</p>${rules}
-        <div class="fd-actions"><button type="button" class="btn" data-goto-tier="${n.tier}"${n.rule ? ` data-goto-rule="${n.rule}"` : ""}>Open these ${num(items.length)} in the board</button></div>
+        <div class="fd-actions"><button type="button" class="btn" data-goto-tier="${n.tier}">View current ${BP.TIER[n.tier][0]} tier on the board</button></div>
         <ul class="mini">${items.slice(0, 80).map((it) => `<li><a href="#/board/${encodeURIComponent(it.id)}">${esc(it.name)}</a><span>${esc(BP.plain(it.tier.reason))}</span></li>`).join("")}</ul>
         ${items.length > 80 ? `<p class="hint">${num(items.length - 80)} more in the board.</p>` : ""}`;
     } else if (id === "x-bench") {

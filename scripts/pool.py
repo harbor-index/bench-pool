@@ -35,6 +35,10 @@ ORIGIN_ORDER = ["snapshot", "adapter_list", "leaderboard", "harbor_hub"]
 LEAD_ORDER = ["arXiv", "Hugging Face Papers", "XBsleepy", "Semantic Scholar", "OpenAlex", "DataCite", "Crossref"]
 
 
+def effective_tier(item: dict) -> dict:
+    return item.get("manual_tier") or item.get("tier") or {}
+
+
 def load_aliases() -> dict[str, str]:
     """{variant spelling: canonical spelling}, both turned into keys."""
     if not ALIASES.exists():
