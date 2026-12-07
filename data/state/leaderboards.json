@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-06",
+ "as_of": "2026-12-07",
  "snapshots": [
   {
    "id": "llm_stats_2026-08-17",
@@ -52,7 +52,7 @@
   {
    "id": "epoch",
    "source": "Epoch AI",
-   "crawled": "2026-12-06",
+   "crawled": "2026-12-07",
    "url": "https://epoch.ai/benchmarks",
    "benchmarks": 92,
    "score_rows": null
@@ -1941,7 +1941,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/chess-puzzles",
    "released": "2025-12-10",
-   "models": 175,
+   "models": 176,
    "top": {
     "model": "gemini-4-neon_xhigh",
     "org": "Google DeepMind",

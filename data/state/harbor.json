@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-06",
+ "as_of": "2026-12-07",
  "registry": [
   {
    "name": "ade-bench",
@@ -1738,6 +1738,15 @@
    "links": []
   },
   {
+   "slug": "githits/upstream-bench",
+   "title": "upstream-bench",
+   "version": "1.0.0",
+   "tasks": 36,
+   "description": "36 code-navigation and retrieval tasks for coding agents across six languages.",
+   "published": "2026-12-04",
+   "links": []
+  },
+  {
    "slug": "gnucleus-ai/cad-bench",
    "title": "cad-bench",
    "version": "3.0.0",
@@ -1794,10 +1803,10 @@
   {
    "slug": "gstar-2026-team-project/realtime-games",
    "title": "realtime-games",
-   "version": "46.0.0",
+   "version": "51.0.0",
    "tasks": 22,
    "description": "",
-   "published": "2026-12-06",
+   "published": "2026-12-07",
    "links": []
   },
   {
@@ -2418,7 +2427,7 @@
    "version": "1.0.0",
    "tasks": 100,
    "description": "CoworkerBench v1.0.0: 100 one-workday tasks inside a simulated organization with model-played coworkers, as native Harbor packages.",
-   "published": "2026-11-30",
+   "published": "2026-12-07",
    "links": []
   },
   {
@@ -4765,28 +4774,28 @@
   {
    "slug": "wildawm/train-rl-208-set",
    "title": "train-rl-208-set",
-   "version": "2.0.0",
+   "version": "3.0.0",
    "tasks": 208,
    "description": "WildAWM RL training split: 208 tasks (set_rl208)",
-   "published": "2026-10-20",
+   "published": "2026-12-07",
    "links": []
   },
   {
    "slug": "wildawm/train-sft-100-set",
    "title": "train-sft-100-set",
-   "version": "2.0.0",
+   "version": "3.0.0",
    "tasks": 100,
    "description": "WildAWM SFT training split: 100 tasks (set_sft100)",
-   "published": "2026-10-20",
+   "published": "2026-12-07",
    "links": []
   },
   {
    "slug": "wildawm/val-33-set",
    "title": "val-33-set",
-   "version": "2.0.0",
+   "version": "3.0.0",
    "tasks": 33,
    "description": "WildAWM validation split: 33 tasks (set_val33)",
-   "published": "2026-10-20",
+   "published": "2026-12-07",
    "links": []
   },
   {

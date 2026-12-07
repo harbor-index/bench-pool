@@ -1,13 +1,13 @@
 {
- "as_of": "2026-12-06",
+ "as_of": "2026-12-07",
  "source": "https://docs.google.com/spreadsheets/d/1mJbiASPm32DDNzEnV6eDGwpEf3FlMUe5dhkZmFjjSoo (CSV export, read-only)",
  "summary": {
-  "rows": 375,
+  "rows": 388,
   "by_sheet_status": {
    "v2.0": {
-    "Working": 145,
+    "Working": 157,
     "Not adaptable right now": 37,
-    "Already harbor format, analysis only": 19,
+    "Already harbor format, analysis only": 20,
     "To be taken": 1
    },
    "v1.0": {
@@ -23,17 +23,17 @@
   "by_priority": {
    "High": 108,
    "Medium": 107,
-   "(blank)": 90,
+   "(blank)": 103,
    "Critical / ASAP": 66,
    "Low": 4
   },
   "by_pr_state": {
-   "none": 206,
+   "none": 207,
    "merged": 85,
-   "closed": 47,
-   "open": 37
+   "open": 49,
+   "closed": 47
   },
-  "pull_requests": 179,
+  "pull_requests": 191,
   "mismatches": 15,
   "headers": {
    "v2.0": [
@@ -1833,13 +1833,22 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/105",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/105"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2505.01420"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-11-24T15:48:01Z",
+    "title": "[Ready for Review] Adapter: gdm-stealth",
+    "url": "https://github.com/harbor-framework/adapters/pull/105"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -1985,13 +1994,22 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/104",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/104"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2505.01420"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-11-26T05:41:37Z",
+    "title": "[Ready for Review] Adapter: gdm-situational-awareness",
+    "url": "https://github.com/harbor-framework/adapters/pull/104"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -3139,7 +3157,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-11-25T09:26:54Z",
+    "updated_at": "2026-12-07T05:39:27Z",
     "title": "[Ready for Review] Adapter: reward-bench-2",
     "url": "https://github.com/harbor-framework/adapters/pull/84"
    },
@@ -4026,11 +4044,20 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/154",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/154"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-11-27T06:22:01Z",
+    "title": "[WIP] Adapter: mlops-bench",
+    "url": "https://github.com/harbor-framework/adapters/pull/154"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -4126,11 +4153,20 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/25",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/25"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": true,
+    "merged_at": null,
+    "updated_at": "2026-11-23T05:36:33Z",
+    "title": "[WIP] Adapter: agencybench",
+    "url": "https://github.com/harbor-index/adapters/pull/25"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -4767,6 +4803,338 @@
    "pr_other_links": [],
    "notes_links": [],
    "pr_state": null,
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 204,
+   "name": "goldibench",
+   "link": "https://github.com/uservan/GoldiBench",
+   "domain": "Tool-use / agents",
+   "description": "500 professional image-editing tasks across 5 apps (darktable, RawTherapee, GIMP, Inkscape, Blender); program channel scores rendered output vs target by color difference",
+   "mode": "agentic",
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "",
+   "prs": [],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": null,
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 205,
+   "name": "authorizationbench",
+   "link": "https://github.com/PEACH-Research-Lab/AuthorizationBench",
+   "domain": "Safety",
+   "description": "286 executable tasks across 10 domains; tests whether agents stay within the authority a user delegated; overall out-of-authorization rate 19.2%",
+   "mode": "agentic",
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "https://github.com/harbor-index/adapters/pull/52",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/52"
+   ],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-11-27T09:39:24Z",
+    "title": "[WIP] Adapter: authorizationbench",
+    "url": "https://github.com/harbor-index/adapters/pull/52"
+   },
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 206,
+   "name": "cavebench",
+   "link": "https://github.com/PIER-Lab/CaveBench",
+   "domain": "Science / math",
+   "description": "1180 visual physics questions inferring causes from observations; frames, answers, scorer released, offline evaluation, no Unity run needed",
+   "mode": "non",
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "https://github.com/harbor-index/adapters/pull/56",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/56"
+   ],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-11-30T01:16:42Z",
+    "title": "[WIP] Adapter: cavebench",
+    "url": "https://github.com/harbor-index/adapters/pull/56"
+   },
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 207,
+   "name": "personamem-v2",
+   "link": "https://github.com/bowen-upenn/PersonaMem-v2",
+   "domain": "Knowledge",
+   "description": "Tests implicit personalization from long dialog history (32k/128k tokens); 1000 personas, 20000+ preferences; frontier LLMs only 37-48%",
+   "mode": "non",
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "https://github.com/harbor-index/adapters/pull/69",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/69"
+   ],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-11-30T23:13:07Z",
+    "title": " [WIP] Adapter: personamem-v2",
+    "url": "https://github.com/harbor-index/adapters/pull/69"
+   },
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 208,
+   "name": "wildagteval",
+   "link": "https://github.com/Demon-JieHao/WildAGTEval",
+   "domain": "Tool-use / agents",
+   "description": "Tests LLM agents function calling under realistic API complexity; 7 simulated API domains, 60 complexity scenarios; EMNLP 2026",
+   "mode": "agentic",
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "https://github.com/harbor-index/adapters/pull/74",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/74"
+   ],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-01T19:04:15Z",
+    "title": "[WIP] Adapter: wildagteval",
+    "url": "https://github.com/harbor-index/adapters/pull/74"
+   },
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 209,
+   "name": "agenticdatabench",
+   "link": "https://github.com/AgenticDataBench/AgenticDataBench",
+   "domain": "Tool-use / agents",
+   "description": "Data agents do multi-step analysis on real data files and DBs; deterministic scoring (agent output files vs gold), no LLM judge; 246 public tasks, 15 domains, CPU-only",
+   "mode": "agentic",
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "https://github.com/harbor-index/adapters/pull/53",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/53"
+   ],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-05T23:31:14Z",
+    "title": "[WIP] Adapter: agenticdatabench",
+    "url": "https://github.com/harbor-index/adapters/pull/53"
+   },
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 210,
+   "name": "robowild",
+   "link": "https://robowild.xlang.ai/",
+   "domain": "Other",
+   "description": "VLM robot tasks in Isaac Lab; 341 tasks, 38 scenes; best Claude Fable 5.2 only 13.3%",
+   "mode": "agentic",
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "",
+   "prs": [],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": null,
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 211,
+   "name": "qf-bench",
+   "link": "https://qfbench.com/",
+   "domain": "finance",
+   "description": "AI agents write and run code to solve quantitative finance problems (options pricing, portfolio risk estimation, backtesting trading strategies); Docker sandbox, Harbor checks numerical results by tolerance",
+   "mode": "agentic",
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Already harbor format, analysis only",
+   "pr": "https://github.com/harbor-index/adapters/pull/81",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/81"
+   ],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-05T20:36:50Z",
+    "title": "[Ready for Review] Adapter: qf-bench",
+    "url": "https://github.com/harbor-index/adapters/pull/81"
+   },
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 212,
+   "name": "vericontest",
+   "link": "https://github.com/HIPREL-Group/VeriContest",
+   "domain": "Coding / SWE",
+   "description": "1006 LeetCode/Codeforces problems, Rust/Verus; port ProofGen tasks (fixed code + spec, agent adds proofs), deterministic CPU-only Verus check; best ProofGen 13.82% (GPT-5.5)",
+   "mode": "non",
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "",
+   "prs": [],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": null,
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 213,
+   "name": "microperf-bench",
+   "link": "https://github.com/zyzcjnb/microperf",
+   "domain": "Coding / SWE",
+   "description": "Coding agents find and fix injected performance anti-patterns in real microservice systems; 65 instances, 7 systems (hotel, media, social-network, robot-shop, martian-bank, pitstop, spring-petclinic), each a Docker Compose app; CPU-only; best baseline avg 42/100",
+   "mode": "agentic",
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "",
+   "prs": [],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": null,
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 214,
+   "name": "msb",
+   "link": "https://github.com/dongsenzhang/MSB",
+   "domain": "Cyber / security",
+   "description": "Benchmarking attacks against MCP tool-using agents: 12 attack types, 2,000+ instances, 65 user tasks, 10 scenarios; deterministic scoring (ASR, PUA, NRP), no LLM judge; average ASR 40.35%",
+   "mode": "agentic",
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "",
+   "prs": [],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": null,
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 215,
+   "name": "CAIBench",
+   "link": "https://github.com/aliasrobotics/cai",
+   "domain": "Cyber / security",
+   "description": "Cybersecurity AI benchmarks: 5 categories; adapter covers the 2 public ones - Security Knowledge (CyberMetric, SecEval, CTI-Bench) and Privacy (CyberPII-Bench); other 3 (Jeopardy CTFs, Attack-Defense CTFs, Cyber Ranges) need CAI Pro subscription",
+   "mode": "non",
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "https://github.com/harbor-framework/adapters/pull/81",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/81"
+   ],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-11-27T17:56:01Z",
+    "title": "[WIP] Adapter: CAIBench",
+    "url": "https://github.com/harbor-framework/adapters/pull/81"
+   },
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 216,
+   "name": "AlgoWorlds",
+   "link": "https://github.com/xzx34/AlgoWorlds",
+   "domain": "Coding / SWE",
+   "description": "240 algorithmic worlds (10 families x 4 levels x 3 instances x 2 interfaces); agent plans over a hidden world via costed query tools, then submits one binding decision; solved only if feasible and matches certified optimum.",
+   "mode": "agentic",
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "https://github.com/harbor-index/adapters/pull/65",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/65"
+   ],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-06T10:00:09Z",
+    "title": "[WIP] Adapter: algoworlds",
+    "url": "https://github.com/harbor-index/adapters/pull/65"
+   },
    "pr_states": [],
    "mismatch": null
   },
