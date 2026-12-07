@@ -1,0 +1,21 @@
+{
+ "_about": "Judgement calls about benchmark families that the rules in bp/resolve.py cannot make. Keep it small; give each entry a one-line reason. 'parent': [{\"child\": name, \"parent\": name, \"relation\": \"version|subset|port\", \"why\": ...}] puts a child under a parent. 'separate': [{\"name\": child name, \"from\": parent name, \"why\": ...}] stops a rule from doing so. 'name': {key: display name} overrides the display name. Same benchmark under two spellings belongs in data/aliases.json instead.",
+ "parent": [
+  {
+   "child": "MBPP+",
+   "parent": "MBPP",
+   "relation": "version",
+   "why": "EvalPlus (2023) re-releases MBPP (2021) with more tests; a different team and paper."
+  },
+  {
+   "child": "HumanEval+",
+   "parent": "HumanEval",
+   "relation": "version",
+   "why": "EvalPlus (2023) re-releases HumanEval (2021) with more tests; a different team and paper."
+  }
+ ],
+ "separate": [],
+ "name": {
+  "mbppplus": "MBPP+"
+ }
+}

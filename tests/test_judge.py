@@ -1,0 +1,435 @@
+"""Tests for bp/judge: validation and the quote check, due rules, ingest, the api backend.
+
+No real network: `common.fetch` is replaced by a function that fails, pages are seeded into a
+scratch cache, and the api backend talks to a fake endpoint on 127.0.0.1.
+
+    python3 -m unittest discover -s tests -p test_judge.py -v
+    python3 tests/test_judge.py
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import contextlib
+import copy
+import datetime as dt
+import http.server
+import io
+import json
+import os
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from bp import common
+from bp.judge import __main__ as cli
+from bp.judge import api, local, packets, queue, schema, store
+
+PAPER = ("ExampleBench: Benchmarking Agents on Month-End Close\n"
+         "We introduce ExampleBench, a benchmark of 120 accounting tasks sourced from the month-end close of 14 firms.\n"
+         "Tasks were written by practising accountants from real close files. "
+         "Each task ships with a script that checks the final state of the workbook.\n"
+         "We release 80 tasks at https://huggingface.co/datasets/example-org/example-bench and keep 40 as a private test set.\n"
+         "Tasks are distributed in Harbor format.\n"
+         "The best agent, Example Model 4, passes 31.5% of tasks.\n" + "Filler sentence about the method. " * 150)
+
+
+def good_profile(bench_id="bp-000001") -> dict:
+    row = copy.deepcopy(schema.EXAMPLES["profile"])
+    row["id"] = bench_id
+    row["quotes"] = {"highlight": "sourced from the month-end close of 14 firms",
+                     "tasks": "We release 80 tasks ... keep 40 as a private test set",
+                     "verifier": "Each task ships with a script that checks the final state of the workbook",
+                     "origin": "Tasks were written by practising accountants from real close files",
+                     "trajectories": None, "oracle": None}
+    row["release"]["trajectories"] = "not_stated"
+    row["best_reported"]["quote"] = "The best agent, Example Model 4, passes 31.5% of tasks"
+    return row
+
+
+def no_network(*args, **kwargs):
+    raise common.FetchError(str(args[0]) if args else "?", None, "network disabled in tests")
+
+
+class Scratch(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="bp-judge-test-"))
+        self.state, self.work, self.cache_dir = self.tmp / "state", self.tmp / "work", self.tmp / "cache"
+        self.state.mkdir()
+        self.cache = packets.Cache(self.cache_dir)
+        patcher = mock.patch.object(common, "fetch", no_network)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def bench(self, bid, arxiv=None, first_seen="2026-11-01", parent=None, summary="", links=None):
+        return {"id": bid, "name": f"Bench {bid}", "parent": parent, "arxiv": arxiv, "links": links or [],
+                "first_seen": first_seen, "summary": summary}
+
+    def seed_paper(self, arxiv, text=PAPER):
+        self.cache.put(f"https://arxiv.org/html/{arxiv}", {"ok": True, "text": text, "via": "arxiv html"})
+
+    def write_benchmarks(self, rows):
+        common.write_jsonl(self.state / "benchmarks.jsonl", rows)
+
+    def main(self, *argv) -> tuple[int, str]:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            code = cli.main([*argv, "--state-dir", str(self.state), "--work-dir", str(self.work),
+                             "--cache-dir", str(self.cache_dir), "--candidates", str(self.tmp / "candidates.jsonl")])
+        return code, out.getvalue()
+
+    @staticmethod
+    def result(output: str) -> dict:
+        return json.loads([l for l in output.splitlines() if l.startswith("RESULT ")][-1][7:])
+
+
+# ------------------------------------------------------------------ schema
+
+class TestQuotes(unittest.TestCase):
+    def test_whitespace_quotes_dashes(self):
+        text = schema.Text("The tasks were\nwritten by “domain experts” — all 120 of them.")
+        self.assertTrue(text.has('tasks were written by "domain experts" - all 120 of them'))
+        self.assertTrue(text.has("The tasks were ... all 120 of them"))
+        self.assertFalse(text.has("The tasks were ... all 130 of them"))
+        self.assertFalse(text.has("written by crowd workers"))
+        self.assertFalse(text.has("all 120 ... The tasks were"))   # parts must be in order
+        self.assertFalse(text.has("tasks"))                        # too short to be evidence
+
+    def test_url(self):
+        text = schema.Text("Data: https://huggingface.co/datasets/a/b .")
+        self.assertTrue(text.has_url("https://huggingface.co/datasets/a/b"))
+        self.assertFalse(text.has_url("https://huggingface.co/datasets/a/c"))
+
+
+class TestPacketText(unittest.TestCase):
+    def test_pdf_appendix_kept_after_references(self):
+        body = ("Intro text. " * 400 + "\nReferences\n"
+                "A. Smith, B. Jones. A paper. 2024.\nC. Lee. Another, 2025.\n"
+                "\nA. Benchmark Construction and Workplace Environments\nTasks are distributed in Harbor format.\n"
+                "\nB. Evaluation Protocol\nMore.\n")
+        out = packets.drop_references(body)
+        self.assertNotIn("A. Smith", out)
+        self.assertIn("Tasks are distributed in Harbor format.", out)
+
+
+class TestValidateProfile(unittest.TestCase):
+    def test_good_row_passes_clean(self):
+        clean, problems = schema.validate_profile(good_profile(), PAPER, "bp-000001")
+        self.assertEqual(problems, [])
+        self.assertEqual(clean["release"]["tasks"], "partial")
+        self.assertEqual(clean["harbor_format"]["value"], "authors")
+        self.assertEqual(clean["best_reported"]["score"], 31.5)
+        self.assertEqual(clean["release"]["tasks_url"], "https://huggingface.co/datasets/example-org/example-bench")
+
+    def test_bad_quote_downgrades_fact(self):
+        row = good_profile()
+        row["quotes"]["verifier"] = "an LLM judge grades every answer"
+        row["quotes"]["tasks"] = "all tasks are public on GitHub"
+        clean, problems = schema.validate_profile(row, PAPER, "bp-000001")
+        self.assertIsNotNone(clean)
+        self.assertEqual(clean["release"]["verifier"], [])
+        self.assertIsNone(clean["release"]["verifier_note"])
+        self.assertEqual(clean["release"]["tasks"], "not_stated")
+        self.assertIsNone(clean["release"]["tasks_url"])
+        self.assertNotIn("verifier", clean["quotes"])
+        self.assertTrue(any("quote for verifier is not in the text" in p for p in problems))
+        self.assertTrue(any("release.tasks was 'partial' without a quote" in p for p in problems))
+
+    def test_fact_without_quote_is_not_stated(self):
+        row = good_profile()
+        row["release"]["oracle"] = "yes"
+        clean, problems = schema.validate_profile(row, PAPER, "bp-000001")
+        self.assertEqual(clean["release"]["oracle"], "not_stated")
+        self.assertTrue(problems)
+
+    def test_harbor_quote_must_be_found(self):
+        row = good_profile()
+        row["harbor_format"] = {"value": "authors", "quote": "We provide Harbor adapters for every task.", "url": None}
+        clean, problems = schema.validate_profile(row, PAPER, "bp-000001")
+        self.assertEqual(clean["harbor_format"], {"value": "not_stated", "quote": None, "url": None})
+        self.assertTrue(any("harbor_format" in p for p in problems))
+
+    def test_best_reported_needs_number_in_quote(self):
+        row = good_profile()
+        row["best_reported"]["score"] = 41.5
+        clean, problems = schema.validate_profile(row, PAPER, "bp-000001")
+        self.assertIsNone(clean["best_reported"])
+        self.assertTrue(any("does not contain the number 41.5" in p for p in problems))
+
+    def test_rejections(self):
+        row = good_profile()
+        row["highlight"] = None
+        self.assertIsNone(schema.validate_profile(row, PAPER)[0])
+        row = good_profile()
+        row["include"] = "maybe"
+        self.assertIsNone(schema.validate_profile(row, PAPER)[0])
+        row = good_profile()
+        row.update(include="no", why_not=None)
+        self.assertIsNone(schema.validate_profile(row, PAPER)[0])
+
+    def test_long_text_is_shortened(self):
+        row = good_profile()
+        row["highlight"] = "word " * 80
+        clean, problems = schema.validate_profile(row, PAPER, "bp-000001")
+        self.assertLessEqual(len(clean["highlight"]), 160)
+        self.assertTrue(any("shortened" in p for p in problems))
+
+    def test_no_drops_highlight(self):
+        row = good_profile()
+        row.update(include="no", why_not="A re-split of an older benchmark that asks no new question.")
+        clean, _ = schema.validate_profile(row, PAPER, "bp-000001")
+        self.assertIsNone(clean["highlight"])
+        self.assertNotIn("highlight", clean["quotes"])
+
+
+class TestValidateScreen(unittest.TestCase):
+    def test_shapes(self):
+        clean, problems = schema.validate_screen(schema.EXAMPLES["screen"][0], {"rid": "r-0000000000"})
+        self.assertEqual((clean["bench"], clean["area"], clean["sub"], problems), (True, 1, "Repo issue/test", []))
+        clean, _ = schema.validate_screen({"id": "r-1", "bench": False, "why": "A method paper."}, {"rid": "r-1"})
+        self.assertEqual(clean, {"id": "r-1", "bench": False, "why": "A method paper."})
+        self.assertIsNone(schema.validate_screen({"id": "r-1", "bench": True, "mode": "agentic", "area": 12, "name": "X"}, {"rid": "r-1"})[0])
+        self.assertIsNone(schema.validate_screen({"id": "r-1", "bench": True, "mode": "semi", "area": 2, "name": "X"}, {"rid": "r-1"})[0])
+        clean, problems = schema.validate_screen({"id": "r-1", "bench": True, "mode": "non", "area": 2, "sub": "Repo issue/test", "name": "X"}, {"rid": "r-1"})
+        self.assertIsNone(clean["sub"])
+        self.assertTrue(problems)
+
+    def test_adapter_list_is_always_a_benchmark(self):
+        clean, problems = schema.validate_screen({"id": "r-2", "bench": False, "why": "unsure", "mode": "agentic", "area": 5, "name": "Y"},
+                                                 {"rid": "r-2", "origin": "adapter_list"})
+        self.assertTrue(clean["bench"])
+        self.assertTrue(problems)
+
+
+# ------------------------------------------------------------------ queue
+
+class TestDue(Scratch):
+    def test_profile_due_rules(self):
+        version, _ = queue.prompt("profile")
+        self.seed_paper("2611.00001")
+        self.seed_paper("2611.00002")
+        benches = [self.bench("bp-000001", "2611.00001", "2026-11-01"),        # good profile, same input: not due
+                   self.bench("bp-000002", "2611.00002", "2026-11-02"),        # input changes below: due
+                   self.bench("bp-000003", None, "2026-11-03"),                # no profile: new
+                   self.bench("bp-000004", None, "2026-11-04"),                # old prompt version
+                   self.bench("bp-000005", None, "2026-11-05"),                # unreadable, 10 days old: retry
+                   self.bench("bp-000006", None, "2026-11-06"),                # unreadable, 2 days old: not due
+                   self.bench("bp-000007", None, "2026-11-07", parent="bp-000001")]   # a child: never listed
+        self.write_benchmarks(benches)
+        today = dt.date(2026, 12, 5)
+        p1, p2 = packets.build(benches[0], self.cache), packets.build(benches[1], self.cache)
+        rows = [{"id": "bp-000001", "include": "yes", "input": p1["input"], "read": p1["read"], "judged_at": "2026-12-01",
+                 "judged_by": {"backend": "local", "model": "m", "prompt": version}},
+                {"id": "bp-000002", "include": "no", "input": p2["input"], "read": p2["read"], "judged_at": "2026-12-01",
+                 "judged_by": {"backend": "local", "model": "m", "prompt": version}},
+                {"id": "bp-000004", "include": "yes", "input": "x", "read": {}, "judged_at": "2026-12-01",
+                 "judged_by": {"backend": "api", "model": "m", "prompt": "profile-0"}},
+                {"id": "bp-000005", "include": "unreadable", "judged_at": "2026-11-25", "judged_by": {"prompt": version}},
+                {"id": "bp-000006", "include": "unreadable", "judged_at": "2026-12-03", "judged_by": {"prompt": version}}]
+        common.write_jsonl(self.state / "profiles.jsonl", rows)
+        self.seed_paper("2611.00002", PAPER + " A new appendix appeared.")
+        due = queue.profile_due(self.state, self.cache, version, today=today)
+        self.assertEqual([(b["id"], r) for b, r in due],
+                         [("bp-000005", "retry"), ("bp-000004", "prompt"), ("bp-000003", "new"), ("bp-000002", "input")])
+        due = queue.profile_due(self.state, self.cache, version, ids=["bp-000003", "bp-000001"], force=True, today=today)
+        self.assertEqual([b["id"] for b, _ in due][:2], ["bp-000003", "bp-000001"])
+        self.assertEqual(dict((b["id"], r) for b, r in due)["bp-000001"], "asked")
+
+    def test_screen_due(self):
+        common.write_jsonl(self.tmp / "candidates.jsonl",
+                           [{"rid": "r-a", "first_seen": "2026-11-01"}, {"rid": "r-b", "first_seen": "2026-11-03"},
+                            {"rid": "r-c", "first_seen": "2026-11-02"}], key="rid")
+        common.write_jsonl(self.state / "screen.jsonl", [{"id": "r-c", "bench": False}])
+        self.assertEqual([c["rid"] for c in queue.screen_due(self.tmp / "candidates.jsonl", self.state)], ["r-b", "r-a"])
+        self.assertEqual([c["rid"] for c in queue.screen_due(self.tmp / "candidates.jsonl", self.state, ["r-a"])], ["r-a", "r-b"])
+
+
+# ------------------------------------------------------------------ local backend
+
+class TestLocal(Scratch):
+    def test_export_ingest_and_keep_good(self):
+        self.seed_paper("2611.00001")
+        self.seed_paper("2611.00002")
+        self.write_benchmarks([self.bench("bp-000001", "2611.00001"), self.bench("bp-000002", "2611.00002"),
+                               self.bench("bp-000003", None)])            # nothing to read
+        old_good = {"id": "bp-000002", "include": "yes", "highlight": "old answer", "judged_at": "2026-11-01",
+                    "judged_by": {"backend": "api", "model": "m", "prompt": "profile-0"}}
+        common.write_jsonl(self.state / "profiles.jsonl", [old_good])
+        code, out = self.main("export", "--task", "profile", "--batch", "8")
+        self.assertEqual(code, 0)
+        res = self.result(out)
+        self.assertEqual((res["exported"], res["unreadable"]), (2, 1))
+        batch_path = self.work / "profile" / "batch-001.json"
+        batch = common.read_json(batch_path)
+        self.assertEqual(batch["prompt_version"], queue.prompt("profile")[0])
+        self.assertIn("Look for a HIGHLIGHT", batch["instructions"])
+        self.assertEqual({i["id"] for i in batch["items"]}, {"bp-000001", "bp-000002"})
+        # exporting again does not repeat what is waiting
+        code, out = self.main("export", "--task", "profile")
+        self.assertEqual(self.result(out)["exported"], 0)
+        # bp-000001 valid; bp-000002 answered badly (rejected), so the earlier good row stays
+        bad = good_profile("bp-000002")
+        bad["highlight"] = None
+        common.write_json(batch_path.with_name("batch-001.out.json"), {"model": "test-model", "results": [good_profile("bp-000001"), bad]})
+        code, out = self.main("ingest", "--task", "profile")
+        self.assertEqual(code, 0)
+        res = self.result(out)
+        self.assertEqual((res["ok"], res["rejected"]), (1, 1))
+        rows = common.by_id(common.read_jsonl(self.state / "profiles.jsonl"))
+        self.assertEqual(rows["bp-000002"], old_good)
+        self.assertEqual(rows["bp-000001"]["judged_by"], {"backend": "local", "model": "test-model", "prompt": batch["prompt_version"]})
+        self.assertEqual(rows["bp-000001"]["input"], batch["items"][0]["input"] if batch["items"][0]["id"] == "bp-000001" else batch["items"][1]["input"])
+        self.assertEqual(rows["bp-000001"]["harbor_format"]["value"], "authors")
+        self.assertEqual(rows["bp-000003"]["include"], "unreadable")
+        self.assertTrue((self.work / "profile" / "done" / "batch-001.out.json").exists())
+        # the rejected one is due again and goes into a new batch with a new number
+        code, out = self.main("export", "--task", "profile")
+        self.assertEqual(self.result(out)["exported"], 1)
+        self.assertTrue((self.work / "profile" / "batch-002.json").exists())
+
+    def test_changed_readme_makes_it_due(self):
+        bench = self.bench("bp-000010", links=[{"url": "https://github.com/o/r", "kind": "code"}])
+        self.write_benchmarks([bench])
+        old = {"ok": True, "text": "Old README. " * 60, "files": ["tasks/", "README.md"]}
+        self.cache.put("https://github.com/o/r", old)
+        packet = packets.build(bench, self.cache)
+        common.write_jsonl(self.state / "profiles.jsonl", [{"id": "bp-000010", "include": "yes", "input": packet["input"], "read": packet["read"],
+                                                            "judged_at": "2026-11-01", "judged_by": {"prompt": queue.prompt("profile")[0]}}])
+        code, out = self.main("export", "--task", "profile")
+        self.assertEqual(self.result(out)["exported"], 0)            # README is young: nothing due, nothing fetched
+        common.write_json(self.cache.path("https://github.com/o/r"), {"url": "https://github.com/o/r", "fetched": "2026-01-01", **old}, indent=None)
+        with mock.patch.object(packets, "_repo", lambda repo: {"text": "New README with a task list. " * 30, "files": ["tasks/"]}):
+            code, out = self.main("export", "--task", "profile")
+        self.assertEqual(self.result(out)["exported"], 1)
+        item = common.read_json(self.work / "profile" / "batch-001.json")["items"][0]
+        self.assertIn("New README", item["text"])
+        self.assertNotEqual(item["input"], packet["input"])
+
+    def test_unreadable_never_replaces_good(self):
+        common.write_jsonl(self.state / "profiles.jsonl", [{"id": "bp-000009", "include": "no", "why_not": "x"}])
+        packet = {"id": "bp-000009", "input": "i", "read": {}}
+        store.merge("profile", self.state, [packets.unreadable_row(packet, "local", "profile-1")])
+        row = common.read_jsonl(self.state / "profiles.jsonl")[0]
+        self.assertEqual(row["include"], "no")
+        self.assertIn("last_attempt", row)
+
+    def test_batches_are_split_by_size(self):
+        items = [{"id": f"bp-{i}", "text": "x" * 150_000} for i in range(5)]
+        paths = local._write_batches("profile", self.work, items, 8)
+        self.assertEqual([len(common.read_json(p)["items"]) for p in paths], [2, 2, 1])
+
+
+# ------------------------------------------------------------------ api backend
+
+class Fake(http.server.BaseHTTPRequestHandler):
+    replies: list = []            # (status, body) taken in order; the last one repeats
+    seen: list = []
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        type(self).seen.append({"path": self.path, "body": body, "auth": self.headers.get("Authorization")})
+        status, reply = self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]
+        data = json.dumps(reply).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def log_message(self, *args):
+        pass
+
+
+def chat(content) -> dict:
+    return {"choices": [{"message": {"role": "assistant", "content": content if isinstance(content, str) else json.dumps(content)}}]}
+
+
+class TestApi(Scratch):
+    def setUp(self):
+        super().setUp()
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Fake)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        Fake.seen = []
+        env = {"OPENAI_BASE_URL": f"http://127.0.0.1:{self.server.server_port}", "OPENAI_API_KEY": "test-key",
+               "OPENAI_MODEL": "fake-model", "OPENAI_MAX_TOKENS": "", "OPENAI_THINKING": ""}
+        patcher = mock.patch.dict(os.environ, env)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        waits = mock.patch.object(api, "RETRY_WAITS", (0, 0, 0))
+        waits.start()
+        self.addCleanup(waits.stop)
+        self.seed_paper("2611.00001")
+        self.seed_paper("2611.00002")
+        self.write_benchmarks([self.bench("bp-000001", "2611.00001", "2026-11-02"), self.bench("bp-000002", "2611.00002", "2026-11-01")])
+
+    def test_profile_run(self):
+        Fake.replies = [(429, {"error": {"message": "rate limited, slow down"}}),
+                        (200, chat("Here it is:\n```json\n" + json.dumps(good_profile("bp-000001")) + "\n```"))]
+        code, out = self.main("run", "--task", "profile", "--limit", "1", "--workers", "1")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.result(out)["ok"], 1)
+        self.assertEqual(len(Fake.seen), 2)                        # the 429 was waited out and asked again
+        self.assertEqual(Fake.seen[0]["path"], "/v1/chat/completions")
+        self.assertEqual(Fake.seen[0]["auth"], "Bearer test-key")
+        self.assertIn("Look for a HIGHLIGHT", Fake.seen[1]["body"]["messages"][0]["content"])
+        self.assertIn("Tasks are distributed in Harbor format.", Fake.seen[1]["body"]["messages"][1]["content"])
+        row = common.read_jsonl(self.state / "profiles.jsonl")[0]
+        self.assertEqual(row["judged_by"], {"backend": "api", "model": "fake-model", "prompt": queue.prompt("profile")[0]})
+        self.assertEqual(row["read"]["pages"], ["https://arxiv.org/html/2611.00001"])
+
+    def test_no_credit_stops_at_once(self):
+        Fake.replies = [(403, {"error": {"message": "Insufficient user quota, remaining quota: $-6.67", "type": "new_api_error"}})]
+        code, out = self.main("run", "--task", "profile", "--workers", "1")
+        self.assertEqual(code, 3)
+        res = self.result(out)
+        self.assertEqual((res["refused"], res["not_asked"], res["ok"]), (1, 2, 0))
+        self.assertEqual(len(Fake.seen), 1)                        # no retry, no second benchmark
+        self.assertFalse((self.state / "profiles.jsonl").exists())
+
+    def test_rejected_key_stops(self):
+        Fake.replies = [(401, {"error": {"message": "invalid api key"}})]
+        code, out = self.main("run", "--task", "profile", "--workers", "1")
+        self.assertEqual((code, self.result(out)["refused"], len(Fake.seen)), (3, 1, 1))
+
+    def test_quota_429_stops(self):
+        Fake.replies = [(429, {"error": {"code": "insufficient_quota", "message": "You exceeded your current quota"}})]
+        code, _ = self.main("run", "--task", "profile", "--workers", "1")
+        self.assertEqual((code, len(Fake.seen)), (3, 1))
+
+    def test_other_errors_fail_one_and_go_on(self):
+        Fake.replies = [(400, {"error": {"message": "bad request"}}), (200, chat(good_profile("bp-000002")))]
+        code, out = self.main("run", "--task", "profile", "--workers", "1")
+        res = self.result(out)
+        self.assertEqual((code, res["failed"], res["ok"]), (0, 1, 1))
+
+    def test_not_configured(self):
+        with mock.patch.dict(os.environ, {"OPENAI_API_KEY": ""}):
+            code, _ = self.main("run", "--task", "profile", "--workers", "1")
+        self.assertEqual(code, 3)
+        self.assertEqual(Fake.seen, [])
+
+    def test_screen_run(self):
+        common.write_jsonl(self.tmp / "candidates.jsonl",
+                           [{"rid": "r-a", "title": "A-Bench", "summary": "A benchmark.", "first_seen": "2026-11-02"},
+                            {"rid": "r-b", "title": "A method", "summary": "A method.", "first_seen": "2026-11-01"},
+                            {"rid": "r-c", "title": "C", "summary": "?", "first_seen": "2026-11-01"}], key="rid")
+        Fake.replies = [(200, chat([{"id": "r-a", "bench": True, "why": "Agents fix bugs.", "name": "A-Bench", "mode": "agentic", "area": 1, "sub": "Repo issue/test", "mm": False},
+                                    {"id": "r-b", "bench": False, "why": "A method paper."}]))]
+        code, out = self.main("run", "--task", "screen", "--workers", "1")
+        res = self.result(out)
+        self.assertEqual((code, res["ok"], res["rejected"]), (0, 2, 1))    # r-c got no answer and stays due
+        rows = common.by_id(common.read_jsonl(self.state / "screen.jsonl"))
+        self.assertEqual(set(rows), {"r-a", "r-b"})
+        self.assertEqual(rows["r-a"]["judged_by"]["backend"], "api")
+        self.assertIn("RECORDS", Fake.seen[0]["body"]["messages"][1]["content"])
+
+
+if __name__ == "__main__":
+    unittest.main()

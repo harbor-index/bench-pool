@@ -1,0 +1,133 @@
+/* Loads exported v2 JSON data once and derives lookups shared across Observatory views. */
+import { localizeRecords } from "./locale.js";
+import { harborGroup, attScore, LEVELS } from "./util.js";
+
+const BASE = "./data/v2/";
+const once = (name) => fetch(BASE + name, { cache: "no-cache" }).then((r) => {
+  if (!r.ok) throw new Error(`Could not load ${name} (${r.status})`);
+  return r.json().then(localizeRecords);
+});
+const get = (name) => once(name).catch(() => new Promise((ok) => setTimeout(ok, 400)).then(() => once(name)));
+
+export const D = {};
+const publishedReviews = new Map();
+const levelRank = (level) => LEVELS.includes(level) ? LEVELS.indexOf(level) : LEVELS.length;
+
+export async function load() {
+  const [candidates, areas, adapter, fresh, index, meta] = await Promise.all(
+    ["candidates.json", "areas.json", "adapter.json", "new.json", "index.json", "meta.json"].map(get)
+  );
+  Object.assign(D, { candidates, areas, adapter, fresh, index, meta });
+
+  D.byId = new Map(index.map((b) => [b.id, b]));
+  D.cand = new Map(candidates.map((c) => [c.id, c]));
+  D.rank = new Map(candidates.map((c, i) => [c.id, i]));
+  D.areaName = new Map(areas.map((a) => [a.area == null ? "none" : String(a.area), a.name]));
+  D.areaOf = new Map(areas.map((a) => [a.area == null ? "none" : String(a.area), a]));
+  D.today = meta.today || fresh.today;
+
+  for (const b of index) {
+    b.att = { cards: b.model_cards || 0, stars: b.stars || 0, cites: b.citations || 0, boards: b.leaderboards || 0 };
+  }
+  publishedReviews.clear();
+  for (const c of candidates) {
+    c.auto_level ??= c.level;
+    if (c.manual_review) publishedReviews.set(c.id, c.manual_review);
+    const s = c.signals || {};
+    c.att = {
+      cards: s.model_cards || 0,
+      stars: s.stars || 0,
+      cites: s.citations || 0,
+      boards: (s.leaderboards || []).length,
+    };
+    c.attVal = attScore(c.att);
+    c.hgroup = harborGroup(c.harbor);
+    c.tasksPublic = ["public", "partial"].includes((c.release || {}).tasks);
+    c.scorePct = c.best && c.best.score != null && c.best.scale
+      ? Math.max(0, Math.min(100, (c.best.score / c.best.scale) * 100))
+      : null;
+  }
+
+  D.children = new Map();
+  for (const b of index) if (b.parent) {
+    if (!D.children.has(b.parent)) D.children.set(b.parent, []);
+    D.children.get(b.parent).push(b);
+  }
+
+  D.queue = new Map();
+  for (const b of index) {
+    if (b.parent || b.state === "candidate") continue;
+    const k = b.area == null ? "none" : String(b.area);
+    if (!D.queue.has(k)) D.queue.set(k, []);
+    D.queue.get(k).push(b);
+  }
+  for (const list of D.queue.values()) {
+    list.sort((a, b) => attScore(b.att) - attScore(a.att) || String(b.published || "").localeCompare(String(a.published || "")));
+  }
+
+  D.rowKey = (sheet, row) => `${sheet}#${row}`;
+  D.rows = new Map(adapter.rows.map((r) => [D.rowKey(r.sheet, r.row), r]));
+  return D;
+}
+
+export function applyReviews(history) {
+  let changed = false;
+  for (const c of D.candidates) {
+    const b = D.byId.get(c.id);
+    if (b?.state !== "candidate" || !LEVELS.includes(c.auto_level)) continue;
+    const last = history == null ? publishedReviews.get(c.id) : history[c.id]?.at(-1);
+    const review = last?.mode === "manual" && LEVELS.includes(last.to) ? last : undefined;
+    const level = review?.to ?? c.auto_level;
+    if (c.level !== level) changed = true;
+    c.level = b.level = level;
+    c.manual_review = review;
+    if (review) b.auto_level = c.auto_level;
+    else delete b.auto_level;
+  }
+  if (!changed) return;
+
+  D.candidates.sort((a, b) => levelRank(a.level) - levelRank(b.level)
+    || (b.published || b.first_seen || "").localeCompare(a.published || a.first_seen || "")
+    || a.id.localeCompare(b.id));
+  D.rank = new Map(D.candidates.map((c, i) => [c.id, i]));
+  D.meta.funnel.levels = levelCounts(D.candidates);
+  for (const area of D.areas) {
+    area.levels = levelCounts(D.candidates.filter((c) => c.area === area.area));
+  }
+  for (const row of [...D.fresh.last_7, ...D.fresh.last_30]) {
+    row.level = D.cand.get(row.id)?.level ?? null;
+  }
+
+  const { rows, harbor_format } = D.adapter;
+  for (const row of rows) row.level = D.cand.get(row.benchmark)?.level ?? null;
+  for (const item of harbor_format) item.level = D.cand.get(item.id)?.level ?? null;
+  harbor_format.sort((a, b) => {
+    const group = a.by.localeCompare(b.by) || levelRank(a.level) - levelRank(b.level);
+    if (group) return group;
+    const x = a.name.toLowerCase(), y = b.name.toLowerCase();
+    return x < y ? -1 : x > y ? 1 : 0;
+  });
+  const listed = new Set(rows.map((r) => r.benchmark));
+  const ready = new Set(harbor_format.map((r) => r.id));
+  D.adapter.suggested = D.candidates
+    .filter((c) => ["critical", "high"].includes(c.level) && !c.done && c.hgroup !== "in"
+      && !listed.has(c.id) && !ready.has(c.id))
+    .map(({ id, name, area, level, reasons }) => ({ id, name, area, level, reasons }));
+}
+
+let detailsP = null;
+export function details() {
+  if (!detailsP) detailsP = get("details.json").catch((e) => { detailsP = null; throw e; });
+  return detailsP;
+}
+
+export function candidatesIn(key) {
+  if (key === "all") return D.candidates;
+  if (key === "none") return D.candidates.filter((c) => c.area == null);
+  return D.candidates.filter((c) => String(c.area) === key);
+}
+export function queueIn(key) {
+  if (key === "all") return [...D.queue.values()].flat().sort((a, b) => attScore(b.att) - attScore(a.att));
+  return D.queue.get(key) || [];
+}
+export const levelCounts = (list) => Object.fromEntries(LEVELS.map((lv) => [lv, list.filter((c) => c.level === lv).length]));

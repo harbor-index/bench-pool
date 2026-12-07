@@ -1,0 +1,225 @@
+/* Adapters: proportional ribbon pipeline, live sheet-vs-PR reconciliation,
+   and a filterable Suggested-to-Adapt workbench (handles 136+ items effortlessly). */
+import { D } from "./data.js";
+import { flowChart } from "./flow.js";
+import {
+  esc, num, date, safeUrl, areaIcon, AREA_SHORT, levelChip, priorityReasons, STAGES, SIDE, statusWord, statusCls, prChip, setQuery, countUp, bindSheen,
+} from "./util.js";
+
+const STAGE_KEYS = {
+  taken: "To be taken", working: "Working", review: "Under Review", merged: "Merged",
+  notadapt: "Not adaptable right now", fmt: "Already harbor format, analysis only", hub: "Add to hub", blank: "",
+};
+const KEY_OF = Object.fromEntries(Object.entries(STAGE_KEYS).map(([k, v]) => [v, k]));
+const PRIO = ["Critical / ASAP", "High", "Medium", "Low", ""];
+const PRIO_WORD = { "Critical / ASAP": "Critical", High: "High", Medium: "Medium", Low: "Low", "": "" };
+const SATW = { "No (<20)": "No", "Somewhat (20-50)": "Somewhat", "Almost (50-80)": "Almost", "Yes (>80)": "Yes", "Hard to Define": "Hard to say", "": "" };
+const VIEWS = ["list", "suggest", "format"];
+const BY = {
+  authors: ["Released by the authors", "The benchmark's own team publishes it in Harbor format."],
+  third_party: ["Packaged by a third party", "Someone other than the authors or the Harbor team published a Harbor version."],
+  unknown: ["On Harbor Hub, publisher not checked", "A dataset with this name is on Harbor Hub. Nobody has confirmed yet who published it."],
+};
+const areaOf = (a) => `<span class="area">${areaIcon(a, 13)}${esc(a == null ? "No area yet" : AREA_SHORT[a] || "")}</span>`;
+
+export function renderAdapters(app, q, openDrawer) {
+  const A = D.adapter;
+  const s = {
+    v: VIEWS.includes(q.v) ? q.v : "list",
+    sheet: ["v2.0", "v1.0"].includes(q.sheet) ? q.sheet : "",
+    stage: STAGE_KEYS[q.stage] !== undefined ? q.stage : "",
+    find: q.find || "", sort: q.sort || "", dir: q.dir || "asc",
+    slv: "", sarea: "all", sfind: "",
+  };
+  const fmt = A.harbor_format || [];
+  const asOf = A.as_of ? date(A.as_of) : "an unknown date";
+  const tabs = [
+    ["list", A.counts.rows, "Adapter List", "The team's sheet, synced with GitHub PRs"],
+    ["suggest", A.suggested.length, "Suggested to adapt", "Critical & high pool candidates not yet listed"],
+    ["format", fmt.length, "Already in Harbor format", "Released that way; ready without an adapter"],
+  ];
+
+  app.innerHTML = `<div class="page wide">
+    <header class="hero sm">
+      <div class="aurora" aria-hidden="true"></div>
+      <h1><span class="h-a">Adapters &amp; hand-off.</span>
+      <span class="h-b">What the team is adapting, what the pool suggests next, and what already speaks Harbor format.</span></h1>
+    </header>
+    <div class="vtabs" role="tablist">${tabs.map(([k, n, t, d], i) => `<button type="button" role="tab" class="vtab sheen ${k}" data-v="${k}" aria-selected="${s.v === k}" style="--i:${i}">
+      <b data-count="${n}">${num(n)}</b><span><strong>${t}</strong><em>${d}</em></span></button>`).join("")}</div>
+    <div id="view"></div>
+  </div>`;
+
+  const view = app.querySelector("#view");
+  const save = () => setQuery({ v: s.v === "list" ? "" : s.v, sheet: s.sheet, stage: s.stage, find: s.find, sort: s.sort, dir: s.sort && s.dir === "desc" ? "desc" : "" });
+
+  app.querySelector(".vtabs").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-v]"); if (!b || b.dataset.v === s.v) return;
+    s.v = b.dataset.v;
+    app.querySelectorAll(".vtab").forEach((x) => x.setAttribute("aria-selected", x === b));
+    draw(); save();
+  });
+
+  function draw() {
+    view.className = "vin";
+    void view.offsetWidth;
+    view.classList.add("go");
+    ({ list: drawList, suggest: drawSuggest, format: drawFormat })[s.v]();
+    bindSheen(view);
+  }
+
+  function drawList() {
+    view.innerHTML = `<p class="vnote">Read from the team's sheet on ${asOf}, with live pull request states from GitHub. Click any pipeline stage to filter rows.</p>
+      <section class="panel flowp sheen"><div class="flowwrap" id="flow"></div><div class="offflow" id="off"></div></section>
+      <div class="adgrid">
+        <section class="panel tablep" aria-label="Adapter List rows">
+          <div class="p-h"><h2>Rows</h2><span class="p-n" id="tcount"></span>
+            <div class="p-ctl">
+              <div class="seg sm" id="sheet">${[["", "Both"], ["v2.0", "v2.0"], ["v1.0", "v1.0"]].map(([k, l]) => `<button type="button" data-sheet="${k}" aria-pressed="${s.sheet === k}">${l}</button>`).join("")}</div>
+              <label class="search sm"><input id="tfind" type="search" placeholder="Filter by name" value="${esc(s.find)}" aria-label="Filter rows by name"></label>
+            </div>
+          </div>
+          <div class="fchips" id="tchips"></div>
+          <div class="tscroll" id="table"></div>
+        </section>
+        <div class="sidecol">
+          <section class="panel sheen" aria-label="Sheet and GitHub disagree">
+            <div class="p-h"><h2>Sheet &amp; GitHub disagree</h2><span class="st-tag amber">${A.mismatches.length}</span></div>
+            <p class="p-s">Rows whose status on the sheet differs from their pull request.</p>
+            <ul class="mms">${A.mismatches.map((m) => `<li><b>${esc(m.name)}</b><span class="muted"> · ${esc(m.sheet)} row ${m.row}</span><p>${esc(m.mismatch)}</p></li>`).join("") || `<li class="none">The sheet and GitHub agree on every row.</li>`}</ul>
+          </section>
+        </div>
+      </div>`;
+    const flowEl = view.querySelector("#flow"), offEl = view.querySelector("#off"), tableEl = view.querySelector("#table");
+    const rowsFor = (sheet) => A.rows.filter((r) => !sheet || r.sheet === sheet);
+    const count = (rows, status) => rows.filter((r) => (r.status || "") === status).length;
+
+    function drawFlow() {
+      const rows = rowsFor(s.sheet);
+      const spine = STAGES.map(([st, label]) => ({ id: KEY_OF[st], label, count: count(rows, st), cls: statusCls(st) }));
+      flowEl.innerHTML = flowChart(spine, [], { sel: s.stage, label: "Adapter List stages", width: 920, nodeW: 174 });
+      const off = SIDE.map(([st, label]) => ({ id: KEY_OF[st], label, n: count(rows, st), cls: st === "Not adaptable right now" ? "off" : "quiet" })).filter((x) => x.n);
+      offEl.innerHTML = off.length ? `<span class="of-l">Other statuses on the sheet:</span>${off.map((x) => `<button type="button" class="ofb ${x.cls}" data-node="${x.id}" aria-pressed="${s.stage === x.id}"><b>${num(x.n)}</b>${esc(x.label)}</button>`).join("")}` : "";
+    }
+
+    function drawTable() {
+      let rows = rowsFor(s.sheet);
+      if (s.stage) rows = rows.filter((r) => (r.status || "") === STAGE_KEYS[s.stage]);
+      if (s.find) { const f = s.find.toLowerCase(); rows = rows.filter((r) => String(r.name || "").toLowerCase().includes(f)); }
+      const order = [...STAGES, ...SIDE].map((x) => x[0]);
+      const cmp = {
+        name: (a, b) => String(a.name).localeCompare(String(b.name)),
+        status: (a, b) => order.indexOf(a.status || "") - order.indexOf(b.status || ""),
+        priority: (a, b) => PRIO.indexOf(a.priority || "") - PRIO.indexOf(b.priority || ""),
+      }[s.sort];
+      if (cmp) rows = [...rows].sort((a, b) => (s.dir === "desc" ? -1 : 1) * cmp(a, b));
+      view.querySelector("#tcount").textContent = num(rows.length);
+      view.querySelector("#tchips").innerHTML = s.stage ? `<button type="button" class="fchip" data-x="stage">${esc(statusWord(STAGE_KEYS[s.stage]))}<span>×</span></button>` : "";
+      const th = (k, l, cls = "") => k ? `<th class="${cls}"><button type="button" data-sort="${k}" class="${s.sort === k ? "on" : ""}">${l}${s.sort === k ? `<span>${s.dir === "asc" ? "↑" : "↓"}</span>` : ""}</button></th>` : `<th class="${cls}">${l}</th>`;
+      const pool = (id) => {
+        if (!id) return `<span class="faint">—</span>`;
+        const c = D.cand.get(id);
+        return `<button type="button" class="poollink" data-inspect="${id}">${c ? levelChip(c.level, "sm") : `<span class="faint">view</span>`}</button>`;
+      };
+      tableEl.innerHTML = rows.length ? `<table class="tbl adt"><thead><tr>${th("", "Sheet", "c-sh")}${th("name", "Benchmark")}${th("status", "Status")}${th("priority", "Team priority", "c-pr")}${th("", "Saturated", "c-sa")}${th("", "Pull request", "c-pl")}${th("", "Pool level", "c-po")}</tr></thead>
+        <tbody>${rows.map((r) => `<tr>
+          <td class="c-sh muted">${esc(r.sheet)}</td>
+          <td class="c-nm"><div class="nm">${r.link ? `<a class="nm-t" href="${esc(safeUrl(r.link))}" target="_blank" rel="noopener">${esc(r.name)}</a>` : `<span class="nm-t">${esc(r.name)}</span>`}${r.mismatch ? `<span class="warnmark" title="${esc(r.mismatch)}">≠ disagree</span>` : ""}</div></td>
+          <td><span class="st ${statusCls(r.status)}">${esc(statusWord(r.status))}</span></td>
+          <td class="c-pr">${PRIO_WORD[r.priority || ""] ? `<span class="prio-w">${PRIO_WORD[r.priority]}</span>` : ""}</td>
+          <td class="c-sa muted">${esc(SATW[r.saturated || ""] ?? r.saturated)}</td>
+          <td class="c-pl">${prChip(r.pr_state, r.pr)}</td>
+          <td class="c-po">${pool(r.benchmark)}</td></tr>`).join("")}</tbody></table>` : `<div class="none-here"><p>No rows match.</p></div>`;
+    }
+
+    drawFlow(); drawTable();
+    const pick = (e) => {
+      const g = e.target.closest("[data-node]"); if (!g) return;
+      s.stage = s.stage === g.dataset.node ? "" : g.dataset.node;
+      drawFlow(); drawTable(); save();
+    };
+    flowEl.addEventListener("click", pick);
+    offEl.addEventListener("click", pick);
+    view.querySelector("#sheet").addEventListener("click", (e) => { const b = e.target.closest("[data-sheet]"); if (!b) return; s.sheet = b.dataset.sheet; view.querySelectorAll("#sheet button").forEach((x) => x.setAttribute("aria-pressed", x === b)); drawFlow(); drawTable(); save(); });
+    view.querySelector("#tfind").addEventListener("input", (e) => { s.find = e.target.value.trim(); drawTable(); save(); });
+    view.querySelector("#tchips").addEventListener("click", (e) => { if (e.target.closest("[data-x]")) { s.stage = ""; drawFlow(); drawTable(); save(); } });
+    tableEl.addEventListener("click", (e) => {
+      const ins = e.target.closest("[data-inspect]");
+      if (ins) { openDrawer(ins.dataset.inspect); return; }
+      const b = e.target.closest("[data-sort]"); if (!b) return;
+      const k = b.dataset.sort;
+      if (s.sort === k) s.dir = s.dir === "asc" ? "desc" : "asc"; else { s.sort = k; s.dir = "asc"; }
+      drawTable(); save();
+    });
+  }
+
+  function drawSuggest() {
+    const critN = A.suggested.filter((x) => x.level === "critical").length;
+    const highN = A.suggested.filter((x) => x.level === "high").length;
+    view.innerHTML = `<div class="sugg-bar panel">
+      <div class="pill-group" id="slv">
+        <button type="button" data-slv="" aria-pressed="true">All (${A.suggested.length})</button>
+        <button type="button" class="lv-f critical" data-slv="critical" aria-pressed="false"><i></i>Critical (${critN})</button>
+        <button type="button" class="lv-f high" data-slv="high" aria-pressed="false"><i></i>High (${highN})</button>
+      </div>
+      <select class="sel-area" id="sarea" aria-label="Filter suggested by area">
+        <option value="all">All areas</option>
+        ${D.areas.filter((a) => a.area != null).map((a) => `<option value="${a.area}">${esc(AREA_SHORT[a.area] || a.name)}</option>`).join("")}
+      </select>
+      <label class="search sm"><input id="sfind" type="search" placeholder="Search ${A.suggested.length} suggested…" aria-label="Filter suggested"></label>
+      <span class="p-n" id="scount"></span>
+    </div>
+    <div class="sgrid" id="sgrid"></div>`;
+
+    const grid = view.querySelector("#sgrid"), scount = view.querySelector("#scount");
+    function fill() {
+      const list = A.suggested.filter((x) => {
+        if (s.slv && x.level !== s.slv) return false;
+        if (s.sarea !== "all" && String(x.area) !== s.sarea) return false;
+        if (s.sfind && !String(x.name || "").toLowerCase().includes(s.sfind)) return false;
+        return true;
+      });
+      scount.textContent = `${list.length} shown`;
+      grid.innerHTML = list.map((x, i) => {
+        const c = D.cand.get(x.id);
+        return `<button type="button" class="scard sheen" data-inspect="${x.id}" style="--i:${Math.min(i, 12)}">
+          <div class="sc-h">${levelChip(x.level)}<h2>${esc(x.name)}</h2>${c && c.scorePct != null ? `<span class="ac-sc">${Math.round(c.scorePct)}%</span>` : ""}</div>
+          <div class="sc-sub">${areaOf(x.area)}</div>
+          <ul${c?.manual_review ? ' translate="no"' : ""}>${priorityReasons(c || x).slice(0, 3).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+        </button>`;
+      }).join("") || `<div class="none-here"><p>No suggested candidates match those filters.</p></div>`;
+      bindSheen(grid);
+    }
+    view.querySelector("#slv").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-slv]"); if (!b) return;
+      s.slv = b.dataset.slv;
+      view.querySelectorAll("#slv button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      fill();
+    });
+    view.querySelector("#sarea").addEventListener("change", (e) => { s.sarea = e.target.value; fill(); });
+    view.querySelector("#sfind").addEventListener("input", (e) => { s.sfind = e.target.value.trim().toLowerCase(); fill(); });
+    grid.addEventListener("click", (e) => { const b = e.target.closest("[data-inspect]"); if (b) openDrawer(b.dataset.inspect); });
+    fill();
+  }
+
+  function drawFormat() {
+    const where = (x) => x.url ? `<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${x.where === "hub" ? "Harbor Hub" : x.where === "registry" ? "Harbor registry" : "Repository"}${x.ref ? ` <span class="muted">${esc(x.ref)}</span>` : ""}</a>` : `<span class="muted">${x.where === "registry" ? "Harbor registry" : "—"}</span>`;
+    const group = (by, list) => list.length ? `<section class="panel fgroup"><div class="fg-h"><h2>${BY[by][0]}</h2><span class="p-n">${num(list.length)}</span><p>${BY[by][1]}</p></div>
+      <div class="tscroll"><table class="tbl fmt"><thead><tr><th>Benchmark</th><th>Area</th><th>Where</th></tr></thead><tbody>${list.map((x) => `<tr>
+        <td class="c-nm"><button type="button" class="nm-t linkish" data-inspect="${x.id}">${esc(x.name)}</button></td><td>${areaOf(x.area)}</td><td>${where(x)}</td></tr>`).join("")}</tbody></table></div></section>` : "";
+    view.innerHTML = `<p class="vnote">These already run in Harbor without a team adapter. Search here before claiming a benchmark.</p>
+      <label class="fsearch"><input id="ffind" type="search" placeholder="Search ${num(fmt.length)} benchmarks in Harbor format…" aria-label="Search by name"></label>
+      <div id="fgroups"></div>`;
+    const box = view.querySelector("#fgroups");
+    const fill = (f) => {
+      const hit = fmt.filter((x) => !f || String(x.name || "").toLowerCase().includes(f) || String(x.ref || "").toLowerCase().includes(f));
+      box.innerHTML = ["authors", "third_party", "unknown"].map((by) => group(by, hit.filter((x) => x.by === by))).join("") || `<div class="none-here"><p>Nothing by that name is in Harbor format yet.</p></div>`;
+    };
+    fill("");
+    view.querySelector("#ffind").addEventListener("input", (e) => fill(e.target.value.trim().toLowerCase()));
+    box.addEventListener("click", (e) => { const b = e.target.closest("[data-inspect]"); if (b) openDrawer(b.dataset.inspect); });
+  }
+
+  draw();
+  countUp(app);
+}

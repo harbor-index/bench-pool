@@ -1,0 +1,158 @@
+{
+ "as_of": "2026-12-05",
+ "benchmarks": [
+  {
+   "name": "SWE-bench Verified",
+   "radar_id": "swe-bench-verified",
+   "released": "2024-08-13",
+   "cards": [
+    {
+     "model": "GPT-6",
+     "vendor": "OpenAI",
+     "published": "2026-10-01",
+     "url": "https://example.org/cards/gpt6"
+    },
+    {
+     "model": "Claude Opus 5",
+     "vendor": "Anthropic",
+     "published": "2026-09-15",
+     "url": "https://example.org/cards/claudeopus5"
+    },
+    {
+     "model": "Gemini 3 Ultra",
+     "vendor": "Google",
+     "published": "2026-11-10",
+     "url": "https://example.org/cards/gemini3ultra"
+    }
+   ],
+   "scores": [
+    {
+     "model": "Claude Opus 5",
+     "score": 82.0,
+     "scale": 100,
+     "date": "2026-09-15",
+     "protocol": "as reported by the vendor",
+     "url": "https://example.org/card"
+    },
+    {
+     "model": "Gemini 3 Ultra",
+     "score": 85.2,
+     "scale": 100,
+     "date": "2026-11-10",
+     "protocol": "as reported by the vendor",
+     "url": "https://example.org/card"
+    }
+   ]
+  },
+  {
+   "name": "Model Context Protocol Atlas",
+   "radar_id": "mcp-atlas",
+   "released": "2026-02-11",
+   "cards": [
+    {
+     "model": "Claude Opus 5",
+     "vendor": "Anthropic",
+     "published": "2026-09-15",
+     "url": "https://example.org/cards/claudeopus5"
+    }
+   ],
+   "scores": [
+    {
+     "model": "Claude Opus 5",
+     "score": 62.3,
+     "scale": 100,
+     "date": "2026-09-15",
+     "protocol": "as reported by the vendor",
+     "url": "https://example.org/card"
+    }
+   ]
+  },
+  {
+   "name": "OSWorld-Verified",
+   "radar_id": "osworld-verified",
+   "released": "2025-07-28",
+   "cards": [
+    {
+     "model": "GPT-6",
+     "vendor": "OpenAI",
+     "published": "2026-10-01",
+     "url": "https://example.org/cards/gpt6"
+    },
+    {
+     "model": "Claude Opus 5",
+     "vendor": "Anthropic",
+     "published": "2026-09-15",
+     "url": "https://example.org/cards/claudeopus5"
+    }
+   ],
+   "scores": [
+    {
+     "model": "GPT-6",
+     "score": 82.0,
+     "scale": 100,
+     "date": "2026-10-01",
+     "protocol": "as reported by the vendor",
+     "url": "https://example.org/card"
+    }
+   ]
+  },
+  {
+   "name": "Humanity's Last Exam",
+   "radar_id": "hle",
+   "released": "2025-01-24",
+   "cards": [
+    {
+     "model": "GPT-6",
+     "vendor": "OpenAI",
+     "published": "2026-10-01",
+     "url": "https://example.org/cards/gpt6"
+    },
+    {
+     "model": "Claude Opus 5",
+     "vendor": "Anthropic",
+     "published": "2026-09-15",
+     "url": "https://example.org/cards/claudeopus5"
+    },
+    {
+     "model": "Gemini 3 Ultra",
+     "vendor": "Google",
+     "published": "2026-11-10",
+     "url": "https://example.org/cards/gemini3ultra"
+    }
+   ],
+   "scores": [
+    {
+     "model": "Gemini 3 Ultra",
+     "score": 38.3,
+     "scale": 100,
+     "date": "2026-11-10",
+     "protocol": "as reported by the vendor",
+     "url": "https://example.org/card"
+    }
+   ]
+  },
+  {
+   "name": "Terminal-Bench 2",
+   "radar_id": "terminal-bench-2",
+   "released": "2025-11-01",
+   "cards": [
+    {
+     "model": "GPT-6",
+     "vendor": "OpenAI",
+     "published": "2026-10-01",
+     "url": "https://example.org/cards/gpt6"
+    }
+   ],
+   "scores": [
+    {
+     "model": "GPT-6",
+     "score": 71.2,
+     "scale": 100,
+     "date": "2026-10-01",
+     "protocol": "as reported by the vendor",
+     "url": "https://example.org/card"
+    }
+   ]
+  }
+ ]
+}

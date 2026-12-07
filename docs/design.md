@@ -1,0 +1,272 @@
+# bench-pool, second version: design
+
+This is the contract every stage is built against. If code and this file disagree, fix one of them in the same change.
+
+## What bench-pool is for
+
+It serves the Harbor Index team first. It finds benchmarks, makes a loose first cut, records a short set of facts about each one, and hands a prioritised candidate list to the adapter step. It mirrors the team's Adapter List so the whole hand-off is visible in one place.
+
+It does not review tasks. Whether a verifier is good, whether tasks can be gamed, whether an oracle passes: those belong to the task-review and analysis stages. bench-pool records that a verifier exists and what kind it is, and stops there.
+
+Rules agreed with the team:
+
+- The first cut looks for a highlight, not for flaws. The one question is: would someone other than the authors care about this benchmark and want it in the index?
+- Be loose and keep the areas diverse.
+- Attention (stars, citations, leaderboards) is shown and used for priority. It is never a reason to leave a benchmark out.
+- "Not stated" and "no score yet" are ordinary values. They never count against a benchmark.
+- The Adapter List sheet is read, never edited.
+
+## Stages
+
+Run as `python3 -m bp <stage>`; `python3 -m bp daily` runs them in this order.
+
+| # | Stage | Module | Reads | Writes |
+|---|---|---|---|---|
+| 1 | collect | `bp/collect/radar.py` | Benchmark Radar | `data/raw/radar/`, `data/state/model_cards.json`, `data/state/leaderboards.json` |
+| 1 | collect | `bp/collect/sources.py` | arXiv, Hugging Face, GitHub, lab blogs | `data/raw/sources/`, `data/sources/` |
+| 1 | collect | `bp/collect/adapter.py` | Adapter List sheet, GitHub pull requests | `data/raw/adapter_list/`, `data/state/adapter.json` |
+| 1 | collect | `bp/collect/harbor.py` | Harbor registry, Harbor Hub | `data/state/harbor.json` |
+| 2 | resolve | `bp/resolve.py` | everything collected, `data/state/screen.jsonl`, `data/ids.json`, `data/aliases.json` | `data/work/candidates.jsonl`, `data/state/benchmarks.jsonl` |
+| 3 | screen | `bp/judge/` task `screen` | new candidates | `data/state/screen.jsonl` |
+| 3 | links | `bp/links.py` | benchmarks with no paper, repository or dataset; Radar catalogue, adapter, harbor, harbor_status, their project pages, arXiv search. Benchmarks with a paper but no repository or dataset: the Hugging Face paper page and the paper's own links | `data/state/found_links.jsonl` |
+| 4 | signals | `bp/signals.py` | GitHub, Semantic Scholar, Hugging Face | `data/state/signals.jsonl` |
+| 5 | profile | `bp/judge/` task `profile` | paper and README of each benchmark | `data/state/profiles.jsonl` |
+| 6 | link | `bp/link.py` | benchmarks, adapter, harbor, profiles | `data/state/harbor_status.jsonl` |
+| 7 | priority | `bp/priority.py` | all state | `data/state/priority.jsonl` |
+| 8 | export | `bp/export.py` | all state | `web/data/v2/` |
+| 9 | health | `bp/health.py` | this run's record, previous export | `data/state/runs.jsonl`, exit code |
+
+Resolve runs three times in a daily run: before screen (to find new candidates), after it (to admit the ones the screen called benchmarks), and after links (so the links found there are in `benchmarks.jsonl` before signals and profile read it; found links never change grouping or ids).
+
+## Rules for every stage
+
+- Python 3.10+, standard library only. Import shared helpers from `bp/common.py`; do not copy them.
+- Each stage has `main(argv) -> int` and can run alone: it reads the files in its row and nothing else.
+- Each stage only does what is new or due. A stage prints one summary line per thing it did and ends with a line `RESULT <json>` holding its counters (attempted, ok, failed, plus whatever is specific). The runner stores that in the run record.
+- A failed or empty re-check never replaces an earlier good answer (`common.keep_good`).
+- Committed files are JSON Lines sorted by id, written with `common.write_jsonl`, so a daily commit is a small diff.
+- Network calls go through `common.fetch`. One failing source is reported and skipped; it does not stop the stage. The stage exits non-zero only when it could do nothing at all.
+- No secrets, personal names of assignees or e-mail addresses in committed files.
+
+## Records
+
+### `data/work/candidates.jsonl` (not committed)
+
+One line per merged candidate, before the screen. `rid` is the stable record id the first version used (`r-` plus ten hex characters, see `scripts/candidates.py`), so old screen results still match.
+
+```json
+{"rid": "r-1979d2a522", "title": "...", "summary": "... up to 1500 characters", "links": [{"url": "...", "kind": "paper|code|data|web|leaderboard"}],
+ "published": "2026-11-17", "first_seen": "2026-11-18", "sources": ["arXiv", "GitHub"], "authors": [], "orgs": [],
+ "metrics": {"stars": 0, "citations": 0, "upvotes": 0, "likes": 0, "downloads": 0}, "origin": "radar|own|leaderboard|adapter_list|harbor"}
+```
+
+### `data/state/screen.jsonl`
+
+One line per candidate that has been screened. Seeded from the first version's `data/labels.jsonl`.
+
+```json
+{"id": "r-1979d2a522", "bench": true, "why": "one sentence", "name": "CooperBench", "mode": "agentic|modified|non",
+ "area": 1, "sub": "Other", "mm": false,
+ "judged_by": {"backend": "api|local|legacy", "model": "...", "prompt": "screen-1"}, "judged_at": "2026-12-05"}
+```
+
+### `data/state/benchmarks.jsonl`
+
+One line per benchmark: every candidate the screen called a benchmark, plus Adapter List rows, leaderboard entries and Harbor datasets that match nothing else.
+
+```json
+{"id": "bp-000420", "key": "deepswe", "name": "DeepSWE", "aliases": ["deepswe", "Deep SWE"],
+ "parent": null, "relation": null,
+ "mode": "agentic", "area": 1, "sub": "Repo issue/test", "mm": false,
+ "links": [{"url": "...", "kind": "paper"}], "arxiv": "2611.22085", "repo": "owner/name", "hf_dataset": "owner/name",
+ "published": "2026-05-26", "first_seen": "2026-08-01", "sources": ["Epoch AI", "LLM Stats"], "rids": ["r-..."],
+ "summary": "abstract or description, up to 600 characters"}
+```
+
+- `id` is permanent. `data/ids.json` (first version) already maps keys and record ids to ids; keep using it, never reuse or renumber an id. When two existing ids turn out to be one benchmark, the older id stays and the other is recorded under `"merged"` in `ids.json` as `{"bp-002425": "bp-000561"}`.
+- `parent` and `relation` put versions, splits and ports under one benchmark instead of listing them as separate ones. `relation` is one of `version` (DeepSWE 1.1 under DeepSWE), `subset` (SWE-bench Verified under SWE-bench, FrontierSWE (Impl.) under FrontierSWE, SWE-Atlas Test Writing under SWE-Atlas), `port` (MCP-Atlas (Harbor), a third party's Harbor packaging, under MCP Atlas). A child keeps its own id and line. Only records with `parent: null` are counted and listed as benchmarks; children show inside their parent.
+- Same benchmark, different spelling, is one record, not parent and child: "SWE-Atlas Test Writing" and "SWE Atlas - Test Writing" share a key.
+
+### `data/state/found_links.jsonl`
+
+One line per top-level benchmark that was looked up: either it had no arXiv paper, repository or Hugging Face dataset of its own (sources 1-5), or it has a paper but no repository or no dataset (sources 6-7, below). `links` may be empty: we looked and found nothing, and do not look again for 14 days. A source is in `tried` only when it was actually read; the arXiv title search is capped per run (`--search-limit`), so a benchmark not reached keeps it out of `tried` and is searched on a later run. An empty re-check keeps earlier links (`common.keep_good`).
+
+```json
+{"id": "bp-003121", "checked": "2026-12-05",
+ "links": [{"url": "https://arxiv.org/abs/2310.06770", "kind": "paper|code|data", "from": "radar catalog|adapter list|harbor hub|project page|arxiv title search|hf papers|arxiv paper links",
+            "match": "exact name (Radar library)", "title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?"}],
+ "tried": ["radar catalog", "adapter list", "harbor hub", "project page", "arxiv title search"]}
+```
+
+At most one paper, one repository and one dataset per benchmark, from the most reliable source that had one. Resolve appends them to the benchmark's `links` after its own, as `{"url", "kind", "found": "<from>"}`, before deriving `arxiv`, `repo` and `hf_dataset`. Name matching is variant-aware ("+" is "plus"; "SWE-bench Verified" never gets SWE-bench Pro's paper), and a paper found by name must carry the name in its title or abstract and must not be a named version of it ("RewardBench 2" for RewardBench).
+
+Sources 6-7 read the benchmark's own paper, for a benchmark with an arXiv id and no repository or no dataset (`--paper-limit`, default 150 a run, most important first; `--order FILE` gives the order, else the search order; `--paper-only` skips sources 1-5). `hf papers` is `huggingface.co/api/papers/<id>` (`githubRepo` and who added it: `user`, `admin` or `auto`; authors' HF accounts; organisation) and `huggingface.co/api/datasets?filter=arxiv:<id>` (every dataset whose card cites the paper). `arxiv paper links` is the abstract and comments (arXiv API) and the hrefs of `arxiv.org/html/<id>` (else the URLs in the judge's cached paper text, else in the PDF's text), each marked as on the first page (title, authors, abstract), in the body, or in the reference list (never used). A link is taken only with evidence, strongest first: it is named like the benchmark (exact or with a generic word added, never a variant: "SWE-bench_Lite" is not SWE-bench's); the HF page's repository; the one link in the abstract or comments; the one on the first page; the one in a sentence saying the authors release it; a dataset citing the paper whose name is the benchmark's and whose owner is the paper's (a repository owner, the HF organisation, an author's account or name). All but the first need a paper that carries the benchmark's name and that no other benchmark has, and must themselves name the benchmark or cite the paper (GitHub description or homepage, or the first 600 characters of the README, so a framework such as `lm-sys/FastChat` that mentions the benchmark further down does not pass; HF tags or card). A dataset whose owner is named like the benchmark must also carry the name or a generic word ("data") in its own name. A repository HF guessed (`auto`) counts only when the paper links it or it is named like the benchmark. Never taken: forks (a fork's parent is, when named like the benchmark), shared or aggregator repositories (also under the name a renamed repository now has), a link another benchmark already has, a variant of the name ("Global-MMLU-Lite", "mmlu-redux-2.0"; "-v1" is allowed), a training set or traces ("…-train", "…-traces") unless named exactly like the benchmark. The row also gets `"paper_checked"` and `"paper_arxiv"`; a benchmark is read again after 30 days or when its paper changes. A read where something failed (HF, arXiv, GitHub) keeps what it found but is not stamped, so the next run reads it again. A later read replaces an earlier find from the paper when it finds one and keeps it when it finds none; `--paper-redo` reads everything again after a rule change and withdraws finds the rules no longer make. Responses are cached under `data/raw/paper_links/` (the arXiv HTML gzipped, kept for good; the rest 14 days).
+
+### `data/state/signals.jsonl`
+
+```json
+{"id": "bp-000420", "checked": "2026-12-05",
+ "github": {"repo": "owner/name", "stars": 1200, "forks": 80, "created": "2026-05-01", "pushed": "2026-12-01", "archived": false},
+ "citations": {"count": 60, "influential": 4, "source": "semantic scholar"},
+ "hf": {"dataset": "owner/name", "likes": 30, "downloads": 5000},
+ "history": [{"date": "2026-11-05", "stars": 800, "citations": 31}]}
+```
+
+`history` keeps at most one point a week so growth ("400 stars in a month") can be stated.
+
+### `data/state/model_cards.json` and `data/state/leaderboards.json`
+
+From Benchmark Radar's `model_cards.yml`, `benchmark_scores.yml` and the leaderboard crawls listed in its `leaderboard_snapshots.yml`.
+
+```json
+{"as_of": "2026-12-05", "benchmarks": [{"name": "Terminal-Bench 2", "radar_id": "terminal-bench-2", "released": "2025-11-01",
+  "cards": [{"model": "GPT-6", "vendor": "OpenAI", "published": "2026-10-01", "url": "..."}],
+  "scores": [{"model": "...", "score": 71.2, "scale": 100, "date": "2026-10-01", "protocol": "...", "url": "..."}]}]}
+```
+
+```json
+{"as_of": "2026-12-05", "snapshots": [{"id": "llm_stats_2026-08-17", "source": "LLM Stats", "crawled": "2026-08-17"}],
+ "benchmarks": [{"name": "DeepSWE", "source": "LLM Stats", "url": "...", "models": 14, "top": {"model": "...", "score": 72.7, "scale": 100, "date": "2026-08-17"}}]}
+```
+
+### `data/state/profiles.jsonl`
+
+One line per benchmark that has been read. This is the only place a model's judgement is stored.
+
+```json
+{"id": "bp-002461", "judged_at": "2026-12-05", "judged_by": {"backend": "api|local", "model": "...", "prompt": "profile-1"},
+ "input": "16-hex digest of what was read", "read": {"paper": true, "paper_chars": 79667, "readme": true, "pages": ["https://arxiv.org/html/2611.22085"]},
+ "include": "yes|no|unreadable",
+ "highlight": "what would make someone other than the authors care, up to 160 characters; null when include is not yes",
+ "why_not": "null, or why not, up to 160 characters",
+ "problem": "the domain problem it addresses, up to 160 characters",
+ "design": "what it measures and how a score is produced, up to 300 characters",
+ "tasks_count": 100,
+ "release": {
+   "tasks": "public|partial|not_released|not_stated", "tasks_url": "...",
+   "subsets": [{"name": "Verified", "purpose": "domain|difficulty|verified|train|dev_test|lite|language|other", "size": 500, "note": "..."}],
+   "trajectories": "yes|no|not_stated",
+   "oracle": "yes|partial|no|not_stated",
+   "verifier": ["tests|state_check|exact_match|llm_judge|expert_rubric|human|other"], "verifier_note": "...",
+   "origin": ["real_artifacts|expert_written|generated|reformed|crowd|other"], "origin_note": "...", "reformed_from": ["SWE-bench"]},
+ "harbor_format": {"value": "authors|third_party|no|not_stated", "quote": "Tasks are distributed in Harbor format.", "url": "..."},
+ "best_reported": {"score": 11, "scale": 100, "metric": "task pass rate", "model": "Claude Opus", "quote": "..."},
+ "quotes": {"highlight": "...", "tasks": "...", "verifier": "...", "origin": "..."}}
+```
+
+- `include: "unreadable"` means there was no paper, README or page to read. Such benchmarks are parked and tried again later; they are not shown as candidates and not counted as rejected.
+- `quotes` are verbatim from what was read, at most 200 characters each. A fact with no quote must be `not_stated`. The validator checks that each quote occurs in the text that was read.
+- Free-text fields are plain sentences without rule codes or internal field names.
+
+### `data/state/adapter.json`
+
+A mirror of the two sheets "Adapter list v2.0" and "Adapter List v1.0" of the team's Google Sheet, read as CSV without sign-in, plus the live state of each pull request.
+
+```json
+{"as_of": "2026-12-05", "rows": [{"sheet": "v2.0", "row": 7, "name": "SWE-Bench Pro", "link": "...", "domain": "...",
+  "mode": "agentic", "priority": "Critical / ASAP|High|Medium|Low|", "saturated": "No (<20)|Somewhat (20-50)|Almost (50-80)|Yes (>80)|Hard to Define|",
+  "include": "...", "status": "To be taken|Working|Under Review|Merged|Not adaptable right now|Add to hub|",
+  "pr": "https://github.com/harbor-framework/harbor/pull/249",
+  "pr_state": {"state": "open|merged|closed", "draft": false, "merged_at": "...", "updated_at": "...", "title": "..."},
+  "mismatch": "null, or one sentence when the sheet's status and the pull request disagree"}]}
+```
+
+Columns that name people (assignees, reviewers, contacts) are not kept.
+
+### `data/state/harbor.json`
+
+`{"as_of": "...", "registry": [{"name": "...", "version": "..."}], "hub": [{"slug": "org/name", "title": "...", "links": []}]}` as in the first version's `scripts/harbor_status.py`.
+
+### `data/state/harbor_status.jsonl`
+
+One line per benchmark, the single answer to "where does this stand with Harbor?".
+
+```json
+{"id": "bp-002461", "status": "registry|hub|adapter_merged|adapter_review|adapter_working|listed|authors_harbor|third_party_harbor|none",
+ "evidence": [{"kind": "registry|hub|adapter_list|pull_request|paper|repo", "ref": "...", "note": "..."}],
+ "adapter_row": {"sheet": "v2.0", "row": 7}, "family": ["bp-..."], "packaged_by": "authors|team|third_party|null"}
+```
+
+`status` says where the benchmark stands; `packaged_by` says who put it into Harbor format. They are separate facts: ATLAS-Finance is on the Hub (`status: hub`) and was packaged by its own authors (`packaged_by: authors`). `team` means through an Adapter List row or pull request.
+
+Precedence when several apply, strongest first: `registry`, `hub`, `adapter_merged`, `authors_harbor`, `third_party_harbor`, `adapter_review`, `adapter_working`, `listed`, `none`. `authors_harbor` is the ATLAS-Finance case: the authors themselves release the tasks in Harbor format. It comes from `profiles.harbor_format` or from Harbor task files found in the benchmark's repository.
+
+### `data/state/priority.jsonl`
+
+For benchmarks with `include: "yes"`. Written by code from the other files; no model call.
+
+```json
+{"id": "bp-002461", "level": "critical|high|medium|low", "reasons": ["On 2 frontier model cards", "Tasks already in Harbor format", "No adapter yet in Professional Domains"],
+ "saturation": "No (<20)|Somewhat (20-50)|Almost (50-80)|Yes (>80)|Hard to Define|Unknown", "best": {"score": 11, "scale": 100, "source": "paper|model card|leaderboard", "date": "..."},
+ "new": true}
+```
+
+### `data/state/runs.jsonl`
+
+One line per run: start, end, each stage's `RESULT` counters and seconds, model calls made and refused, and the health findings.
+
+## The judge
+
+One harness, two tasks (`screen`, `profile`), two backends that share the prompt file, the output schema and the validator:
+
+- `api`: an OpenAI-compatible endpoint from `.env` (`OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL`). Used by the daily run on GitHub.
+- `local`: `python3 -m bp judge export --task profile --limit N --batch 10` writes self-contained batch files to `data/work/judge/<task>/batch-NNN.json`, each holding the prompt and the packets. An agent reads a batch and writes `batch-NNN.out.json`. `python3 -m bp judge ingest --task profile` validates every answer and adds the valid ones to the state file; invalid ones are reported and stay in the queue.
+
+Each stored row is stamped with backend, model and prompt version. A row is due again when the prompt version changes, when what there is to read changes (`input` digest), or when it was `unreadable` and a week has passed.
+
+When the endpoint refuses calls for lack of credit, the stage stops asking, records how many were refused and exits with code 3. The runner treats 3 as "model unavailable": later stages still run on what is already known, and the health check reports it.
+
+## Priority rules
+
+Levels come from plain rules, each producing a reason a reader can check:
+
+- model cards: named on a frontier model card or release post (Radar `model_cards.yml`)
+- leaderboards: tracked by an aggregator leaderboard
+- attention: stars, citations, or fast growth
+- new: published in the last 30 days
+- room: best known score below 50%, or no score yet on a new benchmark
+- ready: tasks public; stronger when already in Harbor format
+- gap: its area has few adapters merged or in progress
+
+Critical needs a model card or leaderboard reason, tasks that are public or partly public, and not saturated above 80%. The exact thresholds live at the top of `bp/priority.py`.
+
+## Health
+
+The run fails loudly, with a plain sentence for each finding, when: any model stage answered none of what it attempted; a count that should only grow fell by more than 2% (benchmarks, profiles, signals); a source returned nothing for three days in a row; the check set fails; the export is missing or smaller than half of yesterday's.
+
+## Check set
+
+`tests/checkset.json` holds cases with known answers, taken from what the team said. `python3 -m bp check` tests the current state against them and is part of the daily run. Add a case whenever someone on the team reports a miss.
+
+## Shared priority reviews
+
+A reviewer can change a rated candidate's effective priority or restore its
+current automatic level. The site applies the effective level across the
+Index, Overview and Suggested to adapt. The source Adapter List keeps its own
+priority. Each candidate's history shows who made each change, when, the
+previous and resulting priorities, the automatic level at the time, and any
+reason the reviewer entered.
+
+The site reads `data/priority-reviews.json` from `main` on each page load.
+Saving appends one event for the benchmark ID and commits the file using the
+reviewer's GitHub user token. If a colleague edited the same benchmark
+after the form was opened, the reviewer must read the latest decision before
+saving. The daily export uses the same history for its published snapshots.
+
+To enable editing on GitHub Pages:
+
+1. Register a GitHub App with callback URL
+   `https://harbor-index.github.io/bench-pool/`. Disable webhooks and grant
+   **Contents: Read and write** and **Metadata: Read-only**. Install it on
+   `harbor-index/bench-pool`.
+2. From `auth/`, run `npx wrangler deploy`. Set the app's client ID and
+   client secret with `npx wrangler secret put GITHUB_CLIENT_ID` and
+   `npx wrangler secret put GITHUB_CLIENT_SECRET`.
+3. Set the repository's Actions variable `TIER_AUTH_URL` to the Worker's HTTPS
+   origin. The next successful Pages publication includes this address.
+   To publish sooner, dispatch the daily workflow with **Skip the model stages**
+   selected.
+
+The Worker exchanges the authorization code for a user token. GitHub enforces
+the user's repository and branch permissions on each write. The token stays
+in page memory; sign in again to edit after reloading.

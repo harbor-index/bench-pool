@@ -1,0 +1,22 @@
+{
+ "as_of": "2026-12-05",
+ "registry": [
+  {
+   "name": "swe-bench",
+   "version": "1.0"
+  },
+  {
+   "name": "swebenchpro",
+   "version": "1.0"
+  }
+ ],
+ "hub": [
+  {
+   "slug": "datacurve/deep-swe",
+   "title": "DeepSWE",
+   "links": [
+    "https://github.com/datacurve/deep-swe"
+   ]
+  }
+ ]
+}

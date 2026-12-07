@@ -1,0 +1,130 @@
+{
+ "as_of": "2026-12-05",
+ "snapshots": [
+  {
+   "id": "llm_stats_2026-11-30",
+   "source": "LLM Stats",
+   "crawled": "2026-11-30"
+  },
+  {
+   "id": "epoch_2026-12-01",
+   "source": "Epoch AI",
+   "crawled": "2026-12-01"
+  },
+  {
+   "id": "aa_2026-11-24",
+   "source": "Artificial Analysis",
+   "crawled": "2026-11-24"
+  }
+ ],
+ "benchmarks": [
+  {
+   "name": "DeepSWE",
+   "source": "LLM Stats",
+   "url": "https://example.org/llmstats/deepswe",
+   "models": 14,
+   "top": {
+    "model": "a frontier model",
+    "score": 72.7,
+    "scale": 100,
+    "date": "2026-11-30"
+   }
+  },
+  {
+   "name": "DeepSWE",
+   "source": "Epoch AI",
+   "url": "https://example.org/epochai/deepswe",
+   "models": 12,
+   "top": {
+    "model": "a frontier model",
+    "score": 70.1,
+    "scale": 100,
+    "date": "2026-12-01"
+   }
+  },
+  {
+   "name": "SWE-Bench Pro",
+   "source": "LLM Stats",
+   "url": "https://example.org/llmstats/swebenchpro",
+   "models": 12,
+   "top": {
+    "model": "a frontier model",
+    "score": 45.9,
+    "scale": 100,
+    "date": "2026-11-30"
+   }
+  },
+  {
+   "name": "FrontierSWE",
+   "source": "Artificial Analysis",
+   "url": "https://example.org/artificialanalysis/frontierswe",
+   "models": 12,
+   "top": {
+    "model": "a frontier model",
+    "score": 9.5,
+    "scale": 100,
+    "date": "2026-11-24"
+   }
+  },
+  {
+   "name": "FrontierSWE (Impl.)",
+   "source": "LLM Stats",
+   "url": "https://example.org/llmstats/frontiersweimpl",
+   "models": 12,
+   "top": {
+    "model": "a frontier model",
+    "score": 0.31,
+    "scale": 1,
+    "date": "2026-11-30"
+   }
+  },
+  {
+   "name": "Humanity's Last Exam",
+   "source": "Epoch AI",
+   "url": "https://example.org/epochai/humanityslastexam",
+   "models": 12,
+   "top": {
+    "model": "a frontier model",
+    "score": 37.5,
+    "scale": 100,
+    "date": "2026-12-01"
+   }
+  },
+  {
+   "name": "GameArena-X",
+   "source": "LLM Stats",
+   "url": "https://example.org/llmstats/gamearenax",
+   "models": 12,
+   "top": {
+    "model": "a frontier model",
+    "score": 1512,
+    "scale": null,
+    "date": "2026-11-30"
+   }
+  },
+  {
+   "name": "SWE Atlas - Test Writing",
+   "source": "LLM Stats",
+   "url": "https://example.org/llmstats/sweatlastestwriting",
+   "models": 12,
+   "top": {
+    "model": "a frontier model",
+    "score": 55.0,
+    "scale": 100,
+    "date": "2026-11-30"
+   }
+  },
+  {
+   "name": "Unmatched Arena",
+   "source": "LLM Stats",
+   "url": "https://example.org/llmstats/unmatchedarena",
+   "models": 12,
+   "top": {
+    "model": "a frontier model",
+    "score": 50.0,
+    "scale": 100,
+    "date": "2026-11-30"
+   }
+  }
+ ]
+}

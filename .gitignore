@@ -235,5 +235,8 @@ __marimo__/
 # macOS
 .DS_Store
 
+# second version: derived files rebuilt every run
+/data/work/
+
 /auth/.wrangler/
 /auth/.dev.vars*

@@ -1,0 +1,223 @@
+import { englishProse } from "./locale.js";
+/* Benchmark dossier: used in the slide-over drawer, the split-view inspector, and full page (#/b/<id>).
+   Features an animated semi-circular Headroom Gauge and full Attention KPI row on candidate dossiers. */
+import { D, details } from "./data.js";
+import { reviewEditor, reviewHistory } from "./review-controls.js";
+import {
+  esc, safeUrl, num, short, date, plural, areaIcon, areaKey, levelChip, harborChip, PACKAGED, headroomGauge,
+  modeWord, MODE, TASKS, TRAJ, ORACLE, VERIFIER, ORIGIN, PURPOSE, HFORMAT, LINK_KIND, RELATION, RELATION_TAG, glyph,
+  statusWord, statusCls, prChip, STATE, plainText,
+} from "./util.js";
+
+const FG = {
+  tasks: '<path d="M4 6.5h16M4 12h16M4 17.5h10"/>',
+  subsets: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
+  traj: '<path d="M4 18c3-8 6 2 9-6s4-4 7-6"/><circle cx="4" cy="18" r="1.4"/><circle cx="20" cy="6" r="1.4"/>',
+  oracle: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  verifier: '<path d="M12 3l7.5 3v5.5c0 4.3-3 7.7-7.5 9-4.5-1.3-7.5-4.7-7.5-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  origin: '<path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+};
+const fIcon = (k) => `<svg class="fi" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FG[k]}</svg>`;
+
+function rowByBench(id) {
+  if (!D._rowByBench) {
+    D._rowByBench = new Map();
+    for (const r of D.adapter.rows) if (r.benchmark && !D._rowByBench.has(r.benchmark)) D._rowByBench.set(r.benchmark, r);
+  }
+  return D._rowByBench.get(id);
+}
+
+function linkButtons(links) {
+  const seen = new Set(), first = [], rest = [];
+  for (const l of links || []) {
+    if (!l.url || seen.has(l.url)) continue;
+    seen.add(l.url);
+    (first.some((f) => f.kind === l.kind) ? rest : first).push(l);
+  }
+  const order = ["paper", "code", "data", "web", "leaderboard"];
+  first.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+  const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } };
+  const btn = (l) => `<a class="lk" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener" title="${esc(l.url)}">${LINK_KIND[l.kind] || "Link"}<span class="ext" aria-hidden="true">↗</span></a>`;
+  if (!first.length) return `<p class="quiet-line">No links known yet.</p>`;
+  return `<div class="links">${first.map(btn).join("")}${rest.length ? `<details class="more-links"><summary>+${rest.length} more</summary><ul>${rest.map((l) => `<li><span>${LINK_KIND[l.kind] || "Link"}</span><a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(host(l.url))}</a></li>`).join("")}</ul></details>` : ""}</div>`;
+}
+
+const src = (quote, note) => (quote || note) ? `<details class="src"><summary>source</summary>${note ? `<p>${esc(note)}</p>` : ""}${quote ? `<blockquote>“${esc(quote)}”</blockquote>` : ""}</details>` : "";
+const fact = (key, label, value, cls, extra = "") => `<div class="fact ${cls}"><span class="fk">${fIcon(key)}${label}</span><span class="fv">${value}</span>${extra}</div>`;
+
+function attentionStrip(att) {
+  const a = att || {};
+  const cells = [
+    a.cards ? `<div class="akpi cards">${glyph("cards")}<b>${a.cards}</b><span>model ${a.cards === 1 ? "card" : "cards"}</span></div>` : "",
+    a.boards ? `<div class="akpi boards">${glyph("boards")}<b>${a.boards}</b><span>${a.boards === 1 ? "leaderboard" : "leaderboards"}</span></div>` : "",
+    a.stars ? `<div class="akpi stars">${glyph("stars")}<b>${short(a.stars)}</b><span>GitHub stars</span></div>` : "",
+    a.cites ? `<div class="akpi cites">${glyph("cites")}<b>${short(a.cites)}</b><span>citations</span></div>` : "",
+  ].filter(Boolean);
+  return cells.length ? `<div class="akpis">${cells.join("")}</div>` : "";
+}
+
+function released(c) {
+  const r = c.release || {}, q = c.quotes || {};
+  const t = TASKS[r.tasks] || TASKS.not_stated;
+  const count = c.tasks_count ? `${num(c.tasks_count)} tasks` : "";
+  const tv = `${t[0]}${count ? ` <span class="fsub">· ${count}</span>` : ""}${r.tasks_url ? ` <a class="fl-a" href="${esc(safeUrl(r.tasks_url))}" target="_blank" rel="noopener">get ↗</a>` : ""}`;
+  const tr = TRAJ[r.trajectories] || TRAJ.not_stated;
+  const or = ORACLE[r.oracle] || ORACLE.not_stated;
+  const ver = (r.verifier || []).map((v) => VERIFIER[v] || v);
+  const ori = (r.origin || []).map((v) => ORIGIN[v] || v);
+  const reformed = (r.reformed_from || []).length ? ` <span class="fsub">from ${esc(r.reformed_from.join(", "))}</span>` : "";
+  const subs = r.subsets || [];
+  return `<div class="facts">
+    ${fact("tasks", "Tasks", tv, t[1], src(q.tasks))}
+    ${fact("traj", "Trajectories", tr[0], tr[1])}
+    ${fact("oracle", "Oracle solutions", or[0], or[1], src(q.oracle))}
+    ${fact("verifier", "Verifier", ver.length ? esc(ver.join(", ")) : "Not stated", ver.length ? "yes" : "na", src(q.verifier, r.verifier_note))}
+    ${fact("origin", "Tasks made from", ori.length ? esc(ori.join(", ")) + reformed : "Not stated", ori.length ? "yes" : "na", src(q.origin, r.origin_note))}
+  </div>
+  ${subs.length ? `<div class="subsets"><span class="fk">${fIcon("subsets")}Subsets</span><div class="chips">${subs.map((s) => `<span class="sub" title="${esc(s.note || "")}"><b>${esc(s.name)}</b>${PURPOSE[s.purpose] ? `<span>${PURPOSE[s.purpose]}</span>` : ""}${s.size != null ? `<span>${num(s.size)}</span>` : ""}</span>`).join("")}</div></div>` : ""}`;
+}
+
+function scores(c) {
+  const b = c.best, p = c.scorePct, br = c.best_reported;
+  const srcWord = { paper: "in the paper", "model card": "on a model card", leaderboard: "on a leaderboard" };
+  let meta;
+  if (p != null) {
+    const who = b.source === "paper" && br && br.model ? ` by <b>${esc(br.model)}</b>` : "";
+    const metric = b.source === "paper" && br && br.metric ? `<span class="fsub">${esc(br.metric)}</span>` : "";
+    meta = `<p class="score-meta">Best known ${srcWord[b.source] || ""}${who}${b.date ? ` · ${date(b.date)}` : ""}</p>${metric}`;
+  } else {
+    meta = `<p class="score-meta">No score found yet. That never counts against a benchmark.</p>`;
+  }
+  const lbs = (c.signals || {}).leaderboards || [];
+  return `<div class="score-card">${headroomGauge(p, c.saturation)}<div class="score-info">${meta}${lbs.length ? `<p class="quiet-line">Tracked by ${esc(lbs.join(", "))}</p>` : ""}</div></div>`;
+}
+
+function adapterRow(r) {
+  if (!r) return "";
+  const row = D.rows.get(D.rowKey(r.sheet, r.row)) || r;
+  return `<div class="arow"><span class="muted">Adapter List ${esc(row.sheet)}, row ${row.row}</span>
+    <span class="st ${statusCls(row.status)}">${esc(statusWord(row.status))}</span>
+    ${prChip(row.pr_state, row.pr)}
+    ${row.mismatch ? `<p class="mm">${esc(row.mismatch)}</p>` : ""}</div>`;
+}
+
+function harbor(c) {
+  const s = c.harbor || "none";
+  const lines = [];
+  if (c.packaged_by && s !== "none") lines.push(`Packaged by ${PACKAGED[c.packaged_by] || c.packaged_by}.`);
+  if (c.harbor_format && c.harbor_format !== "not_stated" && c.harbor_format !== "no") lines.push(`${HFORMAT[c.harbor_format]}.`);
+  const q = (c.quotes || {}).harbor;
+  return `<div class="hrow">${harborChip(s, "big", true)}</div>
+    ${lines.length ? `<p class="line">${esc(lines.join(" "))}${src(q)}</p>` : ""}
+    ${c.adapter ? adapterRow(c.adapter) : s === "none" ? `<p class="quiet-line">Not on the Adapter List yet.</p>` : ""}`;
+}
+
+function childrenList(id) {
+  const kids = D.children.get(id) || [];
+  if (!kids.length) return "";
+  return `<section class="isec"><h3>Versions and subsets <span class="n">${kids.length}</span></h3>
+    <ul class="kids">${kids.map((k) => `<li><a href="#/b/${k.id}">${esc(k.name)}</a>${(() => { const r = RELATION_TAG[(D.cand.get(id)?.children || []).find((x) => x.id === k.id)?.relation]; return r ? `<span class="tag">${r}</span>` : ""; })()}${k.harbor ? harborChip(k.harbor, "sm") : ""}</li>`).join("")}</ul></section>`;
+}
+
+function head(b, opts, extra = "") {
+  const ak = areaKey(b.area);
+  const aname = D.areaName.get(ak) || "No area yet";
+  return `<header class="ihead">
+    <div class="crumb"><a href="#/area/${ak}">${areaIcon(b.area, 15)}<span>${esc(aname)}</span></a>${b.sub ? `<span class="sep">›</span><span>${esc(b.sub)}</span>` : ""}</div>
+    <h2 class="iname">${esc(b.name)}${extra}</h2>
+    ${opts.lede ? `<p class="lede">${esc(opts.lede)}</p>` : ""}
+    <div class="itags">${opts.tags || ""}<span class="mode" title="${esc((MODE[b.mode] || [""])[1] || "")}">${modeWord(b.mode)}</span>${b.mm ? `<span class="mode">Multimodal</span>` : ""}${harborChip(b.harbor, "sm")}</div>
+  </header>`;
+}
+
+function foot(b, full) {
+  const bits = [];
+  if (b.published) bits.push(`Published ${date(b.published)}`);
+  if (b.first_seen) bits.push(`first seen ${date(b.first_seen)}`);
+  bits.push(`<span class="mono">${esc(b.id)}</span>`);
+  return `<footer class="ifoot"><span>${bits.join(" · ")}</span>${full ? "" : `<a class="open" href="#/b/${b.id}">Open full page ↗</a>`}</footer>`;
+}
+
+export function renderCandidate(c, full) {
+  const isNew = c.new ? `<span class="newtag" title="Published in the last 30 days">new</span>` : "";
+  const manual = c.manual_review;
+  return `${head(c, { lede: c.highlight, tags: levelChip(c.level) }, isNew)}
+    ${linkButtons(c.links)}
+    ${attentionStrip(c.att)}
+    <section class="isec prio ${c.level || "medium"}">
+      <div class="prio-top"><h3>${manual ? "Manual priority" : "Priority rationale"}</h3>${levelChip(c.level, "big")}</div>
+      ${manual?.reason ? `<p class="review-reason" translate="no">${esc(manual.reason)}</p>` : ""}
+      ${c.done ? `<p class="prio-note">Already in Harbor, kept here for reference.</p>` : ""}
+      ${manual ? `<div class="review-auto"><span>Automatic priority</span> ${levelChip(c.auto_level, "sm")}</div>` : ""}
+      <ul class="reasons">${(c.reasons || []).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+      ${reviewEditor(c)}
+      ${reviewHistory(c.id)}
+    </section>
+    <section class="isec"><h3>Headroom &amp; best score</h3>${scores(c)}</section>
+    <section class="isec what"><h3>What it measures</h3>
+      ${englishProse.has(c) ? `<details class="src"><summary>查看英文原文</summary>${["highlight", "problem", "design"].filter(k => englishProse.get(c)[k]).map(k => `<p lang="en">${esc(englishProse.get(c)[k])}</p>`).join("")}</details>` : ""}
+      ${c.problem ? `<p><span class="k">Problem</span>${esc(c.problem)}</p>` : ""}
+      ${c.design ? `<p><span class="k">Scoring</span>${esc(c.design)}</p>` : ""}
+      ${(c.quotes || {}).highlight ? src(c.quotes.highlight) : ""}
+    </section>
+    <section class="isec"><h3>What is released</h3>${released(c)}</section>
+    <section class="isec"><h3>Harbor status</h3>${harbor(c)}</section>
+    ${childrenList(c.id)}
+    ${foot(c, full)}`;
+}
+
+export function renderOther(b, det, full) {
+  const d = det || {};
+  const ak = areaKey(b.area);
+  const aname = D.areaName.get(ak) || "No area yet";
+  let stateTag, note;
+  if (b.state === "child") {
+    const p = D.byId.get(b.parent);
+    stateTag = `<span class="state child">${RELATION_TAG[d.relation] || "Part"}</span>`;
+    note = `<p class="state-note">This is ${RELATION[d.relation] || "part of"} <a href="#/b/${b.parent}">${esc(p ? p.name : b.parent)}</a>, so it is counted and judged there.</p>`;
+  } else if (b.state === "not_profiled") {
+    const q = (D.queue.get(ak) || []).filter((x) => x.state === "not_profiled").length;
+    stateTag = `<span class="state wait">◷ Not read yet</span>`;
+    note = `<p class="state-note">Waiting to be read: its paper or README has not been read for facts yet. One of ${num(q)} waiting in ${esc(aname)}.</p>`;
+  } else if (b.state === "unreadable") {
+    stateTag = `<span class="state quiet">Nothing to read yet</span>`;
+    note = `<p class="state-note">${esc(d.why_not || "There was no paper, README or page to read.")} It is tried again later.</p>`;
+  } else if (b.state === "excluded") {
+    stateTag = `<span class="state quiet">Left out</span>`;
+    note = `<p class="state-note">Left out at the first read${d.read_at ? ` (${date(d.read_at)})` : ""}: ${esc(d.why_not || "no reason recorded")}</p>`;
+  } else {
+    stateTag = `<span class="state quiet">${esc(STATE[b.state] || b.state)}</span>`;
+    note = "";
+  }
+  const row = rowByBench(b.id);
+  const hs = b.harbor || "none";
+  return `${head(b, { tags: stateTag })}
+    ${note}
+    ${reviewHistory(b.id)}
+    ${det === undefined ? `<p class="quiet-line">Loading what is known…</p>` : linkButtons(d.links)}
+    ${attentionStrip(b.att)}
+    ${d.summary ? `<section class="isec"><h3>From the source</h3><p class="summary">${esc(plainText(d.summary))}</p>${d.sources?.length ? `<p class="quiet-line">Found in ${esc(d.sources.join(", "))}</p>` : ""}</section>` : ""}
+    <section class="isec"><h3>Harbor status</h3>
+      <div class="hrow">${harborChip(hs, "big", true)}</div>
+      ${d.packaged_by && hs !== "none" ? `<p class="line">Packaged by ${esc(PACKAGED[d.packaged_by] || d.packaged_by)}.</p>` : ""}
+      ${row ? adapterRow(row) : ""}
+    </section>
+    ${childrenList(b.id)}
+    ${foot(b, full)}`;
+}
+
+export function renderBench(el, id, full) {
+  el.dataset.id = id;
+  const c = D.cand.get(id);
+  if (c) { el.innerHTML = renderCandidate(c, full); return true; }
+  const b = D.byId.get(id);
+  if (!b) { el.innerHTML = `<div class="empty"><p>No benchmark with the id <span class="mono">${esc(id)}</span>.</p><p><a href="#/">Back to Observatory</a></p></div>`; return false; }
+  el.innerHTML = renderOther(b, undefined, full);
+  details().then((all) => {
+    if (el.dataset.id !== id) return;
+    el.innerHTML = renderOther(b, all[id] || {}, full);
+  }).catch(() => {
+    if (el.dataset.id === id) el.innerHTML = renderOther(b, {}, full);
+  });
+  return true;
+}

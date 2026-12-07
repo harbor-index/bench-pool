@@ -1,0 +1,24 @@
+{"id":"bp-000001","status":"registry","evidence":[{"kind":"registry","ref":"swe-bench@1.0","note":"in the Harbor registry"}],"adapter_row":{"sheet":"v1.0","row":2},"family":["bp-000002"]}
+{"id":"bp-000002","status":"registry","evidence":[{"kind":"registry","ref":"swe-bench@1.0","note":"through its parent"}],"adapter_row":null,"family":["bp-000001"]}
+{"id":"bp-000003","status":"adapter_merged","evidence":[{"kind":"pull_request","ref":"https://github.com/harbor-framework/harbor/pull/249","note":"merged 2026-10-02"}],"adapter_row":{"sheet":"v2.0","row":3},"family":[]}
+{"id":"bp-000004","status":"hub","evidence":[{"kind":"hub","ref":"datacurve/deep-swe","note":"on Harbor Hub"}],"adapter_row":null,"family":["bp-000005"]}
+{"id":"bp-000005","status":"none","evidence":[],"adapter_row":null,"family":["bp-000004"]}
+{"id":"bp-000006","status":"none","evidence":[],"adapter_row":null,"family":["bp-000007"]}
+{"id":"bp-000007","status":"none","evidence":[],"adapter_row":null,"family":["bp-000006"]}
+{"id":"bp-000008","status":"listed","evidence":[{"kind":"adapter_list","ref":"v2.0 row 6","note":"To be taken"}],"adapter_row":{"sheet":"v2.0","row":6},"family":["bp-000009","bp-000010"]}
+{"id":"bp-000009","status":"none","evidence":[],"adapter_row":null,"family":["bp-000008"]}
+{"id":"bp-000010","status":"none","evidence":[],"adapter_row":null,"family":["bp-000008"]}
+{"id":"bp-000011","status":"third_party_harbor","evidence":[{"kind":"repo","ref":"Osmosis-AI/mcp-atlas-harbor","note":"a third party's Harbor packaging"},{"kind":"adapter_list","ref":"v2.0 row 7","note":"Working"}],"adapter_row":{"sheet":"v2.0","row":7},"family":["bp-000012"]}
+{"id":"bp-000012","status":"third_party_harbor","evidence":[{"kind":"repo","ref":"Osmosis-AI/mcp-atlas-harbor","note":"Harbor task files in the repository"}],"adapter_row":null,"family":["bp-000011"]}
+{"id":"bp-000013","status":"authors_harbor","evidence":[{"kind":"paper","ref":"https://arxiv.org/abs/2611.19001","note":"Tasks are distributed in Harbor format."}],"adapter_row":null,"family":[]}
+{"id":"bp-000014","status":"adapter_review","evidence":[{"kind":"pull_request","ref":"https://github.com/harbor-framework/harbor/pull/512","note":"open"}],"adapter_row":{"sheet":"v2.0","row":4},"family":["bp-000015"]}
+{"id":"bp-000015","status":"none","evidence":[],"adapter_row":null,"family":["bp-000014"]}
+{"id":"bp-000016","status":"adapter_working","evidence":[{"kind":"pull_request","ref":"https://github.com/harbor-framework/harbor/pull/530","note":"open draft"}],"adapter_row":{"sheet":"v2.0","row":5},"family":[]}
+{"id":"bp-000017","status":"none","evidence":[],"adapter_row":null,"family":[]}
+{"id":"bp-000018","status":"none","evidence":[],"adapter_row":null,"family":[]}
+{"id":"bp-000019","status":"none","evidence":[],"adapter_row":null,"family":[]}
+{"id":"bp-000020","status":"none","evidence":[],"adapter_row":null,"family":[]}
+{"id":"bp-000021","status":"none","evidence":[],"adapter_row":null,"family":[]}
+{"id":"bp-000022","status":"none","evidence":[],"adapter_row":null,"family":[]}
+{"id":"bp-000023","status":"none","evidence":[],"adapter_row":null,"family":[]}
+{"id":"bp-000025","status":"listed","evidence":[{"kind":"adapter_list","ref":"v1.0 row 9","note":"Not adaptable right now"}],"adapter_row":{"sheet":"v1.0","row":9},"family":[]}

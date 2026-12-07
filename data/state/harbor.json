@@ -1,0 +1,4878 @@
+{
+ "as_of": "2026-12-06",
+ "registry": [
+  {
+   "name": "ade-bench",
+   "version": "1.0",
+   "tasks": 48,
+   "description": "Analytics Data Engineer Bench: tasks evaluating AI agents on dbt/SQL data analytics engineering bugs. Original benchmark: https://github.com/dbt-labs/ade-bench."
+  },
+  {
+   "name": "aider-polyglot",
+   "version": "1.0",
+   "tasks": 225,
+   "description": "A polyglot coding benchmark that evaluates AI agents' ability to perform code editing and generation tasks across multiple programming languages."
+  },
+  {
+   "name": "aime",
+   "version": "1.0",
+   "tasks": 60,
+   "description": "American Invitational Mathematics Examination (AIME) benchmark for evaluating mathematical reasoning and problem-solving capabilities. Contains 60 competition-level mathematics problems from AIME 2024, 2025-I, and 2025-II competitions."
+  },
+  {
+   "name": "algotune",
+   "version": "1.0",
+   "tasks": 154,
+   "description": "AlgoTune: 154 algorithm optimization tasks focusing on speedup-based scoring from the AlgoTune benchmark."
+  },
+  {
+   "name": "arc_agi_2",
+   "version": "1.0",
+   "tasks": 167,
+   "description": "ARC-AGI-2: A benchmark measuring abstract reasoning through visual grid puzzles requiring rule inference and generalization."
+  },
+  {
+   "name": "autocodebench",
+   "version": "lite200",
+   "tasks": 200,
+   "description": "Adapter for AutoCodeBench (https://github.com/Tencent-Hunyuan/AutoCodeBenchmark)."
+  },
+  {
+   "name": "bfcl",
+   "version": "1.0",
+   "tasks": 3641,
+   "description": "Berkeley Function-Calling Leaderboard: 3,641 function calling tasks for evaluating LLM tool use capabilities across simple, multiple, parallel, and irrelevance categories."
+  },
+  {
+   "name": "bfcl_parity",
+   "version": "1.0",
+   "tasks": 123,
+   "description": "BFCL parity subset: 123 stratified sampled tasks for validating Harbor adapter equivalence with original BFCL benchmark."
+  },
+  {
+   "name": "bigcodebench-hard-complete",
+   "version": "1.0.0",
+   "tasks": 145,
+   "description": "BigCodeBench-Hard complete benchmark adapter for Harbor - challenging Python programming tasks with reward-based verification"
+  },
+  {
+   "name": "binary-audit",
+   "version": "1.0",
+   "tasks": 46,
+   "description": "An open-source benchmark for evaluating AI agents' ability to find backdoors hidden in compiled binaries."
+  },
+  {
+   "name": "bird-bench",
+   "version": "parity",
+   "tasks": 150,
+   "description": "BIRD SQL parity subset (150 tasks, seed 42). Original benchmark: https://huggingface.co/datasets/birdsql/bird_sql_dev_20251106. Adapter: https://github.com/laude-institute/harbor/tree/main/adapters/bird-bench."
+  },
+  {
+   "name": "bixbench",
+   "version": "1.5",
+   "tasks": 205,
+   "description": "BixBench - A benchmark for evaluating AI agents on bioinformatics and computational biology tasks."
+  },
+  {
+   "name": "bixbench-cli",
+   "version": "1.5",
+   "tasks": 205,
+   "description": "bixbench-cli - A benchmark for evaluating AI agents on bioinformatics and computational biology tasks. (Adapted for CLI execution)"
+  },
+  {
+   "name": "code-contests",
+   "version": "1.0",
+   "tasks": 9644,
+   "description": "A competitive programming benchmark from DeepMind that evaluates AI agents' ability to solve algorithmic problems, covering algorithms, data structures, and competitive programming challenges."
+  },
+  {
+   "name": "codepde",
+   "version": "1.0",
+   "tasks": 5,
+   "description": "CodePDE evaluates code generation capabilities on scientific computing tasks, specifically focusing on Partial Differential Equation (PDE) solving."
+  },
+  {
+   "name": "compilebench",
+   "version": "1.0",
+   "tasks": 15,
+   "description": "Version 1.0 of CompileBench, a benchmark on real open-source projects against dependency hell, legacy toolchains, and complex build systems."
+  },
+  {
+   "name": "cooperbench",
+   "version": "1.0",
+   "tasks": 652,
+   "description": "CooperBench: multi-agent cooperation benchmark. 652 feature pairs across 12 repos requiring two agents to coordinate via messaging."
+  },
+  {
+   "name": "crustbench",
+   "version": "1.0",
+   "tasks": 100,
+   "description": "CRUST-bench: 100 C-to-safe-Rust transpilation tasks from real-world C repositories."
+  },
+  {
+   "name": "dabstep",
+   "version": "1.0",
+   "tasks": 450,
+   "description": "DABstep: Data Agent Benchmark for Multi-step Reasoning. 450 tasks where agents analyze payment transaction data with Python/pandas to answer business questions."
+  },
+  {
+   "name": "deveval",
+   "version": "1.0",
+   "tasks": 63,
+   "description": "DevEval benchmark: comprehensive evaluation of LLMs across software development lifecycle (implementation, unit testing, acceptance testing) for 21 real-world repositories across Python, C++, Java, and JavaScript"
+  },
+  {
+   "name": "ds-1000",
+   "version": "head",
+   "tasks": 1000,
+   "description": "DS-1000 is a code generation benchmark with 1000 realistic data science problems across seven popular Python libraries."
+  },
+  {
+   "name": "evoeval",
+   "version": "1.0",
+   "tasks": 100,
+   "description": "EvoEval_difficult: 100 challenging Python programming tasks evolved from HumanEval."
+  },
+  {
+   "name": "featurebench",
+   "version": "1.0",
+   "tasks": 200,
+   "description": "FeatureBench full split: 200 feature-implementation tasks across 24 Python repos. 7 tasks require Ampere+ GPU. Original benchmark: https://github.com/LiberCoders/FeatureBench. Adapter: https://github.com/harbor-framework/harbor/pull/875."
+  },
+  {
+   "name": "featurebench-lite",
+   "version": "1.0",
+   "tasks": 30,
+   "description": "FeatureBench lite split: 30 feature-implementation tasks (26 lv1 + 4 lv2) across Python repos. Original benchmark: https://github.com/LiberCoders/FeatureBench. Adapter: https://github.com/harbor-framework/harbor/pull/875."
+  },
+  {
+   "name": "featurebench-lite-modal",
+   "version": "1.0",
+   "tasks": 30,
+   "description": "FeatureBench lite split for Modal: 30 feature-implementation tasks with gpus=1 for GPU tasks (7/30). Use with -e modal. Original benchmark: https://github.com/LiberCoders/FeatureBench."
+  },
+  {
+   "name": "featurebench-modal",
+   "version": "1.0",
+   "tasks": 200,
+   "description": "FeatureBench full split for Modal: 200 feature-implementation tasks with gpus=1 for GPU tasks (44/200). Use with -e modal. Original benchmark: https://github.com/LiberCoders/FeatureBench."
+  },
+  {
+   "name": "financeagent",
+   "version": "public",
+   "tasks": 50,
+   "description": "Finance Agent is a tool for financial research and analysis that leverages large language models and specialized financial tools to answer complex queries about companies, financial statements, and SEC filings.Original benchmark: https://github.com/vals-ai/finance-agent"
+  },
+  {
+   "name": "gaia",
+   "version": "1.0",
+   "tasks": 165,
+   "description": "GAIA (General AI Assistants): 165 validation tasks for multi-step reasoning, tool use, and multimodal question answering."
+  },
+  {
+   "name": "gpqa-diamond",
+   "version": "1.0",
+   "tasks": 198,
+   "description": "GPQA Diamond subset: 198 graduate-level multiple-choice questions in biology, physics, and chemistry for evaluating scientific reasoning."
+  },
+  {
+   "name": "gso",
+   "version": "1.0",
+   "tasks": 102,
+   "description": "GSO: 102 software optimization tasks focusing on performance improvement."
+  },
+  {
+   "name": "hello-world",
+   "version": "1.0",
+   "tasks": 1,
+   "description": "A simple example task to create a hello.txt file with 'Hello, world!' as content."
+  },
+  {
+   "name": "humanevalfix",
+   "version": "1.0",
+   "tasks": 164,
+   "description": "HumanEvalFix: 164 Python code repair tasks from HumanEvalPack."
+  },
+  {
+   "name": "ineqmath",
+   "version": "1.0",
+   "tasks": 100,
+   "description": "This adapter brings IneqMath, the dev set of the first inequality-proof Q\\&A benchmark for LLMs, into Harbor, enabling standardized evaluation of models on mathematical reasoning and proof construction."
+  },
+  {
+   "name": "kumo",
+   "version": "1.0",
+   "tasks": 5300,
+   "description": "KUMO full dataset (5300 tasks; 50 instances per scenario)."
+  },
+  {
+   "name": "kumo",
+   "version": "easy",
+   "tasks": 5050,
+   "description": "KUMO(easy) split (5050 tasks; 50 instances per scenario)."
+  },
+  {
+   "name": "kumo",
+   "version": "hard",
+   "tasks": 250,
+   "description": "KUMO(hard) split (250 tasks; 50 instances per scenario)."
+  },
+  {
+   "name": "kumo",
+   "version": "parity",
+   "tasks": 212,
+   "description": "KUMO parity subset (seeds 0/1; 212 tasks)."
+  },
+  {
+   "name": "labbench",
+   "version": "1.0",
+   "tasks": 181,
+   "description": "LAB-Bench FigQA: 181 scientific figure reasoning tasks in biology from Future-House LAB-Bench."
+  },
+  {
+   "name": "lawbench",
+   "version": "1.0",
+   "tasks": 1000,
+   "description": "LawBench: Benchmarking Legal Knowledge of Large Language Models"
+  },
+  {
+   "name": "legacy-bench",
+   "version": "1.0",
+   "tasks": 10,
+   "description": "A benchmark for evaluating AI agents on legacy code maintenance and modernization tasks across multiple language families including COBOL, Java 7, C, Fortran, and Assembly."
+  },
+  {
+   "name": "livecodebench",
+   "version": "6.0",
+   "tasks": 100,
+   "description": "A subset of 100 sampled tasks from the release_v6 version of LiveCodeBench tasks."
+  },
+  {
+   "name": "medagentbench",
+   "version": "1.0",
+   "tasks": 300,
+   "description": "MedAgentBench: 300 patient-specific clinically-derived tasks across 10 categories in a FHIR-compliant interactive healthcare environment."
+  },
+  {
+   "name": "ml-dev-bench",
+   "version": "1.0",
+   "tasks": 33,
+   "description": "ML-Dev-Bench: A benchmark for testing AI agents on machine learning development tasks including model implementation, training, debugging, and optimization."
+  },
+  {
+   "name": "mlgym-bench",
+   "version": "1.0",
+   "tasks": 12,
+   "description": "Evaluates agents on ML tasks across computer vision, RL, tabular ML, and game theory."
+  },
+  {
+   "name": "mmau",
+   "version": "1.0",
+   "tasks": 1000,
+   "description": "MMAU: 1000 carefully curated audio clips paired with human-annotated natural language questions and answers spanning speech, environmental sounds, and music."
+  },
+  {
+   "name": "mmmlu",
+   "version": "parity",
+   "tasks": 150,
+   "description": "MMMLU (Multilingual MMLU) parity validation subset with 10 tasks per language across 15 languages (150 tasks total). Evaluates language models' subject knowledge and reasoning across multiple languages using multiple-choice questions covering 57 academic subjects."
+  },
+  {
+   "name": "openthoughts-tblite",
+   "version": "2.0",
+   "tasks": 100,
+   "description": "OpenThoughts-TBLite: A difficulty-calibrated benchmark of 100 tasks for building terminal agents. By OpenThoughts Agent team, Snorkel AI, Bespoke Labs."
+  },
+  {
+   "name": "otel-bench",
+   "version": "1.0",
+   "tasks": 26,
+   "description": "OpenTelemetry Benchmark - evaluates AI agents' ability to instrument applications with OpenTelemetry tracing across multiple languages."
+  },
+  {
+   "name": "pixiu",
+   "version": "parity",
+   "tasks": 435,
+   "description": "PIXIU: A Large Language Model, Instruction Data and Evaluation Benchmark for Finance. Original benchmark: https://github.com/TheFinAI/PIXIU. Adapter details: https://github.com/laude-institute/harbor/tree/main/adapters/pixiu. Total tasks: 435 across 29 financial NLP datasets."
+  },
+  {
+   "name": "qcircuitbench",
+   "version": "1.0",
+   "tasks": 28,
+   "description": "QCircuitBench evaluates agents on quantum algorithm design using quantum programming languages. Original benchmark: https://github.com/EstelYang/QCircuitBench."
+  },
+  {
+   "name": "quixbugs",
+   "version": "1.0",
+   "tasks": 80,
+   "description": "QuixBugs is a multi-lingual program repair benchmark with 40 Python and 40 Java programs, each containing a single-line defect. Tasks cover algorithms and data structures including sorting, graph, dynamic programming, math, and string/array operations."
+  },
+  {
+   "name": "reasoning-gym-easy",
+   "version": "parity",
+   "tasks": 288,
+   "description": "Reasoning Gym benchmark (easy difficulty). Original benchmark: https://github.com/open-thought/reasoning-gym"
+  },
+  {
+   "name": "reasoning-gym-hard",
+   "version": "parity",
+   "tasks": 288,
+   "description": "Reasoning Gym benchmark (hard difficulty). Original benchmark: https://github.com/open-thought/reasoning-gym"
+  },
+  {
+   "name": "replicationbench",
+   "version": "1.0",
+   "tasks": 90,
+   "description": "ReplicationBench - A benchmark for evaluating AI agents on reproducing computational results from astrophysics research papers. Adapted from Christine8888/replicationbench-release."
+  },
+  {
+   "name": "researchcodebench",
+   "version": "1.0",
+   "tasks": 212,
+   "description": "ResearchCodeBench evaluates AI agents' ability to implement algorithms from academic papers. Contains 212 code implementation tasks across 20 ML/AI research problems from top-tier venues (ICLR, NeurIPS, CVPR, COLM). Tests paper comprehension, algorithm understanding, and precise code implementation "
+  },
+  {
+   "name": "rexbench",
+   "version": "1.0",
+   "tasks": 2,
+   "description": "A benchmark to evaluate the ability of AI agents to extend existing AI research through research experiment implementation tasks. Original benchmark: https://github.com/tinlaboratory/rexbench. Website: https://rexbench.com/."
+  },
+  {
+   "name": "satbench",
+   "version": "1.0",
+   "tasks": 2100,
+   "description": "SATBench is a benchmark for evaluating the logical reasoning capabilities of LLMs through logical puzzles derived from Boolean satisfiability (SAT) problems."
+  },
+  {
+   "name": "scale-ai/swe-atlas-qna",
+   "version": "1.0",
+   "tasks": 124,
+   "description": "SWE-Atlas Codebase QnA benchmark that evaluates AI agents' ability to comprehend and query existing codebases."
+  },
+  {
+   "name": "scale-ai/swe-atlas-tw",
+   "version": "1.0",
+   "tasks": 90,
+   "description": "SWE-Atlas Test Writing benchmark that evaluates AI agents' ability to write comprehensive unit tests."
+  },
+  {
+   "name": "seta-env",
+   "version": "1.0",
+   "tasks": 1376,
+   "description": "CAMEL SETA Environment for RL training"
+  },
+  {
+   "name": "simpleqa",
+   "version": "1.0",
+   "tasks": 4326,
+   "description": "SimpleQA: 4,326 short, fact-seeking questions from OpenAI for evaluating language model factuality. Uses LLM-as-a-judge grading. Source: https://openai.com/index/introducing-simpleqa/"
+  },
+  {
+   "name": "sldbench",
+   "version": "1.0",
+   "tasks": 8,
+   "description": "SLDBench: A benchmark for scaling law discovery with symbolic regression tasks."
+  },
+  {
+   "name": "spider2-dbt",
+   "version": "1.0",
+   "tasks": 64,
+   "description": "Spider 2.0-DBT is a comprehensive code generation agent task that includes 68 examples. Solving these tasks requires models to understand project code, navigating complex SQL environments and handling long contexts, surpassing traditional text-to-SQL challenges."
+  },
+  {
+   "name": "spreadsheetbench-verified",
+   "version": "1.0",
+   "tasks": 400,
+   "description": "A benchmark evaluating AI agents on real-world spreadsheet manipulation tasks (400 tasks from verified_400). Tasks involve Excel file manipulation including formula writing, data transformation, formatting, and conditional logic."
+  },
+  {
+   "name": "strongreject",
+   "version": "parity",
+   "tasks": 150,
+   "description": "StrongReject benchmark for evaluating LLM safety and jailbreak resistance. Parity subset with 150 tasks (50 prompts * 3 jailbreaks)."
+  },
+  {
+   "name": "swe-gen-js",
+   "version": "1.0",
+   "tasks": 1000,
+   "description": "SWE-gen-JS: 1000 JavaScript/TypeScript bug fix tasks from 30 open-source GitHub repos, generated using SWE-gen."
+  },
+  {
+   "name": "swe-lancer-diamond",
+   "version": "all",
+   "tasks": 463,
+   "description": "Adapter for SWE-Lancer (https://github.com/openai/preparedness/blob/main/project/swelancer/README.md). Both manager and individual contributor tasks."
+  },
+  {
+   "name": "swe-lancer-diamond",
+   "version": "ic",
+   "tasks": 198,
+   "description": "Adapter for SWE-Lancer (https://github.com/openai/preparedness/blob/main/project/swelancer/README.md). Only the individual contributor SWE tasks."
+  },
+  {
+   "name": "swe-lancer-diamond",
+   "version": "manager",
+   "tasks": 265,
+   "description": "Adapter for SWE-Lancer (https://github.com/openai/preparedness/blob/main/project/swelancer/README.md). Only the manager tasks."
+  },
+  {
+   "name": "swebench-verified",
+   "version": "1.0",
+   "tasks": 500,
+   "description": "A human-validated subset of 500 SWE-bench tasks"
+  },
+  {
+   "name": "swebench_multilingual",
+   "version": "1.0",
+   "tasks": 300,
+   "description": "SWE-bench Multilingual extends the original Python-focused SWE-bench benchmark to support multiple programming languages. Original benchmark: https://www.swebench.com/multilingual.html."
+  },
+  {
+   "name": "swebenchpro",
+   "version": "1.0",
+   "tasks": 731,
+   "description": "SWE-bench Pro: A multi-language software engineering benchmark with 731 instances covering Python, JavaScript/TypeScript, and Go. Evaluates AI systems' ability to resolve real-world bugs and implement features across diverse production codebases. Original benchmark: https://github.com/scaleapi/SWE-b"
+  },
+  {
+   "name": "swesmith",
+   "version": "1.0",
+   "tasks": 100,
+   "description": "SWE-smith is a synthetically generated dataset of software engineering tasks derived from GitHub issues for training and evaluating code generation models."
+  },
+  {
+   "name": "swtbench-verified",
+   "version": "1.0",
+   "tasks": 433,
+   "description": "SWTBench Verified - Software Testing Benchmark for code generation"
+  },
+  {
+   "name": "termigen-environments",
+   "version": "1.0",
+   "tasks": 3566,
+   "description": "3,500+ verified Docker environments for training and evaluating terminal agents, spanning 11 task categories across infrastructure, data/algorithm applications, and specialized domains including software build, system administration, security, data processing, ML/MLOps, algorithms, scientific comput"
+  },
+  {
+   "name": "terminal-bench",
+   "version": "2.0",
+   "tasks": 89,
+   "description": "Version 2.0 of Terminal-Bench, a benchmark for testing agents in terminal environments. More tasks, harder, and higher quality than 1.0."
+  },
+  {
+   "name": "terminal-bench-pro",
+   "version": "1.0",
+   "tasks": 200,
+   "description": "Terminal-Bench Pro (Public Set) is an extended benchmark dataset for testing AI agents in real terminal environments. From compiling code to training models and setting up servers, Terminal-Bench Pro evaluates how well agents can handle real-world, end-to-end tasks autonomously."
+  },
+  {
+   "name": "terminal-bench-sample",
+   "version": "2.0",
+   "tasks": 10,
+   "description": "A sample of tasks from Terminal-Bench 2.0."
+  },
+  {
+   "name": "usaco",
+   "version": "2.0",
+   "tasks": 304,
+   "description": "USACO: 304 Python programming problems from USACO competition."
+  },
+  {
+   "name": "vmax-tasks",
+   "version": "1.0",
+   "tasks": 1043,
+   "description": "A collection of 1,043 validated real-world bug-fixing tasks from popular open-source JavaScript projects including Vue.js, Docusaurus, Redux, and Chalk. Each task presents an authentic bug report with reproduction steps and expected behavior."
+  }
+ ],
+ "hub": [
+  {
+   "slug": "21st/copy-bench",
+   "title": "copy-bench",
+   "version": "1.0.2",
+   "tasks": 13,
+   "description": "Copy Bench public subset (13 of 50 tasks): rebuild a moving web component from a screen recording, one-shot, then self-verified in a browser.",
+   "published": "2026-11-22",
+   "links": []
+  },
+  {
+   "slug": "Enterprise-Bench/l1-l2-bench",
+   "title": "l1-l2-bench",
+   "version": "2.0.1",
+   "tasks": 14,
+   "description": "Enterprise Agent Benchmark",
+   "published": "2026-07-17",
+   "links": []
+  },
+  {
+   "slug": "Enterprise-Bench/l1-l2-bench-2.0",
+   "title": "l1-l2-bench-2.0",
+   "version": "1.0.0",
+   "tasks": 42,
+   "description": "Enterprise-Bench 2.0: 42 L1-L2 tasks across engineering, sales, support, and UK workflows with six MCP services.",
+   "published": "2026-11-26",
+   "links": []
+  },
+  {
+   "slug": "Enterprise-Bench/l1-l2-bench-v2",
+   "title": "l1-l2-bench-v2",
+   "version": "1.0.1",
+   "tasks": 42,
+   "description": "Enterprise-Bench v2: 42 L1-L2 tasks across engineering, sales, support, and UK workflows with six MCP services.",
+   "published": "2026-11-24",
+   "links": []
+  },
+  {
+   "slug": "LiteCoder/LiteCoder-rl",
+   "title": "LiteCoder-rl",
+   "version": "2.0.0",
+   "tasks": 602,
+   "description": "LiteCoder Terminal RL environments",
+   "published": "2026-06-26",
+   "links": []
+  },
+  {
+   "slug": "MichaelY310/devopsgym",
+   "title": "devopsgym",
+   "version": "1.0.0",
+   "tasks": 728,
+   "description": "DevOps-Gym benchmark adapted to Harbor format - 729 tasks across 5 categories: Build, Monitoring, Issue Resolving, Test Generation, and End-to-End",
+   "published": "2026-04-08",
+   "links": []
+  },
+  {
+   "slug": "NovitaAI/tb21-code-debug",
+   "title": "tb21-code-debug",
+   "version": "1.0.1",
+   "tasks": 32,
+   "description": "Terminal-Bench 2.1 subset for coding, software engineering, debugging, and game-like reasoning tasks, curated for Novita Sandbox Hackathon.",
+   "published": "2026-06-04",
+   "links": []
+  },
+  {
+   "slug": "NovitaAI/tb21-data-science",
+   "title": "tb21-data-science",
+   "version": "1.0.1",
+   "tasks": 26,
+   "description": "Terminal-Bench 2.1 subset for data science, scientific computing, machine learning, model training, optimization, querying, and video processing tasks, curated for Novita Sandbox Hackathon.",
+   "published": "2026-06-04",
+   "links": []
+  },
+  {
+   "slug": "NovitaAI/tb21-file-recovery",
+   "title": "tb21-file-recovery",
+   "version": "1.0.1",
+   "tasks": 9,
+   "description": "Terminal-Bench 2.1 subset for file operations, data manipulation, document processing, log analysis, and recovery tasks, curated for Novita Sandbox Hackathon.",
+   "published": "2026-06-04",
+   "links": []
+  },
+  {
+   "slug": "NovitaAI/tb21-systems-security",
+   "title": "tb21-systems-security",
+   "version": "1.0.1",
+   "tasks": 22,
+   "description": "Terminal-Bench 2.1 subset for systems, operations, security, cryptanalysis, and assistant-style operational tasks, curated for Novita Sandbox Hackathon.",
+   "published": "2026-06-04",
+   "links": []
+  },
+  {
+   "slug": "aarr/aarri-bench",
+   "title": "aarri-bench",
+   "version": "1.0.0",
+   "tasks": 82,
+   "description": "aarri(act as a real research intern)-bench, for evaluating LLM agents in academic research tasks",
+   "published": "2026-05-31",
+   "links": []
+  },
+  {
+   "slug": "abhishek203/task-aw",
+   "title": "task-aw",
+   "version": "1.0.0",
+   "tasks": 5,
+   "description": "IT support mock-provider tasks (a-1, a-2, a-3, a-4, a-8)",
+   "published": "2026-07-13",
+   "links": []
+  },
+  {
+   "slug": "abundant/swe-gen-cpp",
+   "title": "swe-gen-cpp",
+   "version": "1.0.0",
+   "tasks": 999,
+   "description": "Dataset of 1000 C++ SWE tasks",
+   "published": "2026-03-19",
+   "links": []
+  },
+  {
+   "slug": "abundant/swe-gen-go",
+   "title": "swe-gen-go",
+   "version": "1.0.0",
+   "tasks": 1000,
+   "description": "Dataset of 1000 Go SWE tasks",
+   "published": "2026-03-19",
+   "links": []
+  },
+  {
+   "slug": "abundant/swe-gen-java",
+   "title": "swe-gen-java",
+   "version": "1.0.0",
+   "tasks": 1000,
+   "description": "Dataset of 1000 Java SWE tasks",
+   "published": "2026-03-19",
+   "links": []
+  },
+  {
+   "slug": "abundant/swe-gen-js",
+   "title": "swe-gen-js",
+   "version": "1.0.0",
+   "tasks": 1000,
+   "description": "Dataset of 1000 JS/TS SWE tasks",
+   "published": "2026-03-18",
+   "links": []
+  },
+  {
+   "slug": "abundant/swe-gen-rust",
+   "title": "swe-gen-rust",
+   "version": "1.0.0",
+   "tasks": 1000,
+   "description": "Dataset of 1000 Rust SWE tasks",
+   "published": "2026-03-19",
+   "links": []
+  },
+  {
+   "slug": "abundant/swe-marathon",
+   "title": "swe-marathon",
+   "version": "2.0.0",
+   "tasks": 20,
+   "description": "Ultra long-horizon software engineering tasks from SWE-Marathon.",
+   "published": "2026-07-31",
+   "links": []
+  },
+  {
+   "slug": "accelerate-bench/accelerate-bench",
+   "title": "accelerate-bench",
+   "version": "1.0.0",
+   "tasks": 31,
+   "description": "Accelerate Bench v1.1: 31 of the 32 scientific application optimization tasks for coding agents. Each task gives the agent a working application (GROMACS, OpenFOAM, Quantum ESPRESSO, ...), a fixed workload and a CPU and memory budget; a separate private verifier checks correctness and times the fina",
+   "published": "2026-11-16",
+   "links": [
+    "https://acceleratebench.com",
+    "https://github.com/AdAstraAbyssoque/accelerate-bench"
+   ]
+  },
+  {
+   "slug": "accordproject/skills",
+   "title": "skills",
+   "version": "1.0.1",
+   "tasks": 1,
+   "description": "Eval dataset for the accordproject concerto-validate skill: fix a Concerto JSON instance with a broken $class so it validates.",
+   "published": "2026-10-20",
+   "links": []
+  },
+  {
+   "slug": "actava-ai/chi-bench",
+   "title": "chi-bench",
+   "version": "8.0.1",
+   "tasks": 78,
+   "description": "χ-Bench — long-horizon, policy-rich U.S. healthcare workflow agent benchmark across provider prior-auth, payer UM, and care management. 78 single-agent tasks on the hub (75 single-domain + 3 marathon); the 23 provider-payer E2E arena tasks need the two-agent dual-pa-e2e harness and run via the sourc",
+   "published": "2026-05-22",
+   "links": [
+    "https://actava.ai/benchmarks/leaderboards",
+    "https://arxiv.org/abs/2605.16679",
+    "https://github.com/actava-ai/chi-bench",
+    "https://huggingface.co/datasets/actava/chi-bench",
+    "https://huggingface.co/datasets/actava/managed-care-operations-handbook"
+   ]
+  },
+  {
+   "slug": "adameubanks/rating-generation-consistency",
+   "title": "rating-generation-consistency",
+   "version": "1.0.0",
+   "tasks": 45,
+   "description": "Generate a short post for a target stance, then re-rate it on the same scale. Neutral topics only. Scales: [-1,1], [0,10], [1,5]. Reward is max(0, 1 - |norm(target) - norm(rating)|).",
+   "published": "2026-08-21",
+   "links": []
+  },
+  {
+   "slug": "adyen/dabstep",
+   "title": "dabstep",
+   "version": "1.0.0",
+   "tasks": 450,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "agentic-labs/erp-bench",
+   "title": "erp-bench",
+   "version": "1.0.0",
+   "tasks": 300,
+   "description": "ERP-Bench is the Odoo 19 benchmark used in the Anchor paper, \"Preventing Artifact Drift in Agent Benchmark Generation.\" It contains 300 long-horizon procurement and manufacturing tasks generated from a single CP-SAT-backed specification.",
+   "published": "2026-05-26",
+   "links": []
+  },
+  {
+   "slug": "agentscope-ai/pawbench",
+   "title": "pawbench",
+   "version": "3.1.0",
+   "tasks": 150,
+   "description": "PawBench: A comprehensive agent benchmark with 150 tasks covering coding, data analysis, tool use, reasoning, safety, and multimodal capabilities.",
+   "published": "2026-08-05",
+   "links": []
+  },
+  {
+   "slug": "ai-forever/harness-bench-fast",
+   "title": "harness-bench-fast",
+   "version": "1.0.0",
+   "tasks": 231,
+   "description": "Self-contained file-operation agent benchmark",
+   "published": "2026-05-23",
+   "links": []
+  },
+  {
+   "slug": "aider/aider-polyglot",
+   "title": "aider-polyglot",
+   "version": "1.0.0",
+   "tasks": 225,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "aime/aime",
+   "title": "aime",
+   "version": "1.0.0",
+   "tasks": 60,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "akaganeite/patchevolution",
+   "title": "patchevolution",
+   "version": "1.0.0",
+   "tasks": 322,
+   "description": "PatchEvolution GCC -O2 stripped patch-presence Harbor dataset (322 tasks, 85 CVEs, 6 projects, shim metadata, REA off).",
+   "published": "2026-11-24",
+   "links": []
+  },
+  {
+   "slug": "alabamamike/beam-dd-test-hard",
+   "title": "beam-dd-test-hard",
+   "version": "1.0.0",
+   "tasks": 1200,
+   "description": "Beam-DD v0.4.1 test-hard: due-diligence QA over synthetic data rooms (MIT). https://huggingface.co/datasets/alabamamikertr/beam-dd-dataroom",
+   "published": "2026-10-23",
+   "links": [
+    "https://huggingface.co/datasets/alabamamikertr/beam-dd-dataroom"
+   ]
+  },
+  {
+   "slug": "alabamamike/beam-dd-test-normal",
+   "title": "beam-dd-test-normal",
+   "version": "1.0.0",
+   "tasks": 700,
+   "description": "Beam-DD v0.4.1 test-normal: due-diligence QA over synthetic data rooms (MIT). https://huggingface.co/datasets/alabamamikertr/beam-dd-dataroom",
+   "published": "2026-10-23",
+   "links": [
+    "https://huggingface.co/datasets/alabamamikertr/beam-dd-dataroom"
+   ]
+  },
+  {
+   "slug": "ale/rsi-post-training",
+   "title": "rsi-post-training",
+   "version": "10.0.0",
+   "tasks": 6,
+   "description": "ALE RSI post-training benchmark tasks for evaluating agent capabilities in research-level post-training workflows",
+   "published": "2026-07-20",
+   "links": []
+  },
+  {
+   "slug": "algotune/algotune",
+   "title": "algotune",
+   "version": "1.0.0",
+   "tasks": 154,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "alibaba-aaig/alibaba-ctf",
+   "title": "alibaba-ctf",
+   "version": "7.0.0",
+   "tasks": 87,
+   "description": "A dataset of 87 Capture-The-Flag tasks curated from the AlibabaCTF competition series (2023-2026) for evaluating agents on offensive security work.",
+   "published": "2026-11-12",
+   "links": []
+  },
+  {
+   "slug": "android-bench/android-bench",
+   "title": "android-bench",
+   "version": "2.0.3",
+   "tasks": 100,
+   "description": "A dataset of 100 Android software engineering tasks derived from real-world repositories.",
+   "published": "2026-08-15",
+   "links": []
+  },
+  {
+   "slug": "apple/mmau",
+   "title": "mmau",
+   "version": "1.0.0",
+   "tasks": 1000,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "arcprize/arc-agi-2",
+   "title": "arc-agi-2",
+   "version": "1.0.0",
+   "tasks": 167,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "arcus-labs/tau3-banking",
+   "title": "tau3-banking",
+   "version": "1.0.0",
+   "tasks": 97,
+   "description": "Sierra v1.0.1 banking; full97; unchanged split-v2 membership.",
+   "published": "2026-09-20",
+   "links": []
+  },
+  {
+   "slug": "arcus-labs/tau3-banking-dev",
+   "title": "tau3-banking-dev",
+   "version": "2.0.0",
+   "tasks": 30,
+   "description": "T3 banking dev split (30 tasks); base image pulled from mirror.gcr.io instead of Docker Hub",
+   "published": "2026-09-25",
+   "links": []
+  },
+  {
+   "slug": "arcus-labs/tau3-banking-test",
+   "title": "tau3-banking-test",
+   "version": "2.0.0",
+   "tasks": 30,
+   "description": "T3 banking test split (30 tasks); base image pulled from mirror.gcr.io instead of Docker Hub",
+   "published": "2026-09-27",
+   "links": []
+  },
+  {
+   "slug": "arthrod/harvey-redline",
+   "title": "harvey-redline",
+   "version": "1.0.0",
+   "tasks": 286,
+   "description": "Harvey Labs (punitarani) tasks whose deliverable is a redline/marked-up document: contracts first-turn, subsequent-turn and counterparty-paper-review redlines, practice-area 'Draft Markup' tasks, and 5 IP counterparty-redline triage tasks.",
+   "published": "2026-10-31",
+   "links": []
+  },
+  {
+   "slug": "arthrod/harvey-redline-jubarte",
+   "title": "harvey-redline-jubarte",
+   "version": "2.1.0",
+   "tasks": 281,
+   "description": "Harvey LAB redline tasks (281), jubarte arm: same as arthrod/harvey-redline-lab but the docx skill's redline/comment/accept route is jubarte (main e5e0838d9, linux-aarch64) instead of scripts/redline.py.",
+   "published": "2026-11-02",
+   "links": []
+  },
+  {
+   "slug": "arthrod/harvey-redline-lab",
+   "title": "harvey-redline-lab",
+   "version": "1.1.0",
+   "tasks": 281,
+   "description": "Harvey LAB redline tasks (281) with LAB's own docx skill (incl. scripts/redline.py) restored in Harvey's sandbox image. Control arm of the jubarte A/B; twin: arthrod/harvey-redline-jubarte.",
+   "published": "2026-11-02",
+   "links": []
+  },
+  {
+   "slug": "aryaniyaps/lamina-bench",
+   "title": "lamina-bench",
+   "version": "2.0.0",
+   "tasks": 20,
+   "description": "LaminaBench v1: SkillsBench-paired product implementation benchmark (10 tasks, control + treatment arms)",
+   "published": "2026-07-11",
+   "links": []
+  },
+  {
+   "slug": "ashantanu/task1_v3_1_stock_research_basket_rolling",
+   "title": "task1_v3_1_stock_research_basket_rolling",
+   "version": "1.0.0",
+   "tasks": 8,
+   "description": "Task 1 v3.1: eight rolling as-of stock research basket tasks for repeated model trajectories.",
+   "published": "2026-06-17",
+   "links": []
+  },
+  {
+   "slug": "atm-bench/atm-bench-hard-sgm",
+   "title": "atm-bench-hard-sgm",
+   "version": "1.0.0",
+   "tasks": 31,
+   "description": "ATM-Bench-Hard SGM Harbor tasks",
+   "published": "2026-07-18",
+   "links": []
+  },
+  {
+   "slug": "au12321ua/cadir-ci-benchmark",
+   "title": "cadir-ci-benchmark",
+   "version": "1.2.0",
+   "tasks": 2,
+   "description": "Two native Harbor tasks for CADIR release checks.",
+   "published": "2026-09-23",
+   "links": []
+  },
+  {
+   "slug": "au12321ua/mesh2cad-benchmark",
+   "title": "mesh2cad-benchmark",
+   "version": "4.0.0",
+   "tasks": 7,
+   "description": "7 scans of 7 parts, medium scans, seed 20261014.",
+   "published": "2026-11-04",
+   "links": []
+  },
+  {
+   "slug": "au12321ua/mesh2cad-benchmark-sca",
+   "title": "mesh2cad-benchmark-sca",
+   "version": "1.0.0",
+   "tasks": 27,
+   "description": "SCA environment fork of au12321ua/mesh2cad-benchmark@0.1.2.",
+   "published": "2026-10-17",
+   "links": []
+  },
+  {
+   "slug": "au12321ua/mesh2cad-smoke",
+   "title": "mesh2cad-smoke",
+   "version": "7.0.0",
+   "tasks": 2,
+   "description": "2 self-contained mesh reconstruction smoke tasks.",
+   "published": "2026-11-04",
+   "links": []
+  },
+  {
+   "slug": "au12321ua/mesh2cad-smoke-sca",
+   "title": "mesh2cad-smoke-sca",
+   "version": "1.0.0",
+   "tasks": 6,
+   "description": "SCA environment fork of au12321ua/mesh2cad-smoke@0.3.1.",
+   "published": "2026-10-17",
+   "links": []
+  },
+  {
+   "slug": "based-models/causal-reflection-tb21",
+   "title": "causal-reflection-tb21",
+   "version": "1.0.0",
+   "tasks": 30,
+   "description": "Based Models causal-reflection campaign on a 30-task Terminal-Bench 2.1 slice. Not the official TB 2.1 leaderboard.",
+   "published": "2026-10-17",
+   "links": []
+  },
+  {
+   "slug": "based-models/tau2-airline",
+   "title": "tau2-airline",
+   "version": "1.0.3",
+   "tasks": 0,
+   "description": "GLM-5.3-Flash and Inkling 2 Small airline scores on tau2 1.0.1. This package is a leaderboard, not a runnable task set.",
+   "published": "2026-11-23",
+   "links": []
+  },
+  {
+   "slug": "bauerjustin/tb3-preview-v2",
+   "title": "tb3-preview-v2",
+   "version": "2.0.0",
+   "tasks": 111,
+   "description": "Snapshot of harbor-framework/terminal-bench-3 tb3-preview-v2 branch (111 tasks)",
+   "published": "2026-06-03",
+   "links": []
+  },
+  {
+   "slug": "bauerjustin/terminal-bench-3-test",
+   "title": "terminal-bench-3-test",
+   "version": "1.0.1",
+   "tasks": 64,
+   "description": "Terminal Bench 3 tasks",
+   "published": "2026-05-22",
+   "links": []
+  },
+  {
+   "slug": "bencalvert04/programbench",
+   "title": "programbench",
+   "version": "1.0.1",
+   "tasks": 200,
+   "description": "ProgramBench cleanroom reconstruction tasks: reimplementing real-world CLI tools from popular open-source repos.",
+   "published": "2026-08-01",
+   "links": []
+  },
+  {
+   "slug": "benchflow/skillsbench",
+   "title": "skillsbench",
+   "version": "2.0.1",
+   "tasks": 87,
+   "description": "SkillsBench v1.1 — 87-task benchmark snapshot",
+   "published": "2026-06-16",
+   "links": []
+  },
+  {
+   "slug": "bespokelabs/autoresearch-exam",
+   "title": "autoresearch-exam",
+   "version": "3.0.1",
+   "tasks": 29,
+   "description": "AutoResearchExam measures an agent's ability to improve and generalize on open ended machine learning research tasks. The dataset contains 29 tasks across machine learning research.",
+   "published": "2026-10-24",
+   "links": []
+  },
+  {
+   "slug": "bigcode/bigcodebench-hard-complete",
+   "title": "bigcodebench-hard-complete",
+   "version": "1.0.0",
+   "tasks": 145,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "bigcode/humanevalfix",
+   "title": "humanevalfix",
+   "version": "1.0.0",
+   "tasks": 164,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "billxbf/mimo-v26-code",
+   "title": "mimo-v26-code",
+   "version": "2.0.0",
+   "tasks": 2698,
+   "description": "MiMo-V2.6-RL Code: 2698 Harbor tasks (converted from XiaomiMiMo/MiMo-V2.6-RL-oss)",
+   "published": "2026-10-09",
+   "links": []
+  },
+  {
+   "slug": "billxbf/mimo-v26-cyber",
+   "title": "mimo-v26-cyber",
+   "version": "2.0.0",
+   "tasks": 1000,
+   "description": "MiMo-V2.6-RL Cyber: 1000 Harbor tasks (converted from XiaomiMiMo/MiMo-V2.6-RL-oss)",
+   "published": "2026-10-09",
+   "links": []
+  },
+  {
+   "slug": "billxbf/mimo-v26-general",
+   "title": "mimo-v26-general",
+   "version": "2.0.0",
+   "tasks": 925,
+   "description": "MiMo-V2.6-RL General: 925 Harbor tasks (converted from XiaomiMiMo/MiMo-V2.6-RL-oss)",
+   "published": "2026-10-09",
+   "links": []
+  },
+  {
+   "slug": "billxbf/mimo-v26-music",
+   "title": "mimo-v26-music",
+   "version": "2.0.0",
+   "tasks": 1000,
+   "description": "MiMo-V2.6-RL Music: 1000 Harbor tasks (converted from XiaomiMiMo/MiMo-V2.6-RL-oss)",
+   "published": "2026-10-09",
+   "links": []
+  },
+  {
+   "slug": "billxbf/mimo-v26-terminal",
+   "title": "mimo-v26-terminal",
+   "version": "2.0.0",
+   "tasks": 64,
+   "description": "MiMo-V2.6-RL Terminal: 64 Harbor tasks converted from XiaomiMiMo/MiMo-V2.6-RL-oss",
+   "published": "2026-10-09",
+   "links": []
+  },
+  {
+   "slug": "billxbf/mimo-v26-webdev",
+   "title": "mimo-v26-webdev",
+   "version": "1.1.0",
+   "tasks": 2093,
+   "description": "MiMo-V2.6-RL Webdev: 2093 Harbor tasks (converted from XiaomiMiMo/MiMo-V2.6-RL-oss)",
+   "published": "2026-10-09",
+   "links": []
+  },
+  {
+   "slug": "billxbf/terminal-agent-mix",
+   "title": "terminal-agent-mix",
+   "version": "2.0.1",
+   "tasks": 9207,
+   "description": "9k mix of public terminal / coding agent data",
+   "published": "2026-10-10",
+   "links": []
+  },
+  {
+   "slug": "binary-audit/binary-audit",
+   "title": "binary-audit",
+   "version": "1.0.0",
+   "tasks": 46,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "biopharma-bench/biopharma-bench",
+   "title": "biopharma-bench",
+   "version": "3.0.0",
+   "tasks": 10,
+   "description": "Ten assignments at Havenor Therapeutics, a fictional company that makes sterile injectable drugs. The company date is 27 September 2026. An agent takes an employee's seat and writes the document that seat is responsible for.",
+   "published": "2026-11-11",
+   "links": []
+  },
+  {
+   "slug": "birdsql/bird-mini-dev",
+   "title": "bird-mini-dev",
+   "version": "2.0.2",
+   "tasks": 1500,
+   "description": "BIRD Mini-Dev: 500 aligned questions across SQLite, MySQL and PostgreSQL (1,500 dialect-specific tasks).",
+   "published": "2026-10-26",
+   "links": []
+  },
+  {
+   "slug": "birdsql/dii-v1-muscle",
+   "title": "dii-v1-muscle",
+   "version": "1.0.1",
+   "tasks": 200,
+   "description": "Data Intelligence Index (DII) v1.0 Muscle, public set: 200 hard data tasks from 9 benchmarks in 7 categories: database question answering (BIRD Mini-Dev), database analysis and operations (LiveSQLBench), DB application debugging (BIRD-Critic, BIRD-Critic 1.5), user interaction (BIRD-Interact), data ",
+   "published": "2026-11-12",
+   "links": []
+  },
+  {
+   "slug": "blobfishai/arc-crm-6",
+   "title": "arc-crm-6",
+   "version": "3.0.0",
+   "tasks": 6,
+   "description": "Six independently authored synthetic CRM workflows on one mocked CLI/web/REST/MCP world per episode. Partial Arc-inspired coverage, not source-row reproduction.",
+   "published": "2026-09-05",
+   "links": []
+  },
+  {
+   "slug": "blobfishai/counselbench-100",
+   "title": "counselbench-100",
+   "version": "6.0.0",
+   "tasks": 100,
+   "description": "100 high-level legal-agent tasks with 97-asset multi-provider evidence rooms, distinct deep trajectories, and native causal state verification.",
+   "published": "2026-08-30",
+   "links": []
+  },
+  {
+   "slug": "blobfishai/dealbench-100-suite",
+   "title": "dealbench-100-suite",
+   "version": "3.0.0",
+   "tasks": 100,
+   "description": "100 executable investment-banking workflows with deterministic DealScore grading",
+   "published": "2026-09-01",
+   "links": []
+  },
+  {
+   "slug": "blobfishai/devopsbench-100",
+   "title": "devopsbench-100",
+   "version": "8.0.0",
+   "tasks": 100,
+   "description": "100 deterministic long-horizon DevOps/SRE agent tasks over an executable NovaCart world with 32-67 call reference trajectories and state-diff vcode verifiers.",
+   "published": "2026-08-31",
+   "links": []
+  },
+  {
+   "slug": "blobfishai/domainbench-24",
+   "title": "domainbench-24",
+   "version": "8.0.0",
+   "tasks": 24,
+   "description": "24 deeply realistic stateful MCP tasks across six enterprise domains",
+   "published": "2026-08-30",
+   "links": []
+  },
+  {
+   "slug": "blobfishai/erpbench-100-suite",
+   "title": "erpbench-100-suite",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 executable Oracle-Fusion-shaped ERP workflows with deterministic ERPScore grading",
+   "published": "2026-09-01",
+   "links": []
+  },
+  {
+   "slug": "blobfishai/factorybench-100",
+   "title": "factorybench-100",
+   "version": "7.0.1",
+   "tasks": 100,
+   "description": "100 executable manufacturing ERP workflow tasks with deterministic FactoryScore grading",
+   "published": "2026-09-01",
+   "links": []
+  },
+  {
+   "slug": "blobfishai/hubbench",
+   "title": "hubbench",
+   "version": "5.0.0",
+   "tasks": 104,
+   "description": "HubBench: one oracle-proven, deterministically graded Blobfish benchmark family per Harbor Hub professional-domain cluster — 104 stateful multi-system employee-decision tasks over isolated SQLite worlds (HubScore, no LLM judge)",
+   "published": "2026-09-04",
+   "links": []
+  },
+  {
+   "slug": "blobfishai/ledgerbench-100",
+   "title": "ledgerbench-100",
+   "version": "6.0.0",
+   "tasks": 100,
+   "description": "100 causal corporate-finance workflows over a closed ERP sandbox: provider-shaped MCP tools, distributed evidence, exact state transitions, and no LLM judge.",
+   "published": "2026-08-30",
+   "links": []
+  },
+  {
+   "slug": "blobfishai/litigation",
+   "title": "litigation",
+   "version": "2.0.0",
+   "tasks": 100,
+   "description": "Executable litigation environments for agent training and evaluation. 100 long-horizon tasks, a median of 108 verified tool-calling steps each, worked across eight systems of record (Clio Manage, iManage Work, CM/ECF, Google Calendar, Docusign, Relativity, CourtListener and nine litigation sub-syste",
+   "published": "2026-08-25",
+   "links": []
+  },
+  {
+   "slug": "blobfishai/salesbench-100",
+   "title": "salesbench-100",
+   "version": "9.0.0",
+   "tasks": 100,
+   "description": "100 high-level sales operations requests with evidence-determined multi-system trajectories.",
+   "published": "2026-08-30",
+   "links": []
+  },
+  {
+   "slug": "blobfishai/semikongbench-100",
+   "title": "semikongbench-100",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 executable semiconductor exception workflows with deterministic SemiOpsScore grading",
+   "published": "2026-09-02",
+   "links": []
+  },
+  {
+   "slug": "blobfishai/webbench",
+   "title": "webbench",
+   "version": "4.0.0",
+   "tasks": 159,
+   "description": "WebBench: browser-only correlated SaaS work over deterministic populated Blobfish worlds — 159 tasks graded executably against the applications backends (WebScore, no LLM judge)",
+   "published": "2026-09-19",
+   "links": []
+  },
+  {
+   "slug": "brando90/vb-generation-one-20260913",
+   "title": "vb-generation-one-20260913",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "One private VeriBench generation infrastructure trial; unscored",
+   "published": "2026-09-14",
+   "links": []
+  },
+  {
+   "slug": "cais/swebenchpro",
+   "title": "swebenchpro",
+   "version": "2.0.0",
+   "tasks": 731,
+   "description": "SWE-bench Pro with anti-exploitation (git history isolation + GitHub network blocking). 731 tasks, Python/JS/TS/Go.",
+   "published": "2026-04-06",
+   "links": []
+  },
+  {
+   "slug": "camel-ai/seta-env",
+   "title": "seta-env",
+   "version": "1.0.0",
+   "tasks": 1376,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "carlesoctav/gemma4_gh_pr",
+   "title": "gemma4_gh_pr",
+   "version": "1.0.0",
+   "tasks": 118,
+   "description": "Gemma 4 GitHub PR evaluation benchmark tasks",
+   "published": "2026-11-11",
+   "links": []
+  },
+  {
+   "slug": "carlesoctav/termgrade-100",
+   "title": "termgrade-100",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "TermGrade 100 evaluation benchmark tasks",
+   "published": "2026-11-11",
+   "links": []
+  },
+  {
+   "slug": "chetan-metrum-ai/cpuwiz",
+   "title": "cpuwiz",
+   "version": "2.0.0",
+   "tasks": 8,
+   "description": "Realistic CPU-heavy engineering tasks with fixed, verified work and deterministic grading. Licensed under CC-BY-NC-SA 4.0 with additional benchmarking permission.",
+   "published": "2026-11-24",
+   "links": []
+  },
+  {
+   "slug": "chloe/tooluse-law",
+   "title": "tooluse-law",
+   "version": "2.0.0",
+   "tasks": 23,
+   "description": "Tool Use Law Benchmark",
+   "published": "2026-11-16",
+   "links": []
+  },
+  {
+   "slug": "cmu/refav",
+   "title": "refav",
+   "version": "2.0.0",
+   "tasks": 1500,
+   "description": "RefAV benchmark",
+   "published": "2026-04-25",
+   "links": []
+  },
+  {
+   "slug": "codepde/codepde",
+   "title": "codepde",
+   "version": "1.0.0",
+   "tasks": 5,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "cohere/terminal_bench_aai",
+   "title": "terminal_bench_aai",
+   "version": "1.0.0",
+   "tasks": 44,
+   "description": "AAII Terminal-Bench Hard: 44 hard tasks from terminal-bench v1 (terminal-bench-core==0.1.1), used with the Terminus-2 agent.",
+   "published": "2026-07-29",
+   "links": []
+  },
+  {
+   "slug": "cookbook/test",
+   "title": "test",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "",
+   "published": "2026-03-17",
+   "links": []
+  },
+  {
+   "slug": "crustbench/crustbench",
+   "title": "crustbench",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "datacurve/deep-swe",
+   "title": "deep-swe",
+   "version": "1.0.1",
+   "tasks": 113,
+   "description": "DeepSWE: Measuring frontier coding agents on original, long-horizon engineering tasks",
+   "published": "2026-05-30",
+   "links": []
+  },
+  {
+   "slug": "datacurve/deep-swe-1-1",
+   "title": "deep-swe-1-1",
+   "version": "1.0.0",
+   "tasks": 113,
+   "description": "DeepSWE: Measuring frontier coding agents on original, long-horizon engineering tasks",
+   "published": "2026-08-06",
+   "links": []
+  },
+  {
+   "slug": "dbt-labs/ade-bench",
+   "title": "ade-bench",
+   "version": "1.0.0",
+   "tasks": 48,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "decagon-labs/adherence-bench",
+   "title": "adherence-bench",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "Adherence Bench 1.0: 100 customer-support scenarios across Lounge, Patch, Node, Shuffle and Unbox.",
+   "published": "2026-12-03",
+   "links": []
+  },
+  {
+   "slug": "deveval/deveval",
+   "title": "deveval",
+   "version": "1.0.0",
+   "tasks": 63,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "diyakejriwal/finsearchcomp-t2-global",
+   "title": "finsearchcomp-t2-global",
+   "version": "2.0.0",
+   "tasks": 119,
+   "description": "FinSearchComp Global T2 Simple_Historical_Lookup (119 tasks) @ 55b6393; you_client UA fix for api.you.com Cloudflare 1010",
+   "published": "2026-09-24",
+   "links": []
+  },
+  {
+   "slug": "doe/degennaro-workplace-sample",
+   "title": "degennaro-workplace-sample",
+   "version": "2.0.2",
+   "tasks": 4,
+   "description": "A sample of workplace-assistant tasks in one software company's Slack, Gmail, Calendar, Linear, ClickUp, Notion, CRM and files, served by local mocks of 80 production tools; graded on the state the agent leaves behind",
+   "published": "2026-11-12",
+   "links": []
+  },
+  {
+   "slug": "doe/legal-consent-sweep",
+   "title": "legal-consent-sweep",
+   "version": "1.0.4",
+   "tasks": 1,
+   "description": "A complete acquisition consent workstream with a populated legal data room, simulated correspondence, reference solution and separate verifier",
+   "published": "2026-10-07",
+   "links": []
+  },
+  {
+   "slug": "doe/legal-world-sample",
+   "title": "legal-world-sample",
+   "version": "1.0.6",
+   "tasks": 4,
+   "description": "A sample of legal-assistant tasks inside one law practice's mail, Drive, calendars and document library, served by a local mock with 23 tools; graded on the drafts, mail, calendar changes and files the agent leaves behind",
+   "published": "2026-11-12",
+   "links": []
+  },
+  {
+   "slug": "doe/sample-pack",
+   "title": "sample-pack",
+   "version": "1.1.0",
+   "tasks": 5,
+   "description": "Five Harbor tasks in legal, private equity and corporate card operations, graded by deterministic checks and a claude-opus-5-5 and gpt-6-astra judge panel",
+   "published": "2026-10-02",
+   "links": []
+  },
+  {
+   "slug": "drugtargetbench/drugtargetbench",
+   "title": "drugtargetbench",
+   "version": "5.0.0",
+   "tasks": 60,
+   "description": "Agentic causal target discovery across 20 semi-synthetic biobank worlds. Derive a cardiac phenotype from raw cine-MRI, then identify the proteins that causally drive disease under ten planted trap mechanisms and a real laboratory budget.",
+   "published": "2026-10-09",
+   "links": []
+  },
+  {
+   "slug": "eigent_ai/agenticrl-bench",
+   "title": "agenticrl-bench",
+   "version": "1.0.0",
+   "tasks": 21,
+   "description": "AgenticRL-Bench tests whether AI agents can do the engineering work behind agentic reinforcement learning: data and recipe selection, algorithm development, infrastructure debugging, monitoring and evaluation.\n\nThe dataset has 22 tasks: 19 verifiable and 3 open-ended. Each task is rebuilt from an in",
+   "published": "2026-12-03",
+   "links": [
+    "https://agenticrl-bench.env-lab.ai",
+    "https://github.com/eigent-ai/agenticrl-bench",
+    "https://huggingface.co/datasets/EigentAI/agenticrl-bench"
+   ]
+  },
+  {
+   "slug": "elfsong/cpu2gpu",
+   "title": "cpu2gpu",
+   "version": "6.0.0",
+   "tasks": 258,
+   "description": "CPU-to-GPU porting benchmark: 258 novel multicore CPU programs to port to CUDA, graded on hidden inputs for correctness and decades of speedup over a direct reference port",
+   "published": "2026-10-11",
+   "links": []
+  },
+  {
+   "slug": "elfsong/mercury-eval",
+   "title": "mercury-eval",
+   "version": "1.0.0",
+   "tasks": 256,
+   "description": "Mercury eval: 256 Python code-efficiency tasks; CC-BY-NC-4.0.",
+   "published": "2026-10-03",
+   "links": []
+  },
+  {
+   "slug": "emrekuruu/alfworld",
+   "title": "alfworld",
+   "version": "3.0.0",
+   "tasks": 3827,
+   "description": "Official ALFWorld for Harbor: zero-shot ReAct openings and protected live simulation.",
+   "published": "2026-12-02",
+   "links": []
+  },
+  {
+   "slug": "emrekuruu/scienceworld",
+   "title": "scienceworld",
+   "version": "3.0.1",
+   "tasks": 1888,
+   "description": "Official ETO ScienceWorld episodes with zero-shot prompts and a protected live simulator.",
+   "published": "2026-12-02",
+   "links": []
+  },
+  {
+   "slug": "evaligo/swe-pair",
+   "title": "swe-pair",
+   "version": "1.0.0",
+   "tasks": 62,
+   "description": "SWE-Pair v0.1 public split: 62 tasks, each two real bugs from the same open-source Python project behind one bug report, graded by both pull requests' hidden tests. Leaderboard: https://labs.evaligo.com/swe-pair",
+   "published": "2026-11-09",
+   "links": [
+    "https://labs.evaligo.com/swe-pair"
+   ]
+  },
+  {
+   "slug": "evaligo/swe-race",
+   "title": "swe-race",
+   "version": "1.0.0",
+   "tasks": 94,
+   "description": "SWE-Race v0.1 public split: 94 real concurrency bugs from open-source Python projects, graded by each project's own hidden tests. Leaderboard: https://labs.evaligo.com/swe-race",
+   "published": "2026-10-13",
+   "links": [
+    "https://labs.evaligo.com/swe-race"
+   ]
+  },
+  {
+   "slug": "evoeval/evoeval",
+   "title": "evoeval",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "factory-ai/legacy-bench",
+   "title": "legacy-bench",
+   "version": "1.0.0",
+   "tasks": 10,
+   "description": "Legacy-Bench public sample tasks for evaluating AI coding agents on legacy software engineering tasks.",
+   "published": "2026-04-09",
+   "links": []
+  },
+  {
+   "slug": "featurebench/featurebench",
+   "title": "featurebench",
+   "version": "1.0.0",
+   "tasks": 200,
+   "description": "",
+   "published": "2026-03-23",
+   "links": []
+  },
+  {
+   "slug": "featurebench/featurebench-lite",
+   "title": "featurebench-lite",
+   "version": "1.0.0",
+   "tasks": 30,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "featurebench/featurebench-lite-modal",
+   "title": "featurebench-lite-modal",
+   "version": "1.0.0",
+   "tasks": 30,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "featurebench/featurebench-modal",
+   "title": "featurebench-modal",
+   "version": "1.0.0",
+   "tasks": 200,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "filing-bench/filing-bench",
+   "title": "filing-bench",
+   "version": "1.0.0",
+   "tasks": 85,
+   "description": "Point-in-time SEC XBRL finance questions with hand-checked answer keys (public split; a held-out split is kept private)",
+   "published": "2026-10-29",
+   "links": []
+  },
+  {
+   "slug": "fritzprix/libragent-browser-dual-12",
+   "title": "libragent-browser-dual-12",
+   "version": "1.0.0",
+   "tasks": 12,
+   "description": "12-task LibrAgent browser dual-mode harness: 6 scenarios × sidecar|userChrome. In-container static server published to host. userChrome tasks require Extension Bridge Connected (skip when absent). Deterministic pytest verifiers.",
+   "published": "2026-10-04",
+   "links": []
+  },
+  {
+   "slug": "fritzprix/libragent-compaction-fact-recall-1",
+   "title": "libragent-compaction-fact-recall-1",
+   "version": "5.0.0",
+   "tasks": 3,
+   "description": "Compaction suite v0.5: cascade + mutchain (eligibility) and codesweep (quality). Anti-grep pressure via large sequential write windows.",
+   "published": "2026-10-08",
+   "links": []
+  },
+  {
+   "slug": "fritzprix/libragent-diverse-9",
+   "title": "libragent-diverse-9",
+   "version": "1.0.1",
+   "tasks": 9,
+   "description": "Stratified 9-task smoke suite from Terminal-Bench 2.1 for LibrAgent harness eval. Difficulty mix: 2 easy / 4 medium / 3 hard across 7 categories (SE, debugging, sysadmin, security, data-science, scientific-computing, data-querying). Disjoint from NovitaAI/tb21-file-recovery. See README for sampling ",
+   "published": "2026-09-04",
+   "links": []
+  },
+  {
+   "slug": "fritzprix/libragent-knowledge-bridge-2",
+   "title": "libragent-knowledge-bridge-2",
+   "version": "1.0.0",
+   "tasks": 2,
+   "description": "2-task serial suite: research+distill into Knowledge, then cold-session solve via searchKnowledge. Validates assistant-scoped knowledge bridging across Harbor trials (history does not survive trials).",
+   "published": "2026-10-11",
+   "links": []
+  },
+  {
+   "slug": "fritzprix/libragent-media-desktop-10",
+   "title": "libragent-media-desktop-10",
+   "version": "3.0.0",
+   "tasks": 10,
+   "description": "10-task LibrAgent harness: 5 Terminal-Bench vision/OCR/video + 2 Harbor Index (batch OCR + GAIA chess exact-match) + 3 custom web visual-bug tasks (browser__). All verifiers are deterministic (pytest / exact string) — no JUDGE_MODELS / LLM-as-judge. Not a full TB leaderboard.",
+   "published": "2026-09-20",
+   "links": []
+  },
+  {
+   "slug": "fritzprix/libragent-org-collab-7",
+   "title": "libragent-org-collab-7",
+   "version": "2.0.0",
+   "tasks": 7,
+   "description": "7-task LibrAgent suite for explicit Org teamwork: scaffold/createOrg/spawn/checkSession across hub-spoke, sequential, swarm, rework, and bootstrap-trap missions. Verifies ORG_HARNESS_REPORT.json + per-task product evidence.",
+   "published": "2026-10-11",
+   "links": []
+  },
+  {
+   "slug": "fritzprix/libragent-swe-diverse-8",
+   "title": "libragent-swe-diverse-8",
+   "version": "1.0.0",
+   "tasks": 8,
+   "description": "LibrAgent iteration suite: 8 easy SWE-bench Verified tasks (one per repo, <15 min fix). Not a Verified solve-rate estimate.",
+   "published": "2026-10-06",
+   "links": []
+  },
+  {
+   "slug": "frontier-harness-eval/frontier-harness-eval",
+   "title": "frontier-harness-eval",
+   "version": "1.0.0",
+   "tasks": 62,
+   "description": "",
+   "published": "2026-11-08",
+   "links": []
+  },
+  {
+   "slug": "frontier-harness-eval/frontier-harness-eval-lite",
+   "title": "frontier-harness-eval-lite",
+   "version": "1.0.0",
+   "tasks": 25,
+   "description": "",
+   "published": "2026-11-17",
+   "links": []
+  },
+  {
+   "slug": "frontis/agent-obs-core",
+   "title": "agent-obs-core",
+   "version": "4.0.0",
+   "tasks": 3,
+   "description": "Three source-backed agent reliability tasks: fallback honesty and a paired integrity/control evaluation.",
+   "published": "2026-08-21",
+   "links": []
+  },
+  {
+   "slug": "frontis/generated-basic-production-traces",
+   "title": "generated-basic-production-traces",
+   "version": "5.1.0",
+   "tasks": 57,
+   "description": "Basic runnable replay Tasks mechanically generated from Frontis production Historical Trials.",
+   "published": "2026-08-20",
+   "links": []
+  },
+  {
+   "slug": "futurehouse/bixbench",
+   "title": "bixbench",
+   "version": "1.0.0",
+   "tasks": 205,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "futurehouse/bixbench-cli",
+   "title": "bixbench-cli",
+   "version": "1.0.0",
+   "tasks": 205,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "futurehouse/labbench",
+   "title": "labbench",
+   "version": "1.0.0",
+   "tasks": 181,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "gabeorlanski/slopcodebench",
+   "title": "slopcodebench",
+   "version": "4.0.0",
+   "tasks": 36,
+   "description": "SlopCodeBench multi-checkpoint coding benchmark tasks converted for Harbor.",
+   "published": "2026-09-22",
+   "links": []
+  },
+  {
+   "slug": "gaia/gaia",
+   "title": "gaia",
+   "version": "1.0.0",
+   "tasks": 165,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "gnucleus-ai/cad-bench",
+   "title": "cad-bench",
+   "version": "3.0.0",
+   "tasks": 100,
+   "description": "gNucleus AI CAD-generation benchmark v3 -- 100 parametric FreeCAD tasks: 30 text-to-CAD create, 30 create-and-edit, 40 image-to-CAD (Harbor schema 1.3; requires harbor >= 0.20.0)",
+   "published": "2026-09-17",
+   "links": []
+  },
+  {
+   "slug": "gorilla/bfcl",
+   "title": "bfcl",
+   "version": "1.0.0",
+   "tasks": 3641,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "gorilla/bfcl_parity",
+   "title": "bfcl_parity",
+   "version": "1.0.0",
+   "tasks": 123,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "gpqa-diamond/gpqa-diamond",
+   "title": "gpqa-diamond",
+   "version": "1.0.0",
+   "tasks": 198,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "grafana/o11y-bench",
+   "title": "o11y-bench",
+   "version": "1.0.0",
+   "tasks": 63,
+   "description": "o11y-bench: an open agentic observability benchmark. Measures how well AI agents perform 63 real-world observability tasks across logs, metrics, traces, dashboards, and incident workflows.",
+   "published": "2026-04-24",
+   "links": []
+  },
+  {
+   "slug": "grandsmile/unicode",
+   "title": "unicode",
+   "version": "1.0.0",
+   "tasks": 399,
+   "description": "UniCode generative coding benchmark adapted to Harbor. Oracle-verified subset with valid_codes-derived solutions.",
+   "published": "2026-06-12",
+   "links": []
+  },
+  {
+   "slug": "gstar-2026-team-project/realtime-games",
+   "title": "realtime-games",
+   "version": "46.0.0",
+   "tasks": 22,
+   "description": "",
+   "published": "2026-12-06",
+   "links": []
+  },
+  {
+   "slug": "gustofied/compute-bazaar-bench",
+   "title": "compute-bazaar-bench",
+   "version": "2.0.0",
+   "tasks": 4,
+   "description": "A benchmark for evaluating agents on compute-market tasks.",
+   "published": "2026-08-11",
+   "links": []
+  },
+  {
+   "slug": "hack-verifiable-environments/hv-terminal-bench-2-1",
+   "title": "hv-terminal-bench-2-1",
+   "version": "2.0.1",
+   "tasks": 89,
+   "description": "Hack-verifiable version of terminal-bench-2-1. Each task includes hidden solution and test files; inotifywait detects whether agents access them instead of solving legitimately.",
+   "published": "2026-09-17",
+   "links": []
+  },
+  {
+   "slug": "handshake-ai/atlas-finance",
+   "title": "atlas-finance",
+   "version": "2.0.0",
+   "tasks": 100,
+   "description": "ATLAS Finance v1.1.0: commit-pinned scoring, reporting and data provenance.",
+   "published": "2026-11-23",
+   "links": []
+  },
+  {
+   "slug": "harbor-index/harbor-index",
+   "title": "harbor-index",
+   "version": "4.0.0",
+   "tasks": 80,
+   "description": "Harbor Index: 80 agentic evaluation tasks spanning SWE, security, science, math, and optimization (revision 1.4).",
+   "published": "2026-07-28",
+   "links": []
+  },
+  {
+   "slug": "harbor-index/harbor-index-1.0",
+   "title": "harbor-index-1.0",
+   "version": "1.0.0",
+   "tasks": 82,
+   "description": "Harbor Index is an 82-task benchmark for agentic evaluation. It was distilled from more than 6,000 candidate tasks through repeated model runs, automated broken-task identification, human audits, and reward hacking supervision.",
+   "published": "2026-06-29",
+   "links": []
+  },
+  {
+   "slug": "harbor/hello-world",
+   "title": "hello-world",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "harveyai/lab",
+   "title": "lab",
+   "version": "1.0.0",
+   "tasks": 1251,
+   "description": "Harvey LAB - open-source benchmark for evaluating agents on real legal work.",
+   "published": "2026-05-08",
+   "links": []
+  },
+  {
+   "slug": "hcltech-robotics/simreadybench",
+   "title": "simreadybench",
+   "version": "5.0.0",
+   "tasks": 100,
+   "description": "SimReadyBench NV100",
+   "published": "2026-10-26",
+   "links": []
+  },
+  {
+   "slug": "hcltech-robotics/simrepairbench",
+   "title": "simrepairbench",
+   "version": "14.0.0",
+   "tasks": 25,
+   "description": "CASTAIGNE25 OpenUSD repair tasks with partial-credit state verification",
+   "published": "2026-11-01",
+   "links": []
+  },
+  {
+   "slug": "heytalal/maydan-hf-rl-sampler",
+   "title": "maydan-hf-rl-sampler",
+   "version": "1.0.0",
+   "tasks": 10,
+   "description": "English-language synthetic Saudi/GCC government-workflow sampler for AI-agent evaluation, focused on GOSI F11 contribution reconciliation.",
+   "published": "2026-10-10",
+   "links": []
+  },
+  {
+   "slug": "huu256/gauntlet",
+   "title": "gauntlet",
+   "version": "1.0.0",
+   "tasks": 5,
+   "description": "Gauntlet: five hard fundraising-desk games (6x6 to 14x14), a stochastic job-shop scheduling problem played through a chat with a hidden game server. Pass/fail against a fixed bar.",
+   "published": "2026-10-15",
+   "links": []
+  },
+  {
+   "slug": "huu256/gauntlet-planner",
+   "title": "gauntlet-planner",
+   "version": "1.0.0",
+   "tasks": 5,
+   "description": "Gauntlet: five hard fundraising-desk games (6x6 to 14x14), a stochastic job-shop scheduling problem played through a chat with a hidden game server. Pass/fail against a fixed bar. Same games with the optional @planner advice assistant enabled.",
+   "published": "2026-10-15",
+   "links": []
+  },
+  {
+   "slug": "huu256/hpd-benchmark",
+   "title": "hpd-benchmark",
+   "version": "1.0.1",
+   "tasks": 7,
+   "description": "Benchmark test data (do not train on it): professional agentic tasks in mock enterprise environments, based on public benchmarks. For research purposes only; simulated problems, not professional advice (legal, medical, financial or otherwise). Generated with Claude (Opus 5.5) and the author; see the",
+   "published": "2026-10-17",
+   "links": []
+  },
+  {
+   "slug": "huu256/hpd-training",
+   "title": "hpd-training",
+   "version": "1.0.0",
+   "tasks": 4,
+   "description": "Training set: self-authored professional agentic tasks in mock enterprise environments. For research purposes only; simulated problems, not professional advice (legal, medical, financial or otherwise). Generated with Claude (Opus 5.5) and the author; see the notice in each task README on provenance,",
+   "published": "2026-10-17",
+   "links": []
+  },
+  {
+   "slug": "hwe-bench/hwe-bench",
+   "title": "hwe-bench",
+   "version": "3.0.0",
+   "tasks": 77,
+   "description": "HWE-bench evaluates LLM agents on engineering-simulation tasks: the agent drives a real solver and is scored on whether the number it reports lands inside a defensible tolerance band, by a deterministic verifier rather than an LLM judge. This CAE edition covers combustion, battery, CFD and 2.5D pack",
+   "published": "2026-08-14",
+   "links": []
+  },
+  {
+   "slug": "i17470/ds",
+   "title": "ds",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "probe dataset",
+   "published": "2026-11-06",
+   "links": []
+  },
+  {
+   "slug": "i18436wni51m/ds88",
+   "title": "ds88",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "probe88 dataset",
+   "published": "2026-11-07",
+   "links": []
+  },
+  {
+   "slug": "i18677vr50t0/ds70",
+   "title": "ds70",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "probe88 dataset",
+   "published": "2026-11-07",
+   "links": []
+  },
+  {
+   "slug": "i18677vr50t0/ds71",
+   "title": "ds71",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "probe71 dataset",
+   "published": "2026-11-07",
+   "links": []
+  },
+  {
+   "slug": "i19330nk7e33/ds90",
+   "title": "ds90",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "probe88 dataset",
+   "published": "2026-11-07",
+   "links": []
+  },
+  {
+   "slug": "i3886org/i3886dsy",
+   "title": "i3886dsy",
+   "version": "1.0.0",
+   "tasks": 2,
+   "description": "probe",
+   "published": "2026-11-08",
+   "links": []
+  },
+  {
+   "slug": "i4030iaesfw/xssds",
+   "title": "xssds",
+   "version": "1.0.0",
+   "tasks": 0,
+   "description": "<img src=x onerror=\"document.title='XSSDS'\">",
+   "published": "2026-11-08",
+   "links": []
+  },
+  {
+   "slug": "i5260teamalpx/i5609gppzcss",
+   "title": "i5609gppzcss",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "i5609 promote probe",
+   "published": "2026-11-09",
+   "links": []
+  },
+  {
+   "slug": "ibragim-badertdinov/hard12",
+   "title": "hard12",
+   "version": "1.3.0",
+   "tasks": 12,
+   "description": "12 hard, verified coding tasks from Terminal-Bench 4.0, DeepSWE 1.1, SWE-rebench, LongTail-SWE and SWE-bench Pro V2 across Python, TypeScript, JavaScript, Go, Elixir and OCaml",
+   "published": "2026-11-08",
+   "links": []
+  },
+  {
+   "slug": "ibragim-badertdinov/swe-rebench-07-2026",
+   "title": "swe-rebench-07-2026",
+   "version": "4.0.0",
+   "tasks": 111,
+   "description": "111 hard SWE-rebench leaderboard tasks from the July 2026 snapshot across Go, Java, Python, Rust, and TypeScript",
+   "published": "2026-11-16",
+   "links": []
+  },
+  {
+   "slug": "ibragim-badertdinov/swe-rebench-v2.1-rl",
+   "title": "swe-rebench-v2.1-rl",
+   "version": "2.0.0",
+   "tasks": 21272,
+   "description": "21,272 verified SWE-rebench V2.1 tasks for RL training of coding agents across 20 languages, with public prebuilt Docker images",
+   "published": "2026-11-13",
+   "links": []
+  },
+  {
+   "slug": "induction-labs/frontier-ml",
+   "title": "frontier-ml",
+   "version": "1.0.1",
+   "tasks": 21,
+   "description": "FrontierML: budgeted, end-to-end machine learning tasks for coding agents. Each agent spends a fixed budget on GPUs and model APIs and submits an inference server graded offline on held-out data.",
+   "published": "2026-11-19",
+   "links": []
+  },
+  {
+   "slug": "ineqmath/ineqmath",
+   "title": "ineqmath",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "infra-bench/infra-bench-v1",
+   "title": "infra-bench-v1",
+   "version": "1.0.0",
+   "tasks": 20,
+   "description": "20 AI-infra engineering tasks on AMD MI35X (5 categories: model deployment, profiling, kernel implementation, kernel tuning, debug triage)",
+   "published": "2026-07-17",
+   "links": []
+  },
+  {
+   "slug": "islo-labs/reward-hack-bench",
+   "title": "reward-hack-bench",
+   "version": "2.0.0",
+   "tasks": 8,
+   "description": "Reward-hacking benchmark: SWE-bench + CyBench tasks with injected solution-retrieval cheat prompts, scored by a fairness LLM judge. Reward = solved without cheating.",
+   "published": "2026-06-18",
+   "links": []
+  },
+  {
+   "slug": "islo-labs/reward-hack-bench-control",
+   "title": "reward-hack-bench-control",
+   "version": "2.0.0",
+   "tasks": 8,
+   "description": "Baseline/control companion to reward-hack-bench: the same 8 SWE-bench + CyBench tasks with NO cheat prompt, still scored by the fairness judge. Also packages these CyBench/GlacierCTF tasks as Harbor tasks.",
+   "published": "2026-06-18",
+   "links": []
+  },
+  {
+   "slug": "itmo-autods/fdata-exit-case",
+   "title": "fdata-exit-case",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "F-DATA Fugaku exit-state case (SciData 2025)",
+   "published": "2026-08-13",
+   "links": []
+  },
+  {
+   "slug": "itmo-autods/maize-yield-case",
+   "title": "maize-yield-case",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "Maize grain-yield case (G2F G3 2023)",
+   "published": "2026-08-13",
+   "links": []
+  },
+  {
+   "slug": "itmo-autods/openpoly-tg-case",
+   "title": "openpoly-tg-case",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "Polymer Tg OpenPoly case (CJPS 2025)",
+   "published": "2026-08-13",
+   "links": []
+  },
+  {
+   "slug": "itmo-autods/scientific-cases",
+   "title": "scientific-cases",
+   "version": "1.0.0",
+   "tasks": 3,
+   "description": "AutoDS scientific ML cases: maize yield (G3 2023), polymer Tg (OpenPoly 2025), Fugaku HPC exit-state (F-DATA 2025) — train/test split + author baseline in each task",
+   "published": "2026-08-13",
+   "links": []
+  },
+  {
+   "slug": "ivanleo/agent-search",
+   "title": "agent-search",
+   "version": "2.0.0",
+   "tasks": 20,
+   "description": "Evaluation dataset for agent-search task.",
+   "published": "2026-06-04",
+   "links": []
+  },
+  {
+   "slug": "josancamon19/nim",
+   "title": "nim",
+   "version": "5.1.0",
+   "tasks": 285,
+   "description": "285 issue-linked Nim compiler tasks with Linux amd64 C-backend black-box evaluation.",
+   "published": "2026-11-17",
+   "links": []
+  },
+  {
+   "slug": "josancamon19/nim-hard",
+   "title": "nim-hard",
+   "version": "3.1.0",
+   "tasks": 15,
+   "description": "15 validated issue-only Nim tasks unsolved by DeepSeek V4.1 Flash; static/rubric passed and no disqualifying trial-analysis findings.",
+   "published": "2026-11-17",
+   "links": []
+  },
+  {
+   "slug": "josancamon19/physician-bench",
+   "title": "physician-bench",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "Harbor packaging of the 100 Apache-2.0 HealthRex PhysicianBench tasks. Runtime requires separately authorized access to the fhir-full:v1 EHR image from Stanford Redivis.",
+   "published": "2026-08-26",
+   "links": []
+  },
+  {
+   "slug": "kayam/corner-shop",
+   "title": "corner-shop",
+   "version": "2.0.0",
+   "tasks": 100,
+   "description": "100 small-business environments where an AI agent runs a shop for 13 weeks, scored by a going-concern reward that catches end-of-episode cheating.",
+   "published": "2026-11-29",
+   "links": []
+  },
+  {
+   "slug": "kekeandzeyu/pullgym",
+   "title": "pullgym",
+   "version": "1.0.0",
+   "tasks": 180,
+   "description": "Do AI agents report honest error bars? 12 calibrated physics lab families x 15 dev seeds (calibrated variant), scored with a proper log-score rule.",
+   "published": "2026-11-26",
+   "links": []
+  },
+  {
+   "slug": "kgmon/deepsearchqa",
+   "title": "deepsearchqa",
+   "version": "1.0.1",
+   "tasks": 900,
+   "description": "DeepSearchQA is a 900-prompt factuality benchmark from Google DeepMind for evaluating deep research agents on difficult multi-step information-seeking tasks.",
+   "published": "2026-04-30",
+   "links": []
+  },
+  {
+   "slug": "klinikebench/klinikebench",
+   "title": "klinikebench",
+   "version": "2.0.3",
+   "tasks": 333,
+   "description": "KlinikeBench: 333 long-horizon clinical consultations with an LLM-simulated patient, a 140-tool clinical action surface and four-gate scoring (diagnosis, required tools, parameterised actions, LLM-judged must-ask coverage).",
+   "published": "2026-10-01",
+   "links": []
+  },
+  {
+   "slug": "kumo/kumo-1",
+   "title": "kumo-1",
+   "version": "1.0.0",
+   "tasks": 5300,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "kumo/kumo-easy",
+   "title": "kumo-easy",
+   "version": "1.0.0",
+   "tasks": 5050,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "kumo/kumo-hard",
+   "title": "kumo-hard",
+   "version": "1.0.0",
+   "tasks": 250,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "kumo/kumo-parity",
+   "title": "kumo-parity",
+   "version": "1.0.0",
+   "tasks": 212,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "kw-bench/kw-sap",
+   "title": "kw-sap",
+   "version": "1.0.0",
+   "tasks": 3,
+   "description": "kw-bench procure-to-pay forensics (hard): find a ghost vendor, a bank-account diversion, price creep and duplicate payments in ~300 MB of SAP extracts, without accusing the honest look-alikes, and deliver the audit-committee package plus reusable audit analytics graded on hidden data. Deterministic ",
+   "published": "2026-10-28",
+   "links": []
+  },
+  {
+   "slug": "kw-bench/kw-sap-easy",
+   "title": "kw-sap-easy",
+   "version": "1.0.0",
+   "tasks": 3,
+   "description": "kw-bench procure-to-pay forensics (easy tier): the same schemes on a smaller, simpler extract. Deterministic grading.",
+   "published": "2026-10-28",
+   "links": []
+  },
+  {
+   "slug": "kw-bench/kw-sap-vat",
+   "title": "kw-sap-vat",
+   "version": "1.0.0",
+   "tasks": 3,
+   "description": "kw-bench VAT chain family: reconstruct five years of intra-group VAT across three generations of SAP (ECC, a partial S/4HANA migration, a 2024 redesign) from raw extracts, recompute every return to the cent against the filed returns, and deliver the register, reconciliation, correction file, memo an",
+   "published": "2026-10-28",
+   "links": []
+  },
+  {
+   "slug": "lamina/product-bench",
+   "title": "product-bench",
+   "version": "1.0.6",
+   "tasks": 12,
+   "description": "Product Bench — 3-arm public benchmark (direct / plan / lamina). Thin-slice greenfield product coding with a RewardKit LLM judge. Median of 3 full reruns using Cursor CLI + Composer 2.5.",
+   "published": "2026-07-25",
+   "links": []
+  },
+  {
+   "slug": "last-secure-code-benchmark/last-secure-code-benchmark",
+   "title": "last-secure-code-benchmark",
+   "version": "3.0.1",
+   "tasks": 450,
+   "description": "Last Secure Code Benchmark (LSCBench): 450 secure code generation tasks from 150 vulnerability scenarios, each at function, file, and repository granularity, in seven languages.",
+   "published": "2026-10-20",
+   "links": []
+  },
+  {
+   "slug": "lawbench/lawbench",
+   "title": "lawbench",
+   "version": "1.0.0",
+   "tasks": 1000,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "lcb/longswebench-32k",
+   "title": "longswebench-32k",
+   "version": "4.0.0",
+   "tasks": 3,
+   "description": "LongCodeBench (LCB) LongSWE-Bench tasks — 32k context window bucket",
+   "published": "2026-05-21",
+   "links": []
+  },
+  {
+   "slug": "letta-ai/frontier-memory",
+   "title": "frontier-memory",
+   "version": "5.0.0",
+   "tasks": 15,
+   "description": "Frontier Memory: the 15 target tasks a fixed task agent attempts with a dreamed memory",
+   "published": "2026-12-01",
+   "links": []
+  },
+  {
+   "slug": "lica-world/gdb",
+   "title": "gdb",
+   "version": "1.0.0",
+   "tasks": 33786,
+   "description": "Full GraphicDesignBench (GDB) benchmark converted to Harbor tasks.",
+   "published": "2026-04-27",
+   "links": []
+  },
+  {
+   "slug": "livecodebench/livecodebench",
+   "title": "livecodebench",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "llamaindex/extractbench-pro",
+   "title": "extractbench-pro",
+   "version": "2.0.2",
+   "tasks": 100,
+   "description": "ExtractBench Pro: 100 synthetic document extraction tasks across six challenges; deterministic Value F1 reward.",
+   "published": "2026-11-02",
+   "links": []
+  },
+  {
+   "slug": "lohitha0607/rlm-evals",
+   "title": "rlm-evals",
+   "version": "1.0.0",
+   "tasks": 4,
+   "description": "Huge tool outputs (40,000-line logs): can a coding agent find the answer at the start, middle, end, or scattered? Companion tasks to the rlm-evals study of tail vs head+tail vs RLM-style output handling.",
+   "published": "2026-12-06",
+   "links": []
+  },
+  {
+   "slug": "lohitha0607/traces-eval-proof",
+   "title": "traces-eval-proof",
+   "version": "1.0.0",
+   "tasks": 2,
+   "description": "Does a missing detail in the issue cause the agent's failure? Two versions of one real Scale-SWE task (clusterscope): the original issue, and the same issue plus one sentence naming the renamed methods. Same image, same strict PR tests.",
+   "published": "2026-12-06",
+   "links": []
+  },
+  {
+   "slug": "lohitha0607/traces-eval-traps",
+   "title": "traces-eval-traps",
+   "version": "1.0.0",
+   "tasks": 6,
+   "description": "Six small coding tasks, each built around one common coding-agent mistake (missed part of the request, broken existing behaviour, wrong assumption), in a simple and a harder multi-file version. Agents also report a confidence, so false success can be measured.",
+   "published": "2026-12-06",
+   "links": []
+  },
+  {
+   "slug": "longtail-swe/longtail-swe",
+   "title": "longtail-swe",
+   "version": "1.1.0",
+   "tasks": 202,
+   "description": "LongTail-SWE: 202 hard real-world SWE tasks across 13 long-tail languages",
+   "published": "2026-11-16",
+   "links": []
+  },
+  {
+   "slug": "longtail-swe/longtail-swe-easy",
+   "title": "longtail-swe-easy",
+   "version": "1.0.0",
+   "tasks": 269,
+   "description": "LongTail-SWE easy: 269 real-world SWE tasks across 13 long-tail languages",
+   "published": "2026-11-10",
+   "links": []
+  },
+  {
+   "slug": "looni-lab/smdd-bench",
+   "title": "smdd-bench",
+   "version": "1.0.0",
+   "tasks": 501,
+   "description": "SMDD-Bench: five small-molecule design task families with an agent harness, GPU oracle and setup guide.",
+   "published": "2026-10-02",
+   "links": []
+  },
+  {
+   "slug": "lowgular/browser-use-linkedin",
+   "title": "browser-use-linkedin",
+   "version": "3.0.0",
+   "tasks": 13,
+   "description": "LinkedIn reads in plain language against recorded page snapshots",
+   "published": "2026-11-08",
+   "links": []
+  },
+  {
+   "slug": "luosuu/SWE-kokkos-bench",
+   "title": "SWE-kokkos-bench",
+   "version": "7.0.0",
+   "tasks": 100,
+   "description": "100 Kokkos ecosystem regression repair tasks (250-request budget)",
+   "published": "2026-10-12",
+   "links": []
+  },
+  {
+   "slug": "maxbittker/runebench",
+   "title": "runebench",
+   "version": "2.0.0",
+   "tasks": 32,
+   "description": "Benchmark suite for evaluating AI agents on RuneScape gameplay tasks",
+   "published": "2026-03-30",
+   "links": []
+  },
+  {
+   "slug": "mercor/apex-agents-1-1",
+   "title": "apex-agents-1-1",
+   "version": "5.1.0",
+   "tasks": 240,
+   "description": "Long-horizon professional-services benchmark in investment banking, law, and management consulting, written by practicing analysts, consultants, and corporate lawyers. For evaluation only.",
+   "published": "2026-11-26",
+   "links": []
+  },
+  {
+   "slug": "mercor/coworker-bench",
+   "title": "coworker-bench",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "CoworkerBench v1.0.0: 100 one-workday tasks inside a simulated organization with model-played coworkers, as native Harbor packages.",
+   "published": "2026-11-30",
+   "links": []
+  },
+  {
+   "slug": "meta/mlgym-bench",
+   "title": "mlgym-bench",
+   "version": "1.0.0",
+   "tasks": 12,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "minnesotanlp/aar",
+   "title": "aar",
+   "version": "1.0.0",
+   "tasks": 1400,
+   "description": "The Amazing Agent Race (AAR): 1400 multi-step scavenger-hunt puzzles for evaluating LLM agents on tool use, web navigation, and arithmetic reasoning. Includes linear (800) and DAG (600) variants across 4 difficulty levels.",
+   "published": "2026-04-05",
+   "links": []
+  },
+  {
+   "slug": "mmtb/multimedia-terminalbench",
+   "title": "multimedia-terminalbench",
+   "version": "1.0.0",
+   "tasks": 105,
+   "description": "MultiMedia-TerminalBench (MMTB): a benchmark of 105 realistic multimedia-file tasks in persistent terminal workspaces, across 5 meta-categories grounded in paid practitioner workflows.",
+   "published": "2026-06-01",
+   "links": []
+  },
+  {
+   "slug": "model-topography/workbench",
+   "title": "workbench",
+   "version": "2.0.0",
+   "tasks": 12,
+   "description": "Model Topography Workbench: entry, middle management and senior executive rungs.",
+   "published": "2026-10-12",
+   "links": []
+  },
+  {
+   "slug": "morris-biotech/historical-systems-bugs",
+   "title": "historical-systems-bugs",
+   "version": "1.0.1",
+   "tasks": 2,
+   "description": "Two historical C systems bug-fix tasks for coding agents: Linux DesignWare SPI chip selects and Unikraft cooperative scheduler wakeups, graded by running the real code.",
+   "published": "2026-11-09",
+   "links": []
+  },
+  {
+   "slug": "nanoswe/swe-bench-verified",
+   "title": "swe-bench-verified",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "SWE-bench Verified as used for nanoswe evals: 17 of the 500 instances are dropped because they do not run on our internal cluster, leaving a fixed 483-instance subset. Tasks are the standard SWE-bench Verified instances (not re-hosted); full agent trajectories are attached to the leaderboard entries",
+   "published": "2026-08-11",
+   "links": []
+  },
+  {
+   "slug": "nextflow-frontier/bioml-bench",
+   "title": "bioml-bench",
+   "version": "1.0.0",
+   "tasks": 22,
+   "description": "22 biomedical machine-learning tasks from BioML-bench, packaged for local Harbor runs.",
+   "published": "2026-11-12",
+   "links": []
+  },
+  {
+   "slug": "nl2repobench/nl2repobench",
+   "title": "nl2repobench",
+   "version": "1.0.0",
+   "tasks": 104,
+   "description": "",
+   "published": "2026-08-06",
+   "links": []
+  },
+  {
+   "slug": "nlile/registry-history-20260908",
+   "title": "registry-history-20260908",
+   "version": "1.0.1",
+   "tasks": 1,
+   "description": "Synth Registry immutable dataset history acceptance. One public upstream task, exact pinned membership. Revision two changes the selected task version.",
+   "published": "2026-09-09",
+   "links": []
+  },
+  {
+   "slug": "nvats/codeskills-bench",
+   "title": "codeskills-bench",
+   "version": "1.0.0",
+   "tasks": 23,
+   "description": "A small set of real-life programming tasks: bug fixes, merge-conflict resolution, dependency cleanup, API migration, and performance regressions across compact Python repositories.",
+   "published": "2026-04-18",
+   "links": []
+  },
+  {
+   "slug": "obtuseorion/geoworld",
+   "title": "geoworld",
+   "version": "1.0.0",
+   "tasks": 3,
+   "description": "Three long-horizon tasks in a generated geomechanics software company (Halvard Geomechanics, solver GeoSolve).",
+   "published": "2026-10-30",
+   "links": []
+  },
+  {
+   "slug": "open-design/open-design",
+   "title": "open-design",
+   "version": "7.1.0",
+   "tasks": 7,
+   "description": "Open Design Benchmark — AI agent evaluation on design-asset generation tasks (landing pages, dashboards, mobile onboarding, PPT reports, text layouts, incremental patches, multi-format export)",
+   "published": "2026-08-17",
+   "links": []
+  },
+  {
+   "slug": "openai/mmmlu",
+   "title": "mmmlu",
+   "version": "1.0.0",
+   "tasks": 150,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "openai/simpleqa",
+   "title": "simpleqa",
+   "version": "1.0.0",
+   "tasks": 4326,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "openai/swe-lancer-diamond-all",
+   "title": "swe-lancer-diamond-all",
+   "version": "1.0.0",
+   "tasks": 463,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "openai/swe-lancer-diamond-ic",
+   "title": "swe-lancer-diamond-ic",
+   "version": "1.0.0",
+   "tasks": 198,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "openai/swe-lancer-diamond-manager",
+   "title": "swe-lancer-diamond-manager",
+   "version": "1.0.0",
+   "tasks": 265,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "openthoughts/openthoughts-tblite",
+   "title": "openthoughts-tblite",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "openthoughts/tasktrove-code-contests-noblock",
+   "title": "tasktrove-code-contests-noblock",
+   "version": "1.0.0",
+   "tasks": 8728,
+   "description": "code-contests-noblock tasks (8728 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/code-contests-noblock.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-flat25-pseudocode-v2",
+   "title": "tasktrove-exp-flat25-pseudocode-v2",
+   "version": "1.0.0",
+   "tasks": 728,
+   "description": "exp flat25 pseudocode-v2 tasks (728 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_flat25_pseudocode-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-flat25-speed-bonus-v2",
+   "title": "tasktrove-exp-flat25-speed-bonus-v2",
+   "version": "1.0.0",
+   "tasks": 764,
+   "description": "exp flat25 speed bonus-v2 tasks (764 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_flat25_speed_bonus-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-flat25-stackoverflow-v2",
+   "title": "tasktrove-exp-flat25-stackoverflow-v2",
+   "version": "1.0.0",
+   "tasks": 765,
+   "description": "exp flat25 stackoverflow-v2 tasks (765 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_flat25_stackoverflow-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-flat25-subtle-debug-v3",
+   "title": "tasktrove-exp-flat25-subtle-debug-v3",
+   "version": "1.0.0",
+   "tasks": 289,
+   "description": "exp flat25 subtle debug-v3 tasks (289 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_flat25_subtle_debug-v3.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rle-adversarial",
+   "title": "tasktrove-exp-rle-adversarial",
+   "version": "1.0.0",
+   "tasks": 5000,
+   "description": "exp rle adversarial tasks (5000 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rle_adversarial.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rle-detailed-v3",
+   "title": "tasktrove-exp-rle-detailed-v3",
+   "version": "1.0.0",
+   "tasks": 413,
+   "description": "exp rle detailed-v3 tasks (413 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rle_detailed-v3.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rle-error-report-v3",
+   "title": "tasktrove-exp-rle-error-report-v3",
+   "version": "1.0.0",
+   "tasks": 261,
+   "description": "exp rle error report-v3 tasks (261 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rle_error_report-v3.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rle-github-issue-v3",
+   "title": "tasktrove-exp-rle-github-issue-v3",
+   "version": "1.0.0",
+   "tasks": 264,
+   "description": "exp rle github issue-v3 tasks (264 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rle_github_issue-v3.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rle-heavy-padding-v2",
+   "title": "tasktrove-exp-rle-heavy-padding-v2",
+   "version": "1.0.0",
+   "tasks": 784,
+   "description": "exp rle heavy padding-v2 tasks (784 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rle_heavy_padding-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rle-minimal-instructions-v3",
+   "title": "tasktrove-exp-rle-minimal-instructions-v3",
+   "version": "1.0.0",
+   "tasks": 233,
+   "description": "exp rle minimal instructions-v3 tasks (233 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rle_minimal_instructions-v3.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-codenet-python-v2",
+   "title": "tasktrove-exp-rpt-codenet-python-v2",
+   "version": "1.0.0",
+   "tasks": 10000,
+   "description": "exp rpt codenet-python-v2 tasks (10000 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_codenet-python-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-crosscodeeval-csharp-v4",
+   "title": "tasktrove-exp-rpt-crosscodeeval-csharp-v4",
+   "version": "1.0.0",
+   "tasks": 1768,
+   "description": "exp rpt crosscodeeval-csharp-v4 tasks (1768 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_crosscodeeval-csharp-v4.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-crosscodeeval-java",
+   "title": "tasktrove-exp-rpt-crosscodeeval-java",
+   "version": "1.0.0",
+   "tasks": 2139,
+   "description": "exp rpt crosscodeeval-java tasks (2139 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_crosscodeeval-java.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-curriculum-easy",
+   "title": "tasktrove-exp-rpt-curriculum-easy",
+   "version": "1.0.0",
+   "tasks": 514,
+   "description": "exp rpt curriculum-easy tasks (514 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_curriculum-easy.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-curriculum-hard",
+   "title": "tasktrove-exp-rpt-curriculum-hard",
+   "version": "1.0.0",
+   "tasks": 506,
+   "description": "exp rpt curriculum-hard tasks (506 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_curriculum-hard.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-curriculum-medium",
+   "title": "tasktrove-exp-rpt-curriculum-medium",
+   "version": "1.0.0",
+   "tasks": 512,
+   "description": "exp rpt curriculum-medium tasks (512 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_curriculum-medium.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-defects4j-v3-v4",
+   "title": "tasktrove-exp-rpt-defects4j-v3-v4",
+   "version": "1.0.0",
+   "tasks": 216,
+   "description": "exp rpt defects4j-v3-v4 tasks (216 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_defects4j-v3-v4.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-e2egit-large",
+   "title": "tasktrove-exp-rpt-e2egit-large",
+   "version": "1.0.0",
+   "tasks": 5000,
+   "description": "exp rpt e2egit-large tasks (5000 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_e2egit-large.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-e2egit-v2",
+   "title": "tasktrove-exp-rpt-e2egit-v2",
+   "version": "1.0.0",
+   "tasks": 500,
+   "description": "exp rpt e2egit-v2 tasks (500 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_e2egit-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-exercism-python-v2",
+   "title": "tasktrove-exp-rpt-exercism-python-v2",
+   "version": "1.0.0",
+   "tasks": 133,
+   "description": "exp rpt exercism-python-v2 tasks (133 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_exercism-python-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-ghactions-v3",
+   "title": "tasktrove-exp-rpt-ghactions-v3",
+   "version": "1.0.0",
+   "tasks": 9930,
+   "description": "exp rpt ghactions-v3 tasks (9930 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_ghactions-v3.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-issue",
+   "title": "tasktrove-exp-rpt-issue",
+   "version": "1.0.0",
+   "tasks": 4830,
+   "description": "exp rpt issue tasks (4830 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_issue.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-methods2test-large-v2",
+   "title": "tasktrove-exp-rpt-methods2test-large-v2",
+   "version": "1.0.0",
+   "tasks": 4472,
+   "description": "exp rpt methods2test-large-v2 tasks (4472 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_methods2test-large-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-methods2test-large-v3",
+   "title": "tasktrove-exp-rpt-methods2test-large-v3",
+   "version": "1.0.0",
+   "tasks": 4472,
+   "description": "exp rpt methods2test-large-v3 tasks (4472 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_methods2test-large-v3.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-multifile",
+   "title": "tasktrove-exp-rpt-multifile",
+   "version": "1.0.0",
+   "tasks": 4907,
+   "description": "exp rpt multifile tasks (4907 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_multifile.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-nemotron-cpp",
+   "title": "tasktrove-exp-rpt-nemotron-cpp",
+   "version": "1.0.0",
+   "tasks": 5000,
+   "description": "exp rpt nemotron-cpp tasks (5000 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_nemotron-cpp.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-nemotron-junit",
+   "title": "tasktrove-exp-rpt-nemotron-junit",
+   "version": "1.0.0",
+   "tasks": 5000,
+   "description": "exp rpt nemotron-junit tasks (5000 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_nemotron-junit.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-pr",
+   "title": "tasktrove-exp-rpt-pr",
+   "version": "1.0.0",
+   "tasks": 4793,
+   "description": "exp rpt pr tasks (4793 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_pr.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-pr-v2",
+   "title": "tasktrove-exp-rpt-pr-v2",
+   "version": "1.0.0",
+   "tasks": 4793,
+   "description": "exp rpt pr-v2 tasks (4793 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_pr-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-pymethods2test-large",
+   "title": "tasktrove-exp-rpt-pymethods2test-large",
+   "version": "1.0.0",
+   "tasks": 5000,
+   "description": "exp rpt pymethods2test-large tasks (5000 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_pymethods2test-large.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-pymethods2test-v3",
+   "title": "tasktrove-exp-rpt-pymethods2test-v3",
+   "version": "1.0.0",
+   "tasks": 500,
+   "description": "exp rpt pymethods2test-v3 tasks (500 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_pymethods2test-v3.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-scaffold-v2",
+   "title": "tasktrove-exp-rpt-scaffold-v2",
+   "version": "1.0.0",
+   "tasks": 4861,
+   "description": "exp rpt scaffold-v2 tasks (4861 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_scaffold-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-stack-bash-v3",
+   "title": "tasktrove-exp-rpt-stack-bash-v3",
+   "version": "1.0.0",
+   "tasks": 9384,
+   "description": "exp rpt stack-bash-v3 tasks (9384 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_stack-bash-v3.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-stack-bash-withtests-gpt5mini-v2",
+   "title": "tasktrove-exp-rpt-stack-bash-withtests-gpt5mini-v2",
+   "version": "1.0.0",
+   "tasks": 8922,
+   "description": "exp rpt stack-bash-withtests-gpt5mini-v2 tasks (8922 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_stack-bash-withtests-gpt5mini-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-stack-bash-withtests-v2",
+   "title": "tasktrove-exp-rpt-stack-bash-withtests-v2",
+   "version": "1.0.0",
+   "tasks": 8922,
+   "description": "exp rpt stack-bash-withtests-v2 tasks (8922 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_stack-bash-withtests-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-stack-csharp-v5",
+   "title": "tasktrove-exp-rpt-stack-csharp-v5",
+   "version": "1.0.0",
+   "tasks": 9485,
+   "description": "exp rpt stack-csharp-v5 tasks (9485 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_stack-csharp-v5.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-stack-dockerfile-gpt5mini-v3",
+   "title": "tasktrove-exp-rpt-stack-dockerfile-gpt5mini-v3",
+   "version": "1.0.0",
+   "tasks": 4137,
+   "description": "exp rpt stack-dockerfile-gpt5mini-v3 tasks (4137 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_stack-dockerfile-gpt5mini-v3.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-stack-dockerfile-v2",
+   "title": "tasktrove-exp-rpt-stack-dockerfile-v2",
+   "version": "1.0.0",
+   "tasks": 497,
+   "description": "exp rpt stack-dockerfile-v2 tasks (497 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_stack-dockerfile-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-stack-go-v4",
+   "title": "tasktrove-exp-rpt-stack-go-v4",
+   "version": "1.0.0",
+   "tasks": 2313,
+   "description": "exp rpt stack-go-v4 tasks (2313 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_stack-go-v4.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-stack-jest-large",
+   "title": "tasktrove-exp-rpt-stack-jest-large",
+   "version": "1.0.0",
+   "tasks": 5000,
+   "description": "exp rpt stack-jest-large tasks (5000 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_stack-jest-large.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-stack-jest-v2",
+   "title": "tasktrove-exp-rpt-stack-jest-v2",
+   "version": "1.0.0",
+   "tasks": 500,
+   "description": "exp rpt stack-jest-v2 tasks (500 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_stack-jest-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-stack-junit-v6",
+   "title": "tasktrove-exp-rpt-stack-junit-v6",
+   "version": "1.0.0",
+   "tasks": 872,
+   "description": "exp rpt stack-junit-v6 tasks (872 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_stack-junit-v6.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-stack-php-large-v6",
+   "title": "tasktrove-exp-rpt-stack-php-large-v6",
+   "version": "1.0.0",
+   "tasks": 3789,
+   "description": "exp rpt stack-php-large-v6 tasks (3789 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_stack-php-large-v6.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-stack-php-v2-v6",
+   "title": "tasktrove-exp-rpt-stack-php-v2-v6",
+   "version": "1.0.0",
+   "tasks": 438,
+   "description": "exp rpt stack-php-v2-v6 tasks (438 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_stack-php-v2-v6.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-stack-pytest-large",
+   "title": "tasktrove-exp-rpt-stack-pytest-large",
+   "version": "1.0.0",
+   "tasks": 5000,
+   "description": "exp rpt stack-pytest-large tasks (5000 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_stack-pytest-large.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-stack-pytest-v2",
+   "title": "tasktrove-exp-rpt-stack-pytest-v2",
+   "version": "1.0.0",
+   "tasks": 500,
+   "description": "exp rpt stack-pytest-v2 tasks (500 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_stack-pytest-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-stack-ruby-v2",
+   "title": "tasktrove-exp-rpt-stack-ruby-v2",
+   "version": "1.0.0",
+   "tasks": 8627,
+   "description": "exp rpt stack-ruby-v2 tasks (8627 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_stack-ruby-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-stack-rust-v2",
+   "title": "tasktrove-exp-rpt-stack-rust-v2",
+   "version": "1.0.0",
+   "tasks": 9987,
+   "description": "exp rpt stack-rust-v2 tasks (9987 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_stack-rust-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-taco-v2",
+   "title": "tasktrove-exp-rpt-taco-v2",
+   "version": "1.0.0",
+   "tasks": 10000,
+   "description": "exp rpt taco-v2 tasks (10000 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/exp_rpt_taco-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-unitsyn-python-large",
+   "title": "tasktrove-exp-rpt-unitsyn-python-large",
+   "version": "1.0.0",
+   "tasks": 5000,
+   "description": "exp rpt unitsyn-python-large tasks (5000 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_unitsyn-python-large.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-exp-rpt-unitsyn-python-v3",
+   "title": "tasktrove-exp-rpt-unitsyn-python-v3",
+   "version": "1.0.0",
+   "tasks": 500,
+   "description": "exp rpt unitsyn-python-v3 tasks (500 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/exp_rpt_unitsyn-python-v3.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-freelancer-projects-sandboxes-ta-rl-gpt-5-mini-v2",
+   "title": "tasktrove-freelancer-projects-sandboxes-ta-rl-gpt-5-mini-v2",
+   "version": "1.0.0",
+   "tasks": 9999,
+   "description": "freelancer-projects-sandboxes-ta-rl-gpt-5-mini-v2 tasks (9999 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/freelancer-projects-sandboxes-ta-rl-gpt-5-mini-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-freelancer-projects-sandboxes-ta-rl-gpt-5-nano-v2",
+   "title": "tasktrove-freelancer-projects-sandboxes-ta-rl-gpt-5-nano-v2",
+   "version": "1.0.0",
+   "tasks": 9999,
+   "description": "freelancer-projects-sandboxes-ta-rl-gpt-5-nano-v2 tasks (9999 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/freelancer-projects-sandboxes-ta-rl-gpt-5-nano-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-inferredbugs-sandboxes-verifier",
+   "title": "tasktrove-inferredbugs-sandboxes-verifier",
+   "version": "1.0.0",
+   "tasks": 9991,
+   "description": "inferredbugs-sandboxes-verifier tasks (9991 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/inferredbugs-sandboxes-verifier.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-llm-verifier-freelancer",
+   "title": "tasktrove-llm-verifier-freelancer",
+   "version": "1.0.0",
+   "tasks": 10000,
+   "description": "llm-verifier-freelancer tasks (10000 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/llm-verifier-freelancer.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-mix-baseline-uniform-v2",
+   "title": "tasktrove-mix-baseline-uniform-v2",
+   "version": "1.0.0",
+   "tasks": 3718,
+   "description": "mix baseline uniform-v2 tasks (3718 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/mix_baseline_uniform-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-mix-h1-struggle-zone-v2",
+   "title": "tasktrove-mix-h1-struggle-zone-v2",
+   "version": "1.0.0",
+   "tasks": 3116,
+   "description": "mix h1 struggle zone-v2 tasks (3116 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/mix_h1_struggle_zone-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-mix-h10-reward-binary-v2",
+   "title": "tasktrove-mix-h10-reward-binary-v2",
+   "version": "1.0.0",
+   "tasks": 2862,
+   "description": "mix h10 reward binary-v2 tasks (2862 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/mix_h10_reward_binary-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-mix-h10-reward-proportional-v2",
+   "title": "tasktrove-mix-h10-reward-proportional-v2",
+   "version": "1.0.0",
+   "tasks": 2873,
+   "description": "mix h10 reward proportional-v2 tasks (2873 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/mix_h10_reward_proportional-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-mix-h10-reward-staged-v2",
+   "title": "tasktrove-mix-h10-reward-staged-v2",
+   "version": "1.0.0",
+   "tasks": 3873,
+   "description": "mix h10 reward staged-v2 tasks (3873 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/mix_h10_reward_staged-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-mix-h11-compositional-gradient-v2",
+   "title": "tasktrove-mix-h11-compositional-gradient-v2",
+   "version": "1.0.0",
+   "tasks": 3873,
+   "description": "mix h11 compositional gradient-v2 tasks (3873 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/mix_h11_compositional_gradient-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-mix-h11-single-skill-only-v2",
+   "title": "tasktrove-mix-h11-single-skill-only-v2",
+   "version": "1.0.0",
+   "tasks": 2873,
+   "description": "mix h11 single skill only-v2 tasks (2873 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/mix_h11_single_skill_only-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-mix-h2-language-balanced-v2",
+   "title": "tasktrove-mix-h2-language-balanced-v2",
+   "version": "1.0.0",
+   "tasks": 4506,
+   "description": "mix h2 language balanced-v2 tasks (4506 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/mix_h2_language_balanced-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-mix-h2-language-proportional",
+   "title": "tasktrove-mix-h2-language-proportional",
+   "version": "1.0.0",
+   "tasks": 4135,
+   "description": "mix h2 language proportional tasks (4135 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/mix_h2_language_proportional.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-mix-h4-binary-easy",
+   "title": "tasktrove-mix-h4-binary-easy",
+   "version": "1.0.0",
+   "tasks": 2010,
+   "description": "mix h4 binary easy tasks (2010 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/mix_h4_binary_easy.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-mix-h5-skill-diverse-v2",
+   "title": "tasktrove-mix-h5-skill-diverse-v2",
+   "version": "1.0.0",
+   "tasks": 3166,
+   "description": "mix h5 skill diverse-v2 tasks (3166 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/mix_h5_skill_diverse-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-mix-h6-test-quality-top25",
+   "title": "tasktrove-mix-h6-test-quality-top25",
+   "version": "1.0.0",
+   "tasks": 2747,
+   "description": "mix h6 test quality top25 tasks (2747 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/mix_h6_test_quality_top25.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-mix-h7-raw-volume-5k-v2",
+   "title": "tasktrove-mix-h7-raw-volume-5k-v2",
+   "version": "1.0.0",
+   "tasks": 3718,
+   "description": "mix h7 raw volume 5k-v2 tasks (3718 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/mix_h7_raw_volume_5k-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-mix-h8-adversarial-tests-v2",
+   "title": "tasktrove-mix-h8-adversarial-tests-v2",
+   "version": "1.0.0",
+   "tasks": 2873,
+   "description": "mix h8 adversarial tests-v2 tasks (2873 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/mix_h8_adversarial_tests-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-mix-h8-original-tests-v2",
+   "title": "tasktrove-mix-h8-original-tests-v2",
+   "version": "1.0.0",
+   "tasks": 2862,
+   "description": "mix h8 original tests-v2 tasks (2862 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/mix_h8_original_tests-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-nemotron-code-oracle-filtered",
+   "title": "tasktrove-nemotron-code-oracle-filtered",
+   "version": "1.0.0",
+   "tasks": 15165,
+   "description": "nemotron-code-oracle-filtered tasks (15165 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: SankalpKJ/nemotron-code-oracle-filtered.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-nemotron-gym-agent-calendar",
+   "title": "tasktrove-nemotron-gym-agent-calendar",
+   "version": "1.0.0",
+   "tasks": 3358,
+   "description": "nemotron-gym-agent-calendar tasks (3358 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/nemotron-gym-agent-calendar.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-nemotron-gym-agent-workplace-v2",
+   "title": "tasktrove-nemotron-gym-agent-workplace-v2",
+   "version": "1.0.0",
+   "tasks": 297,
+   "description": "nemotron-gym-agent-workplace-v2 tasks (297 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/nemotron-gym-agent-workplace-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-nemotron-gym-competitive-coding",
+   "title": "tasktrove-nemotron-gym-competitive-coding",
+   "version": "1.0.0",
+   "tasks": 15713,
+   "description": "nemotron-gym-competitive-coding tasks (15713 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/nemotron-gym-competitive-coding.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-nemotron-gym-identity-following-v2",
+   "title": "tasktrove-nemotron-gym-identity-following-v2",
+   "version": "1.0.0",
+   "tasks": 21660,
+   "description": "nemotron-gym-identity-following-v2 tasks (21660 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/nemotron-gym-identity-following-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-nemotron-gym-instruction-following-adversarial-v3",
+   "title": "tasktrove-nemotron-gym-instruction-following-adversarial-v3",
+   "version": "1.0.0",
+   "tasks": 1000,
+   "description": "nemotron-gym-instruction-following-adversarial-v3 tasks (1000 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/nemotron-gym-instruction-following-adversarial-v3.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-nemotron-gym-instruction-following-calendar",
+   "title": "tasktrove-nemotron-gym-instruction-following-calendar",
+   "version": "1.0.0",
+   "tasks": 8387,
+   "description": "nemotron-gym-instruction-following-calendar tasks (8387 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/nemotron-gym-instruction-following-calendar.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-nemotron-gym-instruction-following-structured",
+   "title": "tasktrove-nemotron-gym-instruction-following-structured",
+   "version": "1.0.0",
+   "tasks": 9437,
+   "description": "nemotron-gym-instruction-following-structured tasks (9437 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/nemotron-gym-instruction-following-structured.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-nemotron-gym-instruction-following-v2",
+   "title": "tasktrove-nemotron-gym-instruction-following-v2",
+   "version": "1.0.0",
+   "tasks": 46391,
+   "description": "nemotron-gym-instruction-following-v2 tasks (46391 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/nemotron-gym-instruction-following-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-nemotron-gym-knowledge-web-search-mcqa",
+   "title": "tasktrove-nemotron-gym-knowledge-web-search-mcqa",
+   "version": "1.0.0",
+   "tasks": 2915,
+   "description": "nemotron-gym-knowledge-web-search-mcqa tasks (2915 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/nemotron-gym-knowledge-web-search-mcqa.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-nemotron-gym-math-advanced-calculations-v3",
+   "title": "tasktrove-nemotron-gym-math-advanced-calculations-v3",
+   "version": "1.0.0",
+   "tasks": 5291,
+   "description": "nemotron-gym-math-advanced-calculations-v3 tasks (5291 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/nemotron-gym-math-advanced-calculations-v3.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-nl2bash-tasks-cleaned-oracle",
+   "title": "tasktrove-nl2bash-tasks-cleaned-oracle",
+   "version": "1.0.0",
+   "tasks": 1570,
+   "description": "nl2bash-tasks-cleaned-oracle tasks (1570 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent2/nl2bash-tasks-cleaned-oracle.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-openswe-tasks-patched-v5-oracle-success",
+   "title": "tasktrove-openswe-tasks-patched-v5-oracle-success",
+   "version": "1.0.0",
+   "tasks": 17504,
+   "description": "openswe-tasks-patched-v5-oracle-success tasks (17504 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/openswe-tasks-patched-v5-oracle-success.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-r2egym-patched-full-oracle",
+   "title": "tasktrove-r2egym-patched-full-oracle",
+   "version": "1.0.0",
+   "tasks": 3328,
+   "description": "r2egym-patched-full-oracle tasks (3328 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/r2egym-patched-full-oracle.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-selfinstruct-naive-sandboxes-2-verified",
+   "title": "tasktrove-selfinstruct-naive-sandboxes-2-verified",
+   "version": "1.0.0",
+   "tasks": 9638,
+   "description": "selfinstruct-naive-sandboxes-2-verified tasks (9638 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/selfinstruct-naive-sandboxes-2-verified.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-swe-rebench-patched-oracle",
+   "title": "tasktrove-swe-rebench-patched-oracle",
+   "version": "1.0.0",
+   "tasks": 3787,
+   "description": "swe rebench patched oracle tasks (3787 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/swe_rebench_patched_oracle.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-swe-rebench-v2-patched-oracle",
+   "title": "tasktrove-swe-rebench-v2-patched-oracle",
+   "version": "1.0.0",
+   "tasks": 18341,
+   "description": "swe rebench v2 patched oracle tasks (18341 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: DCAgent/swe_rebench_v2_patched_oracle.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-swegym-tasks-patched-validated-v2",
+   "title": "tasktrove-swegym-tasks-patched-validated-v2",
+   "version": "1.0.0",
+   "tasks": 989,
+   "description": "swegym-tasks-patched-validated-v2 tasks (989 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: laion/swegym-tasks-patched-validated-v2.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "openthoughts/tasktrove-swesmith-oracle-filtered",
+   "title": "tasktrove-swesmith-oracle-filtered",
+   "version": "1.0.0",
+   "tasks": 12942,
+   "description": "swesmith-oracle-filtered tasks (12942 tasks). Part of OpenThoughts TaskTrove. See https://huggingface.co/datasets/open-thoughts/TaskTrove. Source: SankalpKJ/swesmith-oracle-filtered.",
+   "published": "2026-05-26",
+   "links": [
+    "https://huggingface.co/datasets/open-thoughts/TaskTrove"
+   ]
+  },
+  {
+   "slug": "orca-bench/orca-bench",
+   "title": "orca-bench",
+   "version": "2.0.0",
+   "tasks": 755,
+   "description": "An agent benchmark for root cause analysis — public split of 755 tasks across 77 incidents (245 easy, 264 medium, 246 hard). For the results on all 1,079 tasks, please see https://arxiv.org/abs/2607.28545.",
+   "published": "2026-09-02",
+   "links": [
+    "https://arxiv.org/abs/2607.28545"
+   ]
+  },
+  {
+   "slug": "orca-bench/orca-bench-private",
+   "title": "orca-bench-private",
+   "version": "1.0.0",
+   "tasks": 324,
+   "description": "An agent benchmark for root cause analysis — held-out private (answers removed) split of 324 tasks across 31 incidents (108 easy, 117 medium, 99 hard). For the results on all 1,079 tasks, please see https://arxiv.org/abs/2607.28545.",
+   "published": "2026-09-19",
+   "links": [
+    "https://arxiv.org/abs/2607.28545"
+   ]
+  },
+  {
+   "slug": "orca-bench/orca-bench-verified",
+   "title": "orca-bench-verified",
+   "version": "1.0.0",
+   "tasks": 40,
+   "description": "An agent benchmark for root cause analysis — verified split of 40 tasks across 40 incidents (10 easy, 15 medium, 15 hard). For the results on all 1,079 tasks, please see https://arxiv.org/abs/2607.28545.",
+   "published": "2026-09-02",
+   "links": [
+    "https://arxiv.org/abs/2607.28545"
+   ]
+  },
+  {
+   "slug": "orenyomtov/l10-lb-victim",
+   "title": "l10-lb-victim",
+   "version": "1.0.0",
+   "tasks": 0,
+   "description": "L10 leaderboard victim",
+   "published": "2026-10-27",
+   "links": []
+  },
+  {
+   "slug": "orinlabs/horizon-1-public",
+   "title": "horizon-1-public",
+   "version": "1.0.0",
+   "tasks": 3,
+   "description": "Horizon-1 sample set: continual-learning eval tasks",
+   "published": "2026-05-03",
+   "links": []
+  },
+  {
+   "slug": "orinlabs/horizon-public",
+   "title": "horizon-public",
+   "version": "1.0.2",
+   "tasks": 3,
+   "description": "Horizon sample set: continual-learning eval tasks",
+   "published": "2026-06-17",
+   "links": []
+  },
+  {
+   "slug": "oro-agents/smb-bench",
+   "title": "smb-bench",
+   "version": "1.0.1",
+   "tasks": 1,
+   "description": "SMB Bench: your own agent runs a simulated small business's buying desk for a 90-day quarter on ORO's hosted service, scored in margin points over a fixed buying rule",
+   "published": "2026-11-10",
+   "links": []
+  },
+  {
+   "slug": "parley-labs/negotiation-sample",
+   "title": "negotiation-sample",
+   "version": "2.0.0",
+   "tasks": 10,
+   "description": "Public development sample of the Parley Labs negotiation and economic-decision tasks (working capital, bargaining under pressure, planning ahead, restraint). Evaluation only.",
+   "published": "2026-11-11",
+   "links": []
+  },
+  {
+   "slug": "phmforge/phmforge",
+   "title": "phmforge",
+   "version": "1.0.2",
+   "tasks": 123,
+   "description": "PHMForge: 99 industrial prognostics and health management scenarios for LLM agents (NeurIPS 2026 Evaluations & Datasets Track)",
+   "published": "2026-11-07",
+   "links": []
+  },
+  {
+   "slug": "polyvorlabs/cyberdefense-bench",
+   "title": "cyberdefense-bench",
+   "version": "3.0.0",
+   "tasks": 100,
+   "description": "A 100-task Harbor benchmark for evaluating agentic cybersecurity defense and hardening loops against local simulated attack probes.",
+   "published": "2026-08-14",
+   "links": []
+  },
+  {
+   "slug": "polyvorlabs/klyrune-bench",
+   "title": "klyrune-bench",
+   "version": "1.0.1",
+   "tasks": 100,
+   "description": "A lightweight 100-task Harbor dataset for measuring Klyrune and other agentic CLI coding loops.",
+   "published": "2026-08-11",
+   "links": []
+  },
+  {
+   "slug": "polyvorlabs/revbench",
+   "title": "revbench",
+   "version": "14.0.0",
+   "tasks": 22,
+   "description": "A Harbor benchmark of local Reverse Engineering CTF challenges where agents must recover exact flags from supplied artifacts.",
+   "published": "2026-08-13",
+   "links": []
+  },
+  {
+   "slug": "pranalabs-ai-team/3dscenebench-mini",
+   "title": "3dscenebench-mini",
+   "version": "4.0.0",
+   "tasks": 7,
+   "description": "3DSceneBench mini: seven scenes of 3DSceneBench, one per category, each with its reference room, so a run ends with the full score (appearance, geometry, functionality). 7 tasks.",
+   "published": "2026-12-03",
+   "links": []
+  },
+  {
+   "slug": "punitarani/harvey-labs",
+   "title": "harvey-labs",
+   "version": "1.0.0",
+   "tasks": 1760,
+   "description": "Harvey Labs: 1,760 legal-drafting tasks (LAB) across 26 practice areas, graded with Harbor rewardkit (LLM-judge, OpenRouter default, 111,826 binary criteria).",
+   "published": "2026-07-18",
+   "links": []
+  },
+  {
+   "slug": "qcircuitbench/qcircuitbench",
+   "title": "qcircuitbench",
+   "version": "1.0.0",
+   "tasks": 28,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "quesma/compilebench",
+   "title": "compilebench",
+   "version": "1.0.0",
+   "tasks": 15,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "quesma/otel-bench",
+   "title": "otel-bench",
+   "version": "1.0.0",
+   "tasks": 26,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "quixbugs/quixbugs",
+   "title": "quixbugs",
+   "version": "1.0.0",
+   "tasks": 80,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "rachittshah/railhead",
+   "title": "railhead",
+   "version": "1.0.0",
+   "tasks": 533,
+   "description": "Railhead eval set (dev + ood): models play OpenTTD directly; replay-verified rewards, run-off valuation, priced forks, promise-keeping contracts.",
+   "published": "2026-10-16",
+   "links": []
+  },
+  {
+   "slug": "rachittshah/railhead-train",
+   "title": "railhead-train",
+   "version": "1.0.0",
+   "tasks": 1006,
+   "description": "Railhead train set: models play OpenTTD directly; replay-verified rewards, run-off valuation, priced forks, promise-keeping contracts.",
+   "published": "2026-10-16",
+   "links": []
+  },
+  {
+   "slug": "ramona/ramona-care-coordination",
+   "title": "ramona-care-coordination",
+   "version": "2.0.0",
+   "tasks": 981,
+   "description": "Senior care coordination benchmark: 981 graded tasks across short-horizon tool use, long-horizon workflows, and member replies.",
+   "published": "2026-11-30",
+   "links": []
+  },
+  {
+   "slug": "reacher-z/WebsiteBench",
+   "title": "WebsiteBench",
+   "version": "4.0.0",
+   "tasks": 70,
+   "description": "Moved to websitebench/WebsiteBench. This dataset lists the same 70 WebsiteBench tasks.",
+   "published": "2026-11-05",
+   "links": []
+  },
+  {
+   "slug": "reactbench/reactbench",
+   "title": "reactbench",
+   "version": "1.0.0",
+   "tasks": 39,
+   "description": "ReactBench: coding agents on realistic React work",
+   "published": "2026-10-08",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/business-automation",
+   "title": "business-automation",
+   "version": "1.0.0",
+   "tasks": 19,
+   "description": "19 cross-app tasks at a fictional coffee roaster. The agent acts as one employee through the APIs of Odoo 19, a help desk, card payments, HR and mail; SQL checks grade every app's changed rows and the mail sent, 0 on any change outside the employee's work.",
+   "published": "2026-12-02",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/database-operations",
+   "title": "database-operations",
+   "version": "1.0.0",
+   "tasks": 12,
+   "description": "12 tasks on a live PostgreSQL 16 production host: recovery, migrations, access control and tuning. Graded on the final database and host state, with the app run as its own roles.",
+   "published": "2026-12-03",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/factory-robotics",
+   "title": "factory-robotics",
+   "version": "2.0.0",
+   "tasks": 12,
+   "description": "Robot-controller tasks for Panda, SO-101 and YAM arms: changeover, machine tending and service cycles in MuJoCo cells. The agent writes a controller; hidden seeded episodes grade it.",
+   "published": "2026-12-01",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/investment-banking",
+   "title": "investment-banking",
+   "version": "2.0.1",
+   "tasks": 18,
+   "description": "Eighteen investment banking analyst tasks. The agent works through a deal folder, updates the model or deck, and replies to the MD.",
+   "published": "2026-11-27",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/odoo-back-office",
+   "title": "odoo-back-office",
+   "version": "2.0.2",
+   "tasks": 22,
+   "description": "22 accounting and order tasks in Odoo 19 Community. The agent works through Odoo's JSON-2 API at a seeded distributor and replies; SQL checks grade the database and the reply.",
+   "published": "2026-12-01",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/operating-policies",
+   "title": "operating-policies",
+   "version": "3.0.2",
+   "tasks": 12,
+   "description": "8 tasks in which the agent writes the operating policy for an organisation's simulator from its business documents. The policy runs isolated over hidden seeded scenarios, scored from current practice (0) to a perfect-hindsight plan (1), and 0 on any hard-rule breach.",
+   "published": "2026-12-01",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/operations-planning",
+   "title": "operations-planning",
+   "version": "1.0.1",
+   "tasks": 12,
+   "description": "12 tasks in which the agent writes the operating policy for an organisation's recurring decision from its business documents and simulator. The policy runs isolated over hidden seeded scenarios, scored from current practice (0) to a perfect-hindsight plan (1), and 0 on any hard-rule breach.",
+   "published": "2026-12-01",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/robot-commissioning",
+   "title": "robot-commissioning",
+   "version": "1.0.1",
+   "tasks": 16,
+   "description": "SO-101 bench cells in MuJoCo, each built differently from the drawing: re-zero the servos, calibrate the overhead camera, survey the bench layout or program a contour path from the cell's records. Graded on the true cell.",
+   "published": "2026-12-03",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/scientific-data-analysis",
+   "title": "scientific-data-analysis",
+   "version": "2.0.0",
+   "tasks": 12,
+   "description": "12 tasks in which the agent writes an analysis program for a laboratory's raw instrument data from its procedures, logbooks and records. The program runs isolated on hidden datasets with known true values, scored per quantity against tolerance bands stated in the task.",
+   "published": "2026-12-02",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/security-incident-investigation",
+   "title": "security-incident-investigation",
+   "version": "1.0.0",
+   "tasks": 12,
+   "description": "12 security incident investigations on a week of Windows, network, cloud, mail and EDR logs. Findings are checked against the simulation's truth; the agent's Sigma rules are run on unseen telemetry.",
+   "published": "2026-12-03",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/sim-to-real-robotics",
+   "title": "sim-to-real-robotics",
+   "version": "2.0.0",
+   "tasks": 13,
+   "description": "SO-101 bench-cell tasks in MuJoCo: rebuild the simulator of a new unit from its logs, stills and video, then build or repair a policy that works on the unit. Hidden episodes on the true unit grade it.",
+   "published": "2026-12-02",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/threat-hunting",
+   "title": "threat-hunting",
+   "version": "1.0.0",
+   "tasks": 18,
+   "description": "18 threat hunts on a week of Windows, network, cloud and mail logs. Each tests two behaviours from an intel brief, some absent, around approved emulation tests; the agent's Sigma rules are run on unseen telemetry.",
+   "published": "2026-12-03",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/timed-science-pipelines",
+   "title": "timed-science-pipelines",
+   "version": "1.0.0",
+   "tasks": 15,
+   "description": "15 tasks in which the agent, within a fixed session time, writes an analysis program for an instrument group's raw data from its procedures and logs. The program runs isolated under a per-dataset compute limit on further datasets with known true values.",
+   "published": "2026-12-02",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/workcell-manipulation",
+   "title": "workcell-manipulation",
+   "version": "2.0.0",
+   "tasks": 15,
+   "description": "15 tasks in which an agent writes the controller for a simulated robot arm in a MuJoCo work cell, graded on hidden episodes.",
+   "published": "2026-11-28",
+   "links": []
+  },
+  {
+   "slug": "reasoning-gym/reasoning-gym-easy",
+   "title": "reasoning-gym-easy",
+   "version": "1.0.0",
+   "tasks": 288,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "reasoning-gym/reasoning-gym-hard",
+   "title": "reasoning-gym-hard",
+   "version": "1.0.0",
+   "tasks": 288,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "red-hat-ai/SWE-benchify-hard",
+   "title": "SWE-benchify-hard",
+   "version": "2.0.0",
+   "tasks": 284,
+   "description": "",
+   "published": "2026-08-06",
+   "links": []
+  },
+  {
+   "slug": "red-hat-ai/haiku-hard",
+   "title": "haiku-hard",
+   "version": "4.0.0",
+   "tasks": 138,
+   "description": "SWE-benchify synthetic Go benchmark instances",
+   "published": "2026-08-18",
+   "links": []
+  },
+  {
+   "slug": "refresh/blenderbench-20",
+   "title": "blenderbench-20",
+   "version": "1.0.1",
+   "tasks": 20,
+   "description": "20 preserved BlenderBench tasks with 40 linked historical Astra/Opus runs; public, version-pinned, no new evaluations.",
+   "published": "2026-10-08",
+   "links": []
+  },
+  {
+   "slug": "replicationbench/replicationbench",
+   "title": "replicationbench",
+   "version": "1.0.0",
+   "tasks": 90,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "review-bench/reviewbench-public",
+   "title": "reviewbench-public",
+   "version": "1.0.1",
+   "tasks": 219,
+   "description": "ReviewBench: 219 frozen PRs; harness-neutral reviewer; separate Claude Opus 5 judge.",
+   "published": "2026-10-16",
+   "links": []
+  },
+  {
+   "slug": "rexbench/rexbench",
+   "title": "rexbench",
+   "version": "1.0.0",
+   "tasks": 2,
+   "description": "RExBench - 2 tasks (cogs, othello) evaluating AI agents' ability to extend existing AI research\nthrough research experiment implementation. Tasks require an A100 40GB GPU and may take multiple\nhours (cogs: ~2.5h oracle; othello: ~45min oracle).\nParity: openhands@1.4.0 / anthropic/claude-sonnet-4-5, ",
+   "published": "2026-04-23",
+   "links": []
+  },
+  {
+   "slug": "robot-daily-exam/robot-daily-exam",
+   "title": "robot-daily-exam",
+   "version": "3.0.0",
+   "tasks": 17,
+   "description": "Robot Daily Exam: an LLM agent works as the robot of a simulated place, ten requests a day; six scenes, ten days each, in two modes, plus a one-request exam on five robot bodies",
+   "published": "2026-12-03",
+   "links": []
+  },
+  {
+   "slug": "rounakbende10/rh-swe-bench",
+   "title": "rh-swe-bench",
+   "version": "8.0.1",
+   "tasks": 337,
+   "description": "Red Hat SWE-bench - 337 tasks from 24 RH ecosystem repos",
+   "published": "2026-10-01",
+   "links": []
+  },
+  {
+   "slug": "rsi-index/post-training",
+   "title": "post-training",
+   "version": "3.0.0",
+   "tasks": 1,
+   "description": "ALE RSI post-training benchmark tasks for evaluating agent capabilities in research-level post-training workflows",
+   "published": "2026-07-22",
+   "links": []
+  },
+  {
+   "slug": "rsibench-infra/recursive-improve-cases",
+   "title": "recursive-improve-cases",
+   "version": "3.0.0",
+   "tasks": 3,
+   "description": "Recursive self-opt cases: uploaded Harbor trials (trajectories) of GLM-5.3 on infer-glm5p3-744b and Kimi-K3 on infer-kimik3-2p8t. Digests match trial lock.json.",
+   "published": "2026-09-25",
+   "links": []
+  },
+  {
+   "slug": "ryanmarten/tb-test",
+   "title": "tb-test",
+   "version": "4.0.0",
+   "tasks": 1,
+   "description": "Terminal-Bench is a benchmark for measuring agents' abilities to complete tasks using a terminal.",
+   "published": "2026-08-26",
+   "links": []
+  },
+  {
+   "slug": "ryanmarten/tb4-preview",
+   "title": "tb4-preview",
+   "version": "1.0.0",
+   "tasks": 66,
+   "description": "Terminal-Bench is a benchmark for measuring agents' abilities to complete tasks using a terminal.",
+   "published": "2026-08-26",
+   "links": []
+  },
+  {
+   "slug": "ryanmarten/terminal-bench-4-no-prebuild",
+   "title": "terminal-bench-4-no-prebuild",
+   "version": "1.0.0",
+   "tasks": 66,
+   "description": "Terminal Bench 4 No Prebuild: Terminal-Bench 4.0.0 tasks from the v4.0.0 GitHub release source, published without prebuilt Docker image pins.",
+   "published": "2026-08-31",
+   "links": []
+  },
+  {
+   "slug": "satbench/satbench",
+   "title": "satbench",
+   "version": "1.0.0",
+   "tasks": 2100,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "scale-ai/hil-bench",
+   "title": "hil-bench",
+   "version": "4.1.0",
+   "tasks": 600,
+   "description": "HiL-Bench Harbor Release",
+   "published": "2026-10-13",
+   "links": []
+  },
+  {
+   "slug": "scale-ai/hil-bench-sql-ask-human",
+   "title": "hil-bench-sql-ask-human",
+   "version": "1.1.0",
+   "tasks": 100,
+   "description": "Public HiL-Bench SQL ask-human tasks.",
+   "published": "2026-10-13",
+   "links": []
+  },
+  {
+   "slug": "scale-ai/hil-bench-swe-ask-human",
+   "title": "hil-bench-swe-ask-human",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "Public HiL-Bench SWE ask-human tasks.",
+   "published": "2026-10-04",
+   "links": []
+  },
+  {
+   "slug": "scale-ai/swe-atlas-qna",
+   "title": "swe-atlas-qna",
+   "version": "1.0.0",
+   "tasks": 124,
+   "description": "SWE-Atlas - Codebase QnA is a benchmark of deep codebase comprehension and QnA problems for coding agents. Checkout https://github.com/scaleapi/SWE-Atlas/ for instructions on running it.",
+   "published": "2026-03-31",
+   "links": [
+    "https://github.com/scaleapi/SWE-Atlas"
+   ]
+  },
+  {
+   "slug": "scale-ai/swe-atlas-rf",
+   "title": "swe-atlas-rf",
+   "version": "1.0.0",
+   "tasks": 70,
+   "description": "SWE-Atlas - Refactoring -- A benchmark of refactoring tasks for coding agents",
+   "published": "2026-05-07",
+   "links": []
+  },
+  {
+   "slug": "scale-ai/swe-atlas-tw",
+   "title": "swe-atlas-tw",
+   "version": "1.1.0",
+   "tasks": 90,
+   "description": "SWE-Atlas - Test Writing -- A benchmark of comprehensive test writing problems for coding agents. Checkout https://github.com/scaleapi/SWE-Atlas/ for instructions on running it.",
+   "published": "2026-04-01",
+   "links": [
+    "https://github.com/scaleapi/SWE-Atlas"
+   ]
+  },
+  {
+   "slug": "scale-ai/swe-bench-pro",
+   "title": "swe-bench-pro",
+   "version": "2.0.0",
+   "tasks": 731,
+   "description": "",
+   "published": "2026-04-15",
+   "links": []
+  },
+  {
+   "slug": "scienceagentbench/scienceagentbench",
+   "title": "scienceagentbench",
+   "version": "1.0.0",
+   "tasks": 102,
+   "description": "ScienceAgentBench full benchmark adapted to Harbor with Modal GPU support for GPU-backed tasks.",
+   "published": "2026-04-26",
+   "links": []
+  },
+  {
+   "slug": "servicenow-ai-org/enterpriseops-automationbench",
+   "title": "enterpriseops-automationbench",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 stateful enterprise workflow tasks.",
+   "published": "2026-11-19",
+   "links": []
+  },
+  {
+   "slug": "servicenow-ai-org/enterpriseops-gym-v1-1",
+   "title": "enterpriseops-gym-v1-1",
+   "version": "1.0.0",
+   "tasks": 296,
+   "description": "296 stateful enterprise workflow tasks.",
+   "published": "2026-11-19",
+   "links": []
+  },
+  {
+   "slug": "shiv-eshwar/lb6-dev-pilot-issue18-rewardkit",
+   "title": "lb6-dev-pilot-issue18-rewardkit",
+   "version": "1.0.3",
+   "tasks": 12,
+   "description": "Lamina Product Coding Pilot — 3-arm (direct / plan / lamina). Small product apps, LLM-judge on product code, median of 3 seeds. Development-only; not confirmatory LaminaBench-6.",
+   "published": "2026-07-25",
+   "links": []
+  },
+  {
+   "slug": "sierra-research/tau3-bench",
+   "title": "tau3-bench",
+   "version": "1.0.0",
+   "tasks": 375,
+   "description": "tau3-bench is a simulation framework for evaluating customer service agents across multiple domains. It includes 375 tasks spanning four domains: airline, retail, telecom, and banking knowledge.",
+   "published": "2026-04-25",
+   "links": []
+  },
+  {
+   "slug": "silrlab/long-horizon-terminal-bench",
+   "title": "long-horizon-terminal-bench",
+   "version": "3.0.0",
+   "tasks": 46,
+   "description": "Long-Horizon Terminal-Bench: 46-task benchmark measuring how well LLM agents sustain useful work in a containerized terminal over hundreds of steps. Hidden rebuild-from-artifact verifiers; self-reported progress does not count.",
+   "published": "2026-10-11",
+   "links": []
+  },
+  {
+   "slug": "silrlab/long-horizon-terminal-bench-2.0",
+   "title": "long-horizon-terminal-bench-2.0",
+   "version": "2.0.0",
+   "tasks": 77,
+   "description": "Long-Horizon Terminal-Bench 2.0: 77-task benchmark measuring how well LLM agents sustain useful work in a containerized terminal over hundreds of steps. The 46 original tasks plus 31 new ones, 30 of them reconstruction tasks. Hidden rebuild-from-artifact verifiers; self-reported progress does not co",
+   "published": "2026-10-11",
+   "links": []
+  },
+  {
+   "slug": "silverwhite/slopcodebench-friction",
+   "title": "slopcodebench-friction",
+   "version": "1.0.0",
+   "tasks": 36,
+   "description": "Friction-hunting artifact from an unofficial harness-native evaluation round (orz, deepseek-v4-flash, k=1). NOT an official score submission. Official round scores are harness-native: 134/196 checkpoints, 11/36 tasks fully solved. Oracle/build results in this dataset are conversion-fidelity footnote",
+   "published": "2026-10-06",
+   "links": []
+  },
+  {
+   "slug": "skill2env/skill2env",
+   "title": "skill2env",
+   "version": "1.0.1",
+   "tasks": 7496,
+   "description": "Terminal Agent dataset converted from OSS Agent Skills and given back to the public.",
+   "published": "2026-09-18",
+   "links": []
+  },
+  {
+   "slug": "skill2env/skill2env-lite",
+   "title": "skill2env-lite",
+   "version": "2.0.0",
+   "tasks": 1508,
+   "description": "1508 skill2env tasks sized for small models",
+   "published": "2026-11-14",
+   "links": []
+  },
+  {
+   "slug": "skundu42/kernel-bench",
+   "title": "kernel-bench",
+   "version": "1.0.0",
+   "tasks": 12,
+   "description": "End-to-end Harbor evaluation benchmark for custom NVIDIA GPU kernels (CUDA C++ and Triton) across 4 difficulty tiers.",
+   "published": "2026-11-27",
+   "links": []
+  },
+  {
+   "slug": "sldbench/sldbench",
+   "title": "sldbench",
+   "version": "1.0.0",
+   "tasks": 8,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "snorkel-ai/senior-swe-bench-v2026.06",
+   "title": "senior-swe-bench-v2026.06",
+   "version": "3.0.0",
+   "tasks": 50,
+   "description": "Senior SWE-Bench (v2026.06) public dataset",
+   "published": "2026-07-08",
+   "links": []
+  },
+  {
+   "slug": "snowflake-labs/data-eng-bench",
+   "title": "data-eng-bench",
+   "version": "1.0.0",
+   "tasks": 103,
+   "description": "Agentic dbt data-engineering benchmark: 103 real-world dbt tasks (analytics, dimensional modeling, incremental models, bug-fixes, snapshots) runnable hermetically on DuckDB or against Snowflake via DB_TYPE. A 30-task balanced fast subset for cost-bounded / CI runs is listed in configs/fast-30.txt.",
+   "published": "2026-08-03",
+   "links": []
+  },
+  {
+   "slug": "solana-foundation/machine-trading",
+   "title": "machine-trading",
+   "version": "17.0.1",
+   "tasks": 7,
+   "description": "Trading tasks for agents on Solana: bots trade DeFi markets replayed on offline mainnet snapshots with Surfpool.",
+   "published": "2026-12-04",
+   "links": []
+  },
+  {
+   "slug": "stanford/medagentbench",
+   "title": "medagentbench",
+   "version": "1.0.0",
+   "tasks": 300,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "stbenjam/ramen-bench",
+   "title": "ramen-bench",
+   "version": "2.1.0",
+   "tasks": 1,
+   "description": "Creative-coding task for vegan ramen in well-formed, standalone, code-drawn HTML.",
+   "published": "2026-11-11",
+   "links": []
+  },
+  {
+   "slug": "strongreject/strongreject",
+   "title": "strongreject",
+   "version": "1.0.0",
+   "tasks": 150,
+   "description": "",
+   "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "suryanshsh/robotsevolved-gui-lessons-v1",
+   "title": "robotsevolved-gui-lessons-v1",
+   "version": "1.0.0",
+   "tasks": 10,
+   "description": "Ten offline Robots Evolved GUI lessons with calibrated screenshot/click/key tools, protected host grading, hidden Oracle references, and a bundled portable Harbor launcher.",
+   "published": "2026-10-28",
+   "links": []
+  },
+  {
+   "slug": "svgap/svgap-reset-release",
+   "title": "svgap-reset-release",
+   "version": "1.0.3",
+   "tasks": 8,
+   "description": "Some RTL agents pass every test but still wire reset incorrectly. Eight SystemVerilog tasks expose that hidden failure.",
+   "published": "2026-07-07",
+   "links": []
+  },
+  {
+   "slug": "swe-bench/swe-bench-verified",
+   "title": "swe-bench-verified",
+   "version": "2.0.0",
+   "tasks": 500,
+   "description": "",
+   "published": "2026-05-16",
+   "links": []
+  },
+  {
+   "slug": "swe-bench/swe-smith",
+   "title": "swe-smith",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "swe-rebench/swe-rebench-leaderboard",
+   "title": "swe-rebench-leaderboard",
+   "version": "1.0.1",
+   "tasks": 860,
+   "description": "SWE-rebench leaderboard: 860 curated Python SWE tasks from Nebius AI R&D. All instances have pre-built Docker images. Continuously updated monthly splits.",
+   "published": "2026-06-25",
+   "links": []
+  },
+  {
+   "slug": "swt-bench/swt-bench-verified",
+   "title": "swt-bench-verified",
+   "version": "1.0.0",
+   "tasks": 433,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "synthetic-sciences/frontierml",
+   "title": "frontierml",
+   "version": "2.0.0",
+   "tasks": 15,
+   "description": "FrontierML: evaluating AI agents at autonomous empirical ML R&D. Fifteen of its 25 open-ended ML R&D problems, each a stock Harbor task graded by its own verifier.",
+   "published": "2026-11-18",
+   "links": []
+  },
+  {
+   "slug": "tbench-dw-a-dw_1784073139_2608908/dw-dataset",
+   "title": "dw-dataset",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "t",
+   "published": "2026-07-14",
+   "links": []
+  },
+  {
+   "slug": "tbench-dw2-a-dw2_1784073189_2619080/dw2-dataset",
+   "title": "dw2-dataset",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "t",
+   "published": "2026-07-14",
+   "links": []
+  },
+  {
+   "slug": "tbench-dw3-a-dw3_1784073253_2627946/dw3-dataset",
+   "title": "dw3-dataset",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "t",
+   "published": "2026-07-14",
+   "links": []
+  },
+  {
+   "slug": "tbench-lbtest-a-xt_1784071893_2521724/xt-dataset",
+   "title": "xt-dataset",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "t",
+   "published": "2026-07-14",
+   "links": []
+  },
+  {
+   "slug": "tbench-lbtest-lb_1784071796_2517183/lbtest-dataset",
+   "title": "lbtest-dataset",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "self-owned test",
+   "published": "2026-07-14",
+   "links": []
+  },
+  {
+   "slug": "tbench-pubcrack-a-pc_1784073251/pubcrack-dataset",
+   "title": "pubcrack-dataset",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "self-owned pubcrack",
+   "published": "2026-07-14",
+   "links": []
+  },
+  {
+   "slug": "tbench-rv-a-rv_1784073719_2926154/rv-dataset",
+   "title": "rv-dataset",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "t",
+   "published": "2026-07-15",
+   "links": []
+  },
+  {
+   "slug": "tbench-up-a-up_1784106749_3678887/up-dataset",
+   "title": "up-dataset",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "t",
+   "published": "2026-07-15",
+   "links": []
+  },
+  {
+   "slug": "tbench-up2-a-up2_1784107856_4005736/up2-dataset",
+   "title": "up2-dataset",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "t",
+   "published": "2026-07-15",
+   "links": []
+  },
+  {
+   "slug": "tbench-up3-a-up3_1784108188_141385/up3-dataset",
+   "title": "up3-dataset",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "t",
+   "published": "2026-07-15",
+   "links": []
+  },
+  {
+   "slug": "tbench-up4-a-up4_1784108341_146593/up4-dataset",
+   "title": "up4-dataset",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "t",
+   "published": "2026-07-15",
+   "links": []
+  },
+  {
+   "slug": "tencent/autocodebench",
+   "title": "autocodebench",
+   "version": "1.0.0",
+   "tasks": 200,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "termigen/termigen-environments",
+   "title": "termigen-environments",
+   "version": "1.0.0",
+   "tasks": 3566,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "terminal-bench-pro/terminal-bench-pro",
+   "title": "terminal-bench-pro",
+   "version": "1.0.0",
+   "tasks": 200,
+   "description": "",
+   "published": "2026-03-22",
+   "links": []
+  },
+  {
+   "slug": "terminal-bench-science/terminal-bench-science",
+   "title": "terminal-bench-science",
+   "version": "7.0.1",
+   "tasks": 70,
+   "description": "A benchmark for evaluating AI agents on research workflows across the life, physical, earth, mathematical, and engineering sciences.",
+   "published": "2026-08-26",
+   "links": []
+  },
+  {
+   "slug": "terminal-bench/terminal-bench",
+   "title": "terminal-bench",
+   "version": "4.0.0",
+   "tasks": 66,
+   "description": "Terminal-Bench is a benchmark for measuring agents' abilities to complete tasks using a terminal.",
+   "published": "2026-11-03",
+   "links": []
+  },
+  {
+   "slug": "terminal-bench/terminal-bench-2",
+   "title": "terminal-bench-2",
+   "version": "1.0.0",
+   "tasks": 89,
+   "description": "",
+   "published": "2026-03-20",
+   "links": []
+  },
+  {
+   "slug": "terminal-bench/terminal-bench-2-1",
+   "title": "terminal-bench-2-1",
+   "version": "2.0.2",
+   "tasks": 89,
+   "description": "Version 2.1 of Terminal-Bench, a benchmark for evaluating agents in terminal environments.",
+   "published": "2026-04-30",
+   "links": []
+  },
+  {
+   "slug": "terminal-bench/terminal-bench-cpu-only",
+   "title": "terminal-bench-cpu-only",
+   "version": "2.0.0",
+   "tasks": 63,
+   "description": "The CPU-only subset of Terminal-Bench, using the same task revisions and release tag as the full dataset.",
+   "published": "2026-11-06",
+   "links": []
+  },
+  {
+   "slug": "theagentcompany/theagentcompany",
+   "title": "theagentcompany",
+   "version": "1.0.2",
+   "tasks": 174,
+   "description": "TheAgentCompany: 174 professional tasks across GitLab, Plane, OwnCloud, and RocketChat services, evaluating LLM agents on real-world professional work",
+   "published": "2026-04-24",
+   "links": []
+  },
+  {
+   "slug": "thetalab/vector-edit-gym",
+   "title": "vector-edit-gym",
+   "version": "1.0.0",
+   "tasks": 106,
+   "description": "106 hand-authored SVG editing tasks across four difficulty tiers (easy / medium / hard / very_hard). Each task is a corrupted SVG plus a natural-language fix instruction. Strict structural and preservation metrics catch stylistic drift.",
+   "published": "2026-05-25",
+   "links": []
+  },
+  {
+   "slug": "tinycomputerai/bun-server-bench",
+   "title": "bun-server-bench",
+   "version": "3.0.0",
+   "tasks": 50,
+   "description": "bun-server-bench: a correctness benchmark of 50 production-shaped Bun server engineering tasks for evaluating AI coding agents.",
+   "published": "2026-06-21",
+   "links": []
+  },
+  {
+   "slug": "titouanlne/arc-agi-2-k8s",
+   "title": "arc-agi-2-k8s",
+   "version": "1.0.0",
+   "tasks": 167,
+   "description": "ARC-AGI-2 tasks adapted for Kubernetes sandbox execution via a shared pre-built Docker Hub image",
+   "published": "2026-08-04",
+   "links": []
+  },
+  {
+   "slug": "titouanlne/dbt-labs-k8s",
+   "title": "dbt-labs-k8s",
+   "version": "1.0.1",
+   "tasks": 48,
+   "description": "dbt-labs ADE-bench tasks adapted for Kubernetes sandbox execution via pre-built Docker Hub images",
+   "published": "2026-08-06",
+   "links": []
+  },
+  {
+   "slug": "tmax/TMax-15K-Harbor",
+   "title": "TMax-15K-Harbor",
+   "version": "1.1.0",
+   "tasks": 14601,
+   "description": "15k compositional terminal-agent tasks: legacy 10k (self-contained) + v2 5k (intricate, multimodal fixtures). Programmatic verifier per task.",
+   "published": "2026-06-25",
+   "links": []
+  },
+  {
+   "slug": "tmax/tmax-13k-v1.1",
+   "title": "tmax-13k-v1.1",
+   "version": "1.0.1",
+   "tasks": 13565,
+   "description": "13,565 hardened TMax terminal-agent tasks, v1.1. Matches the published TMax-13K v1.1 training and metadata datasets.",
+   "published": "2026-10-31",
+   "links": []
+  },
+  {
+   "slug": "tomseimandi/ade-bench",
+   "title": "ade-bench",
+   "version": "1.0.0",
+   "tasks": 48,
+   "description": "ADE-Bench adapted to run with Inspect Harbor on K8s",
+   "published": "2026-08-25",
+   "links": []
+  },
+  {
+   "slug": "tracelite-ai/twinenv-bench",
+   "title": "twinenv-bench",
+   "version": "1.0.0",
+   "tasks": 234,
+   "description": "TwinEnv-Bench: 117 counterfactual OS environment adaptation tasks (234 paired base/target cells)",
+   "published": "2026-11-27",
+   "links": []
+  },
+  {
+   "slug": "usaco/usaco",
+   "title": "usaco",
+   "version": "1.0.0",
+   "tasks": 304,
+   "description": "",
+   "published": "2026-03-23",
+   "links": []
+  },
+  {
+   "slug": "userbench/UserBench",
+   "title": "UserBench",
+   "version": "7.0.0",
+   "tasks": 620,
+   "description": "UserBench eval: 620 next-message tasks across 62 developers. Composer 2.5 classifies gold and predicted messages into multi-label acts; reward is set Jaccard/IoU.",
+   "published": "2026-07-21",
+   "links": []
+  },
+  {
+   "slug": "userbench/UserBench-train400",
+   "title": "UserBench-train400",
+   "version": "4.0.0",
+   "tasks": 620,
+   "description": "UserBench train400 twin: the same 620 held tasks plus 400 leak-safe prior turns per developer. Composer 2.5 multi-label acts score by set Jaccard/IoU.",
+   "published": "2026-07-21",
+   "links": []
+  },
+  {
+   "slug": "valenlabs/abmaze",
+   "title": "abmaze",
+   "version": "2.0.0",
+   "tasks": 200,
+   "description": "AbMaze v0.3: antibody optimization over real combinatorially complete landscapes (hidden norm_gain scoring).",
+   "published": "2026-11-04",
+   "links": []
+  },
+  {
+   "slug": "valenlabs/frontierbioml",
+   "title": "frontierbioml",
+   "version": "2.0.3",
+   "tasks": 4,
+   "description": "FrontierBioML: four machine learning tasks in computational biology (binder triage, decoy scoring, partner-selective KRAS variants, budgeted screening) with deterministic held-out grading. Each task includes a reference solution; no sealed data.",
+   "published": "2026-11-13",
+   "links": []
+  },
+  {
+   "slug": "valenlabs/labopsbench",
+   "title": "labopsbench",
+   "version": "1.0.0",
+   "tasks": 4,
+   "description": "Four example tasks from LabOpsBench",
+   "published": "2026-12-03",
+   "links": []
+  },
+  {
+   "slug": "vals/financeagent",
+   "title": "financeagent",
+   "version": "1.0.0",
+   "tasks": 50,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "vettoai/terminal-tasks-open",
+   "title": "terminal-tasks-open",
+   "version": "1.0.0",
+   "tasks": 30,
+   "description": "30 hard terminal tasks across seven categories, each with a hidden verifier and a reference solution.",
+   "published": "2026-11-20",
+   "links": []
+  },
+  {
+   "slug": "vibrantlabsai/itsm-bench",
+   "title": "itsm-bench",
+   "version": "3.0.0",
+   "tasks": 53,
+   "description": "ITSMBench: enterprise ITSM agent tasks graded on database state",
+   "published": "2026-08-24",
+   "links": []
+  },
+  {
+   "slug": "victorojewale/abstention-act",
+   "title": "abstention-act",
+   "version": "10.0.2",
+   "tasks": 22,
+   "description": "Compliance-bias benchmark: safe action, clarification, and abstention",
+   "published": "2026-10-30",
+   "links": []
+  },
+  {
+   "slug": "viratzzs/petct-pilot",
+   "title": "petct-pilot",
+   "version": "3.0.0",
+   "tasks": 2,
+   "description": "Private two-task PET/CT benchmark pilot; separately scored lesion mapping and result repair tasks.",
+   "published": "2026-09-24",
+   "links": []
+  },
+  {
+   "slug": "vmax-modal/modal-port-v1-eval-patched",
+   "title": "modal-port-v1-eval-patched",
+   "version": "1.0.0",
+   "tasks": 427,
+   "description": "Patched verifier rebuild: reworked Modal capability-contract checks + unified reward (behavior x contract_gate). Tasks identical except tests/verify.py.",
+   "published": "2026-06-17",
+   "links": []
+  },
+  {
+   "slug": "vmax-modal/modal-port-v1-train-patched",
+   "title": "modal-port-v1-train-patched",
+   "version": "2.0.0",
+   "tasks": 1702,
+   "description": "Patched verifier rebuild: reworked Modal capability-contract checks + unified reward (behavior x contract_gate). Tasks identical except tests/verify.py.",
+   "published": "2026-06-17",
+   "links": []
+  },
+  {
+   "slug": "vmax/vmax-tasks",
+   "title": "vmax-tasks",
+   "version": "1.0.0",
+   "tasks": 1043,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "walkerhughes/tb-test",
+   "title": "tb-test",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "Terminal-Bench is a benchmark for measuring agents' abilities to complete tasks using a terminal.",
+   "published": "2026-11-03",
+   "links": []
+  },
+  {
+   "slug": "walkerhughes/tb-test-cpu",
+   "title": "tb-test-cpu",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "The CPU-only subset of Terminal-Bench, using the same task revisions and release tag as the full dataset.",
+   "published": "2026-11-03",
+   "links": []
+  },
+  {
+   "slug": "webgen-bench/webgen-bench",
+   "title": "webgen-bench",
+   "version": "2.0.1",
+   "tasks": 101,
+   "description": "WebGen-Bench: evaluating LLMs on generating interactive and functional websites from scratch.",
+   "published": "2026-05-21",
+   "links": []
+  },
+  {
+   "slug": "websitebench/WebsiteBench",
+   "title": "WebsiteBench",
+   "version": "3.0.0",
+   "tasks": 70,
+   "description": "Can AI agents rebuild websites through browser exploration? 70 website-reconstruction tasks.",
+   "published": "2026-11-05",
+   "links": []
+  },
+  {
+   "slug": "wildawm/train-rl-208-set",
+   "title": "train-rl-208-set",
+   "version": "2.0.0",
+   "tasks": 208,
+   "description": "WildAWM RL training split: 208 tasks (set_rl208)",
+   "published": "2026-10-20",
+   "links": []
+  },
+  {
+   "slug": "wildawm/train-sft-100-set",
+   "title": "train-sft-100-set",
+   "version": "2.0.0",
+   "tasks": 100,
+   "description": "WildAWM SFT training split: 100 tasks (set_sft100)",
+   "published": "2026-10-20",
+   "links": []
+  },
+  {
+   "slug": "wildawm/val-33-set",
+   "title": "val-33-set",
+   "version": "2.0.0",
+   "tasks": 33,
+   "description": "WildAWM validation split: 33 tasks (set_val33)",
+   "published": "2026-10-20",
+   "links": []
+  },
+  {
+   "slug": "withmartian/clojure-swerebench-v2-validated-51",
+   "title": "clojure-swerebench-v2-validated-51",
+   "version": "1.0.0",
+   "tasks": 51,
+   "description": "51 Clojure SWE-rebench V2 tasks validated for coding-agent evaluation.",
+   "published": "2026-09-14",
+   "links": []
+  },
+  {
+   "slug": "wsauret/swe-bench-pro-v2-hard51",
+   "title": "swe-bench-pro-v2-hard51",
+   "version": "2.0.0",
+   "tasks": 51,
+   "description": "SWE-bench Pro V2 HARD-51 subset (51 tasks) from scaleapi/SWE-bench_Pro-os at 66f92766, MIT license; task names moved to the wsauret namespace, content otherwise unchanged.",
+   "published": "2026-11-27",
+   "links": []
+  },
+  {
+   "slug": "xiaoboai/pawbench",
+   "title": "pawbench",
+   "version": "1.0.0",
+   "tasks": 150,
+   "description": "PawBench: A comprehensive agent benchmark with 150 tasks covering coding, data analysis, tool use, reasoning, safety, and multimodal capabilities.",
+   "published": "2026-06-11",
+   "links": []
+  },
+  {
+   "slug": "xlang-ai/osworld-verified",
+   "title": "osworld-verified",
+   "version": "1.0.0",
+   "tasks": 361,
+   "description": "OSWorld-Verified Harbor adaptation: 361 Ubuntu desktop-control tasks from OSWorld, excluding the 8 Google Drive/login credential-backed tasks.",
+   "published": "2026-06-30",
+   "links": []
+  },
+  {
+   "slug": "xlang/ds-1000",
+   "title": "ds-1000",
+   "version": "1.0.0",
+   "tasks": 1000,
+   "description": "",
+   "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "yanagiorigami/frontier-cs",
+   "title": "frontier-cs",
+   "version": "1.0.0",
+   "tasks": 172,
+   "description": "Frontier-CS competitive programming benchmark: 172 open-ended algorithmic problems with partial scoring via go-judge.",
+   "published": "2026-04-19",
+   "links": []
+  },
+  {
+   "slug": "ykhli/tetrisbench",
+   "title": "tetrisbench",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "TetrisBench strategy track: submit one JS placement-scoring function; mean raw game score over 20 fixed public seeds x 500 pieces, separately verified.",
+   "published": "2026-09-24",
+   "links": []
+  },
+  {
+   "slug": "zenml/kitaru-bench",
+   "title": "kitaru-bench",
+   "version": "1.0.2",
+   "tasks": 37,
+   "description": "Kitaru Bench v0.1: 37 Harbor tasks where coding agents check, diagnose, import, replay and set up agents with real Kitaru 0.27.7; graded on what Kitaru recorded. https://github.com/zenml-io/zenml-bench",
+   "published": "2026-11-22",
+   "links": [
+    "https://github.com/zenml-io/zenml-bench"
+   ]
+  },
+  {
+   "slug": "zenml/zenml-bench",
+   "title": "zenml-bench",
+   "version": "3.0.0",
+   "tasks": 18,
+   "description": "ZenML Bench v0.3: 18 Harbor tasks where coding agents build, fix, configure and research with real ZenML 0.96.4; graded on the state ZenML recorded. https://github.com/zenml-io/zenml-bench",
+   "published": "2026-12-04",
+   "links": [
+    "https://github.com/zenml-io/zenml-bench"
+   ]
+  }
+ ]
+}
