@@ -470,6 +470,29 @@ body[data-page="about"] .aurora-mesh .b3 { background: radial-gradient(circle, #
 .fn[data-node="review"] .fn-bar { fill: var(--sky); }
 .fn[data-node="review"] .cnt { fill: var(--sky-ink); }
 
+.review-editor, .review-history { margin-top: 12px; }
+.review-editor summary, .review-history summary { width: fit-content; cursor: pointer; color: var(--lav-ink); font-weight: 600; }
+.review-editor[open] > summary, .review-history[open] > summary { margin-bottom: 8px; }
+.review-editor fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.review-editor legend, .review-note, .review-meta { color: var(--muted); font-size: 13px; }
+.review-account, .review-choices, .review-actions, .review-auto { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.review-account, .review-auto { margin: 8px 0; }
+.review-auto { font-size: 13px; font-weight: 600; }
+.review-choice { position: relative; cursor: pointer; }
+.review-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.review-choice .lv { height: 30px; padding-inline: 8px; border: 1px solid var(--line); }
+.review-choice input:checked + .lv { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+.review-choice input:focus-visible + .lv { outline: 2px solid var(--focus); outline-offset: 2px; }
+.review-note { display: block; margin: 10px 0; }
+.review-note textarea { display: block; width: 100%; margin-top: 4px; padding: 6px 8px; box-sizing: border-box; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface-solid); color: var(--ink); font: inherit; resize: vertical; }
+.review-editor button:disabled { opacity: .55; }
+.review-editor [role=status]:empty { display: none; }
+.review-history ol { margin: 0; padding-inline-start: 1.5em; }
+.review-history li { margin: 6px 0 10px; }
+.review-meta, .review-reason { overflow-wrap: anywhere; }
+.review-reason { margin: 4px 0 8px; white-space: pre-wrap; }
+#review-notice { margin: 0; padding: 8px 16px; color: var(--amber-ink); background: var(--amber-soft); }
+
 /* Responsive */
 @media (max-width: 1180px) {
   .pool-badge { display: none; }

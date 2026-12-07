@@ -2,6 +2,7 @@ import { englishProse } from "./locale.js";
 /* Benchmark dossier: used in the slide-over drawer, the split-view inspector, and full page (#/b/<id>).
    Features an animated semi-circular Headroom Gauge and full Attention KPI row on candidate dossiers. */
 import { D, details } from "./data.js";
+import { reviewEditor, reviewHistory } from "./review-controls.js";
 import {
   esc, safeUrl, num, short, date, plural, areaIcon, areaKey, levelChip, harborChip, PACKAGED, headroomGauge,
   modeWord, MODE, TASKS, TRAJ, ORACLE, VERIFIER, ORIGIN, PURPOSE, HFORMAT, LINK_KIND, RELATION, RELATION_TAG, glyph,
@@ -139,13 +140,18 @@ function foot(b, full) {
 
 export function renderCandidate(c, full) {
   const isNew = c.new ? `<span class="newtag" title="Published in the last 30 days">new</span>` : "";
+  const manual = c.manual_review;
   return `${head(c, { lede: c.highlight, tags: levelChip(c.level) }, isNew)}
     ${linkButtons(c.links)}
     ${attentionStrip(c.att)}
     <section class="isec prio ${c.level || "medium"}">
-      <div class="prio-top"><h3>Priority rationale</h3>${levelChip(c.level, "big")}</div>
+      <div class="prio-top"><h3>${manual ? "Manual priority" : "Priority rationale"}</h3>${levelChip(c.level, "big")}</div>
+      ${manual?.reason ? `<p class="review-reason" translate="no">${esc(manual.reason)}</p>` : ""}
       ${c.done ? `<p class="prio-note">Already in Harbor, kept here for reference.</p>` : ""}
+      ${manual ? `<div class="review-auto"><span>Automatic priority</span> ${levelChip(c.auto_level, "sm")}</div>` : ""}
       <ul class="reasons">${(c.reasons || []).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+      ${reviewEditor(c)}
+      ${reviewHistory(c.id)}
     </section>
     <section class="isec"><h3>Headroom &amp; best score</h3>${scores(c)}</section>
     <section class="isec what"><h3>What it measures</h3>
@@ -187,6 +193,7 @@ export function renderOther(b, det, full) {
   const hs = b.harbor || "none";
   return `${head(b, { tags: stateTag })}
     ${note}
+    ${reviewHistory(b.id)}
     ${det === undefined ? `<p class="quiet-line">Loading what is known…</p>` : linkButtons(d.links)}
     ${attentionStrip(b.att)}
     ${d.summary ? `<section class="isec"><h3>From the source</h3><p class="summary">${esc(plainText(d.summary))}</p>${d.sources?.length ? `<p class="quiet-line">Found in ${esc(d.sources.join(", "))}</p>` : ""}</section>` : ""}

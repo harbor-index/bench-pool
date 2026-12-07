@@ -3,7 +3,7 @@
 import { D } from "./data.js";
 import { flowChart } from "./flow.js";
 import {
-  esc, num, date, safeUrl, areaIcon, AREA_SHORT, levelChip, STAGES, SIDE, statusWord, statusCls, prChip, setQuery, countUp, bindSheen,
+  esc, num, date, safeUrl, areaIcon, AREA_SHORT, levelChip, priorityReasons, STAGES, SIDE, statusWord, statusCls, prChip, setQuery, countUp, bindSheen,
 } from "./util.js";
 
 const STAGE_KEYS = {
@@ -185,7 +185,7 @@ export function renderAdapters(app, q, openDrawer) {
         return `<button type="button" class="scard sheen" data-inspect="${x.id}" style="--i:${Math.min(i, 12)}">
           <div class="sc-h">${levelChip(x.level)}<h2>${esc(x.name)}</h2>${c && c.scorePct != null ? `<span class="ac-sc">${Math.round(c.scorePct)}%</span>` : ""}</div>
           <div class="sc-sub">${areaOf(x.area)}</div>
-          <ul>${(x.reasons || []).slice(0, 3).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+          <ul${c?.manual_review ? ' translate="no"' : ""}>${priorityReasons(c || x).slice(0, 3).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
         </button>`;
       }).join("") || `<div class="none-here"><p>No suggested candidates match those filters.</p></div>`;
       bindSheen(grid);

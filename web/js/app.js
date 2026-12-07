@@ -1,8 +1,10 @@
+import { reviews } from "./reviews.js";
 import { chinese, loadLocale, localizePage } from "./locale.js";
 /* Harbor Prism Finale — App Router, Inline Search Dropdown (no popup modal!),
    Liquid-Glass Scroll Effect, Per-Page Aurora Mood Morphing, Side-by-Side Compare Tray,
    and Slide-Over Dossier Drawer. */
-import { D, load } from "./data.js";
+import { D, applyReviews, load } from "./data.js";
+import { bindReviews } from "./review-controls.js";
 import { renderFinaleHome } from "./home.js";
 import { renderFinaleIndex } from "./index-view.js";
 import { renderBench } from "./bench.js";
@@ -10,7 +12,7 @@ import { renderAdapters } from "./adapters.js";
 import { renderNew } from "./fresh.js";
 import { renderAbout } from "./about.js";
 import {
-  esc, num, short, date, parseHash, areaIcon, AREA_SHORT, levelChip, harborChip,
+  esc, num, short, date, parseHash, setQuery, areaIcon, AREA_SHORT, levelChip, harborChip,
   TASKS, ORACLE, TRAJ, VERIFIER, STATE, reduced, plural, modeWord,
 } from "./util.js";
 
@@ -249,7 +251,7 @@ function renderPage(id) {
 }
 
 /* ------------------------------------------------------------------ Router + Per-Page Aurora Mood */
-function route() {
+function route({ refresh = false } = {}) {
   const { parts, q } = parseHash();
   const [p0, p1] = parts;
   const tab = !p0 ? "home" : (p0 === "area" || p0 === "b") ? "index" : p0;
@@ -265,10 +267,10 @@ function route() {
     else if (p0 === "about") renderAbout(app, q);
     else if (p0 === "search") renderSearchPage(q);
     else renderFinaleHome(app, openDrawer, toggleCompare, isCompared);
-    if (!first) window.scrollTo(0, 0);
+    if (!first && !refresh) window.scrollTo(0, 0);
     requestAnimationFrame(() => moveTabPill(tab));
   };
-  if (!first && document.startViewTransition && !reduced()) {
+  if (!first && !refresh && document.startViewTransition && !reduced()) {
     const transition = document.startViewTransition(draw);
     // A resize or another navigation can skip the animation while draw still completes.
     transition.ready.catch(error => {
@@ -301,11 +303,24 @@ async function boot() {
     document.getElementById("q").placeholder = "查找 benchmark…";
     document.getElementById("q").setAttribute("aria-label", "按名称查找 benchmark");
   }
-  try { await loadLocale(); await load(); } catch (e) {
+  try {
+    await Promise.all([loadLocale().then(load), reviews.load()]);
+    applyReviews(reviews.history);
+  } catch (e) {
     app.innerHTML = `<div class="page"><div class="empty"><p>Data could not be loaded.</p></div></div>`;
     return;
   }
   localizePage(D.index);
+  const notice = document.getElementById("review-notice");
+  if (reviews.error) { notice.hidden = false; notice.textContent = reviews.error; }
+  bindReviews(() => {
+    const selected = app.querySelector("#insp .insp-in")?.dataset.id;
+    if (selected) setQuery({ ...parseHash().q, sel: selected });
+    applyReviews(reviews.history);
+    route({ refresh: true });
+    if (!drawerWrap.hidden && drawerId) renderBench(drawerBody, drawerId, false);
+    if (!cmpModalWrap.hidden) openCompareModal();
+  });
   const f = D.meta.funnel;
   document.getElementById("pool").innerHTML = `<i class="live-dot"></i><b>${num(f.included)}</b> ${chinese ? "个候选 benchmark" : "candidates"}`;
   setupInlineSearch();

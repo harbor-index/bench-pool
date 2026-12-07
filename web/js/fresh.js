@@ -1,7 +1,7 @@
 /* New arrivals: interactive 30-day bar chart (hover tooltip + click a day to filter),
    candidate digest grouped by level with direct drawer inspection, and unread breakdown by area. */
 import { D } from "./data.js";
-import { esc, num, plural, date, areaIcon, LEVELS, levelChip, attention, attScore, modeWord, setQuery, harborChip, bindSheen } from "./util.js";
+import { esc, num, plural, date, areaIcon, LEVELS, levelChip, priorityReasons, attention, attScore, modeWord, setQuery, harborChip, bindSheen } from "./util.js";
 
 function buildDaySeries() {
   const end = new Date(D.fresh.today || D.today);
@@ -68,7 +68,7 @@ export function renderNew(app, q, openDrawer) {
               ${c.scorePct != null ? `<span class="ac-sc">${Math.round(c.scorePct)}%</span>` : ""}
               ${c.hgroup !== "not" ? harborChip(c.harbor, "sm") : ""}</div>
               <p class="dg-h">${esc(c.highlight || "")}</p>
-              <p class="dg-r">${(c.reasons || []).slice(0, 2).map((r) => `<span>${esc(r)}</span>`).join("")}</p></li>`).join("")}</ul></section>` : "";
+              <p class="dg-r"${c.manual_review ? ' translate="no"' : ""}>${priorityReasons(c).slice(0, 2).map((r) => `<span>${esc(r)}</span>`).join("")}</p></li>`).join("")}</ul></section>` : "";
         }).join("") : `<p class="quiet-line">None of the arrivals ${span} has been profiled yet.</p>`}
 
         <section class="rest">

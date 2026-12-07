@@ -10,6 +10,8 @@ const once = (name) => fetch(BASE + name, { cache: "no-cache" }).then((r) => {
 const get = (name) => once(name).catch(() => new Promise((ok) => setTimeout(ok, 400)).then(() => once(name)));
 
 export const D = {};
+const publishedReviews = new Map();
+const levelRank = (level) => LEVELS.includes(level) ? LEVELS.indexOf(level) : LEVELS.length;
 
 export async function load() {
   const [candidates, areas, adapter, fresh, index, meta] = await Promise.all(
@@ -27,7 +29,10 @@ export async function load() {
   for (const b of index) {
     b.att = { cards: b.model_cards || 0, stars: b.stars || 0, cites: b.citations || 0, boards: b.leaderboards || 0 };
   }
+  publishedReviews.clear();
   for (const c of candidates) {
+    c.auto_level ??= c.level;
+    if (c.manual_review) publishedReviews.set(c.id, c.manual_review);
     const s = c.signals || {};
     c.att = {
       cards: s.model_cards || 0,
@@ -63,6 +68,51 @@ export async function load() {
   D.rowKey = (sheet, row) => `${sheet}#${row}`;
   D.rows = new Map(adapter.rows.map((r) => [D.rowKey(r.sheet, r.row), r]));
   return D;
+}
+
+export function applyReviews(history) {
+  let changed = false;
+  for (const c of D.candidates) {
+    const b = D.byId.get(c.id);
+    if (b?.state !== "candidate" || !LEVELS.includes(c.auto_level)) continue;
+    const last = history == null ? publishedReviews.get(c.id) : history[c.id]?.at(-1);
+    const review = last?.mode === "manual" && LEVELS.includes(last.to) ? last : undefined;
+    const level = review?.to ?? c.auto_level;
+    if (c.level !== level) changed = true;
+    c.level = b.level = level;
+    c.manual_review = review;
+    if (review) b.auto_level = c.auto_level;
+    else delete b.auto_level;
+  }
+  if (!changed) return;
+
+  D.candidates.sort((a, b) => levelRank(a.level) - levelRank(b.level)
+    || (b.published || b.first_seen || "").localeCompare(a.published || a.first_seen || "")
+    || a.id.localeCompare(b.id));
+  D.rank = new Map(D.candidates.map((c, i) => [c.id, i]));
+  D.meta.funnel.levels = levelCounts(D.candidates);
+  for (const area of D.areas) {
+    area.levels = levelCounts(D.candidates.filter((c) => c.area === area.area));
+  }
+  for (const row of [...D.fresh.last_7, ...D.fresh.last_30]) {
+    row.level = D.cand.get(row.id)?.level ?? null;
+  }
+
+  const { rows, harbor_format } = D.adapter;
+  for (const row of rows) row.level = D.cand.get(row.benchmark)?.level ?? null;
+  for (const item of harbor_format) item.level = D.cand.get(item.id)?.level ?? null;
+  harbor_format.sort((a, b) => {
+    const group = a.by.localeCompare(b.by) || levelRank(a.level) - levelRank(b.level);
+    if (group) return group;
+    const x = a.name.toLowerCase(), y = b.name.toLowerCase();
+    return x < y ? -1 : x > y ? 1 : 0;
+  });
+  const listed = new Set(rows.map((r) => r.benchmark));
+  const ready = new Set(harbor_format.map((r) => r.id));
+  D.adapter.suggested = D.candidates
+    .filter((c) => ["critical", "high"].includes(c.level) && !c.done && c.hgroup !== "in"
+      && !listed.has(c.id) && !ready.has(c.id))
+    .map(({ id, name, area, level, reasons }) => ({ id, name, area, level, reasons }));
 }
 
 let detailsP = null;

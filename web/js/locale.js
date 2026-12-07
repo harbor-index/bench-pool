@@ -9,6 +9,7 @@ export const englishProse = new WeakMap();
 const months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const dateZh = (day, month, year) => (year ? year + "年" : "") + (months.indexOf(month) + 1) + "月" + (day ? day + "日" : "");
 const patterns = [
+  [/^Automatic criteria · (.+)$/, (_, criterion) => "自动分档标准 · " + translate(criterion)],
   [/^and (.+) more · (.+) in Harbor$/, "另有 $1 项 · $2 项已收录于 Harbor"],
   [/^this week · (.+) in 30d$/, "本周新增 · 近 30 天新增 $1 项"],
   [/^Read from the team's sheet on (.+), with live pull request states from GitHub\. Click any pipeline stage to filter rows\.$/, "清单更新于 $1，PR 状态来自 GitHub。点击任一阶段可筛选条目。"],
@@ -81,7 +82,7 @@ function translate(value) {
   return result ? value.replace(value.trim(), result) : value;
 }
 
-const skip = "script,style,code,[lang=en],blockquote:not(.pull),#language,.nm-t,.dg-n,.bm-name,.ic-nm";
+const skip = "script,style,code,[lang=en],[translate=no],blockquote:not(.pull),#language,.nm-t,.dg-n,.bm-name,.ic-nm";
 const attrs = ["aria-label","placeholder","title"];
 function translateTree(root) {
   if (!root.parentElement && root !== document.body) return;

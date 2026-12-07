@@ -237,3 +237,6 @@ __marimo__/
 
 # second version: derived files rebuilt every run
 /data/work/
+
+/auth/.wrangler/
+/auth/.dev.vars*

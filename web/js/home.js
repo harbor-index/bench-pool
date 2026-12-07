@@ -5,7 +5,7 @@
    - Scrubbable 30-day Discovery Wave */
 import { D, candidatesIn, levelCounts } from "./data.js";
 import {
-  esc, num, date, areaIcon, AREA_SHORT, AREA_SCOPE, LEVELS, LEVEL, levelChip, attention, countUp,
+  esc, num, date, areaIcon, AREA_SHORT, AREA_SCOPE, LEVELS, LEVEL, levelChip, priorityReasons, attention, countUp,
 } from "./util.js";
 
 const DOMAIN_HUE = {
@@ -145,7 +145,7 @@ export function renderFinaleHome(app, openDrawer, onCompare, isCompared) {
         ${scoreRing(c.scorePct)}
       </div>
       <p class="bm-hl">${esc(c.highlight || c.problem || "")}</p>
-      <ul class="bm-reasons">${(c.reasons || []).slice(0, 3).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+      <ul class="bm-reasons"${c.manual_review ? ' translate="no"' : ""}>${priorityReasons(c).slice(0, 3).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
       ${quote ? `<blockquote class="bm-quote">“${esc(quote.slice(0, 128))}${quote.length > 128 ? "…" : ""}”</blockquote>` : ""}
       <div class="bm-foot">
         ${attention(c.att)}
@@ -218,7 +218,7 @@ export function renderFinaleHome(app, openDrawer, onCompare, isCompared) {
               ${levelChip(c.level, "sm")}
               <span class="dc-nm">${esc(c.name)}</span>
               ${c.new ? `<span class="newtag">new</span>` : ""}
-              ${feat && c.reasons && c.reasons[0] ? `<em class="dc-why">${esc(c.reasons[0])}</em>` : ""}
+              ${feat && priorityReasons(c).length ? `<em class="dc-why"${c.manual_review ? ' translate="no"' : ""}>${esc(priorityReasons(c)[0])}</em>` : ""}
               ${c.scorePct != null ? `<span class="dc-sc${c.scorePct > 80 ? " hot" : ""}">${Math.round(c.scorePct)}%</span>` : ""}
             </button>
           </li>`).join("")}</ol>

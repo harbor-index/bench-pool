@@ -65,7 +65,8 @@ export const LEVEL = {
   medium: ["Medium", "Tasks public or partly public"],
   low: ["Low", "Nothing stronger yet; often tasks not public"],
 };
-export const levelChip = (lv, cls = "") => lv ? `<span class="lv ${lv} ${cls}" title="${esc(LEVEL[lv][1])}"><i aria-hidden="true"></i>${LEVEL[lv][0]}</span>` : "";
+export const levelChip = (lv, cls = "") => lv ? `<span class="lv ${lv} ${cls}" title="Automatic criteria · ${esc(LEVEL[lv][1])}"><i aria-hidden="true"></i>${LEVEL[lv][0]}</span>` : "";
+export const priorityReasons = (c) => c.manual_review ? (c.manual_review.reason ? [c.manual_review.reason] : []) : c.reasons || [];
 
 /* ------------------------------------------------------------------ Harbor */
 export const HARBOR = {

@@ -1,6 +1,6 @@
 """Stage 8, export: the files the site reads, in web/data/v2/.
 
-Reads  every file in data/state/ (and data/ids.json, data/work/candidates.jsonl for the funnel)
+Reads  every file in data/state/, data/priority-reviews.json, and data/ids.json and data/work/candidates.jsonl for the funnel
 Writes candidates.json, areas.json, adapter.json, new.json, index.json, meta.json,
        and details.json (what is known of each benchmark that is not a candidate; the site loads it only for a
        benchmark page, so the search index stays small)
@@ -8,7 +8,7 @@ Writes candidates.json, areas.json, adapter.json, new.json, index.json, meta.jso
     python3 -m bp export
     python3 -m bp export --state-dir tests/fixtures/state --out-dir /tmp/v2 --today 2026-12-05
 
-No personal names are exported: the Adapter List mirror holds none, and profiles name models, not people.
+The Adapter List mirror omits assignees and contacts.
 `meta.json` is written last and records each file's size, so the health check can compare runs.
 """
 from __future__ import annotations
@@ -57,6 +57,20 @@ def state_of(b: dict, prof: dict | None) -> str:
     return {"yes": "candidate", "no": "excluded", "unreadable": "unreadable"}.get(prof.get("include"), "not_profiled")
 
 
+def reviewed_priorities(rows: dict, st: dict, history: dict) -> dict:
+    effective = {}
+    for bid, row in rows.items():
+        bench = st["by_id"].get(bid)
+        if not bench or state_of(bench, st["profiles"].get(bid)) != "candidate" or row.get("level") not in LEVEL_RANK:
+            continue
+        events = history.get(bid)
+        if events and events[-1]["mode"] == "manual" and events[-1]["to"] in LEVEL_RANK:
+            review = events[-1]
+            row = {**row, "auto_level": row["level"], "level": review["to"], "manual_review": review}
+        effective[bid] = row
+    return effective
+
+
 def clip(text, n: int):
     text = " ".join(str(text or "").split())
     return text if len(text) <= n else text[: n - 1].rstrip() + "\u2026"
@@ -95,6 +109,7 @@ def family_row(bid: str, st: dict, children: dict) -> dict | None:
 
 def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> dict[str, object]:
     by_id, profiles, signals = st["by_id"], st["profiles"], st["signals"]
+    prow = reviewed_priorities(prow, st, common.read_json(state_dir.parent / "priority-reviews.json", {}))
     ment = prio.mentions(st, today)
     rows_by_key = adapter_rows(st)
     children: dict[str, list] = collections.defaultdict(list)
@@ -138,6 +153,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                         "name": row.get("name"), "link": row.get("link") or None, "pr": row.get("pr") or None,
                         "pr_state": (row.get("pr_state") or {}).get("state")} if row else None,
             "level": p.get("level"), "reasons": p.get("reasons") or [], "done": bool(p.get("done")),
+            **({"auto_level": p["auto_level"], "manual_review": p["manual_review"]} if "manual_review" in p else {}),
             "children": children.get(b["id"], []),
         })
     cands.sort(key=lambda c: c["id"])
@@ -246,9 +262,10 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     # ---- index: every benchmark, small enough to search in the browser
     def index_item(b):
         hs = (st["harbor_status"].get(b["id"]) or {}).get("status")
+        p = prow.get(b["id"]) or {}
         return {"id": b["id"], "name": b.get("name"), "area": b.get("area"), "mode": b.get("mode"), "published": b.get("published"),
                 "state": state_of(b, profiles.get(b["id"])), **({"parent": b["parent"]} if b.get("parent") else {}),
-                **({"level": prow[b["id"]]["level"]} if b["id"] in prow else {}),
+                **({"level": p["level"]} if p else {}), **({"auto_level": p["auto_level"]} if "auto_level" in p else {}),
                 **({"first_seen": b["first_seen"]} if b.get("first_seen") else {}),
                 **({"harbor": hs} if hs and hs != "none" else {}),
                 **attention(b, signals.get(b["id"]) or {}, ment.get(b["id"]) or {"cards": [], "boards": []})}

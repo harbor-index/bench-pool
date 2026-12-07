@@ -237,3 +237,36 @@ The run fails loudly, with a plain sentence for each finding, when: any model st
 ## Check set
 
 `tests/checkset.json` holds cases with known answers, taken from what the team said. `python3 -m bp check` tests the current state against them and is part of the daily run. Add a case whenever someone on the team reports a miss.
+
+## Shared priority reviews
+
+A reviewer can change a rated candidate's effective priority or restore its
+current automatic level. The site applies the effective level across the
+Index, Overview and Suggested to adapt. The source Adapter List keeps its own
+priority. Each candidate's history shows who made each change, when, the
+previous and resulting priorities, the automatic level at the time, and any
+reason the reviewer entered.
+
+The site reads `data/priority-reviews.json` from `main` on each page load.
+Saving appends one event for the benchmark ID and commits the file using the
+reviewer's GitHub user token. If a colleague edited the same benchmark
+after the form was opened, the reviewer must read the latest decision before
+saving. The daily export uses the same history for its published snapshots.
+
+To enable editing on GitHub Pages:
+
+1. Register a GitHub App with callback URL
+   `https://harbor-index.github.io/bench-pool/`. Disable webhooks and grant
+   **Contents: Read and write** and **Metadata: Read-only**. Install it on
+   `harbor-index/bench-pool`.
+2. From `auth/`, run `npx wrangler deploy`. Set the app's client ID and
+   client secret with `npx wrangler secret put GITHUB_CLIENT_ID` and
+   `npx wrangler secret put GITHUB_CLIENT_SECRET`.
+3. Set the repository's Actions variable `TIER_AUTH_URL` to the Worker's HTTPS
+   origin. The next successful Pages publication includes this address.
+   To publish sooner, dispatch the daily workflow with **Skip the model stages**
+   selected.
+
+The Worker exchanges the authorization code for a user token. GitHub enforces
+the user's repository and branch permissions on each write. The token stays
+in page memory; sign in again to edit after reloading.

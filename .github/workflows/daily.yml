@@ -49,6 +49,10 @@ jobs:
         with:
           python-version: "3.12"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: PDF reader for papers without an HTML version
         run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
 
@@ -60,7 +64,9 @@ jobs:
           restore-keys: raw-
 
       - name: Unit tests
-        run: python3 -m unittest discover -s tests
+        run: |
+          python3 -m unittest discover -s tests
+          node --test auth/*.test.mjs tests/*.test.mjs
 
       # Exits 1 when health finds an error or a stage stops the run. The job goes on regardless,
       # so the state and the site are saved; the last step turns the job red.
@@ -103,6 +109,20 @@ jobs:
       - name: Make the site readable
         if: always() && steps.pipeline.outputs.exported == 'true'
         run: chmod -R a+rX web
+
+      - name: Configure GitHub sign-in
+        if: always() && steps.pipeline.outputs.exported == 'true'
+        env:
+          TIER_AUTH_URL: ${{ vars.TIER_AUTH_URL }}
+        run: |
+          python3 - <<'PY'
+          import html, os
+          from pathlib import Path
+          page = Path("web/index.html")
+          marker = 'name="tier-auth-url" content=""'
+          url = html.escape(os.environ["TIER_AUTH_URL"], quote=True)
+          page.write_text(page.read_text().replace(marker, f'name="tier-auth-url" content="{url}"', 1))
+          PY
 
       - name: Upload site
         if: always() && steps.pipeline.outputs.exported == 'true'
