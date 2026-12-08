@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-07",
+ "as_of": "2026-12-08",
  "registry": [
   {
    "name": "ade-bench",
@@ -2071,6 +2071,15 @@
    "links": []
   },
   {
+   "slug": "infronai/cybermend-bench",
+   "title": "cybermend-bench",
+   "version": "1.0.1",
+   "tasks": 117,
+   "description": "CyberMend-Bench evaluates defensive software repair across 117 isolated service tasks in 37 families. Agents address security defects while preserving expected customer workflows.",
+   "published": "2026-12-08",
+   "links": []
+  },
+  {
    "slug": "islo-labs/reward-hack-bench",
    "title": "reward-hack-bench",
    "version": "2.0.0",
@@ -3832,6 +3841,15 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/lean-formalization",
+   "title": "lean-formalization",
+   "version": "1.0.0",
+   "tasks": 24,
+   "description": "24 proof tasks in three Lean 4 projects built on Mathlib. Each task removes proofs, or a whole development, and names the theorems to prove. The grader checks that statements are unchanged and only the standard axioms are used, and replays each proof on Lean's kernel and on nanoda.",
+   "published": "2026-12-08",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/odoo-back-office",
    "title": "odoo-back-office",
    "version": "2.0.2",
@@ -3996,10 +4014,10 @@
   {
    "slug": "robot-daily-exam/robot-daily-exam",
    "title": "robot-daily-exam",
-   "version": "3.0.0",
+   "version": "4.0.0",
    "tasks": 17,
-   "description": "Robot Daily Exam: an LLM agent works as the robot of a simulated place, ten requests a day; six scenes, ten days each, in two modes, plus a one-request exam on five robot bodies",
-   "published": "2026-12-03",
+   "description": "Robot Daily Exam: Benchmarking Self-Improving Robot-Use Agents in Daily Work. An agent works as the robot of a simulated place, ten requests a day; six scenes, ten days each, in two modes, plus a one-request exam on five robot bodies",
+   "published": "2026-12-08",
    "links": []
   },
   {
@@ -4027,6 +4045,15 @@
    "tasks": 3,
    "description": "Recursive self-opt cases: uploaded Harbor trials (trajectories) of GLM-5.3 on infer-glm5p3-744b and Kimi-K3 on infer-kimik3-2p8t. Digests match trial lock.json.",
    "published": "2026-09-25",
+   "links": []
+  },
+  {
+   "slug": "rsibench-infra/rsibench-infra-lite",
+   "title": "rsibench-infra-lite",
+   "version": "2.0.0",
+   "tasks": 5,
+   "description": "RSIBench-Infra (Lite): five self-contained single-H200 inference optimization tasks (SGLang, vLLM, vLLM-Omni) runnable out of the box via Harbor.",
+   "published": "2026-12-08",
    "links": []
   },
   {
@@ -4603,10 +4630,10 @@
   {
    "slug": "tracelite-ai/twinenv-bench",
    "title": "twinenv-bench",
-   "version": "1.0.0",
-   "tasks": 234,
-   "description": "TwinEnv-Bench: 117 counterfactual OS environment adaptation tasks (234 paired base/target cells)",
-   "published": "2026-11-27",
+   "version": "2.0.0",
+   "tasks": 186,
+   "description": "TwinEnv-Bench v1.1 (Balanced-3): 93 counterfactual OS environment adaptation tasks (31 mechanisms x 3 tasks) across 2 paired base/target cells = 186 Harbor tasks. Oracle: 186/186 (Mean = 1.000, 0 exceptions).",
+   "published": "2026-12-08",
    "links": []
   },
   {
@@ -4769,6 +4796,15 @@
    "tasks": 70,
    "description": "Can AI agents rebuild websites through browser exploration? 70 website-reconstruction tasks.",
    "published": "2026-11-05",
+   "links": []
+  },
+  {
+   "slug": "whatthefuzz/ghidra-p-code-benchmark",
+   "title": "ghidra-p-code-benchmark",
+   "version": "1.0.0",
+   "tasks": 23,
+   "description": "",
+   "published": "2026-12-07",
    "links": []
   },
   {

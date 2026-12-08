@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-07",
+ "as_of": "2026-12-08",
  "snapshots": [
   {
    "id": "llm_stats_2026-08-17",
@@ -52,7 +52,7 @@
   {
    "id": "epoch",
    "source": "Epoch AI",
-   "crawled": "2026-12-07",
+   "crawled": "2026-12-08",
    "url": "https://epoch.ai/benchmarks",
    "benchmarks": 92,
    "score_rows": null
@@ -2393,7 +2393,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/gpqa-diamond",
    "released": "2023-11-20",
-   "models": 349,
+   "models": 351,
    "top": {
     "model": "gpt-6.2-astra_max",
     "org": "OpenAI",
@@ -2622,13 +2622,13 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/mirrorcode",
    "released": "2026-06-26",
-   "models": 52,
+   "models": 53,
    "top": {
-    "model": "claude-sonnet-5-5_max",
+    "model": "claude-fable-5-2_max",
     "org": "Anthropic",
-    "score": 97.8,
+    "score": 98.9,
     "scale": 100,
-    "date": "2026-09-28"
+    "date": "2026-11-09"
    },
    "description": "A long-horizon coding benchmark. Models reimplement entire programs end-to-end, without access to the original source code.",
    "links": [
@@ -2725,7 +2725,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/otis-mock-aime-2024-2025",
    "released": "2024-12-19",
-   "models": 327,
+   "models": 329,
    "top": {
     "model": "gpt-6.2-sol_max",
     "org": "OpenAI",
@@ -2846,7 +2846,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/simpleqa-verified",
    "released": "2025-09-09",
-   "models": 113,
+   "models": 115,
    "top": {
     "model": "claude-fable-5-2_max",
     "org": "Anthropic",
