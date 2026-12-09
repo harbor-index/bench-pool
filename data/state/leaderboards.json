@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-08",
+ "as_of": "2026-12-09",
  "snapshots": [
   {
    "id": "llm_stats_2026-08-17",
@@ -52,7 +52,7 @@
   {
    "id": "epoch",
    "source": "Epoch AI",
-   "crawled": "2026-12-08",
+   "crawled": "2026-12-09",
    "url": "https://epoch.ai/benchmarks",
    "benchmarks": 92,
    "score_rows": null
@@ -2660,7 +2660,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/mystery-game-puzzles",
    "released": "2026-07-30",
-   "models": 155,
+   "models": 157,
    "top": {
     "model": "gpt-6.2-astra_max",
     "org": "OpenAI",

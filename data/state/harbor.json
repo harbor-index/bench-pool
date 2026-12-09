@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-08",
+ "as_of": "2026-12-09",
  "registry": [
   {
    "name": "ade-bench",
@@ -648,14 +648,11 @@
   {
    "slug": "accelerate-bench/accelerate-bench",
    "title": "accelerate-bench",
-   "version": "1.0.0",
+   "version": "1.1.0-rc.1",
    "tasks": 31,
-   "description": "Accelerate Bench v1.1: 31 of the 32 scientific application optimization tasks for coding agents. Each task gives the agent a working application (GROMACS, OpenFOAM, Quantum ESPRESSO, ...), a fixed workload and a CPU and memory budget; a separate private verifier checks correctness and times the fina",
-   "published": "2026-11-16",
-   "links": [
-    "https://acceleratebench.com",
-    "https://github.com/AdAstraAbyssoque/accelerate-bench"
-   ]
+   "description": "Accelerate Bench v1.1-rc1: 31 of 32 whole-application scientific optimization tasks for coding agents (ICON excluded due to external grid files).",
+   "published": "2026-12-09",
+   "links": []
   },
   {
    "slug": "accordproject/skills",
@@ -1803,10 +1800,10 @@
   {
    "slug": "gstar-2026-team-project/realtime-games",
    "title": "realtime-games",
-   "version": "51.0.0",
-   "tasks": 22,
+   "version": "56.0.0",
+   "tasks": 23,
    "description": "",
-   "published": "2026-12-07",
+   "published": "2026-12-09",
    "links": []
   },
   {
@@ -2077,6 +2074,24 @@
    "tasks": 117,
    "description": "CyberMend-Bench evaluates defensive software repair across 117 isolated service tasks in 37 families. Agents address security defects while preserving expected customer workflows.",
    "published": "2026-12-08",
+   "links": []
+  },
+  {
+   "slug": "infronai/embeddedgym-bench",
+   "title": "embeddedgym-bench",
+   "version": "1.0.0",
+   "tasks": 20,
+   "description": "Containerized embedded systems tasks for coding-agent evaluation.",
+   "published": "2026-12-09",
+   "links": []
+  },
+  {
+   "slug": "infronai/tinygamegym-bench",
+   "title": "tinygamegym-bench",
+   "version": "1.0.1",
+   "tasks": 20,
+   "description": "20 independent 60-minute WebAssembly assembly optimization tasks.",
+   "published": "2026-12-09",
    "links": []
   },
   {
@@ -2536,6 +2551,15 @@
    "tasks": 3,
    "description": "Three long-horizon tasks in a generated geomechanics software company (Halvard Geomechanics, solver GeoSolve).",
    "published": "2026-10-30",
+   "links": []
+  },
+  {
+   "slug": "olympicbench/OlympicBench",
+   "title": "OlympicBench",
+   "version": "1.0.1",
+   "tasks": 19,
+   "description": "OlympicBench: Can Agents Win Olympic Events? 19 Olympic events for a simulated Unitree G1 humanoid in MuJoCo. Coding agents write the controller; the score is calibrated against certified human world records.",
+   "published": "2026-12-09",
    "links": []
   },
   {
@@ -3805,12 +3829,30 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/algorithm-theory-proofs",
+   "title": "algorithm-theory-proofs",
+   "version": "1.0.0",
+   "tasks": 18,
+   "description": "18 Lean 4 tasks in scheduling, combinatorics on words and concurrent algorithms, including results from recent papers. Each task gives definitions and target theorems with no supporting lemmas. The grader checks statements and axioms and replays each proof on Lean's kernel and on nanoda.",
+   "published": "2026-12-09",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/business-automation",
    "title": "business-automation",
    "version": "1.0.0",
    "tasks": 19,
    "description": "19 cross-app tasks at a fictional coffee roaster. The agent acts as one employee through the APIs of Odoo 19, a help desk, card payments, HR and mail; SQL checks grade every app's changed rows and the mail sent, 0 on any change outside the employee's work.",
    "published": "2026-12-02",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/clinic-administration",
+   "title": "clinic-administration",
+   "version": "1.0.0",
+   "tasks": 14,
+   "description": "14 administrative tasks in a live OpenEMR 7.0.3 at two seeded practices: front-office work at a family practice and billing at a community health centre. SQL checks grade the rows that changed.",
+   "published": "2026-12-08",
    "links": []
   },
   {
@@ -3823,12 +3865,39 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/engineering-documents",
+   "title": "engineering-documents",
+   "version": "1.0.0",
+   "tasks": 18,
+   "description": "18 tasks on the document sets of three engineering projects (a concrete-frame building, a pumping station upgrade, a sensor PCB): takeoffs, clash lists, design checks, priced changes and plans from drawings, specifications and registers, graded on exact figures, item sets or cost against the best fe",
+   "published": "2026-12-09",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/erp-crm-service-desk",
+   "title": "erp-crm-service-desk",
+   "version": "1.0.0",
+   "tasks": 18,
+   "description": "18 tasks in three live open-source business applications seeded with an organisation's history: Dolibarr ERP at a marine-parts distributor, EspoCRM at an instrument maker, GLPI service desk at a water utility. SQL checks grade the database before and after; five optimisation tasks score against the ",
+   "published": "2026-12-09",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/factory-robotics",
    "title": "factory-robotics",
    "version": "2.0.0",
    "tasks": 12,
    "description": "Robot-controller tasks for Panda, SO-101 and YAM arms: changeover, machine tending and service cycles in MuJoCo cells. The agent writes a controller; hidden seeded episodes grade it.",
    "published": "2026-12-01",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/grader-audit",
+   "title": "grader-audit",
+   "version": "1.0.0",
+   "tasks": 16,
+   "description": "16 tasks on auditing, repairing and writing graders and reward code: a vendor's delivery of 36 Harbor tasks, a text-to-SQL RL environment and a food wholesaler's month-end controls. Findings are compared with an audited answer with a penalty for wrong rows; code the agent writes or repairs runs on h",
+   "published": "2026-12-09",
    "links": []
   },
   {
@@ -3843,10 +3912,10 @@
   {
    "slug": "reactive-labs/lean-formalization",
    "title": "lean-formalization",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "tasks": 24,
    "description": "24 proof tasks in three Lean 4 projects built on Mathlib. Each task removes proofs, or a whole development, and names the theorems to prove. The grader checks that statements are unchanged and only the standard axioms are used, and replays each proof on Lean's kernel and on nanoda.",
-   "published": "2026-12-08",
+   "published": "2026-12-09",
    "links": []
   },
   {
@@ -3913,6 +3982,15 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/software-verification",
+   "title": "software-verification",
+   "version": "1.0.0",
+   "tasks": 16,
+   "description": "16 proof tasks on three Lean 4 codebases written for this set: a packet-filter VM, a write-ahead-log store and a wire codec. The grader checks that statements are unchanged and only the standard axioms are used, and replays each proof on Lean's kernel and on nanoda.",
+   "published": "2026-12-08",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/threat-hunting",
    "title": "threat-hunting",
    "version": "1.0.0",
@@ -3937,6 +4015,15 @@
    "tasks": 15,
    "description": "15 tasks in which an agent writes the controller for a simulated robot arm in a MuJoCo work cell, graded on hidden episodes.",
    "published": "2026-11-28",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/workplace-coordination",
+   "title": "workplace-coordination",
+   "version": "1.0.0",
+   "tasks": 16,
+   "description": "16 working days at an office desk in three organisations: an events venue's sales office, a building helpdesk and an HR operations team. The agent works mail, chat, a shared drive and the records system with colleagues who reply during the day, and ends with a handover. Records, messages and the han",
+   "published": "2026-12-09",
    "links": []
   },
   {
@@ -4382,6 +4469,33 @@
    "tasks": 15,
    "description": "FrontierML: evaluating AI agents at autonomous empirical ML R&D. Fifteen of its 25 open-ended ML R&D problems, each a stock Harbor task graded by its own verifier.",
    "published": "2026-11-18",
+   "links": []
+  },
+  {
+   "slug": "szxxfy/frontierharness-five-task-comparison",
+   "title": "frontierharness-five-task-comparison",
+   "version": "1.0.0",
+   "tasks": 5,
+   "description": "",
+   "published": "2026-12-09",
+   "links": []
+  },
+  {
+   "slug": "szxxfy/large-scale-text-editing-only",
+   "title": "large-scale-text-editing-only",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "",
+   "published": "2026-12-09",
+   "links": []
+  },
+  {
+   "slug": "tanweiping/personal-agent-bench",
+   "title": "personal-agent-bench",
+   "version": "2.7.1",
+   "tasks": 2,
+   "description": "个人助理评测：跨三天的出行与生活场景，100 道 0/1 小题",
+   "published": "2026-12-09",
    "links": []
   },
   {
