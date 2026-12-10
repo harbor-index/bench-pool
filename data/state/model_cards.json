@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-09",
+ "as_of": "2026-12-10",
  "source": "Benchmark Radar (CC BY-NC-SA 4.0)",
  "cards_total": 121,
  "benchmarks": [
@@ -3540,6 +3540,124 @@
    "url": null,
    "cards": [],
    "scores": []
+  },
+  {
+   "name": "BFSI-Bench",
+   "radar_id": "bfsi_bench",
+   "released": null,
+   "aliases": [
+    "BFSI-Bench",
+    "BFSI Bench"
+   ],
+   "domain": "professional",
+   "url": "https://www.ground-truth.in/benchmarks/bfsi-bench",
+   "cards": [],
+   "scores": [
+    {
+     "model": "Claude Opus 5.5",
+     "org": "Anthropic",
+     "score": 54,
+     "scale": 100,
+     "date": "2026-10-12",
+     "protocol": "200 questions; Inspect ReAct agent with Exa search, 24-message limit; GLM-5.3-Flash reference-based judge; accuracy",
+     "instrument": "bfsi_bench_web_search_2026_10_12",
+     "url": "https://www.ground-truth.in/benchmarks/bfsi-bench",
+     "from_card": false
+    },
+    {
+     "model": "DeepSeek-V4.1-Flash",
+     "org": "DeepSeek",
+     "score": 46,
+     "scale": 100,
+     "date": "2026-10-12",
+     "protocol": "200 questions; Inspect ReAct agent with Exa search, 24-message limit; GLM-5.3-Flash reference-based judge; accuracy",
+     "instrument": "bfsi_bench_web_search_2026_10_12",
+     "url": "https://www.ground-truth.in/benchmarks/bfsi-bench",
+     "from_card": false
+    },
+    {
+     "model": "GPT-6 Astra",
+     "org": "OpenAI",
+     "score": 67.5,
+     "scale": 100,
+     "date": "2026-10-12",
+     "protocol": "200 questions; Inspect ReAct agent with Exa search, 24-message limit; GLM-5.3-Flash reference-based judge; accuracy",
+     "instrument": "bfsi_bench_web_search_2026_10_12",
+     "url": "https://www.ground-truth.in/benchmarks/bfsi-bench",
+     "from_card": false
+    },
+    {
+     "model": "GPT-6.1 Sol",
+     "org": "OpenAI",
+     "score": 64,
+     "scale": 100,
+     "date": "2026-10-12",
+     "protocol": "200 questions; Inspect ReAct agent with Exa search, 24-message limit; GLM-5.3-Flash reference-based judge; accuracy",
+     "instrument": "bfsi_bench_web_search_2026_10_12",
+     "url": "https://www.ground-truth.in/benchmarks/bfsi-bench",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.8 Flash",
+     "org": "Google",
+     "score": 42.5,
+     "scale": 100,
+     "date": "2026-10-12",
+     "protocol": "200 questions; Inspect ReAct agent with Exa search, 24-message limit; GLM-5.3-Flash reference-based judge; accuracy",
+     "instrument": "bfsi_bench_web_search_2026_10_12",
+     "url": "https://www.ground-truth.in/benchmarks/bfsi-bench",
+     "from_card": false
+    },
+    {
+     "model": "Grok 4.7",
+     "org": "xAI",
+     "score": 61,
+     "scale": 100,
+     "date": "2026-10-12",
+     "protocol": "200 questions; Inspect ReAct agent with Exa search, 24-message limit; GLM-5.3-Flash reference-based judge; accuracy",
+     "instrument": "bfsi_bench_web_search_2026_10_12",
+     "url": "https://www.ground-truth.in/benchmarks/bfsi-bench",
+     "from_card": false
+    },
+    {
+     "model": "Mistral Large 4",
+     "org": "Mistral",
+     "score": 41,
+     "scale": 100,
+     "date": "2026-10-12",
+     "protocol": "200 questions; Inspect ReAct agent with Exa search, 24-message limit; GLM-5.3-Flash reference-based judge; accuracy",
+     "instrument": "bfsi_bench_web_search_2026_10_12",
+     "url": "https://www.ground-truth.in/benchmarks/bfsi-bench",
+     "from_card": false
+    },
+    {
+     "model": "Muse Spark 1.3",
+     "org": "Meta",
+     "score": 60.5,
+     "scale": 100,
+     "date": "2026-10-12",
+     "protocol": "200 questions; Inspect ReAct agent with Exa search, 24-message limit; GLM-5.3-Flash reference-based judge; accuracy",
+     "instrument": "bfsi_bench_web_search_2026_10_12",
+     "url": "https://www.ground-truth.in/benchmarks/bfsi-bench",
+     "from_card": false
+    },
+    {
+     "model": "Qwen 3.8 Max",
+     "org": "Qwen",
+     "score": 48,
+     "scale": 100,
+     "date": "2026-10-12",
+     "protocol": "200 questions; Inspect ReAct agent with Exa search, 24-message limit; GLM-5.3-Flash reference-based judge; accuracy",
+     "instrument": "bfsi_bench_web_search_2026_10_12",
+     "url": "https://www.ground-truth.in/benchmarks/bfsi-bench",
+     "from_card": false
+    }
+   ],
+   "metric": {
+    "name": "accuracy",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "Bias in the Picture",

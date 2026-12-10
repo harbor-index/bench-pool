@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-09",
+ "as_of": "2026-12-10",
  "source": "https://docs.google.com/spreadsheets/d/1mJbiASPm32DDNzEnV6eDGwpEf3FlMUe5dhkZmFjjSoo (CSV export, read-only)",
  "summary": {
   "rows": 394,
@@ -2042,7 +2042,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-09T21:06:41Z",
+    "updated_at": "2026-12-10T16:03:13Z",
     "title": "[Ready for Review] Adapter: vita-bench",
     "url": "https://github.com/harbor-framework/adapters/pull/100"
    },

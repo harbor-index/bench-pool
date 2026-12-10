@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-09",
+ "as_of": "2026-12-10",
  "registry": [
   {
    "name": "ade-bench",
@@ -648,10 +648,10 @@
   {
    "slug": "accelerate-bench/accelerate-bench",
    "title": "accelerate-bench",
-   "version": "1.1.0-rc.1",
-   "tasks": 31,
-   "description": "Accelerate Bench v1.1-rc1: 31 of 32 whole-application scientific optimization tasks for coding agents (ICON excluded due to external grid files).",
-   "published": "2026-12-09",
+   "version": "1.1.0-rc.2",
+   "tasks": 32,
+   "description": "Accelerate Bench v1.1-rc2: all 32 whole-application scientific computing optimization tasks for coding agents across 8 scientific domains.",
+   "published": "2026-12-10",
    "links": []
   },
   {
@@ -1800,10 +1800,10 @@
   {
    "slug": "gstar-2026-team-project/realtime-games",
    "title": "realtime-games",
-   "version": "56.0.0",
+   "version": "67.0.0",
    "tasks": 23,
    "description": "",
-   "published": "2026-12-09",
+   "published": "2026-12-10",
    "links": []
   },
   {
@@ -3840,10 +3840,10 @@
   {
    "slug": "reactive-labs/business-automation",
    "title": "business-automation",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "tasks": 19,
    "description": "19 cross-app tasks at a fictional coffee roaster. The agent acts as one employee through the APIs of Odoo 19, a help desk, card payments, HR and mail; SQL checks grade every app's changed rows and the mail sent, 0 on any change outside the employee's work.",
-   "published": "2026-12-02",
+   "published": "2026-12-10",
    "links": []
   },
   {
@@ -3856,12 +3856,30 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/clinical-trial-analysis",
+   "title": "clinical-trial-analysis",
+   "version": "1.0.0",
+   "tasks": 18,
+   "description": "18 biostatistics tasks on six trials at three sponsors (respiratory, cardiorenal, oncology). The agent writes an analysis or derivation program from a sponsor drive of exports, protocols, analysis plans and mail; it is rerun on 12 to 300 replication trials and scored against each trial's true effect",
+   "published": "2026-12-10",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/database-operations",
    "title": "database-operations",
-   "version": "1.0.0",
+   "version": "1.2.0",
    "tasks": 12,
    "description": "12 tasks on a live PostgreSQL 16 production host: recovery, migrations, access control and tuning. Graded on the final database and host state, with the app run as its own roles.",
-   "published": "2026-12-03",
+   "published": "2026-12-10",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/eeg-benchmark-curation",
+   "title": "eeg-benchmark-curation",
+   "version": "1.0.0",
+   "tasks": 16,
+   "description": "16 tasks on turning public EEG recordings (OpenNeuro ds003490, ds004504, ds005048) into benchmark data: task registries and window indexes, leak-free release manifests and splits, mirror audits, and analysis code for decoders, spectral features and channel QC. Rows are scored against an exact key wi",
+   "published": "2026-12-10",
    "links": []
   },
   {
@@ -3901,6 +3919,24 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/infrastructure-inspection",
+   "title": "infrastructure-inspection",
+   "version": "1.0.0",
+   "tasks": 16,
+   "description": "16 tasks on the field records of three inspection programmes (county bridges, a city street survey, two pre-war building facades): condition quantities, section-loss referrals, condition indexes, work orders, pay and bid quantities and filings from field photos, survey frames, scanned sketches and r",
+   "published": "2026-12-10",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/instrument-lab",
+   "title": "instrument-lab",
+   "version": "1.0.0",
+   "tasks": 18,
+   "description": "18 measurement tasks on three simulated lab benches (grating monochromator, diode laser with Fabry-Perot and wavemeter, thermometry bath). The agent runs the instruments within a lab-hour budget and hands over values with uncertainties or a set-up; the grader re-simulates the hidden bench state and ",
+   "published": "2026-12-10",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/investment-banking",
    "title": "investment-banking",
    "version": "2.0.1",
@@ -3919,21 +3955,30 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/marketplace-balancing",
+   "title": "marketplace-balancing",
+   "version": "1.0.0",
+   "tasks": 13,
+   "description": "13 configuration-tuning tasks on three simulated platforms (ride-hail, a grocery sponsored-products auction, an airline loyalty programme). The agent retunes the production configuration with the platform's simulator and a team drive of plans, policies, incidents and mail; it is run on hidden next-q",
+   "published": "2026-12-10",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/odoo-back-office",
    "title": "odoo-back-office",
-   "version": "2.0.2",
+   "version": "2.1.0",
    "tasks": 22,
    "description": "22 accounting and order tasks in Odoo 19 Community. The agent works through Odoo's JSON-2 API at a seeded distributor and replies; SQL checks grade the database and the reply.",
-   "published": "2026-12-01",
+   "published": "2026-12-10",
    "links": []
   },
   {
    "slug": "reactive-labs/operating-policies",
    "title": "operating-policies",
-   "version": "3.0.2",
+   "version": "3.1.0",
    "tasks": 12,
    "description": "8 tasks in which the agent writes the operating policy for an organisation's simulator from its business documents. The policy runs isolated over hidden seeded scenarios, scored from current practice (0) to a perfect-hindsight plan (1), and 0 on any hard-rule breach.",
-   "published": "2026-12-01",
+   "published": "2026-12-10",
    "links": []
   },
   {
@@ -3984,10 +4029,10 @@
   {
    "slug": "reactive-labs/software-verification",
    "title": "software-verification",
-   "version": "1.0.0",
-   "tasks": 16,
-   "description": "16 proof tasks on three Lean 4 codebases written for this set: a packet-filter VM, a write-ahead-log store and a wire codec. The grader checks that statements are unchanged and only the standard axioms are used, and replays each proof on Lean's kernel and on nanoda.",
-   "published": "2026-12-08",
+   "version": "2.0.0",
+   "tasks": 18,
+   "description": "18 proof tasks on three Lean 4 codebases written for this set: a packet-filter VM, a write-ahead-log store and a wire codec. The grader checks that statements are unchanged and only the standard axioms are used, and replays each proof on Lean's kernel and on nanoda.",
+   "published": "2026-12-10",
    "links": []
   },
   {
@@ -4011,19 +4056,19 @@
   {
    "slug": "reactive-labs/workcell-manipulation",
    "title": "workcell-manipulation",
-   "version": "2.0.0",
+   "version": "3.0.0",
    "tasks": 15,
    "description": "15 tasks in which an agent writes the controller for a simulated robot arm in a MuJoCo work cell, graded on hidden episodes.",
-   "published": "2026-11-28",
+   "published": "2026-12-10",
    "links": []
   },
   {
    "slug": "reactive-labs/workplace-coordination",
    "title": "workplace-coordination",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "tasks": 16,
    "description": "16 working days at an office desk in three organisations: an events venue's sales office, a building helpdesk and an HR operations team. The agent works mail, chat, a shared drive and the records system with colleagues who reply during the day, and ends with a handover. Records, messages and the han",
-   "published": "2026-12-09",
+   "published": "2026-12-10",
    "links": []
   },
   {
@@ -4744,10 +4789,10 @@
   {
    "slug": "tracelite-ai/twinenv-bench",
    "title": "twinenv-bench",
-   "version": "2.0.0",
+   "version": "4.0.0",
    "tasks": 186,
-   "description": "TwinEnv-Bench v1.1 (Balanced-3): 93 counterfactual OS environment adaptation tasks (31 mechanisms x 3 tasks) across 2 paired base/target cells = 186 Harbor tasks. Oracle: 186/186 (Mean = 1.000, 0 exceptions).",
-   "published": "2026-12-08",
+   "description": "TwinEnv-Bench v2.0 (Open-93 Verified): 93 Explicit-Contract Balanced-3 counterfactual OS environment adaptation tasks (31 mechanisms x 3 tasks) across 2 paired base/target cells = 186 Harbor tasks. Prebuilt public GHCR images (ghcr.io/tracelite-ai/twinenv-v2:*; zero local base build). Primary metric",
+   "published": "2026-12-10",
    "links": []
   },
   {
@@ -5032,6 +5077,15 @@
    "links": [
     "https://github.com/zenml-io/zenml-bench"
    ]
+  },
+  {
+   "slug": "zeredy879/syz-pulse-bench",
+   "title": "syz-pulse-bench",
+   "version": "1.0.0",
+   "tasks": 5,
+   "description": "Syz Pulse Bench runtime snapshot 6b88c902acf25101",
+   "published": "2026-12-10",
+   "links": []
   }
  ]
 }
