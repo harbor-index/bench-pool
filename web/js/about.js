@@ -4,23 +4,23 @@ import { flowChart } from "./flow.js";
 import { esc, num, date, LEVELS, LEVEL, levelChip, harborChip, satMeter, bindSheen } from "./util.js";
 
 const STEPS = [
-  ["collect", "Collect", "Benchmark Radar, arXiv, Hugging Face, GitHub and lab blogs are read every day, alongside the Adapter List and Harbor registry & Hub."],
+  ["collect", "Collect", "Daily discovery covers papers, datasets, evaluation frameworks and lab feeds, alongside Benchmark Radar, Harbor and the Adapter List."],
   ["resolve", "One record per benchmark", "Mentions of the same benchmark merge under one permanent id. Versions, subsets and ports sit under their parent."],
   ["screen", "First cut", "A model asks one loose question: would someone other than the authors care about this benchmark? Attention never excludes a benchmark."],
   ["facts", "Facts", "A model reads the paper and README and extracts structured facts, each backed by a verbatim quote. Unquoted claims stay not stated."],
-  ["priority", "Priority", "Deterministic rules assign Critical / High / Medium / Low with checkable reasons: model cards, leaderboards, attention, headroom, readiness, domain gaps."],
-  ["handoff", "Hand-off", "Candidates are matched against the Adapter List and Harbor. Unlisted Critical & High candidates flow into Suggested to adapt."],
+  ["priority", "Priority", "One priority guides Index v2 review and adapter work. Saturation is shown for reference only."],
+  ["handoff", "Hand-off", "Candidates are matched against the Adapter List and Harbor. Eligible Critical and High projects without an existing adapter or assignment appear in Suggestions."],
 ];
 
 export function renderAbout(app, q) {
   const f = D.meta.funnel, src = D.meta.sources || {};
   const pick = q.step || "";
   const spine = [
-    { id: "collect", label: "Collect", count: f.candidates || 0, note: "items" },
+    { id: "collect", label: "Collect", count: f.candidates, note: "items" },
     { id: "resolve", label: "Merged records", count: f.benchmarks + (f.children || 0), note: "" },
     { id: "screen", label: "First cut", count: f.benchmarks, note: "kept" },
     { id: "facts", label: "Facts read", count: f.profiled, note: "read" },
-    { id: "priority", label: "Priority", count: f.included, note: "candidates" },
+    { id: "priority", label: "Priority", count: D.candidates.length, note: "candidates" },
     { id: "handoff", label: "Hand-off", count: D.adapter.suggested.length, note: "suggested" },
   ].map((x) => ({ ...x, cls: "src" }));
   const side = [{ id: "queue", from: "facts", label: "Waiting to be read", count: f.benchmarks - f.profiled, cls: "quiet" }];
@@ -48,11 +48,23 @@ export function renderAbout(app, q) {
         <dl class="defs plain">
           <div><dt>Tasks</dt><dd>Public, partly public, not released, or not stated, with a direct link.</dd></div>
           <div><dt>Verifier</dt><dd>Tests, state check, exact match, model judge, expert rubric, or human.</dd></div>
-          <div><dt>Saturation</dt><dd class="keys">${[["No (<20)", "under 20%"], ["Somewhat (20-50)", "20–50%"], ["Almost (50-80)", "50–80%"], ["Yes (>80)", "above 80%"], ["Unknown", "no score yet"]].map(([k, t]) => `<span>${satMeter(k)}<em>${t}</em></span>`).join("")}</dd></div>
+          <div><dt>Saturation</dt><dd class="keys">${[["No (<20)", "under 20%"], ["Somewhat (20-50)", "20–50%"], ["Almost (50-80)", "50–80%"], ["Yes (>80)", "above 80%"], ["Hard to Define", "not comparable"], ["Unknown", "no score yet"]].map(([k, t]) => `<span>${satMeter(k)}<em>${t}</em></span>`).join("")}</dd></div>
           <div><dt>Harbor</dt><dd class="keys">${[["registry", "registry, Hub or merged"], ["adapter_working", "working or under review"], ["authors_harbor", "authors release Harbor format"], ["listed", "on Adapter List, not started"], ["none", "not yet"]].map(([k, t]) => `<span>${harborChip(k)}<em>${t}</em></span>`).join("")}</dd></div>
         </dl>
       </section>
       <section class="panel sheen"><h2>Sources &amp; freshness</h2>
+        <p><span>Snapshot</span> <code>${esc(D.meta.snapshot_id || "—")}</code> · ${esc(D.meta.generated_at || "")}</p>
+        <p><span>Last completed run</span> ${esc(D.meta.last_run?.ended || "—")}</p>
+        ${D.meta.report_review ? `<details><summary>Release report coverage</summary>
+          <dl class="defs dates">
+          <div><dt>Registered reports</dt><dd>${num(D.meta.report_review.reports)}</dd></div>
+          <div><dt>Reports with matched table cells</dt><dd>${num(D.meta.report_review.tables)}</dd></div>
+          <div><dt>AI readings on candidate pages</dt><dd>${num(D.meta.report_review.readings)}</dd></div>
+          <div><dt>Awaiting a candidate page</dt><dd>${num(D.meta.report_review.pending)}</dd></div>
+          </dl></details>` : ""}
+        <details><summary>Discovery sources</summary><dl class="defs dates">
+          ${Object.entries(D.meta.last_run?.connectors || {}).map(([k,v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v.state)} · ${esc(v.written ?? "—")} new${v.deferred ? " · "+esc(v.deferred)+" deferred" : ""}${v.pending ? " · "+esc(v.pending)+" volumes pending" : ""}</dd></div>`).join("")}
+        </dl></details>
         <dl class="defs dates">
           <div><dt>Model cards &amp; scores</dt><dd>${esc(date(src.model_cards) || "—")}</dd></div>
           <div><dt>Adapter List</dt><dd>${esc(date(src.adapter_list) || "—")}</dd></div>

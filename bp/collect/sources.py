@@ -1,7 +1,7 @@
 """Collect from our own searches: arXiv, Hugging Face, GitHub, lab blogs.
 
     python3 -m bp.collect.sources                     # the last 7 days again, every missing day, the windows
-    python3 -m bp.collect.sources --only arxiv,hf     # some connectors (arxiv, hf, github, blogs)
+    python3 -m bp.collect.sources --only arxiv,hf     # choose connectors; --help lists all names
     python3 -m bp.collect.sources --repair            # also refetch every short or empty day since START
     python3 -m bp.collect.sources --repair all        # refetch every day since START (never shrinks a file)
     python3 -m bp.collect.sources --days 30           # window connectors: backfill, dating items by creation
@@ -40,6 +40,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from bp import common
+from bp.collect import discovery
 from bp.common import FetchError, say, warn
 
 OUT = common.SOURCES                     # window connectors: history exists only here, so committed
@@ -48,7 +49,7 @@ REFETCHABLE = {"arxiv", "hf_papers"}
 START = dt.date(2026, 10, 18)            # first day our own connectors cover
 RECENT = 7                               # per-day connectors: always ask again about the last N days
 SUMMARY_CHARS = 1500
-CONNECTORS = ("arxiv", "hf", "github", "blogs")
+CONNECTORS = ("arxiv", "hf", "github", "blogs", *discovery.NAMES)
 
 # Copied from the first version's scripts/candidates.py (bp must not import scripts/): the agent
 # words of the Radar rule, and the traction bars that let an untagged record through.
@@ -83,11 +84,14 @@ def record(source: str, title: str, url: str, summary: str = "", published: str 
            orgs=None, links=None, metrics=None, tags=None) -> dict:
     title = re.sub(r"\s+", " ", title or "").strip()
     summary = re.sub(r"\s+", " ", summary or "").strip()
+    cats = tag(title, summary)
+    if source == "GitHub search" and set(tags or []) & {"agent-evaluation", "llm-benchmark", "llm-evaluation", "agent-benchmark"}:
+        cats = ["benchmark", "catalog_candidate"]
     return {
         "source": source, "title": title, "url": url, "summary": summary[:SUMMARY_CHARS],
         "published_at": published, "authors": list(authors or [])[:12], "organizations": list(orgs or []),
         "artifact_urls": [u for u in (links or []) if u and u != url], "metrics": metrics or {},
-        "categories": tag(title, summary), "source_tags": list(tags or []), "event_kind": "released",
+        "categories": cats, "source_tags": list(tags or []), "event_kind": "released",
     }
 
 
@@ -148,7 +152,7 @@ def suspicious_days(counts: dict[dt.date, int], name: str) -> list[dt.date]:
 
 
 # ---------------------------------------------------------------- arXiv
-ARXIV_CATS = ["cs.AI", "cs.CL", "cs.LG", "cs.SE", "cs.MA", "cs.CV", "cs.RO", "cs.CR", "cs.IR", "cs.HC"]
+ARXIV_CATS = ["cs.AI", "cs.CL", "cs.LG", "cs.SE", "cs.MA", "cs.CV", "cs.RO", "cs.CR", "cs.IR", "cs.HC", "cs.CY", "cs.DB", "stat.ML", "q-bio.QM", "q-fin.GN", "physics.med-ph", "econ.GN"]
 ATOM = "{http://www.w3.org/2005/Atom}"
 OPENSEARCH = "{http://a9.com/-/spec/opensearch/1.1/}"
 ARXIV_PAGE = 200
@@ -156,7 +160,7 @@ ARXIV_PAGE = 200
 
 def arxiv(day: dt.date) -> tuple[list[dict], dict]:
     cats = " OR ".join(f"cat:{c}" for c in ARXIV_CATS)
-    words = "ti:benchmark OR ti:bench OR ti:arena OR ti:gym OR ti:testbed OR ti:leaderboard OR " \
+    words = "ti:benchmark OR ti:bench OR ti:arena OR ti:gym OR ti:testbed OR ti:leaderboard OR ti:\"evaluation suite\" OR " \
             "(abs:benchmark AND (abs:agent OR abs:agents OR abs:agentic))"
     d = day.strftime("%Y%m%d")
     query = f"({cats}) AND ({words}) AND submittedDate:[{d}0000 TO {d}2359]"
@@ -220,9 +224,25 @@ HF_DATASETS_LIMIT = 1000
 
 
 def hf_datasets(since: dt.date) -> tuple[list[dict], dict]:
-    url = "https://huggingface.co/api/datasets?" + urllib.parse.urlencode(
-        {"search": "bench", "sort": "createdAt", "direction": -1, "limit": HF_DATASETS_LIMIT, "full": "true"})
-    rows = common.fetch_json(url, headers=hf_headers(), timeout=120)
+    unique, capped = {}, []
+    for query in ("bench", "eval", "testbed"):
+        url = "https://huggingface.co/api/datasets?" + urllib.parse.urlencode(
+            {"search": query, "sort": "createdAt", "direction": -1, "limit": HF_DATASETS_LIMIT, "full": "true"})
+        for _ in range(5):
+            headers = {}
+            batch = common.fetch_json(url, headers=hf_headers(), timeout=120, response_headers=headers)
+            unique.update((d["id"], d) for d in batch)
+            if not batch or (batch[-1].get("createdAt") or "9999")[:10] < since.isoformat():
+                break
+            nxt = re.search(r'<(https://huggingface\.co/api/datasets\?[^>]+)>;\s*rel="next"', headers.get("link", ""))
+            if not nxt:
+                if len(batch) >= HF_DATASETS_LIMIT:
+                    capped.append(query)
+                break
+            url = nxt[1]
+        else:
+            capped.append(query)
+    rows = list(unique.values())
     out, in_window = [], 0
     for d in rows:
         created = (d.get("createdAt") or "")[:10]
@@ -232,7 +252,7 @@ def hf_datasets(since: dt.date) -> tuple[list[dict], dict]:
         tags = d.get("tags") or []
         arx = [t.split(":", 1)[1] for t in tags if t.startswith("arxiv:")]
         likes = d.get("likes") or 0
-        if not arx and likes < 3:             # most new *bench* datasets are personal copies
+        if not arx and likes < 3 and not AGENT_ABS_RE.search(d.get("description") or ""):             # most new *bench* datasets are personal copies
             continue
         card = (d.get("cardData") or {}).get("pretty_name") or ""
         desc = d.get("description") or card
@@ -240,15 +260,15 @@ def hf_datasets(since: dt.date) -> tuple[list[dict], dict]:
                           links=[f"https://arxiv.org/abs/{a}" for a in arx],
                           metrics={"likes": likes, "downloads": d.get("downloads") or 0}))
     oldest = min(((d.get("createdAt") or "")[:10] for d in rows if d.get("createdAt")), default=None)
-    # 500 rows that all fall inside the window means the window was not covered.
-    truncated = len(rows) >= HF_DATASETS_LIMIT and bool(oldest) and oldest >= since.isoformat()
-    return out, {"returned": len(rows), "in_window": in_window, "oldest": oldest, "truncated": truncated}
+    truncated = bool(capped)
+    return out, {"returned": len(rows), "in_window": in_window, "oldest": oldest, "truncated": truncated, "capped": capped}
 
 
 # ---------------------------------------------------------------- GitHub
 GITHUB_QUERIES = [
+    "topic:agent-evaluation", "topic:llm-benchmark", "topic:agent-benchmark",
+    "topic:evaluation topic:llm", "topic:llm-evaluation",
     "bench in:name", "benchmark in:name,description", "topic:benchmark", "topic:benchmarks",
-    "topic:evaluation topic:llm", "topic:llm-evaluation", "topic:agent-benchmark",
 ]
 GITHUB_PAGES = 3
 
@@ -257,17 +277,18 @@ def github(since: dt.date) -> tuple[list[dict], dict]:
     headers = common.github_headers()
     seen, out, queries, errors = set(), [], {}, []
     for q in GITHUB_QUERIES:
+        stars = " stars:>=3" if q in ("topic:benchmark", "topic:benchmarks") or not q.startswith("topic:") else ""
         info = {"total": None, "got": 0, "incomplete": False}
         for page in range(1, GITHUB_PAGES + 1):
             url = "https://api.github.com/search/repositories?" + urllib.parse.urlencode(
-                {"q": f"{q} created:>={since.isoformat()} stars:>=10", "sort": "stars", "per_page": 100, "page": page})
+                {"q": f"{q} created:>={since.isoformat()}{stars}", "sort": "stars", "per_page": 100, "page": page})
             try:
                 body = common.fetch_json(url, headers=headers)
             except FetchError as err:         # one query failing (403 rate limit) does not stop the others
                 errors.append(f"{q} p{page}: {err.status or err.note}")
                 time.sleep(2.5)
                 break
-            time.sleep(2.5)                   # search API: 30 requests a minute with a token
+            time.sleep(2.5 if "Authorization" in headers else 6.5)
             items = body.get("items") or []
             info["total"] = body.get("total_count")
             info["incomplete"] = info["incomplete"] or bool(body.get("incomplete_results"))
@@ -285,7 +306,7 @@ def github(since: dt.date) -> tuple[list[dict], dict]:
                 break
         info["capped"] = bool(info["total"] and info["total"] > info["got"])
         queries[q] = info
-    if errors and len(errors) >= len(GITHUB_QUERIES):
+    if errors and not any(q["got"] for q in queries.values()):
         raise FetchError("https://api.github.com/search/repositories", None, "; ".join(errors[:3]))
     return out, {"queries": queries, "errors": errors}
 
@@ -402,7 +423,12 @@ def run_days(name: str, fn, days: list[dt.date]) -> dict:
         stat["fetched"] += len(items)
         old = None if stored is None else len(stored)
         line = f"  {name} {day}: {len(items)} fetched, {len(keep)} kept"
-        if should_replace(old, len(keep)):
+        # A broader query may return more items while silently dropping older IDs.
+        # Retain previously observed URLs on every overlap, including partial responses.
+        seen_urls = {r["url"] for r in keep}
+        prior_urls = {r["url"] for r in stored or []}
+        if should_replace(old, len(keep)) or seen_urls - prior_urls:
+            keep.extend(r for r in stored or [] if r["url"] not in seen_urls)
             write_day(name, day, keep)
             stat["written"] += len(keep)
             stat["new_files" if old is None else "replaced"] += 1
@@ -438,6 +464,10 @@ def run_window(name: str, fn, since: dt.date, today: dt.date, backfill: bool) ->
         if r["url"] not in known and r["url"] not in seen:
             seen.add(r["url"])
             fresh.append(r)
+    if name in discovery.CATALOGS or name == "acl":
+        # Bound the initial screen backlog. Revisit the full catalogue on each run.
+        info["deferred"] = max(0, len(fresh)-25)
+        fresh = fresh[:25]
     by_day: dict[str, list] = {}
     for r in fresh:
         d = (r.get("published_at") or "")[:10] if backfill else today.isoformat()
@@ -476,7 +506,7 @@ def plan_days(name: str, today: dt.date, recent: int, repair: str | None) -> lis
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0],
-                                 epilog="Connectors: arxiv, hf (daily papers and datasets), github, blogs.")
+                                 epilog="Connectors: " + ", ".join(CONNECTORS))
     ap.add_argument("--only", default=",".join(CONNECTORS), help="comma-separated connectors")
     ap.add_argument("--recent", type=int, default=RECENT, help=f"per-day connectors: days always fetched again (default {RECENT})")
     ap.add_argument("--repair", nargs="?", const="short", choices=("short", "all"),
@@ -527,6 +557,10 @@ def main(argv: list[str] | None = None) -> int:
         windows.append(("github", github, today - dt.timedelta(days=30)))
     if "blogs" in only:
         windows.append(("blogs", blogs, min(since, today - dt.timedelta(days=7))))
+    for source in discovery.NAMES:
+        if source in only:
+            windows.append((source, lambda start, key=source: discovery.collect(key, start, today, record),
+                            min(since, today - dt.timedelta(days=7))))
     for name, fn, start in windows:
         stat = guarded(name, lambda: run_window(name, fn, start, today, backfill))
         done(name, stat, not stat.get("failed"))

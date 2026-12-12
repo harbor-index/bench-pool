@@ -32,16 +32,21 @@ from pathlib import Path
 from . import common
 
 TAIL = 25
-STOPPING = {"resolve", "resolve2", "resolve3", "link", "priority", "export"}
-MODEL = {"screen", "profile"}
+STOPPING = {"resolve", "resolve2", "resolve3", "link", "priority", "rerank", "export"}
+MODEL = {"screen", "profile", "verify", "read-reports"}
 
 
 def steps(args) -> list[tuple[str, list[str]]]:
     """(label, module and arguments). `--state-dir`/`--out-dir` go only to the stages built to take them."""
     state = ["--state-dir", str(args.state_dir)]
     out = ["--out-dir", str(args.out_dir)]
+    verify = []
+    if args.verify_limit > 0 and not args.skip_model:
+        verify = [("verify", ["bp.judge.verify", "--apply", "--limit", str(args.verify_limit), *state]),
+                  ("rerank", ["bp.priority", *state])]
     return [
         ("collect-radar", ["bp.collect.radar"]),
+        ("collect-reports", ["bp.collect.reports", *state]),
         ("collect-sources", ["bp.collect.sources"]),
         ("collect-adapter", ["bp.collect.adapter"]),
         ("collect-harbor", ["bp.collect.harbor"]),
@@ -54,6 +59,8 @@ def steps(args) -> list[tuple[str, list[str]]]:
         ("profile", ["bp.judge", "run", "--task", "profile", "--limit", str(args.profile_limit), *state]),
         ("link", ["bp.link"]),
         ("priority", ["bp.priority", *state]),
+        *verify,
+        ("read-reports", ["bp.judge.release", "--apply", "--charts", "--limit", str(args.report_limit), *state]),
         ("export", ["bp.export", *state, *out]),
         ("check", ["bp.check", *state]),
         ("health", ["bp.health", *state, *out]),
@@ -115,7 +122,9 @@ def main(argv=None) -> int:
     parser.add_argument("--from", dest="start", metavar="STAGE", help="start at this stage")
     parser.add_argument("--only", metavar="STAGE", help="run only this stage (and health)")
     parser.add_argument("--profile-limit", type=int, default=150, help="judge at most N profiles (default 150)")
-    parser.add_argument("--skip-model", action="store_true", help="skip the screen and profile stages")
+    parser.add_argument("--verify-limit", type=int, default=0, help="extra model checks on cached evidence, off by default")
+    parser.add_argument("--report-limit", type=int, default=2, help="AI report calls per run (0 disables)")
+    parser.add_argument("--skip-model", action="store_true", help="skip all model stages")
     parser.add_argument("--state-dir", type=Path, default=common.STATE)
     parser.add_argument("--out-dir", type=Path, default=common.WEB_DATA)
     parser.add_argument("--logs", type=Path, default=common.WORK / "logs")
@@ -145,7 +154,7 @@ def main(argv=None) -> int:
     run_id = common.now().replace(":", "")
     logs = args.logs / run_id
     record = {"run": run_id, "started": common.now(), "partial": bool(args.start or args.only),
-              "options": {"from": args.start, "only": args.only, "skip_model": args.skip_model, "profile_limit": args.profile_limit},
+              "options": {"from": args.start, "only": args.only, "skip_model": args.skip_model, "profile_limit": args.profile_limit, "report_limit": args.report_limit},
               "stopped": None, "stages": []}
     record_path = logs / "run.json"
     for label, cmd in plan:

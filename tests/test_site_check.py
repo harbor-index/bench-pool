@@ -1,0 +1,63 @@
+import base64
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from bp import common, export, site_check
+
+
+class SiteCheck(unittest.TestCase):
+    def setUp(self):
+        root = tempfile.TemporaryDirectory()
+        self.addCleanup(root.cleanup)
+        self.directory = Path(root.name)
+        self.state = self.directory / "state"
+        self.row = dict(
+            id="demo", level="critical", can_suggest=True, harbor="none", done=False, adapter=None
+        )
+        self.prio = dict(self.row, adapter_eligible=True)
+        self.save()
+
+    def save(self):
+        root = self.directory
+        common.write_jsonl(self.state / "priority.jsonl", [self.prio])
+        files = {name: [] for name in export.FILES}
+        files["candidates.json"] = [self.row]
+        files["adapter.json"] = {"suggested": [self.row]}
+        sizes = {}
+        integrity = {}
+        for name, obj in files.items():
+            raw = json.dumps(obj).encode()
+            (root / name).write_bytes(raw)
+            sizes[name] = len(raw)
+            integrity[name] = "sha256-" + base64.b64encode(hashlib.sha256(raw).digest()).decode()
+        meta = dict(
+            today="2026-12-12",
+            funnel={"levels": {"critical": 1}},
+            report_review=dict(readings=0, pending=0),
+            files=sizes,
+            integrity=integrity,
+            snapshot_id=hashlib.sha256(json.dumps(integrity, sort_keys=True).encode()).hexdigest()[:16],
+        )
+        common.write_json(root / "meta.json", meta)
+
+    def test_bad_snapshot(self):
+        self.assertEqual(site_check.validate(self.directory, self.state)["candidates"], 1)
+        (self.directory / "details.json").write_text("[1]")
+        with self.assertRaisesRegex(ValueError, "Snapshot mismatch"):
+            site_check.validate(self.directory, self.state)
+
+    def test_semantic_checks(self):
+        for bad, reason in [
+            ({"done": True}, "Ineligible"),
+            ({"score_pct": 87}, "Priority mismatch"),
+            ({"report_readings": [{"url": "stale"}]}, "Stale report"),
+        ]:
+            with self.subTest(bad=bad):
+                original = self.row
+                self.row = dict(original, **bad)
+                self.save()
+                with self.assertRaisesRegex(ValueError, reason):
+                    site_check.validate(self.directory, self.state)
+                self.row = original

@@ -3,6 +3,14 @@ import { chinese } from "./locale.js";
 
 export const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : "#");
+export function taskCount(c) {
+  const scope = c.task_scope;
+  if (scope?.public != null && scope.total != null) {
+    return `${num(scope.public)} public / ${num(scope.total)} total`;
+  }
+  return c.tasks_count ? `${num(c.tasks_count)} total` : "";
+}
+
 export const num = (v) => Number(v).toLocaleString("en-US");
 export const short = (v) => (v == null ? "" : v >= 100000 ? Math.round(v / 1000) + "k" : v >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, "") + "k" : String(v));
 export const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many || one + "s"}`;
@@ -60,10 +68,10 @@ export const areaKey = (a) => (a == null ? "none" : String(a));
 /* ------------------------------------------------------------------ levels */
 export const LEVELS = ["critical", "high", "medium", "low"];
 export const LEVEL = {
-  critical: ["Critical", "On a frontier model card or leaderboard, tasks public, not saturated"],
-  high: ["High", "Named on a model card or leaderboard, strong attention, authors' Harbor format, or new with room and public tasks"],
-  medium: ["Medium", "Tasks public or partly public"],
-  low: ["Low", "Nothing stronger yet; often tasks not public"],
+  critical: ["Critical", "Documented tasks and grading, with established adoption or reviewed capability differences"],
+  high: ["High", "Documented tasks and grading with supporting value evidence"],
+  medium: ["Medium", "Keep for review"],
+  low: ["Low", "Tasks explicitly unreleased, revisit at release"],
 };
 export const levelChip = (lv, cls = "") => lv ? `<span class="lv ${lv} ${cls}" title="Automatic criteria · ${esc(LEVEL[lv][1])}"><i aria-hidden="true"></i>${LEVEL[lv][0]}</span>` : "";
 export const priorityReasons = (c) => c.manual_review ? (c.manual_review.reason ? [c.manual_review.reason] : []) : c.reasons || [];
@@ -124,12 +132,13 @@ export function headroomGauge(pct, sat) {
   const dash = has ? (clamped / 100) * C : 0;
   const tone = !has ? "none" : clamped > 80 ? "hot" : clamped > 50 ? "amber" : clamped > 20 ? "sky" : "mint";
   const label = has ? `${clamped >= 10 ? Math.round(clamped) : +clamped.toFixed(1)}%` : "—";
-  const sub = has ? `${Math.round(100 - clamped)}% headroom` : "No score yet";
+  const empty = sat === "Hard to Define" ? "Not comparable" : "No score yet";
+  const sub = has ? `${Math.round(100 - clamped)}% headroom` : empty;
   // 80% tick on the semi-circle (from left 180deg to right 0deg)
   const ang = Math.PI * (1 - 0.8);
   const tx1 = cx + Math.cos(ang) * (r - 5), ty1 = cy - Math.sin(ang) * (r - 5);
   const tx2 = cx + Math.cos(ang) * (r + 5), ty2 = cy - Math.sin(ang) * (r + 5);
-  return `<div class="hgauge ${tone}" aria-label="${has ? `Best score ${label}, ${sub}` : "No score yet"}">
+  return `<div class="hgauge ${tone}" aria-label="${has ? `Best score ${label}, ${sub}` : empty}">
     <svg viewBox="0 0 112 66" width="112" height="66" aria-hidden="true">
       <path class="hg-track" d="M${cx - r},${cy} A${r},${r} 0 0,1 ${cx + r},${cy}" />
       ${has ? `<path class="hg-fill" d="M${cx - r},${cy} A${r},${r} 0 0,1 ${cx + r},${cy}" stroke-dasharray="${dash.toFixed(1)} ${C.toFixed(1)}" />` : ""}

@@ -21,8 +21,12 @@ on:
         description: "Judge at most this many profiles"
         type: string
         default: "150"
+      report_limit:
+        description: "AI release reports per run (0 disables)"
+        type: number
+        default: 2
       skip_model:
-        description: "Skip the model stages (screen and profile)"
+        description: "Skip all model stages"
         type: boolean
         default: false
 
@@ -36,7 +40,70 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      initial: ${{ steps.plan.outputs.initial }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: data/bootstrap
+      - id: plan
+        env:
+          SKIP: ${{ inputs.skip_model }}
+        run: |
+          if [ ! -f data/bootstrap/profile-3.json ]; then
+            if [ "$SKIP" = true ]; then echo "Initial migration requires the model"; exit 1; fi
+            echo "initial=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  bootstrap:
+    needs: plan
+    if: needs.plan.outputs.initial == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 275
+    strategy:
+      max-parallel: 1
+      matrix:
+        wave: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: raw-${{ github.run_id }}-wave-${{ matrix.wave }}
+          restore-keys: raw-
+      - name: Check reader
+        run: |
+          python3 -m unittest discover -s tests
+          command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+          git config user.name "bench-pool daily"
+          git config user.email "actions@users.noreply.github.com"
+      - name: Resume profile migration
+        env:
+          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          OPENAI_MAX_TOKENS: ${{ secrets.OPENAI_MAX_TOKENS }}
+          OPENAI_THINKING: ${{ secrets.OPENAI_THINKING }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 -m bp.bootstrap
+
   run:
+    needs: [plan, bootstrap]
+    if: >-
+      !cancelled() && needs.plan.result == 'success' &&
+      (needs.bootstrap.result == 'success' || needs.bootstrap.result == 'skipped')
+    env:
+      INITIAL: ${{ needs.plan.outputs.initial }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
     environment:
@@ -44,6 +111,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-python@v5
         with:
@@ -54,7 +123,7 @@ jobs:
           node-version: "22"
 
       - name: PDF reader for papers without an HTML version
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr
 
       # Radar snapshots and fetched papers are large and never change once written.
       - uses: actions/cache@v4
@@ -82,16 +151,28 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           S2_API_KEY: ${{ secrets.S2_API_KEY }}
+          REPORT_LIMIT: ${{ inputs.report_limit }}
           PROFILE_LIMIT: ${{ inputs.profile_limit }}
           SKIP_MODEL: ${{ inputs.skip_model }}
         run: |
-          args="--profile-limit ${PROFILE_LIMIT:-150}"
+          args="--profile-limit ${PROFILE_LIMIT:-150} --report-limit ${REPORT_LIMIT:-2}"
           if [ "$SKIP_MODEL" = "true" ]; then args="$args --skip-model"; fi
+          if [ "$INITIAL" = true ]; then
+            python3 -m bp.bootstrap --promote
+            args="--from priority --skip-model"
+          fi
+          test -f data/bootstrap/profile-3.json
           python3 -m bp daily $args
 
-      # Saved whenever the export ran (bp daily writes exported=true to $GITHUB_OUTPUT), even if health failed.
+      - name: Validate published snapshot
+        id: snapshot
+        if: always() && steps.pipeline.outputs.exported == 'true' && (env.INITIAL != 'true' || steps.pipeline.outcome == 'success')
+        run: python3 -m bp.site_check
+
+      # A failed consistency check blocks both persistence and publication.
       - name: Save state
-        if: always() && steps.pipeline.outputs.exported == 'true'
+        id: persist
+        if: always() && steps.snapshot.outcome == 'success'
         run: |
           git config user.name "bench-pool daily"
           git config user.email "actions@users.noreply.github.com"
@@ -99,19 +180,20 @@ jobs:
           for p in data/state data/sources data/ids.json data/aliases.json data/families.json web/data/v2; do
             if [ -e "$p" ]; then paths="$paths $p"; fi
           done
-          git add $paths
+          git add $paths data/bootstrap
           git diff --cached --quiet || git commit -m "Daily run $(date -u +%F)"
           # Someone may have pushed while the pipeline ran; the run only touches data files.
           git pull --rebase origin "${GITHUB_REF_NAME}"
+          python3 -m bp.site_check
           git push
 
       # State files are written through a temporary file (mode 0600); Pages needs them world-readable.
       - name: Make the site readable
-        if: always() && steps.pipeline.outputs.exported == 'true'
+        if: always() && steps.persist.outcome == 'success'
         run: chmod -R a+rX web
 
       - name: Configure GitHub sign-in
-        if: always() && steps.pipeline.outputs.exported == 'true'
+        if: always() && steps.persist.outcome == 'success'
         env:
           TIER_AUTH_URL: ${{ vars.TIER_AUTH_URL }}
         run: |
@@ -125,7 +207,7 @@ jobs:
           PY
 
       - name: Upload site
-        if: always() && steps.pipeline.outputs.exported == 'true'
+        if: always() && steps.persist.outcome == 'success'
         uses: actions/upload-pages-artifact@v3
         with:
           path: web
@@ -134,17 +216,17 @@ jobs:
       # successful upload. Try once, and once more after 30 seconds; fail only if both fail.
       - name: Deploy site
         id: deploy
-        if: always() && steps.pipeline.outputs.exported == 'true'
+        if: always() && steps.persist.outcome == 'success'
         continue-on-error: true
         uses: actions/deploy-pages@v4
 
       - name: Wait before the second deploy attempt
-        if: always() && steps.pipeline.outputs.exported == 'true' && steps.deploy.outcome == 'failure'
+        if: always() && steps.persist.outcome == 'success' && steps.deploy.outcome == 'failure'
         run: sleep 30
 
       - name: Deploy site (second attempt)
         id: deploy_retry
-        if: always() && steps.pipeline.outputs.exported == 'true' && steps.deploy.outcome == 'failure'
+        if: always() && steps.persist.outcome == 'success' && steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
       - name: Fail if the pipeline or health check failed

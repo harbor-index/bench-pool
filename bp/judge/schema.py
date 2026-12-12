@@ -22,6 +22,7 @@ What happens when a quote is missing or not found:
 """
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
 
@@ -35,7 +36,7 @@ ORACLE = ("yes", "partial", "no", "not_stated")
 VERIFIER = ("tests", "state_check", "exact_match", "llm_judge", "expert_rubric", "human", "other")
 ORIGIN = ("real_artifacts", "expert_written", "generated", "reformed", "crowd", "other")
 HARBOR = ("authors", "third_party", "no", "not_stated")
-QUOTE_KEYS = ("highlight", "tasks", "verifier", "origin", "trajectories", "oracle")
+QUOTE_KEYS = ("tasks_count", "highlight", "tasks", "verifier", "origin", "trajectories", "oracle")
 
 LIMITS = {"highlight": 160, "why_not": 160, "problem": 160, "design": 300, "quote": 200, "note": 200,
           "why": 160, "name": 80}
@@ -73,8 +74,10 @@ EXAMPLES = {
             "reformed_from": []},
         "harbor_format": {"value": "authors", "quote": "Tasks are distributed in Harbor format.", "url": None},
         "best_reported": {"score": 31.5, "scale": 100, "metric": "task pass rate", "model": "Example Model 4",
-                          "quote": "the best agent passes 31.5% of tasks"},
-        "quotes": {"highlight": "sourced from the month-end close of 14 firms",
+                          "quote": "the best agent passes 31.5% of tasks", "scope": "overall",
+                          "direction": "higher_is_better", "protocol": "standard", "version": "", "primary": True},
+        "other_results": [],
+        "quotes": {"tasks_count": "120 accounting tasks", "highlight": "sourced from the month-end close of 14 firms",
                    "tasks": "We release 80 tasks ... and keep 40 as a private test set",
                    "verifier": "each task ships with a script that checks the final state of the workbook",
                    "origin": "written by practising accountants from real close files",
@@ -319,7 +322,13 @@ def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tupl
         return None, ["neither problem nor design is filled"]
     count = row.get("tasks_count")
     out["tasks_count"] = _int(count)
-    if count is not None and out["tasks_count"] is None:
+    if out["tasks_count"] is not None:
+        count_text = re.sub(r"(?<=\d),(?=\d{3})", "", quotes.get("tasks_count", ""))
+        if out["tasks_count"] <= 0 or not re.search(rf"(?<![\d.]){out['tasks_count']}(?!\d)", count_text):
+            problems.append("tasks_count missing an exact total in its quote, dropped")
+            out["tasks_count"] = None
+            quotes.pop("tasks_count", None)
+    elif count is not None:
         problems.append(f"tasks_count {str(count)[:30]!r} is not a whole number, set to null")
 
     rel = row.get("release") if isinstance(row.get("release"), dict) else {}
@@ -389,29 +398,41 @@ def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tupl
             url = None
     out["harbor_format"] = {"value": value, "quote": quote, "url": url}
 
-    best = row.get("best_reported")
-    out["best_reported"] = None
-    if isinstance(best, dict) and best.get("score") is not None:
+    def result(best, primary):
+        if best is None:
+            return None
+        if not isinstance(best, dict):
+            problems.append("invalid score record")
+            return None
         score, quote = _number(best.get("score")), best.get("quote")
-        scale = _number(best.get("scale")) or 100
+        scale = _number(best.get("scale"))
         why = None
-        if score is None:
+        if score is None or not math.isfinite(score):
             why = "its score is not a number"
-        elif not hay.has(quote):
-            why = "its quote is not in the text that was read"
+        elif not isinstance(quote, str) or len(quote) > 1200 or not hay.has(quote):
+            why = "its quote is too long or absent from the source"
         else:
             number = f"{score:g}"
             plain = re.sub(r"(?<=\d),(?=\d{3})", "", unicodedata.normalize("NFKC", quote))
             if not any(n and re.search(rf"(?<![\d.]){re.escape(n)}(?!\d)", plain) for n in {number, number.lstrip("0") if number.startswith("0.") else number}):
                 why = f"its quote does not contain the number {number}"
         if why:
-            problems.append(f"best_reported dropped: {why}")
-        else:
-            out["best_reported"] = {"score": score, "scale": scale, "metric": clip(best.get("metric") or "", 60) or None,
-                                    "model": clip(best.get("model") or "", 80) or None,
-                                    "quote": clip(quote, LIMITS["quote"]) if len(quote) > LIMITS["quote"] else quote.strip()}
-    elif best not in (None, {}):
-        problems.append("best_reported: no score given, set to null")
+            problems.append(f"score dropped: {why}")
+            return None
+        return {"score": score, "scale": scale if scale and math.isfinite(scale) else None,
+                "metric": clip(best.get("metric") or "", 120) or None,
+                "model": clip(best.get("model") or "", 100) or None,
+                "primary": primary and best.get("primary") is True,
+                "direction": best.get("direction") if best.get("direction") in ("higher_is_better", "lower_is_better") else "unknown",
+                "scope": best.get("scope") if best.get("scope") in ("overall", "subset") else "unknown",
+                "protocol": clip(best.get("protocol") or "", 200),
+                "version": clip(best.get("version") or "", 80),
+                "quote": quote.strip()}
+
+    out["best_reported"] = result(row.get("best_reported"), True)
+    others = row.get("other_results")
+    if isinstance(others, list):
+        out["other_results"] = [r for x in others[:8] if (r := result(x, False))]
     out["quotes"] = quotes
 
     for key in ("highlight", "why_not", "problem", "design"):

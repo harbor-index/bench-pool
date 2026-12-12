@@ -14,6 +14,8 @@ The Adapter List mirror omits assignees and contacts.
 from __future__ import annotations
 
 import argparse
+import base64
+import hashlib
 import collections
 import datetime as dt
 import json
@@ -21,6 +23,8 @@ from pathlib import Path
 
 from . import common
 from . import priority as prio
+from .collect.reports import review_rows
+from .judge.release import review_rows as ai_rows
 
 LEVEL_RANK = {lv: i for i, lv in enumerate(prio.LEVELS)}
 HARBOR_FORMAT = ("authors_harbor", "third_party_harbor")   # packaged by someone else: nothing for the team to adapt
@@ -111,6 +115,36 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     by_id, profiles, signals = st["by_id"], st["profiles"], st["signals"]
     prow = reviewed_priorities(prow, st, common.read_json(state_dir.parent / "priority-reviews.json", {}))
     ment = prio.mentions(st, today)
+    # Report leads stay outside the priority calculation, including manual projections.
+    leads = collections.defaultdict(list)
+    names = prio.name_index(st["benchmarks"])
+    registry = st["model_cards"].get("benchmarks", [])
+    reports = common.read_jsonl(state_dir / "release_reports.jsonl")
+    reading_rows = common.read_jsonl(state_dir / "release_readings.jsonl")
+
+    def dossier(row):
+        bid = names.get(common.norm(row["benchmark"]))
+        if not bid:
+            return None
+        scope = st.get("task_scopes", {}).get(bid, {})
+        if scope.get("name") == by_id[bid].get("name"):
+            protocols = scope.get("protocols", {})
+            for label in sorted(protocols, key=len, reverse=True):
+                target = protocols[label].get("target")
+                if target in by_id and common.norm(row["label"]).startswith(common.norm(label)):
+                    return target
+        return prio.top_of(bid, by_id)
+
+    for lead in review_rows(registry, reports):
+        bid = dossier(lead)
+        if bid and not lead["stale"] and lead["published"] <= today.isoformat():
+            leads[bid].append(lead)
+    readings = collections.defaultdict(list)
+    active = list(ai_rows(registry, reports, reading_rows, today))
+    for result in active:
+        bid = dossier(result)
+        if bid:
+            readings[bid].append(result)
     rows_by_key = adapter_rows(st)
     children: dict[str, list] = collections.defaultdict(list)
     for b in st["benchmarks"]:
@@ -141,7 +175,13 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
             "links": b.get("links") or [], "problem": prof.get("problem"), "highlight": prof.get("highlight"),
             "design": prof.get("design"), "tasks_count": prof.get("tasks_count"), "release": prof.get("release"),
             "harbor_format": hf.get("value"), "harbor_format_url": hf.get("url"),
-            "saturation": p.get("saturation"), "best": p.get("best"),
+            "saturation": p.get("saturation"), "best": p.get("best"), "score_pct": p.get("score_pct"),
+            "verification": p.get("verification"), "direct_vendors": p.get("direct_vendors", []),
+            "direct_boards": p.get("direct_boards", []), "adapter_eligible": bool(p.get("adapter_eligible")),
+            **({"report_readings": readings[b["id"]]} if b["id"] in readings else {}),
+            **({"report_leads": leads[b["id"]]} if b["id"] in leads else {}),
+            **({"task_scope": p["task_scope"]} if p.get("task_scope") else {}),
+            "score_evidence": p.get("score_evidence", []),
             "best_reported": {k: br.get(k) for k in ("score", "scale", "metric", "model")} if br.get("score") is not None else None,
             "quotes": quotes,
             "signals": {"stars": (sig.get("github") or {}).get("stars"), "citations": (sig.get("citations") or {}).get("count"),
@@ -207,9 +247,6 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     for r in arows:
         by_sheet[r["sheet"] or ""][r["status"] or "(blank)"] += 1
     in_list = {r["benchmark"] for r in arows if r["benchmark"]}
-    suggested = [{"id": c["id"], "name": c["name"], "area": c["area"], "level": c["level"], "reasons": c["reasons"]}
-                 for c in cands if c["level"] in ("critical", "high") and c["id"] not in in_list
-                 and c["harbor"] not in prio.DONE_STATUSES and c["harbor"] not in HARBOR_FORMAT and not c["done"]]
     # Already runnable in Harbor without an adapter from the team: one entry per top-level benchmark, with who packaged it.
     cand_level = {c["id"]: c["level"] for c in cands}
     ready: dict[str, dict] = {}
@@ -238,7 +275,11 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     harbor_format = sorted(ready.values(), key=lambda x: ({"authors": 0, "third_party": 1, "unknown": 2}[x["by"]],
                                                           LEVEL_RANK.get(x["level"], 9), str(x["name"]).lower()))
     ready_ids = set(ready)
-    suggested = [x for x in suggested if x["id"] not in ready_ids]
+    for c in cands:
+        c["can_suggest"] = (c["adapter_eligible"] and c["id"] not in in_list and c["id"] not in ready_ids
+                            and c["harbor"] == "none" and not c["done"] and not c["adapter"])
+    suggested = [{k: c[k] for k in ("id", "name", "area", "level", "reasons")}
+                 for c in cands if c["can_suggest"] and c["level"] in ("critical", "high")]
     adapter = {"as_of": st["adapter"].get("as_of"),
                "counts": {"by_sheet_status": {s: dict(sorted(c.items())) for s, c in sorted(by_sheet.items())},
                           "by_priority": dict(sorted(collections.Counter(r["priority"] or "(blank)" for r in arows).items())),
@@ -306,14 +347,18 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                "signals": max((r.get("checked") or "" for r in signals.values()), default=None) or None}
     runs = common.read_jsonl(state_dir / "runs.jsonl")
     last = runs[-1] if runs else None
-    last_run = ({"started": last.get("started"), "ended": last.get("ended"), "partial": bool(last.get("partial")),
-                 "stopped": last.get("stopped"), "stages": len(last.get("stages") or []),
-                 "findings": len(last.get("findings") or []),
-                 "errors": sum(1 for f in last.get("findings") or [] if f.get("level") == "error")} if last else None)
+    last_run = run_summary(last) if last else None
+    collected = len(common.read_jsonl(work)) if work.exists() else None
+    # Fresh checkouts omit work files. Reuse only a matching, successful resolution.
+    if collected is None and last and str(last.get("ended"))[:10] == today.isoformat():
+        resolved = next((s for s in reversed(last["stages"]) if s["stage"].startswith("resolve")), {})
+        result = resolved.get("result") or {}
+        if resolved.get("exit") == 0 and result.get("benchmarks") == len(st["benchmarks"]):
+            collected = result.get("candidates")
     uses_epoch = any(e.get("source") == "Epoch AI" for e in boards.get("benchmarks") or [])
     meta = {"generated_at": common.now(), "today": today.isoformat(),
             "funnel": {"records": len(ids.get("by_record") or {}) or None,
-                       "candidates": len(common.read_jsonl(work)) if work.exists() else None,
+                       "candidates": collected,
                        "screened": len(screen),
                        "benchmarks": len(top),
                        "children": len(st["benchmarks"]) - len(top),
@@ -324,10 +369,32 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                        "levels": {lv: sum(1 for r in prow.values() if r["level"] == lv) for lv in prio.LEVELS},
                        "done": sum(1 for r in prow.values() if r.get("done"))},
             "sources": sources, "last_run": last_run,
+            "report_review": {"reports": len(reports),
+                              "tables": sum(bool(r.get("cells")) and not r.get("last_error") for r in reports),
+                              "readings": sum(len(c.get("report_readings", [])) for c in cands),
+                              "pending": len(active) - sum(len(c.get("report_readings", [])) for c in cands)},
             "judges": [{"task": t, "backend": b, "model": m, "prompt": p, "rows": n} for (t, b, m, p), n in sorted(judges.items(), key=str)],
             "credits": CREDITS + ([EPOCH_CREDIT] if uses_epoch else [])}
     return {"candidates.json": cands, "areas.json": areas, "adapter.json": adapter, "new.json": new, "index.json": index,
             "details.json": details, "meta.json": meta}
+
+
+def run_summary(last):
+    connectors = {}
+    for stage in last.get("stages", []):
+        if stage["stage"] != "collect-sources":
+            continue
+        for name, stats in ((stage.get("result") or {}).get("connectors") or {}).items():
+            limited = stats.get("truncated") or any(q.get("capped") or q.get("incomplete")
+                                                    for q in stats.get("queries", {}).values())
+            state = "failed" if stats.get("failed") else "partial" if limited or stats.get("errors") else "ok"
+            connectors[name] = {"state":state, "fetched":stats.get("fetched"), "written":stats.get("written"),
+                                "deferred":stats.get("deferred", 0), "pending":stats.get("pending", 0)}
+    return {"started": last.get("started"), "ended": last.get("ended"), "partial": bool(last.get("partial")),
+                 "stopped": last.get("stopped"), "stages": len(last.get("stages") or []),
+                 "findings": len(last.get("findings") or []),
+                 "errors": sum(1 for f in last.get("findings") or [] if f.get("level") == "error"),
+                 "run": last.get("run"), "connectors": connectors}
 
 
 def main(argv=None) -> int:
@@ -353,6 +420,9 @@ def main(argv=None) -> int:
         write(args.out_dir, name, out[name], sizes)
     meta = out["meta.json"]
     meta["files"] = dict(sizes)
+    meta["integrity"] = {name: "sha256-" + base64.b64encode(hashlib.sha256(
+        (args.out_dir / name).read_bytes()).digest()).decode() for name in FILES}
+    meta["snapshot_id"] = hashlib.sha256(json.dumps(meta["integrity"], sort_keys=True).encode()).hexdigest()[:16]
     write(args.out_dir, "meta.json", meta, sizes)
     for name, size in sizes.items():
         common.say(f"  {name}: {size:,} bytes")

@@ -74,6 +74,12 @@ def profile_reason(bench: dict, row: dict | None, version: str, cache: packets.C
     if row is None:
         return "new"
     if (row.get("judged_by") or {}).get("prompt") != version:
+        last = row.get("last_attempt") or {}
+        try:
+            if 0 <= ((today or common.today()) - dt.date.fromisoformat(last.get("at","")[:10])).days < RETRY_UNREADABLE_DAYS:
+                return None
+        except ValueError:
+            pass
         return "prompt"
     if row.get("include") == "unreadable":
         try:

@@ -42,7 +42,7 @@ PAPER = ("ExampleBench: Benchmarking Agents on Month-End Close\n"
 def good_profile(bench_id="bp-000001") -> dict:
     row = copy.deepcopy(schema.EXAMPLES["profile"])
     row["id"] = bench_id
-    row["quotes"] = {"highlight": "sourced from the month-end close of 14 firms",
+    row["quotes"] = {"tasks_count": "120 accounting tasks", "highlight": "sourced from the month-end close of 14 firms",
                      "tasks": "We release 80 tasks ... keep 40 as a private test set",
                      "verifier": "Each task ships with a script that checks the final state of the workbook",
                      "origin": "Tasks were written by practising accountants from real close files",
@@ -153,6 +153,12 @@ class TestValidateProfile(unittest.TestCase):
         clean, problems = schema.validate_profile(row, PAPER, "bp-000001")
         self.assertEqual(clean["harbor_format"], {"value": "not_stated", "quote": None, "url": None})
         self.assertTrue(any("harbor_format" in p for p in problems))
+
+    def test_tasks_count_requires_matching_evidence(self):
+        row = good_profile()
+        row["tasks_count"] = 12
+        clean, _ = schema.validate_profile(row, PAPER)
+        self.assertIsNone(clean["tasks_count"])
 
     def test_best_reported_needs_number_in_quote(self):
         row = good_profile()

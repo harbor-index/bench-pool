@@ -1,0 +1,57 @@
+{
+  "bp-000341": {
+    "name": "GDPval",
+    "scope": "Gold",
+    "access": "public_subset",
+    "public": 220,
+    "total": 1320,
+    "source": "https://huggingface.co/datasets/openai/gdpval",
+    "protocol_source": "https://artificialanalysis.ai/evaluations/gdpval-aa",
+    "protocols": {
+      "GDPval": {"kind": "direct"},
+      "GDPval-AA": {"kind": "shared_tasks", "target": "bp-002227", "instruments": ["gdpval_aa", "gdpval_aa_v2"]}
+    },
+    "reports": {
+      "https://openai.com/index/introducing-gpt-5-4/": "GDPval",
+      "https://www.anthropic.com/news/claude-opus-4-6": "GDPval-AA",
+      "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-5/": "GDPval-AA"
+    }
+  },
+  "bp-000429": {
+    "name": "Chartography",
+    "scope": "Samples",
+    "access": "samples",
+    "public": 2,
+    "total": 100,
+    "source": "https://huggingface.co/datasets/surgeai/Chartography-v1.1"
+  },
+  "bp-000197": {
+    "name": "BigLaw Bench",
+    "scope": "Samples",
+    "access": "samples",
+    "source": "https://github.com/harveyai/biglaw-bench"
+  },
+  "bp-000106": {
+    "name": "MathVista",
+    "scope": "testmini",
+    "access": "public_subset",
+    "public": 1000,
+    "total": 6141,
+    "source": "https://huggingface.co/datasets/AI4Math/MathVista/blob/main/README.md",
+    "protocols": {
+      "MathVista mini": {"kind": "variant", "instruments": ["mathvista_mini"]}
+    },
+    "reports": {
+      "https://huggingface.co/moonshotai/Kimi-K2.5": "MathVista mini",
+      "https://huggingface.co/Qwen/Qwen3.5-397B-A17B": "MathVista mini"
+    }
+  },
+  "bp-001996": {
+    "name": "SWE-bench Pro",
+    "scope": "Public",
+    "access": "public_subset",
+    "public": 731,
+    "total": 1865,
+    "source": "https://huggingface.co/datasets/ScaleAI/SWE-bench_Pro"
+  }
+}

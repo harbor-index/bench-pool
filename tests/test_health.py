@@ -196,6 +196,14 @@ class Main(unittest.TestCase):
         self.assertEqual(runs[-1]["findings"], [])
         self.assertIn("No findings", self.summary.read_text())
 
+    def test_meta_points_to_current_completed_export(self):
+        meta = self.out / "meta.json"
+        meta.write_text(json.dumps({"snapshot_id":"abc","last_run":{"run":"previous"},"padding":"x"*100}))
+        self.call(run("current",[st("export",candidates=10)]))
+        result = json.loads(meta.read_text())
+        self.assertEqual(result["last_run"]["run"],"current")
+        self.assertEqual(result["snapshot_id"],"abc")
+
     def test_refused_run_fails(self):
         rec = run("2026-12-05T063000Z", [st("screen", exit=3, attempted=80, ok=0, refused=80)])
         code, out = self.call(rec)

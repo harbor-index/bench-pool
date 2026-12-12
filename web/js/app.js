@@ -12,7 +12,7 @@ import { renderAdapters } from "./adapters.js";
 import { renderNew } from "./fresh.js";
 import { renderAbout } from "./about.js";
 import {
-  esc, num, short, date, parseHash, setQuery, areaIcon, AREA_SHORT, levelChip, harborChip,
+  esc, num, taskCount, short, date, parseHash, setQuery, areaIcon, AREA_SHORT, levelChip, harborChip,
   TASKS, ORACLE, TRAJ, VERIFIER, STATE, reduced, plural, modeWord,
 } from "./util.js";
 
@@ -72,7 +72,7 @@ function openCompareModal() {
     ["Priority", (c) => levelChip(c.level, "sm")],
     ["Domain", (c) => `<span class="cmp-area">${areaIcon(c.area, 13)}${esc(AREA_SHORT[c.area] || "—")}</span>`],
     ["Best score", (c) => {
-      if (c.scorePct == null) return `<span class="muted">No score yet</span>`;
+      if (c.scorePct == null) return `<span class="muted">${c.saturation === "Hard to Define" ? "Not comparable" : "No score yet"}</span>`;
       const best = lowestScore != null && c.scorePct === lowestScore;
       return `<span class="${best ? "cmp-win" : ""}"><b>${Math.round(c.scorePct)}%</b> (${Math.round(100 - c.scorePct)}% room)${best ? " ★ widest" : ""}</span>`;
     }],
@@ -85,7 +85,7 @@ function openCompareModal() {
     ["Stars / Cites", (c) => `${c.att.stars ? `★ ${short(c.att.stars)}` : "—"} · ${c.att.cites ? `❝ ${short(c.att.cites)}` : "—"}`],
     ["Tasks", (c) => {
       const t = (c.release || {}).tasks;
-      return `<span class="${t === "public" ? "cmp-win" : ""}">${(TASKS[t] || TASKS.not_stated)[0]}${c.tasks_count ? ` · ${num(c.tasks_count)}` : ""}</span>`;
+      return `<span class="${t === "public" ? "cmp-win" : ""}">${(TASKS[t] || TASKS.not_stated)[0]}${taskCount(c) ? ` · ${taskCount(c)}` : ""}</span>`;
     }],
     ["Verifier", (c) => ((c.release || {}).verifier || []).map((v) => VERIFIER[v] || v).join(", ") || "Not stated"],
     ["Oracle / Traj.", (c) => `${(ORACLE[(c.release || {}).oracle] || ORACLE.not_stated)[0]} / ${(TRAJ[(c.release || {}).trajectories] || TRAJ.not_stated)[0]}`],
@@ -321,8 +321,7 @@ async function boot() {
     if (!drawerWrap.hidden && drawerId) renderBench(drawerBody, drawerId, false);
     if (!cmpModalWrap.hidden) openCompareModal();
   });
-  const f = D.meta.funnel;
-  document.getElementById("pool").innerHTML = `<i class="live-dot"></i><b>${num(f.included)}</b> ${chinese ? "个候选 benchmark" : "candidates"}`;
+  document.getElementById("pool").innerHTML = `<i class="live-dot"></i><b>${num(D.candidates.length)}</b> ${chinese ? "个候选 benchmark" : "candidates"}`;
   setupInlineSearch();
   window.addEventListener("hashchange", route);
   route();

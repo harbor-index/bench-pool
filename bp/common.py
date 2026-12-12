@@ -140,7 +140,8 @@ class FetchError(Exception):
         self.url, self.status, self.note = url, status, note
 
 
-def fetch(url: str, headers: dict | None = None, timeout: int = 60, tries: int = 3, data: bytes | None = None) -> bytes:
+def fetch(url: str, headers: dict | None = None, timeout: int = 60, tries: int = 3, data: bytes | None = None,
+          response_headers: dict | None = None) -> bytes:
     """GET (or POST when `data` is given) with retries on 429 and 5xx. Raises FetchError."""
     head = {"User-Agent": UA, **(headers or {})}
     url = urllib.parse.quote(url, safe="%/:=&?~#+!$,;'@()*[]")     # a path with non-ASCII letters (a Chinese file name)
@@ -148,6 +149,8 @@ def fetch(url: str, headers: dict | None = None, timeout: int = 60, tries: int =
     for attempt in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=head, data=data), timeout=timeout) as resp:
+                if response_headers is not None:
+                    response_headers.update({k.lower(): v for k, v in resp.headers.items()})
                 return resp.read()
         except urllib.error.HTTPError as err:
             last = FetchError(url, err.code, err.reason or "")

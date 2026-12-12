@@ -4,7 +4,7 @@ import { englishProse } from "./locale.js";
 import { D, details } from "./data.js";
 import { reviewEditor, reviewHistory } from "./review-controls.js";
 import {
-  esc, safeUrl, num, short, date, plural, areaIcon, areaKey, levelChip, harborChip, PACKAGED, headroomGauge,
+  esc, safeUrl, num, taskCount, short, date, plural, areaIcon, areaKey, levelChip, harborChip, PACKAGED, headroomGauge,
   modeWord, MODE, TASKS, TRAJ, ORACLE, VERIFIER, ORIGIN, PURPOSE, HFORMAT, LINK_KIND, RELATION, RELATION_TAG, glyph,
   statusWord, statusCls, prChip, STATE, plainText,
 } from "./util.js";
@@ -56,10 +56,46 @@ function attentionStrip(att) {
   return cells.length ? `<div class="akpis">${cells.join("")}</div>` : "";
 }
 
+function reportReadings(rows) {
+  if (!rows?.length) return "";
+  const items = rows.map(r => {
+    const page = /^page-(\d+)$/.exec(r.block);
+    const url = page ? r.url.split("#")[0] + "#page=" + page[1] : r.url;
+    const source = r.asset ? `<a href="${esc(safeUrl(r.asset))}" target="_blank" rel="noopener">Chart ↗</a>` : "";
+    return `<li><a href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${esc(r.model)} ↗</a>
+      · ${esc(r.label)} · ${esc(r.value)} · ${esc(r.block)} ${source}
+      ${r.attribution === "external" ? "<b>Third-party report</b>" : ""}
+      <blockquote>${esc(r.quote)}</blockquote>
+      <small>${esc(r.reader)} · ${esc(r.checked)}</small></li>`;
+  });
+  return `<details><summary>AI report readings to review</summary>
+    <p>Source matches only. Chart values use OCR. These leads do not affect priority or saturation.</p>
+    <ul class="reasons">${items.join("")}</ul></details>`;
+}
+
+function reportLeads(rows) {
+  if (!rows?.length) return "";
+  const items = rows.map(r => `<li><a class="fl-a" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${esc(r.header)} ↗</a>
+    · ${esc(r.label)} · ${esc(r.value)} · ${esc(r.published)}</li>`);
+  return `<details><summary>Release tables to review</summary>
+    <p>Model column matches only. Versions and grading may differ. These cells do not affect priority or saturation.</p>
+    <ul class="reasons">${items.join("")}</ul></details>`;
+}
+
+function taskScope(scope) {
+  if (!scope) return "";
+  const link = (url, name) => `<a class="fl-a" href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${esc(name)} ↗</a>`;
+  const reports = scope.reports.map(r =>
+    `<li>${link(r.url, r.model)} · ${esc(r.protocol_name)} · ${esc(r.published)}</li>`);
+  return `<p><b>Task scope</b> · ${link(scope.source, scope.scope)}
+    ${scope.protocol_source ? link(scope.protocol_source, "Evaluation protocol") : ""}</p>
+    ${reports.length ? `<b>Confirmed release reports</b><ul class="reasons">${reports.join("")}</ul>` : ""}`;
+}
+
 function released(c) {
   const r = c.release || {}, q = c.quotes || {};
   const t = TASKS[r.tasks] || TASKS.not_stated;
-  const count = c.tasks_count ? `${num(c.tasks_count)} tasks` : "";
+  const count = taskCount(c);
   const tv = `${t[0]}${count ? ` <span class="fsub">· ${count}</span>` : ""}${r.tasks_url ? ` <a class="fl-a" href="${esc(safeUrl(r.tasks_url))}" target="_blank" rel="noopener">get ↗</a>` : ""}`;
   const tr = TRAJ[r.trajectories] || TRAJ.not_stated;
   const or = ORACLE[r.oracle] || ORACLE.not_stated;
@@ -78,15 +114,20 @@ function released(c) {
 }
 
 function scores(c) {
-  const b = c.best, p = c.scorePct, br = c.best_reported;
-  const srcWord = { paper: "in the paper", "model card": "on a model card", leaderboard: "on a leaderboard" };
-  let meta;
-  if (p != null) {
-    const who = b.source === "paper" && br && br.model ? ` by <b>${esc(br.model)}</b>` : "";
-    const metric = b.source === "paper" && br && br.metric ? `<span class="fsub">${esc(br.metric)}</span>` : "";
-    meta = `<p class="score-meta">Best known ${srcWord[b.source] || ""}${who}${b.date ? ` · ${date(b.date)}` : ""}</p>${metric}`;
-  } else {
-    meta = `<p class="score-meta">No score found yet. That never counts against a benchmark.</p>`;
+  const b = c.best, p = c.scorePct;
+  const records = c.score_evidence || [];
+  const describe = (r) => {
+    const source = r.board || r.source;
+    const link = r.url ? `<a href="${safeUrl(r.url)}" target="_blank" rel="noopener">${esc(source)}</a>` : esc(source);
+    const detail = [r.metric, r.model, r.scope, r.direction, r.version, r.protocol, r.date, r.excluded].filter(Boolean).join(" · ");
+    const count = /^(tasks? (completed|solved|passed|resolved)|task pass count|solve count|successes)/i.test(r.metric || "");
+    const raw = count && r.scale ? `${r.score}/${r.scale}` : r.score;
+    const quote = r.quote ? `<blockquote>${esc(r.quote)}</blockquote>` : "";
+    return `<p class="score-meta"><b>${esc(raw)}</b> · ${link} <span class="fsub">${esc(detail)}</span></p>${quote}`;
+  };
+  let meta = p != null && b ? describe({...b, quote: null}) : `<p class="score-meta">${records.length ? "No comparable overall score" : "No score extracted"}</p>`;
+  if (records.length) {
+    meta += `<details><summary><span>Reported results</span> (${records.length})</summary>${records.map(describe).join("")}</details>`;
   }
   const lbs = (c.signals || {}).leaderboards || [];
   return `<div class="score-card">${headroomGauge(p, c.saturation)}<div class="score-info">${meta}${lbs.length ? `<p class="quiet-line">Tracked by ${esc(lbs.join(", "))}</p>` : ""}</div></div>`;
@@ -150,6 +191,10 @@ export function renderCandidate(c, full) {
       ${c.done ? `<p class="prio-note">Already in Harbor, kept here for reference.</p>` : ""}
       ${manual ? `<div class="review-auto"><span>Automatic priority</span> ${levelChip(c.auto_level, "sm")}</div>` : ""}
       <ul class="reasons">${(c.reasons || []).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+      ${c.verification ? `<details><summary>Evidence review</summary><p>${esc(c.verification.note)}</p><blockquote>${esc(c.verification.quote)}</blockquote><p>${esc(c.verification.checked)}</p></details>` : ""}
+      ${taskScope(c.task_scope)}
+      ${reportLeads(c.report_leads)}
+      ${reportReadings(c.report_readings)}
       ${reviewEditor(c)}
       ${reviewHistory(c.id)}
     </section>

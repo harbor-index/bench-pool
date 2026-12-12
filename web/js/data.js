@@ -3,20 +3,22 @@ import { localizeRecords } from "./locale.js";
 import { harborGroup, attScore, LEVELS } from "./util.js";
 
 const BASE = "./data/v2/";
-const once = (name) => fetch(BASE + name, { cache: "no-cache" }).then((r) => {
+const once = (name, integrity) => fetch(BASE + name, { cache: "no-cache", integrity }).then((r) => {
   if (!r.ok) throw new Error(`Could not load ${name} (${r.status})`);
   return r.json().then(localizeRecords);
 });
-const get = (name) => once(name).catch(() => new Promise((ok) => setTimeout(ok, 400)).then(() => once(name)));
+const get = (name, integrity) => once(name, integrity).catch(() => new Promise((ok) => setTimeout(ok, 400)).then(() => once(name, integrity)));
 
 export const D = {};
 const publishedReviews = new Map();
 const levelRank = (level) => LEVELS.includes(level) ? LEVELS.indexOf(level) : LEVELS.length;
 
 export async function load() {
-  const [candidates, areas, adapter, fresh, index, meta] = await Promise.all(
-    ["candidates.json", "areas.json", "adapter.json", "new.json", "index.json", "meta.json"].map(get)
+  const meta = await get("meta.json");
+  const [candidates, areas, adapter, fresh, index] = await Promise.all(
+    ["candidates.json", "areas.json", "adapter.json", "new.json", "index.json"].map(name => get(name, meta.integrity?.[name]))
   );
+  detailsP = null;
   Object.assign(D, { candidates, areas, adapter, fresh, index, meta });
 
   D.byId = new Map(index.map((b) => [b.id, b]));
@@ -43,9 +45,8 @@ export async function load() {
     c.attVal = attScore(c.att);
     c.hgroup = harborGroup(c.harbor);
     c.tasksPublic = ["public", "partial"].includes((c.release || {}).tasks);
-    c.scorePct = c.best && c.best.score != null && c.best.scale
-      ? Math.max(0, Math.min(100, (c.best.score / c.best.scale) * 100))
-      : null;
+    c.scorePct = Number.isFinite(c.score_pct) && c.score_pct >= 0 && c.score_pct <= 100
+      && !["Unknown", "Hard to Define"].includes(c.saturation) ? c.score_pct : null;
   }
 
   D.children = new Map();
@@ -107,17 +108,14 @@ export function applyReviews(history) {
     const x = a.name.toLowerCase(), y = b.name.toLowerCase();
     return x < y ? -1 : x > y ? 1 : 0;
   });
-  const listed = new Set(rows.map((r) => r.benchmark));
-  const ready = new Set(harbor_format.map((r) => r.id));
   D.adapter.suggested = D.candidates
-    .filter((c) => ["critical", "high"].includes(c.level) && !c.done && c.hgroup !== "in"
-      && !listed.has(c.id) && !ready.has(c.id))
+    .filter((c) => c.can_suggest && ["critical", "high"].includes(c.level))
     .map(({ id, name, area, level, reasons }) => ({ id, name, area, level, reasons }));
 }
 
 let detailsP = null;
 export function details() {
-  if (!detailsP) detailsP = get("details.json").catch((e) => { detailsP = null; throw e; });
+  if (!detailsP) detailsP = get("details.json", D.meta.integrity?.["details.json"]).catch((e) => { detailsP = null; throw e; });
   return detailsP;
 }
 

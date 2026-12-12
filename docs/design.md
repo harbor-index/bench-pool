@@ -197,7 +197,7 @@ For benchmarks with `include: "yes"`. Written by code from the other files; no m
 
 ```json
 {"id": "bp-002461", "level": "critical|high|medium|low", "reasons": ["On 2 frontier model cards", "Tasks already in Harbor format", "No adapter yet in Professional Domains"],
- "saturation": "No (<20)|Somewhat (20-50)|Almost (50-80)|Yes (>80)|Hard to Define|Unknown", "best": {"score": 11, "scale": 100, "source": "paper|model card|leaderboard", "date": "..."},
+ "saturation": "No (<20)|Somewhat (20-50)|Almost (50-80)|Yes (>80)|Hard to Define|Unknown", "score_pct": 11, "score_evidence": [], "best": {"score": 11, "scale": 100, "source": "paper|model card|leaderboard", "date": "..."},
  "new": true}
 ```
 
@@ -218,17 +218,109 @@ When the endpoint refuses calls for lack of credit, the stage stops asking, reco
 
 ## Priority rules
 
-Levels come from plain rules, each producing a reason a reader can check:
+One research priority applies to both Index v2 and Harbor adapters. Scores and headroom are
+reference fields only. Missing information is neutral. Manual overrides remain separate.
 
-- model cards: named on a frontier model card or release post (Radar `model_cards.yml`)
-- leaderboards: tracked by an aggregator leaderboard
-- attention: stars, citations, or fast growth
-- new: published in the last 30 days
-- room: best known score below 50%, or no score yet on a new benchmark
-- ready: tasks public; stronger when already in Harbor format
-- gap: its area has few adapters merged or in progress
+- Critical requires quoted public or partial tasks and a documented grading method.
+  Established projects need real artifacts or expert-written tasks and at least two direct
+  sources, including a named vendor. A monitored board can provide the second signal.
+  This is evidence of attention, not proof that the underlying measurements are independent.
+  An emerging project can qualify through a second read supporting tasks, grading, strong
+  value and a concrete difference from a named peer.
+- High uses the same task and verifier prerequisites, plus direct use, grounded tasks with
+  strong attention or released traces, or reviewed strong value.
+- Low is for explicitly unreleased tasks without direct use. Medium retains the rest for review.
+- Child mentions, pre-publication mentions, missing vendor links, and invalid or future dates
+  do not qualify as direct vendor evidence. Conflicting task or grader evidence blocks automatic
+  promotion. Status determines the action. Existing packages and assignments are not suggested again.
 
-Critical needs a model card or leaderboard reason, tasks that are public or partly public, and not saturated above 80%. The exact thresholds live at the top of `bp/priority.py`.
+### Frontier release tables
+
+After Radar, `python3 -m bp.collect.reports` checks up to 12 due reports per run.
+It reads the last 366 days of registered releases. Successful checks refresh after 30 days,
+failed fetches retry after three. Raw pages stay under data/raw. Use `--offline` to reparse
+cached documents. Export review rows without fetching with
+`python3 -m bp.collect.reports --csv data/work/release-review.csv`.
+
+The parser requires an explicit model column and a numeric cell. The benchmark key is
+a candidate match. Check the original label, header, date, linked source and protocol.
+An unlisted pair means this Radar benchmark lacks that URL in its card list. Other
+reports or aliases may already cover the same evaluation. A reported score can come
+from a third party. Tables do not establish who ran the evaluation. Missing cells,
+unsupported layouts and PDFs are inconclusive. The review queue cannot affect tiers,
+suggestions or saturation. Curated report links remain separate.
+
+### AI reading of release evidence
+
+`read-reports` follows ranking and precedes export. Daily runs select at most two
+reports by default, using the existing model endpoint on public evidence. Set
+`--report-limit 0` or `--skip-model` to disable. Preview with
+`python3 -m bp.judge.release --limit 3`. Add `--apply --charts` for actual reading.
+`--offline` restricts source fetching to the cache. It does not disable model calls
+when combined with `--apply`. A report ID prefix can be supplied with `--ids`.
+
+The input includes up to 18,000 characters from ranked HTML blocks, up to 200
+PDF pages scanned by pdftotext, and OCR from up to three eligible publication
+charts. Chart fetching accepts selected HTTPS asset hosts with no redirects.
+Linux uses Tesseract English, macOS can use Vision via Swift. Unreadable charts
+and unmatched results are inconclusive. The model only sees selected passages
+and Radar benchmark names for that report. Dynamic pages and image-only PDFs
+can still need manual inspection.
+
+Store evidence separately in release_readings.jsonl with the source hash,
+reader, location, original labels and quote. Changed or unavailable reports
+invalidate displayed readings. OCR and text matches are review leads only.
+The third-party flag detects explicit attribution phrases. Absence of the flag
+does not establish who performed the test. The model cannot change adoption,
+scores, saturation, adapter status or priority.
+
+The reader skips HTML table rows processed by the structured collector. A prose
+block must reference both a benchmark and a released model. Failed calls without
+prior results wait until the next day and missing charts retry after a week.
+The stage stops starting new reports after eight minutes. A call in progress
+may finish after that point. Poppler separators are checked against the physical
+page count before publishing PDF links.
+
+### Publication checks
+
+Run `python3 -m bp.site_check` on a freshly exported site. Before saving and again
+after rebasing, the daily workflow verifies all six payload hashes and sizes,
+IDs, level totals, adapter eligibility, current report evidence and the snapshot
+identifier. A mismatch prevents publication. A failed state push also blocks Pages.
+Report leads remain distinct from the user-reviewed priority history. The About
+page counts unmatched evidence separately from visible review leads.
+
+### Task access and adoption
+
+`data/task-scopes.json` records reviewed release boundaries by stable ID and name.
+Each entry cites its source and describes public tasks separately from the benchmark total.
+Public counts do not guarantee automated grading. Samples alone cannot trigger an adapter
+suggestion. An independently usable subset can keep the highest priority.
+
+For mixed registries, map report URLs to named protocols. Unmapped mentions are context.
+A vendor using the same public tasks with another grader contributes to research priority
+only alongside direct adoption. Count each vendor once. Variant-only reports support High
+at most on their own. Instrument IDs route results to the relevant protocol record.
+Unresolved instruments cannot establish a full-benchmark percentage. Recheck the reviewed
+scopes when a release changes. Unreviewed entries still use the standard metadata rules.
+
+Run `python3 -m bp.judge.verify --limit 10` to preview a second read on cached, matching packets.
+`--apply` uses the configured model endpoint and stores evidence in verification.jsonl.
+Use `python3 -m bp daily --verify-limit 10` to include this before a final rerank. The default
+is zero additional calls. Peer candidates use same-area lexical overlap, not a proof of novelty.
+Regenerating profiles changes their fingerprints and invalidates obsolete reviews.
+
+## Daily public discovery
+
+Inspect Evals, LM Evaluation Harness and OpenCompass contribute task directories. OpenML contributes
+active task suites. ACL Anthology XML collections rotate through the current and previous year,
+four changed volumes per run. Each catalogue and ACL admit up to 25 previously unseen URLs per day.
+Crossref and DataCite scan a rolling week, up to three pages each. These are leads for screening.
+No downloaded code runs. Use `python3 -m bp.collect.sources --help` for connector names.
+GitHub uses lower star thresholds and targeted evaluation topics. HF searches bench, eval and testbed
+with bounded pagination. About reports partial coverage, errors, pending volumes and deferred entries.
+Export publishes per-file SHA-256 integrity values. The client reads the manifest first and requests
+the matching data. Health stamps the same export with the run that produced it.
 
 ## Health
 
@@ -270,3 +362,29 @@ To enable editing on GitHub Pages:
 The Worker exchanges the authorization code for a user token. GitHub enforces
 the user's repository and branch permissions on each write. The token stays
 in page memory; sign in again to edit after reloading.
+
+
+### Score evidence (profile-3)
+
+Keep each original score and scale. The primary result carries direction, scope, version and protocol.
+Secondary results are contextual only. A compatible task count needs a matching total. Legacy profiles
+use a conservative whole-label matcher for common accuracy and pass rates. This cannot prove that the
+old extractor chose the right column, so re-read ambiguous results before promoting a new snapshot.
+Use the primary profile's comparison group when available. Otherwise require a single eligible group.
+Only compare results with matching metric, version, protocol and instrument. LLM Stats remains a fallback.
+The backend exports score_pct or null. Unknown means no extracted result. Hard to Define means there
+is evidence without a comparable percentage. The UI must never infer a percentage from raw units.
+Publish the regenerated priority and site export together with the new client.
+
+### One-time profile-3 migration
+
+Until data/bootstrap/profile-3.json exists on main, daily first processes all
+root benchmarks in up to four sequential jobs. Each resumes pending.jsonl,
+checkpointed on main every 300 items. The daily profile limit does not apply.
+A failed request or invalid answer stays pending. Sources without enough
+material are marked unreadable for normal retries. The migration summary
+reports paper coverage separately, including a count of packets with cuts.
+Only a complete set can be promoted. The first export starts at priority,
+and must pass health and snapshot validation before saving the marker,
+removing the checkpoint and publishing. Rerun daily to resume after a failure.
+Subsequent schedules use the normal incremental pipeline.

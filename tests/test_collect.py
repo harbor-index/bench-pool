@@ -131,6 +131,11 @@ class DayFiles(unittest.TestCase):
         self.assertEqual(len(self.urls("arxiv", self.day)), 6)
         self.assertEqual(stat["replaced"], 1)
 
+    def test_overlapping_search_keeps_old_ids(self):
+        sources.write_day("arxiv", self.day, [_rec(1)])
+        sources.run_days("arxiv", lambda d: ([_rec(2)], {}), [self.day])
+        self.assertEqual(len(self.urls("arxiv",self.day)),2)
+
     def test_failed_day_keeps_the_file_and_goes_on(self):
         sources.write_day("arxiv", self.day, [_rec(1)])
         nxt = self.day + dt.timedelta(days=1)

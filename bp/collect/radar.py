@@ -505,6 +505,8 @@ def board_entries(snap: dict, bench_rows: list[dict], score_rows: list[dict], da
                 "score": pct if pct is not None else score, "scale": 100 if pct is not None else None,
                 "date": (row.get("score_date") or crawled)[:10],
             }
+            entry["raw_result"] = {"score": score, "scale": max_score, "unit": bench.get("unit"),
+                                   "direction": bench.get("direction")}
             if pct is None:
                 entry["top"]["raw_max"] = max_score
             if row.get("self_reported") not in (None, ""):
@@ -597,6 +599,7 @@ def epoch_entries(zip_bytes: bytes, pages: dict[str, dict] | None = None) -> lis
                 percent = max(x["score"] for x in results) > 1.5          # some files state percent, most fractions
                 top = max(results, key=lambda x: x["score"])
                 entry["models"] = len({x["model"] for x in results})
+                entry["raw_result"] = {"score": top["score"], "unit": "unknown", "scale": None}
                 entry["top"] = {"model": top["model"], "org": top["org"],
                                 "score": round(top["score"] * (1 if percent else 100), 1), "scale": 100,
                                 "date": top["date"] or None}

@@ -20,7 +20,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from . import common
+from . import common, export as site_export
 
 FALL_SHARE = 0.02           # a count that should only grow may fall this much before it is an error
 SILENT_RUNS = 3             # a source with zero records this many runs in a row is an error
@@ -125,6 +125,16 @@ def stage_findings(record: dict, previous: dict | None) -> list[dict]:
             detail = "; ".join(str(f) for f in (res.get("failures") or [])[:2])
             out.append(finding("warning", "collect_failed",
                                f"{name} failed (exit code {s['exit']}){': ' + detail if detail else ''}; the other sources were used."))
+        if name == "verify" and s.get("exit"):
+            out.append(finding("warning", "verification_incomplete", "Independent review incomplete. Check the review log."))
+        if name == "read-reports" and (s.get("exit") or (s.get("result") or {}).get("chart_warnings")):
+            out.append(finding("warning", "read_partial", "Some release evidence was unavailable. Check the report reading log."))
+        if name == "collect-reports" and (s.get("result") or {}).get("failed"):
+            out.append(finding("warning", "report_partial", "Some model reports were unavailable. See release_reports.jsonl."))
+        if name == "collect-sources":
+            for key, stat in site_export.run_summary({"stages":[s]})["connectors"].items():
+                if stat["state"] != "ok":
+                    out.append(finding("warning", "source_partial", f"{key}: {stat['state']} coverage."))
         if s.get("result") is None and name != "health":
             out.append(finding("warning", "no_result", f"{name} printed no RESULT line (exit code {s.get('exit')})."))
         if previous and s.get("result"):
@@ -257,6 +267,12 @@ def main(argv=None) -> int:
         common.say("healthy: no findings")
     if not args.no_append and not standalone:
         common.write_jsonl(runs_path, [*runs, record], key="run")
+        exported = stage(record, "export") or {}
+        path = args.out_dir / "meta.json"
+        if exported.get("exit") == 0 and path.exists():
+            meta = common.read_json(path)
+            meta["last_run"] = site_export.run_summary(record)
+            common.write_json(path, meta, indent=None)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as fh:
             fh.write(summary_markdown(record, findings))

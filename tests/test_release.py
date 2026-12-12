@@ -1,0 +1,126 @@
+import datetime as dt
+import unittest
+from unittest.mock import patch, Mock
+from bp.judge import release as R
+from bp.judge import release_material as M
+
+CARD = {"model": "Delta 2.0", "url": "https://example.org/report", "published": "2026-03-04"}
+LABELS = {"sample": ["SampleBench"]}
+
+
+def check(text, quote, block="block-2", **kw):
+    obj = dict(
+        radar_id="sample", model=CARD["model"], label="SampleBench-AA", value="1234", block=block, quote=quote
+    )
+    return R.supported({**obj, **kw}, {block: {"text": text}}, CARD, LABELS)
+
+
+class Evidence(unittest.TestCase):
+    def test_exact_quote_and_version(self):
+        quote = "SampleBench-AA (1234 Elo)"
+        text = "Delta 2.0 achieved " + quote
+        self.assertTrue(check(text, quote))
+        for change in (
+            dict(value="234"),
+            dict(value="1234%"),
+            dict(label="SampleBench"),
+            dict(model="Delta 2.0 mini"),
+            dict(radar_id="other"),
+        ):
+            self.assertIsNone(check(text, quote, **change))
+        self.assertIsNone(check(text, quote + "!"))
+        self.assertIsNone(check(quote, quote))
+
+    def test_preserve_layout(self):
+        row = "SampleBench-AA      1234          1255"
+        page = "Metric              Delta         Delta\n                    2.0           1.0\n" + row
+        self.assertTrue(check(page, row, "page-5"))
+        self.assertIsNone(check(page, row, "page-5", value="1255"))
+
+    def test_chart_coordinates(self):
+        text = M.chart_lines(
+            [
+                (0.5, 0.95, "SampleBench-AA"),
+                (0.7, 0.82, "1266"),
+                (0.3, 0.81, "1234"),
+                (0.3, 0.1, "Delta 2.0"),
+                (0.7, 0.1, "Delta 1.0"),
+            ]
+        )
+        self.assertTrue(check(text, M.clean(text), "chart-1"))
+        self.assertIsNone(check(text, M.clean(text), "chart-1", value="1266"))
+        self.assertNotIn("Aligned column", M.chart_lines([(0.5, 0.9, "1266"), (0.4, 0.1, "Delta 1.0")]))
+
+    def test_html_script_and_host_filter(self):
+        raw = b"<script>SampleBench-AA (9999)</script><p>Delta 2.0 achieved SampleBench-AA (1234 Elo)</p>"
+        blocks, _ = M.material(raw, {"samplebench"})
+        self.assertNotIn("9999", str(blocks))
+        self.assertIn("1234", str(blocks))
+        self.assertIsNone(M.image_bytes("https://assets.claude.com.example.org/chart.png", False))
+
+    def test_stale_not_published(self):
+        entry = dict(radar_id="sample", name="SampleBench", cards=[CARD])
+        report = dict(id="a", sha256="hash", card=CARD)
+        result = dict(quote="Their evaluator reported that Delta 2.0 scored 1234", radar_id="sample")
+        reading = dict(report, prompt=R.VERSION, results=[result], checked="2026-03-05", model="reader")
+
+        def export(r):
+            return list(R.review_rows([entry], [r], [reading], dt.date(2026, 3, 6)))
+
+        self.assertEqual(export(report)[0]["attribution"], "external")
+        self.assertFalse(export(dict(report, sha256="new")))
+        self.assertFalse(export(dict(report, last_error="timeout")))
+
+    def test_pdf_page_numbers(self):
+        with patch.object(M.subprocess, "run") as call:
+            call.side_effect = [
+                Mock(stdout=b"Pages: 3"),
+                Mock(stdout=b"intro\f\fDelta 2.0 achieved SampleBench-AA (1234 Elo)\f"),
+            ]
+            blocks, _ = M.material(b"%PDF-1.6", {"samplebench"})
+        self.assertIn("page-3", blocks)
+
+    def test_embedded_form_feed(self):
+        with patch.object(M.subprocess, "run") as call:
+            call.side_effect = [
+                Mock(stdout=b"Pages: 2"),
+                Mock(stdout=b"a\fb\fc\f"),
+                Mock(stdout=b"a\fb\f"),
+                Mock(stdout=b"c\f"),
+            ]
+            self.assertEqual(M.pdf_pages(b"%PDF-1.6"), ["a b ", "c "])
+
+    def test_centre_aligned_short_header(self):
+        self.assertTrue(R.aligned_header(["      N-3-Ultra  Other"], 9, 4, "Nemotron 3 Ultra"))
+        self.assertFalse(R.aligned_header(["      N-3-Ultra  Other"], 17, 4, "Nemotron 3 Ultra"))
+
+    def test_table_is_not_prose(self):
+        blocks, _ = M.material(
+            b"<table><tr><td>SampleBench-AA 1234 Delta 2.0</td></tr></table>", {"samplebench"}
+        )
+        self.assertFalse(blocks)
+
+    def test_named_subject_only(self):
+        text = "On SampleBench-AA, Delta 2.0 achieved 1234 points."
+        self.assertTrue(check(text, text))
+        wrong = "Delta 2.0 was compared. On SampleBench-AA, Delta 1.0 achieved 1234 points."
+        self.assertIsNone(check(wrong, wrong))
+
+    def test_tesseract_pairs_columns_by_position(self):
+        raw = b"level\tpage\n1\t1\t0\t0\t0\t0\t0\t0\t1000\t900\t-1\t\n"
+        for i, (x, y, text) in enumerate(
+            [(100, 70, "1234"), (500, 110, "5678"), (100, 820, "Delta"), (500, 820, "Omega")], 1
+        ):
+            raw += f"5\t1\t{i}\t1\t1\t1\t{x}\t{y}\t100\t20\t96\t{text}\n".encode()
+        with (
+            patch.object(M.shutil, "which", return_value="tesseract"),
+            patch.object(M.subprocess, "run", return_value=Mock(stdout=raw)),
+        ):
+            text = M.ocr(b"image")
+        self.assertIn("Aligned column: Delta = 1234", text)
+        self.assertNotIn("Delta = 5678", text)
+
+    def test_reported_score_attribution(self):
+        self.assertEqual(
+            R.attribution(dict(quote="In AA's independent testing, model scores 55.")), "external"
+        )

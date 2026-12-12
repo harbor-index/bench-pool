@@ -12,6 +12,8 @@ Records whose source is "LLM Stats", "Artificial Analysis", "Benchmark Saturatio
 
 Records whose origin is "adapter_list" come from the team's own hand-kept list of benchmarks: `bench` is always true for them; fill the other fields as well as you can from the text and from what you reliably know about the named benchmark.
 
+For Inspect Evals, LM Evaluation Harness and OpenCompass, evaluate the individual task directory as a lead to its underlying benchmark. Do not treat the whole framework as its repository. Exclude utility modules, configuration variants with no independent task set, and training-only datasets. For OpenML, require a relevant evaluation task suite.
+
 ## For benchmarks: mode
 
 The mode is a property of the benchmark itself, not of the paper's title.

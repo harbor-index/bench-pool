@@ -27,7 +27,7 @@ function scoreRing(pct) {
   const r = 21, C = 2 * Math.PI * r;
   const fill = has ? (pct / 100) * C : 0;
   const tone = !has ? "na" : pct > 80 ? "hot" : pct > 50 ? "amber" : pct > 20 ? "sky" : "mint";
-  return `<div class="sring ${tone}" title="${has ? `Best score ${Math.round(pct)}% (${Math.round(100 - pct)}% headroom)` : "No score yet"}">
+  return `<div class="sring ${tone}" title="${has ? `Best score ${Math.round(pct)}% (${Math.round(100 - pct)}% headroom)` : "No comparable overall score"}">
     <svg viewBox="0 0 50 50" width="50" height="50"><circle class="sr-bg" cx="25" cy="25" r="${r}"/>${has ? `<circle class="sr-fg" cx="25" cy="25" r="${r}" stroke-dasharray="${fill.toFixed(1)} ${C.toFixed(1)}"/>` : ""}</svg>
     <span>${has ? `${Math.round(pct)}%` : "—"}</span>
   </div>`;

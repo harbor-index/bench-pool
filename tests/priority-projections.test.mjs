@@ -13,6 +13,14 @@ test("live priority changes agree with the daily export, including restore and s
   t.after(() => rmSync(tmp, { recursive: true, force: true }));
   const state = join(tmp, "state"), out = join(tmp, "web");
   cpSync(new URL("./fixtures/state/", import.meta.url), state, { recursive: true });
+  // Keep the manual demotion case: give the fixture documented execution traces.
+  const profiles = join(state, "profiles.jsonl");
+  const rows = readFileSync(profiles, "utf8").trimEnd().split("\n").map(line => JSON.parse(line));
+  rows.find(r => r.id === "bp-000017").best_reported = { score: 35, scale: 100, metric: "task pass rate" };
+  const sweep = rows.find(r => r.id === "bp-000017");
+  sweep.release.trajectories = "yes";
+  sweep.quotes.trajectories = "traces published";
+  writeFileSync(profiles, rows.map(r => JSON.stringify(r)).join("\n") + "\n");
   const args = ["--state-dir", state, "--today", "2026-12-05"];
   const run = (stage, ...flags) => execFileSync("python3", ["-m", "bp", stage, ...args, ...flags]);
   run("priority", "--out", join(state, "priority.jsonl"));
@@ -51,6 +59,9 @@ test("live priority changes agree with the daily export, including restore and s
 
   build();
   await load();
+  assert.ok(D.meta.snapshot_id);
+  assert.equal(D.cand.get("bp-000017").scorePct, 35);
+  assert.equal(D.cand.get("bp-000018").scorePct, null);
   applyReviews(history);
   writeFileSync(join(tmp, "priority-reviews.json"), JSON.stringify(history));
   build();

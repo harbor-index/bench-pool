@@ -46,10 +46,10 @@ export function flowChart(spine, side = [], opts = {}) {
     const p = pos.get(s.id), h = p.small ? nh - 12 : nh;
     const sel = opts.sel === s.id ? " sel" : "";
     const barW = Math.max(12, Math.round(((s.count || 0) / maxC) * (nw - 28)));
-    return `<g class="fn ${s.cls || ""}${sel}${p.small ? " small" : ""}" data-node="${esc(s.id)}" tabindex="0" role="button" aria-pressed="${!!sel}" aria-label="${esc(s.label)}: ${num(s.count)}">
+    return `<g class="fn ${s.cls || ""}${sel}${p.small ? " small" : ""}" data-node="${esc(s.id)}" tabindex="0" role="button" aria-pressed="${!!sel}" aria-label="${esc(s.label)}: ${s.count == null ? "—" : num(s.count)}">
       <rect class="fn-bg" x="${p.x}" y="${p.y}" width="${nw}" height="${h}" rx="14"/>
       <rect class="fn-bar" x="${p.x + 14}" y="${p.y + h - 8}" width="${barW}" height="3.5" rx="2"/>
-      <text class="cnt" x="${p.x + 14}" y="${p.y + (p.small ? 25 : 30)}">${num(s.count)}</text>
+      <text class="cnt" x="${p.x + 14}" y="${p.y + (p.small ? 25 : 30)}">${s.count == null ? "—" : num(s.count)}</text>
       <text class="lab" x="${p.x + 14}" y="${p.y + (p.small ? 44 : 52)}">${esc(s.label)}</text>
       ${s.note ? `<text class="note" x="${p.x + nw - 14}" y="${p.y + (p.small ? 25 : 30)}" text-anchor="end">${esc(s.note)}</text>` : ""}
     </g>`;
@@ -60,5 +60,5 @@ export function flowChart(spine, side = [], opts = {}) {
     ${streams.join("")}
     ${[...spine, ...side].map(node).join("")}
   </svg>
-  <ol class="flow-list" aria-label="${esc(opts.label || "Flow chart")}">${spine.map((x) => `<li class="fn-l ${x.cls || ""}${opts.sel === x.id ? " sel" : ""}" data-node="${esc(x.id)}" role="button" tabindex="0"><b>${num(x.count)}</b><span>${esc(x.label)}</span></li>`).join("")}${side.map((x) => `<li class="fn-l side ${x.cls || ""}${opts.sel === x.id ? " sel" : ""}" data-node="${esc(x.id)}" role="button" tabindex="0"><b>${num(x.count)}</b><span>${esc(x.label)}</span></li>`).join("")}</ol>`;
+  <ol class="flow-list" aria-label="${esc(opts.label || "Flow chart")}">${spine.map((x) => `<li class="fn-l ${x.cls || ""}${opts.sel === x.id ? " sel" : ""}" data-node="${esc(x.id)}" role="button" tabindex="0"><b>${x.count == null ? "—" : num(x.count)}</b><span>${esc(x.label)}</span></li>`).join("")}${side.map((x) => `<li class="fn-l side ${x.cls || ""}${opts.sel === x.id ? " sel" : ""}" data-node="${esc(x.id)}" role="button" tabindex="0"><b>${x.count == null ? "—" : num(x.count)}</b><span>${esc(x.label)}</span></li>`).join("")}</ol>`;
 }

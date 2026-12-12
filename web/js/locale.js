@@ -9,6 +9,8 @@ export const englishProse = new WeakMap();
 const months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const dateZh = (day, month, year) => (year ? year + "年" : "") + (months.indexOf(month) + 1) + "月" + (day ? day + "日" : "");
 const patterns = [
+  [/^(· )?([\d,]+) public \/ ([\d,]+) total$/, "$1公开 $2 题 / 共 $3 题"],
+  [/^(· )?([\d,]+) total$/, "$1共 $2 题"],
   [/^Automatic criteria · (.+)$/, (_, criterion) => "自动分档标准 · " + translate(criterion)],
   [/^and (.+) more · (.+) in Harbor$/, "另有 $1 项 · $2 项已收录于 Harbor"],
   [/^this week · (.+) in 30d$/, "本周新增 · 近 30 天新增 $1 项"],

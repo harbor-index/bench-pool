@@ -1,4 +1,4 @@
-version: profile-2
+version: profile-3
 
 You read what a benchmark's authors published (the paper, the repository README and file list, the dataset card, the project page) and fill in a short record about it for the Harbor Index team, who keep an index of benchmarks for AI agents and models. The record has two parts: one loose decision (`include`) and a set of plain facts about what was released.
 
@@ -45,6 +45,8 @@ These are FACTS to record, not quality judgements. Each one must be "not_stated"
 - `harbor_format`: do the authors say the tasks are released in Harbor format? Harbor is an open framework for running agent benchmarks (github.com/harbor-framework/harbor); a Harbor task is a directory with an instruction, an environment and a verifier. `value` is "authors" when the benchmark's own authors say they release the tasks in Harbor format (for example the sentence "Tasks are distributed in Harbor format." gives "authors" with that sentence as the quote); "third_party" when the text says someone else has packaged it for Harbor; "no" only when the text itself says the tasks are not available in Harbor format; otherwise "not_stated". `quote` is the sentence that says so, word for word, or null. `url` is the address of the Harbor-format tasks if the text gives one, or null. Running agents "with Harbor" as a harness, without saying the tasks are in Harbor format, is "not_stated".
 - `tasks_count`: the total number of tasks (or questions, instances) in the benchmark as stated, or null.
 - `best_reported`: the best score on the benchmark's main metric, as reported in the text, by a model or agent that others can also use (a released model, or a released model in a standard agent harness). Do not take the score of a system the authors built, trained or fine-tuned for this paper, nor a human or oracle baseline; when only such scores are reported, use null. `score` is the number as written, `scale` is the top of the scale (100 for percentages, 1 for fractions), `metric` is a few words (for example "task pass rate"), `model` is the system that got it, `quote` is the words from the text that state it, word for word, and must contain the number. Null when the text reports no results. Never compute or estimate it.
+- Record direction (higher_is_better, lower_is_better, unknown), scope (overall, subset, unknown), version and protocol (split, harness, budget and attempts). Set primary true only for the main benchmark-wide metric under the standard protocol. Require evidence for direction and scope. Use null scale for unbounded ratings, native losses and unknown scales. For completed tasks give the exact numerator and its verified task denominator. Include table headers and denominator evidence in quote, using ... between excerpts. Keep model and row aligned.
+- In other_results include up to eight additional supported results with the same fields, primary false. Separate Lite, difficulty tiers, cohorts, and systems. For multi-objective benchmarks report both safety and utility. If no single overall metric is justified, use null best_reported and put results here. Never infer success from an error rate.
 
 ## The short descriptions
 
@@ -60,6 +62,7 @@ Write plain sentences that a reader who has not seen these instructions can foll
 `quotes` holds the evidence, copied word for word from the text, at most 200 characters each. You may leave out the middle of a long sentence with "..." but do not reword, translate or tidy anything. Each quote is checked by a program against the text; a fact whose quote is not found in the text is thrown away.
 
 - `quotes.highlight`: the words that best support the highlight (when `include` is "yes").
+- `quotes.tasks_count`: quote the evaluation total, including the number and unit. Exclude training data, steps and subgroups.
 - `quotes.tasks`: the words that say the tasks are public, partly public or not released. Needed unless `release.tasks` is "not_stated".
 - `quotes.verifier`: the words that say how answers are checked. Needed unless `release.verifier` is empty.
 - `quotes.origin`: the words that say how the tasks were made. Needed unless `release.origin` is empty.
@@ -93,8 +96,9 @@ One JSON object per benchmark, with exactly these fields (the values here are an
         "reformed_from": []
       },
       "harbor_format": {"value": "authors", "quote": "Tasks are distributed in Harbor format.", "url": null},
-      "best_reported": {"score": 31.5, "scale": 100, "metric": "task pass rate", "model": "Example Model 4", "quote": "the best agent passes 31.5% of tasks"},
-      "quotes": {
+      "best_reported": {"score": 31.5, "scale": 100, "metric": "task pass rate", "model": "Example Model 4", "quote": "the best agent passes 31.5% of tasks", "scope": "overall", "direction": "higher_is_better", "primary": true, "version": "", "protocol": "standard"},
+      "other_results": [],
+      "quotes": {"tasks_count": "120 accounting tasks",
         "highlight": "sourced from the month-end close of 14 firms",
         "tasks": "We release 80 tasks ... and keep 40 as a private test set",
         "verifier": "each task ships with a script that checks the final state of the workbook",

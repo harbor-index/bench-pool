@@ -71,7 +71,7 @@ function passes(c, s, skip = "") {
 const filtersOn = (s) => s.lv.length || s.lens || s.h !== "not" || s.pub || s.nw || s.sub || s.qtext;
 
 function scorePill(c) {
-  if (c.scorePct == null) return `<span class="sc-na">No score</span>`;
+  if (c.scorePct == null) return `<span class="sc-na">${c.saturation === "Hard to Define" ? "Not comparable" : "No score"}</span>`;
   const p = c.scorePct;
   const tone = p > 80 ? "hot" : p > 50 ? "amber" : p > 20 ? "sky" : "mint";
   return `<span class="sc-inline ${tone}" title="Best known score: ${Math.round(p)}% (${Math.round(100 - p)}% headroom)">
@@ -87,7 +87,7 @@ function downloadCsv(list, title) {
   for (const c of list) {
     lines.push([
       c.id, c.name, D.areaName.get(c.area == null ? "none" : String(c.area)) || "", c.level,
-      c.scorePct != null ? Math.round(c.scorePct) : "", c.saturation || "", c.harbor || "none",
+      c.scorePct ?? "", c.saturation || "", c.harbor || "none",
       c.att.cards, c.att.stars, c.att.cites, c.published || "", c.highlight || "",
     ].map(escCsv).join(","));
   }

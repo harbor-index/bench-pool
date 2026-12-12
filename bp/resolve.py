@@ -105,6 +105,12 @@ def passes_rules(rec: dict) -> tuple[bool, bool]:
     cats = rec.get("categories") or []
     tags = rec.get("source_tags") or []
     title = (rec.get("title") or "").strip()
+    if "catalog_candidate" in cats and "benchmark" in cats:
+        return True, False
+    if "benchmark" in cats and rec.get("source") in {"arXiv API", "HF Datasets", "GitHub search"}:
+        if re.search(r"\b(llms?|vlms?|language models?|multimodal|generative ai|llm-benchmark)\b",
+                     title + " " + (rec.get("summary") or ""), re.I):
+            return True, False
     if "agentic" in cats or any(t.startswith("xbsleepy:") for t in tags):
         return ("benchmark" in cats or "evaluation" in cats), False
     if "benchmark" in cats and AGENT_TITLE_RE.search(title):
@@ -257,7 +263,7 @@ SHARED_HOSTS = {"llm-stats.com", "epoch.ai", "artificialanalysis.ai", "github.co
                 "arxiv.org", "doi.org", "semanticscholar.org", "openalex.org", "openreview.net",
                 "harborframework.com", "kaggle.com", "zenodo.org", "figshare.com", "x.com", "twitter.com",
                 "youtube.com", "medium.com", "substack.com", "paperswithcode.com", "google.com", "notion.site",
-                "opencompass.org.cn", "aclanthology.org", "neurips.cc", "openai.com", "anthropic.com",
+                "openml.org", "githubusercontent.com", "opencompass.org.cn", "aclanthology.org", "neurips.cc", "openai.com", "anthropic.com",
                 "microsoft.com", "googleblog.com", "deepmind.google", "linkedin.com", "reddit.com", "wikipedia.org"}
 HOSTING_SUFFIXES = ("github.io", "vercel.app", "netlify.app", "mintlify.app", "pages.dev", "hf.space", "notion.site",
                     "gitbook.io", "readthedocs.io", "web.app", "framer.website", "streamlit.app")
