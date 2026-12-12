@@ -2780,6 +2780,7 @@
 {"id":"bp-003547","checked":"2026-12-10","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-003549","links":[{"url":"https://github.com/lean-dojo/ITPEval","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"},{"url":"https://huggingface.co/datasets/jiayi005/ITPEval","kind":"data","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-10","paper_arxiv":"2607.19407"}
 {"id":"bp-003550","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-10","paper_arxiv":"2612.15482"}
+{"id":"bp-003551","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.16892"}
 {"id":"bp-003553","checked":"2026-12-10","links":[{"url":"https://github.com/OUC-DehaiLi/PiNMR","kind":"code","from":"project page","match":"the page links it and its name reads as the benchmark's"}],"tried":["radar catalog","adapter list","harbor hub","project page"]}
 {"id":"bp-003554","checked":"2026-12-10","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-003555","links":[{"url":"https://huggingface.co/datasets/FacePhys/PsyPhys-Bench","kind":"data","from":"hf papers","match":"cites the paper on Hugging Face, named like the benchmark, owned by the paper's authors"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-10","paper_arxiv":"2612.13820"}
@@ -2788,3 +2789,33 @@
 {"id":"bp-003558","checked":"2026-12-10","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-003559","checked":"2026-12-10","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-003560","checked":"2026-12-10","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003562","links":[{"url":"https://github.com/surgy-health/carecall-bench","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the arXiv comments"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.16375"}
+{"id":"bp-003563","links":[{"url":"https://github.com/young-tianyi/driveverse","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.17071"}
+{"id":"bp-003564","links":[{"url":"https://github.com/Polygl0t/EvidenceQuest","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"},{"url":"https://huggingface.co/datasets/Polygl0t/EvidenceQuest","kind":"data","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.16826"}
+{"id":"bp-003565","links":[{"url":"https://github.com/fdabench/FDABench2","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.16865"}
+{"id":"bp-003566","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.17347"}
+{"id":"bp-003567","links":[{"url":"https://github.com/facebookresearch/Mini-Frontier-Lab","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.17333"}
+{"id":"bp-003568","links":[{"url":"https://github.com/HiDream-ai/MM-SkillRouter","kind":"code","from":"arxiv paper links","match":"the one repository in the abstract or arXiv comments"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.17174"}
+{"id":"bp-003569","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.16092"}
+{"id":"bp-003570","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.16976"}
+{"id":"bp-003571","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.16433"}
+{"id":"bp-003572","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.16984"}
+{"id":"bp-003573","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.16825"}
+{"id":"bp-003575","links":[{"url":"https://huggingface.co/datasets/VisionXLab/C3-Edit","kind":"data","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.16893"}
+{"id":"bp-003577","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.16607"}
+{"id":"bp-003578","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.16981"}
+{"id":"bp-003582","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2110.14168"}
+{"id":"bp-003588","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.09618"}
+{"id":"bp-003591","links":[{"url":"https://github.com/freddefokue/vase-test","kind":"code","from":"arxiv paper links","match":"the one repository in the abstract or arXiv comments"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.17223"}
+{"id":"bp-003593","checked":"2026-12-11","links":[{"url":"https://github.com/panaschristou/VERGE","kind":"code","from":"project page","match":"the page links it and its name reads as the benchmark's"}],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-003595","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003596","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003597","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003598","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003599","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003600","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003601","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003602","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003603","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003604","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003605","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}

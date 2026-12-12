@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-10",
+ "as_of": "2026-12-11",
  "registry": [
   {
    "name": "ade-bench",
@@ -1800,10 +1800,10 @@
   {
    "slug": "gstar-2026-team-project/realtime-games",
    "title": "realtime-games",
-   "version": "67.0.0",
-   "tasks": 23,
+   "version": "70.0.0",
+   "tasks": 24,
    "description": "",
-   "published": "2026-12-10",
+   "published": "2026-12-11",
    "links": []
   },
   {
@@ -1827,10 +1827,10 @@
   {
    "slug": "handshake-ai/atlas-finance",
    "title": "atlas-finance",
-   "version": "2.0.0",
+   "version": "3.0.0",
    "tasks": 100,
-   "description": "ATLAS Finance v1.1.0: commit-pinned scoring, reporting and data provenance.",
-   "published": "2026-11-23",
+   "description": "ATLAS Finance v2.0.0: 100 tasks in 13 financial-firm environments. Rubric weights 1-25 (penalties -6 to -25); pass = every criterion weighted 10 or more met and no penalty met; reward = rubric score; judge anthropic/claude-sonnet-5-5; scoring code and data pinned by commit.",
+   "published": "2026-12-11",
    "links": []
   },
   {
@@ -2038,6 +2038,15 @@
    "tasks": 21272,
    "description": "21,272 verified SWE-rebench V2.1 tasks for RL training of coding agents across 20 languages, with public prebuilt Docker images",
    "published": "2026-11-13",
+   "links": []
+  },
+  {
+   "slug": "icodeservice4u/efm-records",
+   "title": "efm-records",
+   "version": "1.0.0",
+   "tasks": 627,
+   "description": "627 QA-verified, zero-LLM-judge, compiled-Rust-graded long-horizon enterprise & science records tasks across 9 synthetic companies (including 3 multi-app worlds with up to 33 tools). Companion dataset to EFM-TR-01 & EFM-TR-03.",
+   "published": "2026-12-11",
    "links": []
   },
   {
@@ -2353,6 +2362,15 @@
    "tasks": 100,
    "description": "ExtractBench Pro: 100 synthetic document extraction tasks across six challenges; deterministic Value F1 reward.",
    "published": "2026-11-02",
+   "links": []
+  },
+  {
+   "slug": "lohitha0607/research-agent-trapset",
+   "title": "research-agent-trapset",
+   "version": "3.0.0",
+   "tasks": 65,
+   "description": "Can a web research agent avoid the wrong person, stale facts and invented facts? 65 people, 127 facts (stale-job, namesake and fictional-person traps), graded by code.",
+   "published": "2026-12-11",
    "links": []
   },
   {
@@ -3910,12 +3928,30 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/freight-cost-control",
+   "title": "freight-cost-control",
+   "version": "1.0.0",
+   "tasks": 12,
+   "description": "Twelve freight cost tasks over three shippers' drives: LTL invoice audit, accrual, rating and tendering; ocean demurrage, duty and landed cost; parcel audit, rate shopping and carton choice.",
+   "published": "2026-12-11",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/grader-audit",
    "title": "grader-audit",
    "version": "1.0.0",
    "tasks": 16,
    "description": "16 tasks on auditing, repairing and writing graders and reward code: a vendor's delivery of 36 Harbor tasks, a text-to-SQL RL environment and a food wholesaler's month-end controls. Findings are compared with an audited answer with a penalty for wrong rows; code the agent writes or repairs runs on h",
    "published": "2026-12-09",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/hotel-revenue-management",
+   "title": "hotel-revenue-management",
+   "version": "1.0.1",
+   "tasks": 12,
+   "description": "Twelve hotel revenue tasks over three hotels' drives: nightly rates from a price test, group and airline-desk decisions, ski-lodge stay controls, commission, parity, no-show and remittance checks, and a wholesaler pricer.",
+   "published": "2026-12-11",
    "links": []
   },
   {
@@ -3937,6 +3973,24 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/instrument-lab-train",
+   "title": "instrument-lab-train",
+   "version": "1.0.0",
+   "tasks": 1134,
+   "description": "1,134 training tasks on the three simulated lab benches of instrument-lab (grating monochromator, diode laser with Fabry-Perot and wavemeter, thermometry bath). Each task varies the bench's fault reports, lab-hour budget, tolerances and requester; the grader re-simulates the hidden bench state and s",
+   "published": "2026-12-11",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/insurance-back-office",
+   "title": "insurance-back-office",
+   "version": "1.0.0",
+   "tasks": 15,
+   "description": "Fifteen insurance back-office tasks over three insurers' shared drives: claims audit and reserving, reinsurance recoveries and accounts, and Lloyd's coverholder bordereaux.",
+   "published": "2026-12-11",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/investment-banking",
    "title": "investment-banking",
    "version": "2.0.1",
@@ -3952,6 +4006,24 @@
    "tasks": 24,
    "description": "24 proof tasks in three Lean 4 projects built on Mathlib. Each task removes proofs, or a whole development, and names the theorems to prove. The grader checks that statements are unchanged and only the standard axioms are used, and replays each proof on Lean's kernel and on nanoda.",
    "published": "2026-12-09",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/legal-contracts",
+   "title": "legal-contracts",
+   "version": "1.0.0",
+   "tasks": 12,
+   "description": "12 tasks on the contract files of three companies (a target in a stock purchase, a borrower under an amended credit agreement, a restaurant group's leases): consents schedules, renewal calendars, covenant compliance, prepayment and interest figures and landlord charge audits, graded on exact amounts",
+   "published": "2026-12-11",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/lending-operations",
+   "title": "lending-operations",
+   "version": "1.0.0",
+   "tasks": 12,
+   "description": "Twelve lending tasks at a bank, an auto lender and a credit union: loan approvals, covenant tests, pricing exceptions, problem-loan dispositions, payment posting, repossession deficiencies, collection calls, credit lines, adverse-action reasons, allowance and card APRs.",
+   "published": "2026-12-11",
    "links": []
   },
   {
@@ -3991,12 +4063,30 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/retail-merchandising",
+   "title": "retail-merchandising",
+   "version": "1.0.0",
+   "tasks": 12,
+   "description": "Twelve retail tasks at a grocer, an apparel chain and a hardware chain: bake plans, vendor promotion funds, DSD claims, retail-method shrink, clearance markdowns, open-to-buy, vendor chargebacks, markdown money, circular picks, volume rebates, cost-change retails and return-to-vendor credits.",
+   "published": "2026-12-11",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/robot-commissioning",
    "title": "robot-commissioning",
    "version": "1.0.1",
    "tasks": 16,
    "description": "SO-101 bench cells in MuJoCo, each built differently from the drawing: re-zero the servos, calibrate the overhead camera, survey the bench layout or program a contour path from the cell's records. Graded on the true cell.",
    "published": "2026-12-03",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/sales-deal-rooms",
+   "title": "sales-deal-rooms",
+   "version": "1.0.0",
+   "tasks": 12,
+   "description": "Twelve sales tasks over three sellers' deal rooms: forecast calls, pipeline hygiene, MEDDPICC and champion tests, quote and proposal approvals, close plans, renewals, renewal pricing, commissions and SOW review.",
+   "published": "2026-12-11",
    "links": []
   },
   {
@@ -4730,6 +4820,15 @@
    "tasks": 106,
    "description": "106 hand-authored SVG editing tasks across four difficulty tiers (easy / medium / hard / very_hard). Each task is a corrupted SVG plus a natural-language fix instruction. Strict structural and preservation metrics catch stylistic drift.",
    "published": "2026-05-25",
+   "links": []
+  },
+  {
+   "slug": "thinkzero/agent-fleet-environments",
+   "title": "agent-fleet-environments",
+   "version": "1.0.0",
+   "tasks": 8,
+   "description": "Thinkzero Environments: eight verifiable tasks for agent coordination, photonic control, and robot sensor calibration.",
+   "published": "2026-12-11",
    "links": []
   },
   {

@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-10",
+ "as_of": "2026-12-11",
  "snapshots": [
   {
    "id": "llm_stats_2026-08-17",
@@ -52,9 +52,9 @@
   {
    "id": "epoch",
    "source": "Epoch AI",
-   "crawled": "2026-12-10",
+   "crawled": "2026-12-11",
    "url": "https://epoch.ai/benchmarks",
-   "benchmarks": 92,
+   "benchmarks": 93,
    "score_rows": null
   }
  ],
@@ -1941,7 +1941,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/chess-puzzles",
    "released": "2025-12-10",
-   "models": 176,
+   "models": 180,
    "top": {
     "model": "gemini-4-neon_xhigh",
     "org": "Google DeepMind",
@@ -2010,6 +2010,22 @@
     "https://arxiv.org/abs/2509.26574",
     "https://github.com/CritPt-Benchmark/CritPt"
    ]
+  },
+  {
+   "name": "CritPt v2",
+   "source": "Epoch AI",
+   "source_id": "critpt_v2_external.csv",
+   "snapshot": "epoch",
+   "url": "https://epoch.ai/benchmarks",
+   "released": "2026-10-22",
+   "models": 139,
+   "top": {
+    "model": "Claude Fable 5.2 (Max, Default Fallback)",
+    "org": "Anthropic",
+    "score": 86.3,
+    "scale": 100,
+    "date": "2026-11-09"
+   }
   },
   {
    "name": "CSQA2",
@@ -2104,7 +2120,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/ebr-bench",
    "released": "2026-07-01",
-   "models": 38,
+   "models": 39,
    "top": {
     "model": "gemini-4-neon_xhigh",
     "org": "Google DeepMind",
@@ -2265,7 +2281,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/frontiermath-tier-4-v2-private",
    "released": "2026-06-12",
-   "models": 90,
+   "models": 93,
    "top": {
     "model": "claude-fable-5-2_max",
     "org": "Anthropic",
@@ -2282,7 +2298,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/frontiermath-tiers-1-3-v2-private",
    "released": "2026-06-12",
-   "models": 134,
+   "models": 136,
    "top": {
     "model": "claude-fable-5-2_max",
     "org": "Anthropic",
@@ -2317,7 +2333,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/furniture-assembly",
    "released": "2026-09-23",
-   "models": 48,
+   "models": 51,
    "top": {
     "model": "gpt-6.2-sol_max",
     "org": "OpenAI",
@@ -2393,7 +2409,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/gpqa-diamond",
    "released": "2023-11-20",
-   "models": 351,
+   "models": 355,
    "top": {
     "model": "gpt-6.2-astra_max",
     "org": "OpenAI",
@@ -2660,7 +2676,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/mystery-game-puzzles",
    "released": "2026-07-30",
-   "models": 157,
+   "models": 161,
    "top": {
     "model": "gpt-6.2-astra_max",
     "org": "OpenAI",
@@ -2725,13 +2741,13 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/otis-mock-aime-2024-2025",
    "released": "2024-12-19",
-   "models": 329,
+   "models": 333,
    "top": {
-    "model": "gpt-6.2-sol_max",
-    "org": "OpenAI",
+    "model": "hy4-fp8-modal_high",
+    "org": "Tencent",
     "score": 100.0,
     "scale": 100,
-    "date": "2026-11-17"
+    "date": "2026-11-04"
    },
    "description": "45 competition-style math problems from OTIS, harder than MATH Level 5 but easier than FrontierMath."
   },
@@ -2846,7 +2862,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/simpleqa-verified",
    "released": "2025-09-09",
-   "models": 115,
+   "models": 118,
    "top": {
     "model": "claude-fable-5-2_max",
     "org": "Anthropic",
@@ -2979,7 +2995,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/terminal-bench",
    "released": "2025-05-19",
-   "models": 75,
+   "models": 74,
    "top": {
     "model": "GPT-5.5",
     "org": "OpenAI",
