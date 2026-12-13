@@ -3,7 +3,7 @@
 import { D } from "./data.js";
 import { flowChart } from "./flow.js";
 import {
-  esc, num, date, safeUrl, areaIcon, AREA_SHORT, levelChip, priorityReasons, STAGES, SIDE, statusWord, statusCls, prChip, setQuery, countUp, bindSheen,
+  esc, num, date, safeUrl, areaIcon, AREA_SHORT, levelChip, priorityReasons, STAGES, SIDE, statusWord, statusCls, prChip, setQuery, countUp, bindSheen, matchesName,
 } from "./util.js";
 
 const STAGE_KEYS = {
@@ -29,7 +29,9 @@ export function renderAdapters(app, q, openDrawer) {
     sheet: ["v2.0", "v1.0"].includes(q.sheet) ? q.sheet : "",
     stage: STAGE_KEYS[q.stage] !== undefined ? q.stage : "",
     find: q.find || "", sort: q.sort || "", dir: q.dir || "asc",
-    slv: "", sarea: "all", sfind: "",
+    slv: ["critical", "high"].includes(q.slv) ? q.slv : "",
+    sarea: D.areas.some(a => a.area != null && String(a.area) === q.sarea) ? q.sarea : "all",
+    sfind: q.sfind || "",
   };
   const fmt = A.harbor_format || [];
   const asOf = A.as_of ? date(A.as_of) : "an unknown date";
@@ -51,7 +53,11 @@ export function renderAdapters(app, q, openDrawer) {
   </div>`;
 
   const view = app.querySelector("#view");
-  const save = () => setQuery({ v: s.v === "list" ? "" : s.v, sheet: s.sheet, stage: s.stage, find: s.find, sort: s.sort, dir: s.sort && s.dir === "desc" ? "desc" : "" });
+  const save = () => setQuery({
+    v: s.v === "list" ? "" : s.v, sheet: s.sheet, stage: s.stage, find: s.find, sort: s.sort,
+    dir: s.sort && s.dir === "desc" ? "desc" : "",
+    slv: s.slv, sarea: s.sarea === "all" ? "" : s.sarea, sfind: s.sfind,
+  });
 
   app.querySelector(".vtabs").addEventListener("click", (e) => {
     const b = e.target.closest("[data-v]"); if (!b || b.dataset.v === s.v) return;
@@ -105,7 +111,7 @@ export function renderAdapters(app, q, openDrawer) {
     function drawTable() {
       let rows = rowsFor(s.sheet);
       if (s.stage) rows = rows.filter((r) => (r.status || "") === STAGE_KEYS[s.stage]);
-      if (s.find) { const f = s.find.toLowerCase(); rows = rows.filter((r) => String(r.name || "").toLowerCase().includes(f)); }
+      if (s.find) rows = rows.filter(r => matchesName(r.name, s.find));
       const order = [...STAGES, ...SIDE].map((x) => x[0]);
       const cmp = {
         name: (a, b) => String(a.name).localeCompare(String(b.name)),
@@ -158,25 +164,27 @@ export function renderAdapters(app, q, openDrawer) {
     const highN = A.suggested.filter((x) => x.level === "high").length;
     view.innerHTML = `<div class="sugg-bar panel">
       <div class="pill-group" id="slv">
-        <button type="button" data-slv="" aria-pressed="true">All (${A.suggested.length})</button>
-        <button type="button" class="lv-f critical" data-slv="critical" aria-pressed="false"><i></i>Critical (${critN})</button>
-        <button type="button" class="lv-f high" data-slv="high" aria-pressed="false"><i></i>High (${highN})</button>
+        <button type="button" data-slv="">All (${A.suggested.length})</button>
+        <button type="button" class="lv-f critical" data-slv="critical"><i></i>Critical (${critN})</button>
+        <button type="button" class="lv-f high" data-slv="high"><i></i>High (${highN})</button>
       </div>
       <select class="sel-area" id="sarea" aria-label="Filter suggested by area">
         <option value="all">All areas</option>
         ${D.areas.filter((a) => a.area != null).map((a) => `<option value="${a.area}">${esc(AREA_SHORT[a.area] || a.name)}</option>`).join("")}
       </select>
-      <label class="search sm"><input id="sfind" type="search" placeholder="Search ${A.suggested.length} suggested…" aria-label="Filter suggested"></label>
+      <label class="search sm"><input id="sfind" type="search" value="${esc(s.sfind)}" placeholder="Search ${A.suggested.length} suggested…" aria-label="Filter suggested"></label>
       <span class="p-n" id="scount"></span>
     </div>
     <div class="sgrid" id="sgrid"></div>`;
 
     const grid = view.querySelector("#sgrid"), scount = view.querySelector("#scount");
+    view.querySelector("#sarea").value = s.sarea;
     function fill() {
+      view.querySelectorAll("#slv button").forEach(b => b.setAttribute("aria-pressed", b.dataset.slv === s.slv));
       const list = A.suggested.filter((x) => {
         if (s.slv && x.level !== s.slv) return false;
         if (s.sarea !== "all" && String(x.area) !== s.sarea) return false;
-        if (s.sfind && !String(x.name || "").toLowerCase().includes(s.sfind)) return false;
+        if (s.sfind && !matchesName(x.name, s.sfind)) return false;
         return true;
       });
       scount.textContent = `${list.length} shown`;
@@ -193,11 +201,10 @@ export function renderAdapters(app, q, openDrawer) {
     view.querySelector("#slv").addEventListener("click", (e) => {
       const b = e.target.closest("[data-slv]"); if (!b) return;
       s.slv = b.dataset.slv;
-      view.querySelectorAll("#slv button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-      fill();
+      fill(); save();
     });
-    view.querySelector("#sarea").addEventListener("change", (e) => { s.sarea = e.target.value; fill(); });
-    view.querySelector("#sfind").addEventListener("input", (e) => { s.sfind = e.target.value.trim().toLowerCase(); fill(); });
+    view.querySelector("#sarea").addEventListener("change", (e) => { s.sarea = e.target.value; fill(); save(); });
+    view.querySelector("#sfind").addEventListener("input", (e) => { s.sfind = e.target.value.trim(); fill(); save(); });
     grid.addEventListener("click", (e) => { const b = e.target.closest("[data-inspect]"); if (b) openDrawer(b.dataset.inspect); });
     fill();
   }
@@ -212,7 +219,7 @@ export function renderAdapters(app, q, openDrawer) {
       <div id="fgroups"></div>`;
     const box = view.querySelector("#fgroups");
     const fill = (f) => {
-      const hit = fmt.filter((x) => !f || String(x.name || "").toLowerCase().includes(f) || String(x.ref || "").toLowerCase().includes(f));
+      const hit = fmt.filter((x) => !f || matchesName(x.name, f) || String(x.ref || "").toLowerCase().includes(f));
       box.innerHTML = ["authors", "third_party", "unknown"].map((by) => group(by, hit.filter((x) => x.by === by))).join("") || `<div class="none-here"><p>Nothing by that name is in Harbor format yet.</p></div>`;
     };
     fill("");

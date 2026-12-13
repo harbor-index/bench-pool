@@ -447,8 +447,7 @@ body[data-page="about"] .aurora-mesh .b3 { background: radial-gradient(circle, #
 .cmp-clear { padding: 6px 10px; border-radius: 8px; font-size: 12.5px; color: var(--muted); }
 .cmp-go { padding: 7px 14px; border-radius: 10px; background: linear-gradient(125deg, #7c3aed, #06b6d4); color: #fff; font-size: 13px; font-weight: 640; white-space: nowrap; }
 
-.cmp-modal-wrap { position: fixed; inset: 0; z-index: 140; display: grid; place-items: center; padding: 20px; pointer-events: none; }
-.cmp-modal-wrap.open { pointer-events: auto; }
+.cmp-modal-wrap[open] { display: grid; place-items: center; }
 .cmp-modal-wrap .drawer-scrim { opacity: 0; }
 .cmp-modal-wrap.open .drawer-scrim { opacity: 1; }
 .cmp-modal {

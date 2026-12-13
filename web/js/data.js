@@ -1,11 +1,11 @@
 /* Loads exported v2 JSON data once and derives lookups shared across Observatory views. */
-import { localizeRecords } from "./locale.js";
+import { loadLabels, loadProse, localizeRecords } from "./locale.js";
 import { harborGroup, attScore, LEVELS } from "./util.js";
 
 const BASE = "./data/v2/";
 const once = (name, integrity) => fetch(BASE + name, { cache: "no-cache", integrity }).then((r) => {
   if (!r.ok) throw new Error(`Could not load ${name} (${r.status})`);
-  return r.json().then(localizeRecords);
+  return r.json();
 });
 const get = (name, integrity) => once(name, integrity).catch(() => new Promise((ok) => setTimeout(ok, 400)).then(() => once(name, integrity)));
 
@@ -13,13 +13,20 @@ export const D = {};
 const publishedReviews = new Map();
 const levelRank = (level) => LEVELS.includes(level) ? LEVELS.indexOf(level) : LEVELS.length;
 
-export async function load() {
-  const meta = await get("meta.json");
-  const [candidates, areas, adapter, fresh, index] = await Promise.all(
-    ["candidates.json", "areas.json", "adapter.json", "new.json", "index.json"].map(name => get(name, meta.integrity?.[name]))
-  );
+export async function load(onSummary) {
+  const [meta] = await Promise.all([get("meta.json"), loadLabels()]);
+  const file = name => get(name, meta.integrity?.[name]);
+  const summary = file("adapter.json").then(adapter => {
+    Object.assign(D, { meta, adapter });
+    onSummary?.();
+  });
+  const [candidates, areas, fresh, index] = await Promise.all([
+    file("candidates.json"), file("areas.json"), file("new.json"), file("index.json"), summary, loadProse(),
+  ]);
+  const { adapter } = D;
+  for (const records of [candidates, areas, adapter, fresh, index]) localizeRecords(records);
   detailsP = null;
-  Object.assign(D, { candidates, areas, adapter, fresh, index, meta });
+  Object.assign(D, { candidates, areas, fresh, index });
 
   D.byId = new Map(index.map((b) => [b.id, b]));
   D.cand = new Map(candidates.map((c) => [c.id, c]));
@@ -57,7 +64,7 @@ export async function load() {
 
   D.queue = new Map();
   for (const b of index) {
-    if (b.parent || b.state === "candidate") continue;
+    if (b.state !== "not_profiled") continue;
     const k = b.area == null ? "none" : String(b.area);
     if (!D.queue.has(k)) D.queue.set(k, []);
     D.queue.get(k).push(b);
@@ -79,13 +86,13 @@ export function applyReviews(history) {
     const last = history == null ? publishedReviews.get(c.id) : history[c.id]?.at(-1);
     const review = last?.mode === "manual" && LEVELS.includes(last.to) ? last : undefined;
     const level = review?.to ?? c.auto_level;
-    if (c.level !== level) changed = true;
+    if (c.level !== level || c.manual_review?.at !== review?.at) changed = true;
     c.level = b.level = level;
     c.manual_review = review;
     if (review) b.auto_level = c.auto_level;
     else delete b.auto_level;
   }
-  if (!changed) return;
+  if (!changed) return false;
 
   D.candidates.sort((a, b) => levelRank(a.level) - levelRank(b.level)
     || (b.published || b.first_seen || "").localeCompare(a.published || a.first_seen || "")
@@ -111,11 +118,12 @@ export function applyReviews(history) {
   D.adapter.suggested = D.candidates
     .filter((c) => c.can_suggest && ["critical", "high"].includes(c.level))
     .map(({ id, name, area, level, reasons }) => ({ id, name, area, level, reasons }));
+  return true;
 }
 
 let detailsP = null;
 export function details() {
-  if (!detailsP) detailsP = get("details.json", D.meta.integrity?.["details.json"]).catch((e) => { detailsP = null; throw e; });
+  if (!detailsP) detailsP = get("details.json", D.meta.integrity?.["details.json"]).then(localizeRecords).catch((e) => { detailsP = null; throw e; });
   return detailsP;
 }
 

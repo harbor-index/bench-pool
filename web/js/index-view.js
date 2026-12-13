@@ -8,7 +8,7 @@ import { D, candidatesIn, queueIn } from "./data.js";
 import { renderBench } from "./bench.js";
 import {
   esc, num, plural, date, areaIcon, LEVELS, LEVEL, levelChip, HARBOR_FILTER, harborGroup, harborChip,
-  SAT_RANK, attention, attScore, modeWord, setQuery, parseHash, shortDate, AREA_SHORT, bindSheen,
+  matchesName, attention, attScore, modeWord, setQuery, parseHash, shortDate, AREA_SHORT, bindSheen,
 } from "./util.js";
 
 const LENSES = {
@@ -29,6 +29,7 @@ const COLS = [
   ["harbor", "Harbor", "c-hb"], ["published", "Published", "c-dt r"],
 ];
 const QSTEP = 40;
+const CARD_STEP = 120;
 const wide = () => matchMedia("(min-width: 1101px)").matches;
 const phone = () => matchMedia("(max-width: 760px)").matches;
 
@@ -62,9 +63,9 @@ function passes(c, s, skip = "") {
   if (skip !== "pub" && s.pub && !c.tasksPublic) return false;
   if (skip !== "nw" && s.nw && !c.new) return false;
   if (skip !== "sub" && s.sub && c.sub !== s.sub) return false;
-  if (skip !== "q" && s.qtext) {
+  if (skip !== "q" && s.qtext && !matchesName(c.name, s.qtext)) {
     const f = s.qtext.toLowerCase();
-    if (!`${c.name} ${c.highlight || ""} ${c.problem || ""} ${englishProse.get(c)?.highlight || ""} ${englishProse.get(c)?.problem || ""}`.toLowerCase().includes(f)) return false;
+    if (!`${c.highlight || ""} ${c.problem || ""} ${englishProse.get(c)?.highlight || ""} ${englishProse.get(c)?.problem || ""}`.toLowerCase().includes(f)) return false;
   }
   return true;
 }
@@ -146,11 +147,12 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
   const all = candidatesIn(key);
   const queue = queueIn(key);
   let lastShown = [];
+  let cardLimit = CARD_STEP;
 
   function sidebar() {
     const areaRow = (k, full, ico, subs) => {
       const name = AREA_SHORT[k] || full;
-      const n = candidatesIn(k).filter((c) => passes(c, s)).length;
+      const n = candidatesIn(k).filter((c) => passes(c, s, "sub")).length;
       const on = k === key;
       return `<a class="sr${on ? " on" : ""}${!n && !on ? " zero" : ""}" href="#/area/${k}" title="${esc(full)}">${ico}<span class="sr-l">${esc(name)}</span><span class="sr-n">${n || "0"}</span></a>
         ${on && subs && subs.length ? `<div class="subs">${subs.map((sub) => {
@@ -172,7 +174,7 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
       </div>
       <div class="sg"><div class="sg-h">Signals</div>
         <label class="tog"><input type="checkbox" data-t="pub" ${s.pub ? "checked" : ""}><span>Tasks public</span><b>${all.filter((c) => c.tasksPublic && passes(c, s, "pub")).length}</b></label>
-        <label class="tog"><input type="checkbox" data-t="nw" ${s.nw ? "checked" : ""}><span>Published in 30 days</span><b>${all.filter((c) => c.new && passes(c, s, "nw")).length}</b></label>
+        <label class="tog" title="Published up to 30 days ago, using first seen if undated"><input type="checkbox" data-t="nw" ${s.nw ? "checked" : ""}><span>Age ≤ 30 days</span><b>${all.filter((c) => c.new && passes(c, s, "nw")).length}</b></label>
       </div>
       ${filtersOn(s) ? `<button type="button" class="clear" data-clear>Reset filters</button>` : ""}`;
   }
@@ -183,10 +185,10 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
     shown.sort((a, b) => (s.dir === "desc" ? -1 : 1) * cmp(a, b));
     lastShown = shown;
     const hidden = all.length - shown.length;
-    const qList = queue.filter((b) => (s.h === "all" || harborGroup(b.harbor) === s.h) && (!s.qtext || String(b.name || "").toLowerCase().includes(s.qtext.toLowerCase())));
-    const waiting = qList.filter((b) => b.state === "not_profiled").length;
+    const qList = queue.filter((b) => (s.h === "all" || harborGroup(b.harbor) === s.h) && (!s.qtext || matchesName(b.name, s.qtext)));
+    const waiting = qList.length;
 
-    $("ch-s").innerHTML = `<b>${plural(shown.length, "candidate")}</b> ${s.h === "not" ? "not in Harbor yet" : s.h === "going" ? "in progress" : s.h === "in" ? "already in Harbor" : ""}${hidden ? `<span class="muted"> · ${num(hidden)} filtered out</span>` : ""}<span class="muted"> · ${num(waiting)} unread</span>`;
+    $("ch-s").innerHTML = `<b>${plural(shown.length, "candidate")}</b> ${s.h === "not" ? "not in Harbor yet" : s.h === "going" ? "in progress" : s.h === "in" ? "already in Harbor" : ""}${hidden ? `<span class="muted"> · ${num(hidden)} filtered out</span>` : ""}<span class="muted"> · ${num(waiting)} awaiting review</span>`;
 
     const chips = [];
     if (s.qtext) chips.push(["q", `“${s.qtext}”`]);
@@ -194,7 +196,7 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
     s.lv.forEach((lv) => chips.push([`lv:${lv}`, LEVEL[lv][0]]));
     if (s.h !== "not") chips.push(["h", HARBOR_FILTER.find(([k]) => k === s.h)[1]]);
     if (s.pub) chips.push(["pub", "Tasks public"]);
-    if (s.nw) chips.push(["nw", "Published in 30d"]);
+    if (s.nw) chips.push(["nw", "Age ≤ 30 days"]);
     if (s.sub) chips.push(["sub", s.sub]);
     $("fchips").innerHTML = chips.map(([k, l]) => `<button type="button" class="fchip" data-x="${esc(k)}">${esc(l)}<span>×</span></button>`).join("");
 
@@ -202,7 +204,11 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
     if (!shown.length) {
       bodyHtml = `<div class="none-here"><p>No candidates match these filters.</p><button type="button" class="tbtn" data-clear>Reset filters</button></div>`;
     } else if (s.layout === "cards") {
-      bodyHtml = `<div class="idx-cards">${shown.slice(0, 120).map((c) => {
+      if (s.sel) {
+        const position = shown.findIndex(c => c.id === s.sel) + 1;
+        cardLimit = Math.max(cardLimit, Math.ceil(position / CARD_STEP) * CARD_STEP);
+      }
+      bodyHtml = `<div class="idx-cards">${shown.slice(0, cardLimit).map((c) => {
         const cmpOn = isCompared(c.id);
         return `<article class="icard sheen${c.id === s.sel ? " sel" : ""}" data-id="${c.id}">
           <div class="ic-top">${levelChip(c.level, "sm")}${c.new ? `<span class="newtag">new</span>` : ""}${harborChip(c.harbor, "sm")}
@@ -213,6 +219,7 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
           <div class="ic-foot">${attention(c.att)}<span class="ic-area">${areaIcon(c.area, 12)}${esc(AREA_SHORT[c.area] || "")}</span></div>
         </article>`;
       }).join("")}</div>`;
+      if (shown.length > cardLimit) bodyHtml += `<button type="button" class="more" data-more-cards>Show ${Math.min(CARD_STEP, shown.length - cardLimit)} more</button>`;
     } else {
       const th = COLS.map(([k, label, cls]) => `<th class="${cls}"><button type="button" data-sort="${k}" class="${s.sort === k ? "on" : ""}">${label}${s.sort === k ? `<span>${s.dir === "asc" ? "↑" : "↓"}</span>` : ""}</button></th>`).join("") + `<th class="c-cmp" title="Compare"></th>`;
       const rows = shown.map((c) => {
@@ -240,7 +247,7 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
       <section class="queue${s.queue ? " open" : ""}">
         <button type="button" class="q-h" data-queue aria-expanded="${s.queue}">
           <span class="chev">›</span>
-          <span class="q-t">Waiting to be read <b>${num(waiting)}</b></span>
+          <span class="q-t">Awaiting review <b>${num(waiting)}</b></span>
           <span class="q-s">Ordered by attention</span>
         </button>
         ${s.queue ? `<table class="tbl qtbl"><thead><tr><th>Benchmark</th><th class="c-md">Mode</th><th class="c-att r">Attention</th><th class="c-hb">Harbor</th><th class="c-dt r">Published</th></tr></thead><tbody>${qRows}</tbody></table>
@@ -256,11 +263,13 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
       split.classList.remove("has-sel");
       return;
     }
-    const cmpOn = isCompared(id);
+    const compare = D.cand.has(id)
+      ? `<button type="button" class="cmp-btn${isCompared(id) ? " on" : ""}" data-insp-cmp="${id}">${isCompared(id) ? "✓ Pinned to Compare" : "+ Compare"}</button>`
+      : '<span class="muted">Only reviewed candidates can be compared.</span>';
     const inner = document.createElement("div");
     inner.className = "insp-in";
     insp.innerHTML = `<div class="insp-top-bar">
-      <button type="button" class="cmp-btn${cmpOn ? " on" : ""}" data-insp-cmp="${id}">${cmpOn ? "✓ Pinned to Compare" : "+ Compare"}</button>
+      ${compare}
       <button type="button" class="ib insp-close" data-close aria-label="Close">×</button>
     </div>`;
     insp.appendChild(inner);
@@ -270,8 +279,15 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
   }
 
   function select(id, o = {}) {
-    if (id && phone() && !o.quiet) { location.hash = `#/b/${id}`; return; }
     s.sel = id;
+    if (id && phone() && !o.quiet) {
+      writeState(s);
+      history.replaceState({ indexScroll: cb.scrollTop }, "");
+      const indexHash = location.hash;
+      location.hash = `#/b/${id}`;
+      history.replaceState({ indexHash }, "");
+      return;
+    }
     cb.querySelectorAll(".sel").forEach((r) => r.classList.remove("sel"));
     const el = id && cb.querySelector(`[data-id="${id}"]`);
     if (el) { el.classList.add("sel"); if (o.scroll) el.scrollIntoView({ block: "nearest" }); }
@@ -279,13 +295,25 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
     if (!o.auto) writeState(s);
   }
 
-  function refresh() { sidebar(); const shown = list(); writeState(s); return shown; }
-
-  sidebar();
-  const shown = list();
-  if (s.sel) select(s.sel, { quiet: true, scroll: true });
-  else if (wide() && shown.length) select(shown[0].id, { quiet: true, auto: true });
-  else inspector(null);
+  function refresh(initial = false) {
+    cardLimit = CARD_STEP;
+    sidebar();
+    const shown = list();
+    const selected = cb.querySelector(".sel");
+    if (selected) {
+      if (initial) inspector(s.sel, true);
+      if (initial && history.state?.indexScroll != null) cb.scrollTop = history.state.indexScroll;
+      else selected.scrollIntoView({ block: "nearest" });
+    } else if (initial && s.queue) {
+      select(null, { auto: true });
+      cb.querySelector(".queue").scrollIntoView({ block: "start" });
+    } else {
+      select(wide() && shown.length ? shown[0].id : null, { quiet: true, auto: true });
+      cb.scrollTop = 0;
+    }
+    if (!initial || (q.sel && !selected)) writeState(s);
+  }
+  refresh(true);
 
   $("csv-btn").addEventListener("click", () => downloadCsv(lastShown, title));
   $("sb-q").addEventListener("input", (e) => { s.qtext = e.target.value.trim(); refresh(); });
@@ -323,7 +351,11 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
     if (cmp) { e.stopPropagation(); onCompare(cmp.dataset.cmp); list(); if (s.sel === cmp.dataset.cmp) inspector(s.sel, true); return; }
     const sort = e.target.closest("[data-sort]");
     if (sort) { const k = sort.dataset.sort; if (s.sort === k) s.dir = s.dir === "asc" ? "desc" : "asc"; else { s.sort = k; s.dir = "asc"; } list(); writeState(s); return; }
-    if (e.target.closest("[data-queue]")) { s.queue = !s.queue; list(); writeState(s); return; }
+    if (e.target.closest("[data-queue]")) {
+      if (cb.querySelector(".q.sel")) select(null, { auto: true });
+      s.queue = !s.queue; list(); writeState(s); return;
+    }
+    if (e.target.closest("[data-more-cards]")) { cardLimit += CARD_STEP; list(); return; }
     if (e.target.closest("[data-more]")) { s.qn += QSTEP; list(); writeState(s); return; }
     if (e.target.closest("[data-clear]")) { Object.assign(s, { lv: [], lens: "", h: "not", pub: false, nw: false, sub: "", qtext: "" }); $("sb-q").value = ""; refresh(); return; }
     if (e.target.closest("a")) return;

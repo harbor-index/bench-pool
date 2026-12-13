@@ -1,5 +1,5 @@
 import { reviews } from "./reviews.js";
-import { chinese, loadLocale, localizePage } from "./locale.js";
+import { chinese, localizePage, translateTree } from "./locale.js";
 /* Harbor Prism Finale — App Router, Inline Search Dropdown (no popup modal!),
    Liquid-Glass Scroll Effect, Per-Page Aurora Mood Morphing, Side-by-Side Compare Tray,
    and Slide-Over Dossier Drawer. */
@@ -13,7 +13,7 @@ import { renderNew } from "./fresh.js";
 import { renderAbout } from "./about.js";
 import {
   esc, num, taskCount, short, date, parseHash, setQuery, areaIcon, AREA_SHORT, levelChip, harborChip,
-  TASKS, ORACLE, TRAJ, VERIFIER, STATE, reduced, plural, modeWord,
+  TASKS, ORACLE, TRAJ, VERIFIER, STATE, reduced, plural, modeWord, normalizeName,
 } from "./util.js";
 
 const app = document.getElementById("app");
@@ -38,7 +38,7 @@ window.addEventListener("scroll", () => {
 let pinned = [];
 const isCompared = (id) => pinned.includes(id);
 function toggleCompare(id) {
-  if (!id) return;
+  if (!D.cand.has(id)) return;
   if (pinned.includes(id)) pinned = pinned.filter((x) => x !== id);
   else {
     if (pinned.length >= 3) pinned.shift();
@@ -49,6 +49,8 @@ function toggleCompare(id) {
 }
 function syncDrawerCmp() {
   if (!drawerId) return;
+  drawerCmp.hidden = !D.cand.has(drawerId);
+  document.getElementById("drawer-compare-note").hidden = !drawerCmp.hidden;
   const on = isCompared(drawerId);
   drawerCmp.classList.toggle("on", on);
   drawerCmp.textContent = on ? "✓ Pinned" : "+ Compare";
@@ -96,12 +98,16 @@ function openCompareModal() {
     <thead><tr><th>Metric</th>${cols.map((c) => `<th><button type="button" class="cmp-head-btn" data-inspect="${c.id}">${esc(c.name)} ↗</button></th>`).join("")}</tr></thead>
     <tbody>${rows.map(([lbl, fn]) => `<tr><td class="cmp-k">${lbl}</td>${cols.map((c) => `<td>${fn(c)}</td>`).join("")}</tr>`).join("")}</tbody>
   </table>`;
-  cmpModalWrap.hidden = false;
-  requestAnimationFrame(() => cmpModalWrap.classList.add("open"));
+  showPanel(cmpModalWrap);
 }
-function closeCompareModal() {
-  cmpModalWrap.classList.remove("open");
-  setTimeout(() => { if (!cmpModalWrap.classList.contains("open")) cmpModalWrap.hidden = true; }, 220);
+function showPanel(panel) {
+  if (panel.open) return;
+  panel.showModal();
+  requestAnimationFrame(() => panel.classList.add("open"));
+}
+for (const panel of [cmpModalWrap, drawerWrap]) {
+  panel.addEventListener("close", () => panel.classList.remove("open"));
+  panel.addEventListener("keydown", e => e.stopPropagation());
 }
 cmpTray.addEventListener("click", (e) => {
   const rm = e.target.closest("[data-rm]");
@@ -110,9 +116,9 @@ cmpTray.addEventListener("click", (e) => {
   if (e.target.id === "cmp-go") openCompareModal();
 });
 cmpModalWrap.addEventListener("click", (e) => {
-  if (e.target.closest("[data-cmp-close]")) closeCompareModal();
+  if (e.target.closest("[data-cmp-close]")) cmpModalWrap.close();
   const ins = e.target.closest("[data-inspect]");
-  if (ins) { closeCompareModal(); openDrawer(ins.dataset.inspect); }
+  if (ins) { cmpModalWrap.close(); openDrawer(ins.dataset.inspect); }
 });
 
 /* ------------------------------------------------------------------ Drawer & Tab Pill */
@@ -122,16 +128,12 @@ function openDrawer(id) {
   drawerOpen.setAttribute("href", `#/b/${id}`);
   syncDrawerCmp();
   renderBench(drawerBody, id, false);
-  drawerWrap.hidden = false;
-  requestAnimationFrame(() => drawerWrap.classList.add("open"));
-}
-function closeDrawer() {
-  drawerWrap.classList.remove("open");
-  setTimeout(() => { if (!drawerWrap.classList.contains("open")) drawerWrap.hidden = true; }, 240);
+  drawerBody.scrollTop = 0;
+  showPanel(drawerWrap);
 }
 drawerCmp.addEventListener("click", () => { if (drawerId) toggleCompare(drawerId); });
 drawerWrap.addEventListener("click", (e) => {
-  if (e.target.closest("[data-drawer-close]") || e.target.closest('a[href^="#/"]')) closeDrawer();
+  if (e.target.closest("[data-drawer-close]") || e.target.closest('a[href^="#/"]')) drawerWrap.close();
 });
 
 function moveTabPill(tab) {
@@ -147,11 +149,13 @@ function moveTabPill(tab) {
 window.addEventListener("resize", () => { const on = document.querySelector("#tabs a.on"); if (on) moveTabPill(on.dataset.tab); });
 
 /* ------------------------------------------------------------------ Inline Instant Search Dropdown */
-const norm = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 let SEARCH = null;
 function searchPool(text, limit = 9) {
-  if (!SEARCH) SEARCH = D.index.map((b) => ({ b, n: norm(b.name), c: norm(b.name).replace(/ /g, "") }));
-  const q = norm(text), qc = q.replace(/ /g, "");
+  if (!SEARCH) SEARCH = D.index.map(b => {
+    const n = normalizeName(b.name);
+    return { b, n, c: n.replaceAll(" ", "") };
+  });
+  const q = normalizeName(text), qc = q.replaceAll(" ", "");
   if (!q) return { total: 0, hits: [] };
   const out = [];
   for (const x of SEARCH) {
@@ -176,6 +180,11 @@ function stateBadge(b) {
 function setupInlineSearch() {
   const input = document.getElementById("q");
   const hits = document.getElementById("hits");
+  const narrow = matchMedia("(max-width: 520px)");
+  const placeholder = input.placeholder;
+  const fitSearch = () => { input.placeholder = narrow.matches ? (chinese ? "搜索…" : "Search…") : placeholder; };
+  fitSearch();
+  narrow.addEventListener("change", fitSearch);
   let cur = 0;
   const close = () => { hits.hidden = true; };
   const draw = () => {
@@ -192,7 +201,7 @@ function setupInlineSearch() {
     hits.hidden = false;
   };
   input.addEventListener("input", draw);
-  input.addEventListener("focus", () => { if (input.value.trim()) draw(); });
+  input.addEventListener("click", () => { if (input.value.trim()) draw(); });
   input.addEventListener("keydown", (e) => {
     const items = [...hits.querySelectorAll(".hit[data-inspect], a.hit")];
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -207,23 +216,20 @@ function setupInlineSearch() {
   });
   hits.addEventListener("click", (e) => {
     const ins = e.target.closest("[data-inspect]");
-    if (ins) { close(); input.blur(); openDrawer(ins.dataset.inspect); return; }
+    if (ins) { close(); input.focus(); openDrawer(ins.dataset.inspect); return; }
     if (e.target.closest("a.hit")) { close(); input.blur(); }
   });
   document.addEventListener("click", (e) => { if (!e.target.closest("#find")) close(); });
   document.addEventListener("keydown", (e) => {
     if ((e.key === "/" || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) && !(e.target.closest && e.target.closest("input,textarea,select"))) {
       e.preventDefault(); input.focus(); input.select();
-    } else if (e.key === "Escape") {
-      if (!cmpModalWrap.hidden) closeCompareModal();
-      else if (!drawerWrap.hidden) closeDrawer();
     }
   });
 }
 
 function renderSearchPage(q) {
   const text = q.q || "";
-  const r = text ? searchPool(text, 300) : { total: 0, hits: [] };
+  const r = text ? searchPool(text, D.index.length) : { total: 0, hits: [] };
   app.innerHTML = `<div class="page">
     <header class="hero sm">
       <h1><span class="h-a">${text ? `${plural(r.total, "benchmark")} matching “${esc(text)}”.` : "Search bench-pool."}</span>
@@ -244,9 +250,15 @@ function renderSearchPage(q) {
 function renderPage(id) {
   const b = D.byId.get(id);
   const ak = b ? (b.area == null ? "none" : String(b.area)) : "all";
+  const back = history.state?.indexHash;
   app.innerHTML = `<div class="page bpage">
-    <a class="back" href="#/area/${ak}">← Back to Index</a>
+    <a class="back" href="${esc(back || `#/area/${ak}`)}">← Back to Index</a>
     <article class="panel bp-in" id="bp"></article></div>`;
+  if (back) app.querySelector(".back").addEventListener("click", e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    history.back();
+  });
   renderBench(app.querySelector("#bp"), id, true);
 }
 
@@ -303,27 +315,37 @@ async function boot() {
     document.getElementById("q").placeholder = "查找 benchmark…";
     document.getElementById("q").setAttribute("aria-label", "按名称查找 benchmark");
   }
+  const historyReady = reviews.load();
   try {
-    await Promise.all([loadLocale().then(load), reviews.load()]);
-    applyReviews(reviews.history);
+    await load(() => {
+      document.getElementById("pool").innerHTML = `<i class="live-dot"></i><b>${num(D.meta.funnel.included)}</b> ${chinese ? "个候选 benchmark" : "candidates"}`;
+      if (parseHash().parts[0] === "about") {
+        route();
+        if (chinese) translateTree(app);
+      }
+    });
   } catch (e) {
     app.innerHTML = `<div class="page"><div class="empty"><p>Data could not be loaded.</p></div></div>`;
     return;
   }
   localizePage(D.index);
-  const notice = document.getElementById("review-notice");
-  if (reviews.error) { notice.hidden = false; notice.textContent = reviews.error; }
-  bindReviews(() => {
-    const selected = app.querySelector("#insp .insp-in")?.dataset.id;
-    if (selected) setQuery({ ...parseHash().q, sel: selected });
-    applyReviews(reviews.history);
-    route({ refresh: true });
-    if (!drawerWrap.hidden && drawerId) renderBench(drawerBody, drawerId, false);
-    if (!cmpModalWrap.hidden) openCompareModal();
-  });
-  document.getElementById("pool").innerHTML = `<i class="live-dot"></i><b>${num(D.candidates.length)}</b> ${chinese ? "个候选 benchmark" : "candidates"}`;
   setupInlineSearch();
   window.addEventListener("hashchange", route);
-  route();
+  const waiting = reviews.history === undefined;
+  const changed = !waiting && applyReviews(reviews.history);
+  if (first || changed || parseHash().parts[0] !== "about") route();
+  function refreshReviews() {
+    const selected = app.querySelector("#insp .insp-in")?.dataset.id;
+    if (selected) setQuery({ ...parseHash().q, sel: selected });
+    route({ refresh: true });
+    if (drawerWrap.open) renderBench(drawerBody, drawerId, false);
+    if (cmpModalWrap.open) openCompareModal();
+  }
+  await historyReady;
+  if (waiting && applyReviews(reviews.history)) refreshReviews();
+  bindReviews(() => {
+    applyReviews(reviews.history);
+    refreshReviews();
+  });
 }
 boot();

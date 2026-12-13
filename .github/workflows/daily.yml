@@ -167,7 +167,9 @@ jobs:
       - name: Validate published snapshot
         id: snapshot
         if: always() && steps.pipeline.outputs.exported == 'true' && (env.INITIAL != 'true' || steps.pipeline.outcome == 'success')
-        run: python3 -m bp.site_check
+        run: |
+          python3 -m bp.site_check
+          node --test tests/site-counts.test.mjs
 
       # A failed consistency check blocks both persistence and publication.
       - name: Save state

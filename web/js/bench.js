@@ -180,7 +180,7 @@ function foot(b, full) {
 }
 
 export function renderCandidate(c, full) {
-  const isNew = c.new ? `<span class="newtag" title="Published in the last 30 days">new</span>` : "";
+  const isNew = c.new ? `<span class="newtag" title="Published up to 30 days ago, using first seen if undated">new</span>` : "";
   const manual = c.manual_review;
   return `${head(c, { lede: c.highlight, tags: levelChip(c.level) }, isNew)}
     ${linkButtons(c.links)}
@@ -215,24 +215,19 @@ export function renderOther(b, det, full) {
   const d = det || {};
   const ak = areaKey(b.area);
   const aname = D.areaName.get(ak) || "No area yet";
-  let stateTag, note;
+  let stateTag = `<span class="state quiet">${esc(STATE[b.state] || b.state)}</span>`, note = "";
   if (b.state === "child") {
     const p = D.byId.get(b.parent);
     stateTag = `<span class="state child">${RELATION_TAG[d.relation] || "Part"}</span>`;
     note = `<p class="state-note">This is ${RELATION[d.relation] || "part of"} <a href="#/b/${b.parent}">${esc(p ? p.name : b.parent)}</a>, so it is counted and judged there.</p>`;
   } else if (b.state === "not_profiled") {
-    const q = (D.queue.get(ak) || []).filter((x) => x.state === "not_profiled").length;
-    stateTag = `<span class="state wait">◷ Not read yet</span>`;
-    note = `<p class="state-note">Waiting to be read: its paper or README has not been read for facts yet. One of ${num(q)} waiting in ${esc(aname)}.</p>`;
+    const q = D.queue.get(ak).length;
+    stateTag = `<span class="state wait">${STATE[b.state]}</span>`;
+    note = `<p class="state-note">A paper, README or project page still needs review. One of ${num(q)} waiting in ${esc(aname)}.</p>`;
   } else if (b.state === "unreadable") {
-    stateTag = `<span class="state quiet">Nothing to read yet</span>`;
-    note = `<p class="state-note">${esc(d.why_not || "There was no paper, README or page to read.")} It is tried again later.</p>`;
+    note = `<p class="state-note">${esc(d.why_not || "The available material was insufficient for review.")}</p>`;
   } else if (b.state === "excluded") {
-    stateTag = `<span class="state quiet">Left out</span>`;
     note = `<p class="state-note">Left out at the first read${d.read_at ? ` (${date(d.read_at)})` : ""}: ${esc(d.why_not || "no reason recorded")}</p>`;
-  } else {
-    stateTag = `<span class="state quiet">${esc(STATE[b.state] || b.state)}</span>`;
-    note = "";
   }
   const row = rowByBench(b.id);
   const hs = b.harbor || "none";
