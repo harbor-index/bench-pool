@@ -1809,10 +1809,10 @@
   {
    "slug": "gstar-2026-team-project/realtime-games",
    "title": "realtime-games",
-   "version": "70.0.0",
+   "version": "74.0.0",
    "tasks": 24,
    "description": "",
-   "published": "2026-12-11",
+   "published": "2026-12-13",
    "links": []
   },
   {
@@ -2064,6 +2064,24 @@
    "version": "1.0.0",
    "tasks": 45,
    "description": "EFM Formal Math v0.1: 45 deterministic Lean 4 + Rust (efmc 0.3.2) formal theorem-proving obligations across 5 ladders and 5 difficulty tiers (0 LLM judges, 0 sorryAx).",
+   "published": "2026-12-13",
+   "links": []
+  },
+  {
+   "slug": "icodeservice4u/efm-formal-math-v02",
+   "title": "efm-formal-math-v02",
+   "version": "1.0.0",
+   "tasks": 20,
+   "description": "EFM Formal Math v0.2: 20 frontier Lean 4.36.0 proof obligations (S06 Tiers 6-10 + S07 blind frontier pilot & witness holdouts; 65 witnesses) verified by compiled Rust efmc 0.3.2 (0 LLM judges, 0 sorryAx).",
+   "published": "2026-12-13",
+   "links": []
+  },
+  {
+   "slug": "icodeservice4u/efm-proof-carrying-prose-v01",
+   "title": "efm-proof-carrying-prose-v01",
+   "version": "1.0.0",
+   "tasks": 26,
+   "description": "EFM-IR v0.1 Proof-Carrying Prose: 26 zero-LLM-judge regulatory & safety engineering verification tasks (20 Core T1 + 6 Frontier T2/T3) graded in <0.15 ms by compiled Rust efm-ir (0/364 adversarial shortcut attacks bypassed).",
    "published": "2026-12-13",
    "links": []
   },
@@ -2605,6 +2623,15 @@
    "tasks": 3,
    "description": "Three long-horizon tasks in a generated geomechanics software company (Halvard Geomechanics, solver GeoSolve).",
    "published": "2026-10-30",
+   "links": []
+  },
+  {
+   "slug": "olamlabs/factorio-bench",
+   "title": "factorio-bench",
+   "version": "1.0.1",
+   "tasks": 41,
+   "description": "FactorioBench: 41 single-agent desktop Factorio 2.0 benchmark tasks testing systems thinking, spatial reasoning, computer use, and technical creativity.",
+   "published": "2026-12-13",
    "links": []
   },
   {
@@ -4510,10 +4537,10 @@
   {
    "slug": "skundu42/kernel-bench",
    "title": "kernel-bench",
-   "version": "1.0.0",
-   "tasks": 12,
+   "version": "2.0.0",
+   "tasks": 16,
    "description": "End-to-end Harbor evaluation benchmark for custom NVIDIA GPU kernels (CUDA C++ and Triton) across 4 difficulty tiers.",
-   "published": "2026-11-27",
+   "published": "2026-12-13",
    "links": []
   },
   {
@@ -5144,6 +5171,15 @@
    "tasks": 51,
    "description": "51 Clojure SWE-rebench V2 tasks validated for coding-agent evaluation.",
    "published": "2026-09-14",
+   "links": []
+  },
+  {
+   "slug": "workgrade/changing-instructions",
+   "title": "changing-instructions",
+   "version": "2.1.0",
+   "tasks": 5,
+   "description": "Workgrade tests 15 business decisions under five conditions. Find the approval, calculate the amount and choose the action.",
+   "published": "2026-12-13",
    "links": []
   },
   {
