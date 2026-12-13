@@ -2,7 +2,6 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="tier-auth-url" content="">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>bench-pool</title>
 <meta name="description" content="Benchmark intelligence studio for Harbor Index: luminous aurora glass, rotating-beam Priority Spotlight, cursor-lit domain bento, clean Index explorer, and side-by-side comparison.">
@@ -46,6 +45,10 @@
     </nav>
 
     <div class="nav-r">
+      <button type="button" class="tbtn review-trigger" id="review-open" data-review-open aria-haspopup="dialog" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 2 2 4-4M12 6h9M3 16l2 2 4-4m3 2h9"/></svg>
+        <span>Review changes</span><b id="review-count"></b>
+      </button>
       <span class="pool-badge" id="pool"></span>
       <div class="find-box" id="find" role="search">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
@@ -64,6 +67,18 @@
 
 <p id="review-notice" role="status" hidden></p>
 <main id="app" tabindex="-1"><p class="loading">Loading bench-pool…</p></main>
+
+<dialog id="review-dialog" aria-labelledby="review-title">
+  <header><h2 id="review-title">Review changes</h2><button type="button" class="ib" data-review-close aria-label="Close">✕</button></header>
+  <div id="review-rows"></div>
+  <footer>
+    <p id="review-help"></p>
+    <div class="review-actions">
+      <button type="button" class="cmp-clear" data-discard>Discard all</button>
+      <div id="review-links"></div>
+    </div>
+  </footer>
+</dialog>
 
 <!-- Floating Side-by-Side Compare Tray -->
 <div class="cmp-tray" id="cmp-tray" hidden>

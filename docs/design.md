@@ -332,37 +332,21 @@ The run fails loudly, with a plain sentence for each finding, when: any model st
 
 ## Shared priority reviews
 
-A reviewer can change a rated candidate's effective priority or restore its
-current automatic level. The site applies the effective level across the
-Index, Overview and Suggested to adapt. The source Adapter List keeps its own
-priority. Each candidate's history shows who made each change, when, the
-previous and resulting priorities, the automatic level at the time, and any
-reason the reviewer entered.
+Priority changes and requests to restore automatic levels stay in the
+browser until submitted. **Review changes** opens a list of pending edits.
+**Submit changes** opens a prefilled issue in a new GitHub tab. Click
+**Create issue** to confirm. Large batches use several links.
 
-The site reads `data/priority-reviews.json` from `main` on each page load.
-Saving appends one event for the benchmark ID and commits the file using the
-reviewer's GitHub user token. If a colleague edited the same benchmark
-after the form was opened, the reviewer must read the latest decision before
-saving. The daily export uses the same history for its published snapshots.
+The priority review workflow checks the issue author's repository write
+access and validates each change against the latest automatic level,
+current level and review count on `main`. It records the author, time,
+previous and new levels, automatic level and issue number in
+`data/priority-reviews.json`. It reports conflicts in the issue, applies
+the other changes and closes the issue.
 
-To enable editing on GitHub Pages:
-
-1. Register a GitHub App with callback URL
-   `https://harbor-index.github.io/bench-pool/`. Disable webhooks and grant
-   **Contents: Read and write** and **Metadata: Read-only**. Install it on
-   `harbor-index/bench-pool`.
-2. From `auth/`, run `npx wrangler deploy`. Set the app's client ID and
-   client secret with `npx wrangler secret put GITHUB_CLIENT_ID` and
-   `npx wrangler secret put GITHUB_CLIENT_SECRET`.
-3. Set the repository's Actions variable `TIER_AUTH_URL` to the Worker's HTTPS
-   origin. The next successful Pages publication includes this address.
-   To publish sooner, dispatch the daily workflow with **Skip the model stages**
-   selected.
-
-The Worker exchanges the authorization code for a user token. GitHub enforces
-the user's repository and branch permissions on each write. The token stays
-in page memory; sign in again to edit after reloading.
-
+Refresh the site after the issue closes. The site reads the shared history
+from `main` and updates rankings and suggestions. The daily export includes
+the same decisions. The source Adapter List keeps its own priority.
 
 ### Score evidence (profile-3)
 

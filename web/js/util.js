@@ -74,7 +74,11 @@ export const LEVEL = {
   low: ["Low", "Tasks explicitly unreleased, revisit at release"],
 };
 export const levelChip = (lv, cls = "") => lv ? `<span class="lv ${lv} ${cls}" title="Automatic criteria · ${esc(LEVEL[lv][1])}"><i aria-hidden="true"></i>${LEVEL[lv][0]}</span>` : "";
-export const priorityReasons = (c) => c.manual_review ? (c.manual_review.reason ? [c.manual_review.reason] : []) : c.reasons || [];
+export function priorityReasons(c) {
+  const review = c.manual_review;
+  if (!review) return c.reasons || [];
+  return [review.reason || (chinese ? `由 ${review.actor} 调整` : `Reviewed by ${review.actor}`)];
+}
 
 /* ------------------------------------------------------------------ Harbor */
 export const HARBOR = {
