@@ -34,7 +34,12 @@ Run as `python3 -m bp <stage>`; `python3 -m bp daily` runs them in this order.
 | 6 | link | `bp/link.py` | benchmarks, adapter, harbor, profiles | `data/state/harbor_status.jsonl` |
 | 7 | priority | `bp/priority.py` | all state | `data/state/priority.jsonl` |
 | 8 | export | `bp/export.py` | all state | `web/data/v2/` |
+| 8 | translate (optional) | `bp/translate.py` | exported candidates and existing translations | `web/zh-data.json` |
 | 9 | health | `bp/health.py` | this run's record, previous export | `data/state/runs.jsonl`, exit code |
+
+Set the Actions variable `TRANSLATION_LIMIT` or use `bp daily --translation-limit N` to translate
+up to N batches of 30 missing descriptions per run through the configured model, newest first.
+The default is 0. `--skip-model` also disables translation. Untranslated fields keep their English text.
 
 Resolve runs three times in a daily run: before screen (to find new candidates), after it (to admit the ones the screen called benchmarks), and after links (so the links found there are in `benchmarks.jsonl` before signals and profile read it; found links never change grouping or ids).
 

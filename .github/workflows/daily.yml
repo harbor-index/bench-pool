@@ -153,6 +153,7 @@ jobs:
           S2_API_KEY: ${{ secrets.S2_API_KEY }}
           REPORT_LIMIT: ${{ inputs.report_limit }}
           PROFILE_LIMIT: ${{ inputs.profile_limit }}
+          TRANSLATION_LIMIT: ${{ vars.TRANSLATION_LIMIT }}
           SKIP_MODEL: ${{ inputs.skip_model }}
         run: |
           args="--profile-limit ${PROFILE_LIMIT:-150} --report-limit ${REPORT_LIMIT:-2}"
@@ -162,7 +163,7 @@ jobs:
             args="--from priority --skip-model"
           fi
           test -f data/bootstrap/profile-3.json
-          python3 -m bp daily $args
+          python3 -m bp daily $args --translation-limit "${TRANSLATION_LIMIT:-0}"
 
       - name: Validate published snapshot
         id: snapshot
@@ -182,7 +183,7 @@ jobs:
           for p in data/state data/sources data/ids.json data/aliases.json data/families.json web/data/v2; do
             if [ -e "$p" ]; then paths="$paths $p"; fi
           done
-          git add $paths data/bootstrap
+          git add $paths data/bootstrap web/zh-data.json
           git diff --cached --quiet || git commit -m "Daily run $(date -u +%F)"
           # Someone may have pushed while the pipeline ran; the run only touches data files.
           git pull --rebase origin "${GITHUB_REF_NAME}"
