@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-11",
+ "as_of": "2026-12-13",
  "registry": [
   {
    "name": "ade-bench",
@@ -1457,6 +1457,15 @@
    "links": []
   },
   {
+   "slug": "duanyi516/frontierecon-preview",
+   "title": "frontierecon-preview",
+   "version": "1.0.0",
+   "tasks": 30,
+   "description": "FrontierEcon research preview. 30 tasks, 7 with automatic inputs. Format validation only.",
+   "published": "2026-12-12",
+   "links": []
+  },
+  {
    "slug": "eigent_ai/agenticrl-bench",
    "title": "agenticrl-bench",
    "version": "1.0.0",
@@ -2041,12 +2050,39 @@
    "links": []
   },
   {
+   "slug": "icodeservice4u/efm-cyber-protocol-v01",
+   "title": "efm-cyber-protocol-v01",
+   "version": "1.0.0",
+   "tasks": 23,
+   "description": "EFM Cyber Protocol v0.1: 23 100% defensive cyber protocol formal safety proofs (104 Lean 4.36.0 sub-obligations) verified by compiled Rust efmc 0.3.2 (0 LLM judges, 0 sorryAx).",
+   "published": "2026-12-13",
+   "links": []
+  },
+  {
+   "slug": "icodeservice4u/efm-formal-math-v01",
+   "title": "efm-formal-math-v01",
+   "version": "1.0.0",
+   "tasks": 45,
+   "description": "EFM Formal Math v0.1: 45 deterministic Lean 4 + Rust (efmc 0.3.2) formal theorem-proving obligations across 5 ladders and 5 difficulty tiers (0 LLM judges, 0 sorryAx).",
+   "published": "2026-12-13",
+   "links": []
+  },
+  {
    "slug": "icodeservice4u/efm-records",
    "title": "efm-records",
    "version": "1.0.0",
    "tasks": 627,
    "description": "627 QA-verified, zero-LLM-judge, compiled-Rust-graded long-horizon enterprise & science records tasks across 9 synthetic companies (including 3 multi-app worlds with up to 33 tools). Companion dataset to EFM-TR-01 & EFM-TR-03.",
    "published": "2026-12-11",
+   "links": []
+  },
+  {
+   "slug": "icodeservice4u/efm-zero-judge-engineering-audits",
+   "title": "efm-zero-judge-engineering-audits",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "Daily deterministic 3D+2D multimodal engineering verification benchmarks by English for Machines (0 LLM judges, zero-dependency compiled Rust efm-ir verifier).",
+   "published": "2026-12-12",
    "links": []
   },
   {
@@ -4958,6 +4994,15 @@
    "links": []
   },
   {
+   "slug": "vespperhq/docx-bench",
+   "title": "docx-bench",
+   "version": "1.1.0",
+   "tasks": 919,
+   "description": "DocxBench: 919 real-world Word (.docx) document-engineering tasks across 8 tracks and 6 modes.",
+   "published": "2026-12-12",
+   "links": []
+  },
+  {
    "slug": "vettoai/terminal-tasks-open",
    "title": "terminal-tasks-open",
    "version": "1.0.0",
@@ -5180,10 +5225,10 @@
   {
    "slug": "zeredy879/syz-pulse-bench",
    "title": "syz-pulse-bench",
-   "version": "1.0.0",
-   "tasks": 5,
-   "description": "Syz Pulse Bench runtime snapshot 6b88c902acf25101",
-   "published": "2026-12-10",
+   "version": "3.0.0",
+   "tasks": 20,
+   "description": "Syz Pulse Bench runtime snapshot 61672fe201f71243",
+   "published": "2026-12-12",
    "links": []
   }
  ]

@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-11",
+ "as_of": "2026-12-13",
  "source": "https://docs.google.com/spreadsheets/d/1mJbiASPm32DDNzEnV6eDGwpEf3FlMUe5dhkZmFjjSoo (CSV export, read-only)",
  "summary": {
   "rows": 394,
@@ -1717,7 +1717,7 @@
     "state": "open",
     "draft": true,
     "merged_at": null,
-    "updated_at": "2026-12-06T19:45:21Z",
+    "updated_at": "2026-12-13T01:30:05Z",
     "title": "[WIP] Adapter: Vision2Web",
     "url": "https://github.com/harbor-index/adapters/pull/18"
    },
@@ -2042,7 +2042,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-11T20:01:30Z",
+    "updated_at": "2026-12-12T15:53:11Z",
     "title": "[Ready for Review] Adapter: vita-bench",
     "url": "https://github.com/harbor-framework/adapters/pull/100"
    },
@@ -3138,7 +3138,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-05T23:33:23Z",
+    "updated_at": "2026-12-13T00:44:01Z",
     "title": "[Ready for Review] Adapter: deceptionbench",
     "url": "https://github.com/harbor-index/adapters/pull/4"
    },
@@ -3645,7 +3645,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-11T23:08:45Z",
+    "updated_at": "2026-12-12T06:21:17Z",
     "title": "[Ready for Review] Adapter: susvibes",
     "url": "https://github.com/harbor-index/adapters/pull/33"
    },
@@ -4204,8 +4204,8 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-05T11:52:39Z",
-    "title": "[WIP] Adapter: dataspace",
+    "updated_at": "2026-12-12T10:12:49Z",
+    "title": "[Ready for Review] Adapter: Dataspace",
     "url": "https://github.com/harbor-index/adapters/pull/22"
    },
    "pr_states": [],
@@ -4623,7 +4623,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-11T06:19:45Z",
+    "updated_at": "2026-12-12T05:45:28Z",
     "title": "[Ready for Review] Adapter: exp-bench",
     "url": "https://github.com/harbor-index/adapters/pull/28"
    },
@@ -4881,7 +4881,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-11T23:08:28Z",
+    "updated_at": "2026-12-12T05:24:10Z",
     "title": "[Ready for Review] Adapter: motifbench",
     "url": "https://github.com/harbor-index/adapters/pull/35"
    },
