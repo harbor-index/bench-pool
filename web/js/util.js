@@ -3,6 +3,11 @@ import { chinese } from "./locale.js";
 
 export const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : "#");
+export const normalizeName = s => String(s || "").toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+export function matchesName(name, query) {
+  const key = normalizeName(query).replaceAll(" ", "");
+  return key !== "" && normalizeName(name).replaceAll(" ", "").includes(key);
+}
 export function taskCount(c) {
   const scope = c.task_scope;
   if (scope?.public != null && scope.total != null) {
@@ -74,7 +79,11 @@ export const LEVEL = {
   low: ["Low", "Tasks explicitly unreleased, revisit at release"],
 };
 export const levelChip = (lv, cls = "") => lv ? `<span class="lv ${lv} ${cls}" title="Automatic criteria · ${esc(LEVEL[lv][1])}"><i aria-hidden="true"></i>${LEVEL[lv][0]}</span>` : "";
-export const priorityReasons = (c) => c.manual_review ? (c.manual_review.reason ? [c.manual_review.reason] : []) : c.reasons || [];
+export function priorityReasons(c) {
+  const review = c.manual_review;
+  if (!review) return c.reasons || [];
+  return [review.reason || (chinese ? `由 ${review.actor} 调整` : `Reviewed by ${review.actor}`)];
+}
 
 /* ------------------------------------------------------------------ Harbor */
 export const HARBOR = {
@@ -189,7 +198,7 @@ export const MODE = {
   non: ["Non-agentic", "The model answers from the prompt alone"],
 };
 export const modeWord = (m) => (MODE[m] ? MODE[m][0] : "Mode unknown");
-export const STATE = { candidate: "Candidate", not_profiled: "Not read yet", unreadable: "Nothing to read yet", excluded: "Left out", child: "Part of" };
+export const STATE = { candidate: "Candidate", not_profiled: "Awaiting review", unreadable: "Unreadable", excluded: "Excluded", child: "Part of" };
 export const RELATION = { version: "a version of", subset: "a subset of", port: "a port of" };
 export const RELATION_TAG = { version: "Version", subset: "Subset", port: "Port" };
 

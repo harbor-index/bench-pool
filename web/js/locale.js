@@ -13,15 +13,23 @@ const patterns = [
   [/^(· )?([\d,]+) total$/, "$1共 $2 题"],
   [/^Automatic criteria · (.+)$/, (_, criterion) => "自动分档标准 · " + translate(criterion)],
   [/^and (.+) more · (.+) in Harbor$/, "另有 $1 项 · $2 项已收录于 Harbor"],
-  [/^this week · (.+) in 30d$/, "本周新增 · 近 30 天新增 $1 项"],
+  [/^in 7d · (.+) in 30d$/, "项（近 7 天）· $1 项（近 30 天）"],
+  [/^arrived on (.+)$/, "项新增于 $1"],
+  [/^([\d,]+) areas$/, "$1 个领域"],
   [/^Read from the team's sheet on (.+), with live pull request states from GitHub\. Click any pipeline stage to filter rows\.$/, "清单更新于 $1，PR 状态来自 GitHub。点击任一阶段可筛选条目。"],
-  [/^, plus (.+) read without becoming candidates$/, "，另有 $1 项已研读但未入选"],
-  [/^This week highlighted\. Average ~(.+) benchmarks per day\.$/, "图中突出显示本周数据，平均每天新增约 $1 个 benchmark。"],
+  [/^· ([\d,]+) awaiting review$/, "· $1 项待研读"],
+  [/^([\d,]+) candidates · ([\d,]+) awaiting review · ([\d,]+) unreadable · ([\d,]+) excluded$/, "候选 $1 项 · 待研读 $2 项 · 材料不足 $3 项 · 未入选 $4 项"],
+  [/^([\d,]+) awaiting review · ([\d,]+) unreadable · ([\d,]+) excluded$/, "待研读 $1 项 · 材料不足 $2 项 · 未入选 $3 项"],
+  [/^Last (\d+) days\. Average ~(\d+) benchmarks per day\.$/, "近 $1 天平均每天新增约 $2 个 benchmark。"],
+  [/^([\d,]+) \/ (7|30)d$/, "近 $2 天共 $1 项"],
+  [/^Filtering to (.+)\. Click the bar again to clear\.$/, "仅展示 $1 的新增记录。再次点击该柱形可取消筛选。"],
+  [/^Day: (.+)$/, "日期：$1"],
+  [/^(.+): (\d+) arrived$/, "$1 新增 $2 项"],
   [/^Profiled by (.+)\.$/, "研读模型与记录数：$1。"],
   [/^Packaged by (.+)\.$/, (_, by) => "打包方：" + (labels[by] || by)],
   [/^Adapter List (v[\d.]+), row (\d+)$/, "适配清单 $1，第 $2 行"],
   [/^Published (.+) · first seen (.+) ·$/, "发布于 $1 · 首次发现于 $2 ·"],
-  [/^Waiting to be read: its paper or README has not been read for facts yet\. One of (.+) waiting in (.+)\.$/, (_, n, area) => "论文或 README 待研读。" + (labels[area] || area) + "领域共有 " + n + " 项待研读。"],
+  [/^A paper, README or project page still needs review\. One of (.+) waiting in (.+)\.$/, (_, n, area) => "论文、README 或项目页尚待研读。" + (labels[area] || area) + "领域共有 " + n + " 项待研读。"],
 
   [/^· (.+) filtered out$/, "· 已筛除 $1 项"],
   [/^(.+) benchmarks? matching “(.+)”\.$/, "找到 $1 个与“$2”匹配的 benchmark。"],
@@ -67,8 +75,9 @@ const patterns = [
   [/^Best known score: (.*)% \((.*)% headroom\)$/, "最佳得分 $1%（提升空间 $2%）"],
   [/^([\d,]+) (critical|high|medium|low)$/i, (_, n, lv) => n + " 个" + labels[lv[0].toUpperCase()+lv.slice(1).toLowerCase()] + "优先级"],
   [/^(\d+) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?: (\d{4}))?$/, (_, day, m, y) => dateZh(day,m,y)],
-  [/^([\d,]+) benchmarks? arrived (this week|in the last 30 days); ([\d,]+) (?:are candidates|is a candidate)\.$/, (_, a, span, b) => (span === "this week" ? "本周" : "近 30 天") + "新增 " + a + " 个 benchmark，其中 " + b + " 个入选。"],
-  [/^Harbor Index · ([\d,]+) of ([\d,]+) profiles read · (.*)$/, "Harbor Index · 已研读 $1 / $2 个 benchmark · $3"],
+  [/^([\d,]+) benchmarks? arrived in the last (\d+) days\. ([\d,]+) (?:are candidates|is a candidate)\.$/, "近 $2 天新增 $1 个 benchmark，其中 $3 个入选。"],
+  [/^([\d,]+) benchmarks? arrived on (.+)\. ([\d,]+) (?:are candidates|is a candidate)\.$/, "$2 新增 $1 个 benchmark，其中 $3 个入选。"],
+  [/^Harbor Index · Sources reviewed for ([\d,]+) of ([\d,]+) benchmarks · (.*)$/, "Harbor Index · 已研读 $1 / $2 个 benchmark 的正文 · $3"],
 ];
 
 function translate(value) {
@@ -86,7 +95,7 @@ function translate(value) {
 
 const skip = "script,style,code,[lang=en],[translate=no],blockquote:not(.pull),#language,.nm-t,.dg-n,.bm-name,.ic-nm";
 const attrs = ["aria-label","placeholder","title"];
-function translateTree(root) {
+export function translateTree(root) {
   if (!root.parentElement && root !== document.body) return;
   if ((root.parentElement || root).closest(skip)) return;
   if (root.nodeType === Node.TEXT_NODE) {
@@ -104,13 +113,18 @@ function translateTree(root) {
   for (const child of root.childNodes) translateTree(child);
 }
 
-export async function loadLocale() {
-  if (!chinese) return;
-  [labels, prose] = await Promise.all(["zh-ui.json","zh-data.json"].map(async file => {
-    const r = await fetch(new URL("../" + file, import.meta.url));
-    if (!r.ok) throw new Error("Could not load " + file);
-    return r.json();
-  }));
+async function dictionary(file) {
+  const r = await fetch(new URL("../" + file, import.meta.url));
+  if (!r.ok) throw new Error("Could not load " + file);
+  return r.json();
+}
+
+export async function loadLabels() {
+  if (chinese) labels = await dictionary("zh-ui.json");
+}
+
+export async function loadProse() {
+  if (chinese) prose = await dictionary("zh-data.json");
 }
 
 export function localizePage(index) {
@@ -135,10 +149,10 @@ const fields = new Set(["problem", "highlight", "design", "summary", "why_not", 
 export function localizeRecords(obj) {
   if (!chinese || !obj || typeof obj !== "object") return obj;
   for (const [key, value] of Object.entries(obj)) {
-    if (fields.has(key) && typeof value === "string") {
+    if (fields.has(key) && typeof value === "string" && Object.hasOwn(prose, value)) {
       if (!englishProse.has(obj)) englishProse.set(obj, {});
       englishProse.get(obj)[key] = value;
-      obj[key] = prose[value] || value;
+      obj[key] = prose[value];
     }
     else if (key === "reasons" && Array.isArray(value)) obj[key] = value.map(s => prose[s] || s);
     else if (!["quotes", "best_reported", "links"].includes(key)) localizeRecords(value);

@@ -38,11 +38,10 @@ about it. Weaknesses are judged later, when an adapter is considered.
 
 Ids such as `bp-000123` are permanent.
 
-On a rated benchmark, sign in with a GitHub account with repository write
-access to change its priority or restore the automatic level. Each save
-records the reviewer, time, old and new levels, and optional reason.
-The benchmark's review history is visible to everyone.
-See [Shared priority reviews](docs/design.md#shared-priority-reviews) for setup.
+Select a priority on each rated benchmark, then open **Review changes**.
+Click **Submit changes** and **Create issue** in the new GitHub tab.
+GitHub Actions applies changes from reviewers with write access and closes
+the issue. Refresh to see the [shared history](docs/design.md#shared-priority-reviews).
 
 ## Running it
 

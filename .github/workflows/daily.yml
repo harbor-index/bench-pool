@@ -135,7 +135,7 @@ jobs:
       - name: Unit tests
         run: |
           python3 -m unittest discover -s tests
-          node --test auth/*.test.mjs tests/*.test.mjs
+          node --test tests/*.test.mjs
 
       # Exits 1 when health finds an error or a stage stops the run. The job goes on regardless,
       # so the state and the site are saved; the last step turns the job red.
@@ -153,6 +153,7 @@ jobs:
           S2_API_KEY: ${{ secrets.S2_API_KEY }}
           REPORT_LIMIT: ${{ inputs.report_limit }}
           PROFILE_LIMIT: ${{ inputs.profile_limit }}
+          TRANSLATION_LIMIT: ${{ vars.TRANSLATION_LIMIT }}
           SKIP_MODEL: ${{ inputs.skip_model }}
         run: |
           args="--profile-limit ${PROFILE_LIMIT:-150} --report-limit ${REPORT_LIMIT:-2}"
@@ -162,12 +163,14 @@ jobs:
             args="--from priority --skip-model"
           fi
           test -f data/bootstrap/profile-3.json
-          python3 -m bp daily $args
+          python3 -m bp daily $args --translation-limit "${TRANSLATION_LIMIT:-0}"
 
       - name: Validate published snapshot
         id: snapshot
         if: always() && steps.pipeline.outputs.exported == 'true' && (env.INITIAL != 'true' || steps.pipeline.outcome == 'success')
-        run: python3 -m bp.site_check
+        run: |
+          python3 -m bp.site_check
+          node --test tests/site-counts.test.mjs
 
       # A failed consistency check blocks both persistence and publication.
       - name: Save state
@@ -180,7 +183,7 @@ jobs:
           for p in data/state data/sources data/ids.json data/aliases.json data/families.json web/data/v2; do
             if [ -e "$p" ]; then paths="$paths $p"; fi
           done
-          git add $paths data/bootstrap
+          git add $paths data/bootstrap web/zh-data.json
           git diff --cached --quiet || git commit -m "Daily run $(date -u +%F)"
           # Someone may have pushed while the pipeline ran; the run only touches data files.
           git pull --rebase origin "${GITHUB_REF_NAME}"
@@ -191,20 +194,6 @@ jobs:
       - name: Make the site readable
         if: always() && steps.persist.outcome == 'success'
         run: chmod -R a+rX web
-
-      - name: Configure GitHub sign-in
-        if: always() && steps.persist.outcome == 'success'
-        env:
-          TIER_AUTH_URL: ${{ vars.TIER_AUTH_URL }}
-        run: |
-          python3 - <<'PY'
-          import html, os
-          from pathlib import Path
-          page = Path("web/index.html")
-          marker = 'name="tier-auth-url" content=""'
-          url = html.escape(os.environ["TIER_AUTH_URL"], quote=True)
-          page.write_text(page.read_text().replace(marker, f'name="tier-auth-url" content="{url}"', 1))
-          PY
 
       - name: Upload site
         if: always() && steps.persist.outcome == 'success'

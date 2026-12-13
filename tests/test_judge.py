@@ -246,6 +246,20 @@ class TestDue(Scratch):
         self.assertEqual([b["id"] for b, _ in due][:2], ["bp-000003", "bp-000001"])
         self.assertEqual(dict((b["id"], r) for b, r in due)["bp-000001"], "asked")
 
+    def test_summary_only_profile_is_due_when_source_becomes_available(self):
+        bench = self.bench("bp-000001", summary="Description. " * 30, links=[{"url": "https://github.com/o/r", "kind": "code"}])
+        self.write_benchmarks([bench])
+        packet = packets.build(bench, packets.Cache(self.cache_dir, offline=True))
+        version, _ = queue.prompt("profile")
+        common.write_jsonl(self.state / "profiles.jsonl", [{
+            "id": bench["id"], "include": "yes", "input": packet["input"],
+            "read": packet["read"], "judged_by": {"prompt": version},
+        }])
+        self.assertEqual(queue.profile_due(self.state, self.cache, version), [])
+        with mock.patch.object(packets, "_repo", return_value={"text": PAPER, "files": ["README.md"]}):
+            queue.refresh(self.state, self.cache)
+        self.assertEqual(queue.profile_due(self.state, self.cache, version), [(bench, "input")])
+
     def test_screen_due(self):
         common.write_jsonl(self.tmp / "candidates.jsonl",
                            [{"rid": "r-a", "first_seen": "2026-11-01"}, {"rid": "r-b", "first_seen": "2026-11-03"},
