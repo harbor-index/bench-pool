@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-13",
+ "as_of": "2026-12-14",
  "snapshots": [
   {
    "id": "llm_stats_2026-08-17",
@@ -52,7 +52,7 @@
   {
    "id": "epoch",
    "source": "Epoch AI",
-   "crawled": "2026-12-13",
+   "crawled": "2026-12-14",
    "url": "https://epoch.ai/benchmarks",
    "benchmarks": 93,
    "score_rows": null
@@ -2514,7 +2514,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/chess-puzzles",
    "released": "2025-12-10",
-   "models": 180,
+   "models": 181,
    "top": {
     "model": "gemini-4-neon_xhigh",
     "org": "Google DeepMind",
@@ -2728,17 +2728,17 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/ebr-bench",
    "released": "2026-07-01",
-   "models": 39,
+   "models": 40,
    "top": {
-    "model": "gemini-4-neon_xhigh",
-    "org": "Google DeepMind",
-    "score": 98.1,
+    "model": "gpt-6.3-astra_max",
+    "org": "OpenAI",
+    "score": 100.0,
     "scale": 100,
-    "date": "2026-11-18"
+    "date": "2026-12-11"
    },
    "description": "A test of AI systems' learning capabilities, measuring whether their scores improve across repeated playthroughs of the relatively obscure game Earthborne Rangers.",
    "raw_result": {
-    "score": 0.980952380952381,
+    "score": 1.0,
     "unit": "unknown",
     "scale": null
    }
@@ -2986,7 +2986,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/furniture-assembly",
    "released": "2026-09-23",
-   "models": 51,
+   "models": 52,
    "top": {
     "model": "gpt-6.2-sol_max",
     "org": "OpenAI",
@@ -3077,7 +3077,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/gpqa-diamond",
    "released": "2023-11-20",
-   "models": 355,
+   "models": 356,
    "top": {
     "model": "gpt-6.2-astra_max",
     "org": "OpenAI",
@@ -3346,7 +3346,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/mirrorcode",
    "released": "2026-06-26",
-   "models": 53,
+   "models": 54,
    "top": {
     "model": "claude-fable-5-2_max",
     "org": "Anthropic",
@@ -3479,13 +3479,13 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/otis-mock-aime-2024-2025",
    "released": "2024-12-19",
-   "models": 333,
+   "models": 334,
    "top": {
-    "model": "hy4-fp8-modal_high",
-    "org": "Tencent",
+    "model": "gpt-6.3-astra_max",
+    "org": "OpenAI",
     "score": 100.0,
     "scale": 100,
-    "date": "2026-11-04"
+    "date": "2026-12-11"
    },
    "description": "45 competition-style math problems from OTIS, harder than MATH Level 5 but easier than FrontierMath.",
    "raw_result": {
@@ -3630,7 +3630,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/simpleqa-verified",
    "released": "2025-09-09",
-   "models": 118,
+   "models": 119,
    "top": {
     "model": "claude-fable-5-2_max",
     "org": "Anthropic",

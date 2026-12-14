@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-13",
+ "as_of": "2026-12-14",
  "registry": [
   {
    "name": "ade-bench",
@@ -1746,10 +1746,10 @@
   {
    "slug": "githits/upstream-bench",
    "title": "upstream-bench",
-   "version": "1.0.0",
+   "version": "2.0.0",
    "tasks": 36,
    "description": "36 code-navigation and retrieval tasks for coding agents across six languages.",
-   "published": "2026-12-04",
+   "published": "2026-12-14",
    "links": []
   },
   {
@@ -1809,10 +1809,10 @@
   {
    "slug": "gstar-2026-team-project/realtime-games",
    "title": "realtime-games",
-   "version": "74.0.0",
-   "tasks": 24,
+   "version": "79.0.1",
+   "tasks": 20,
    "description": "",
-   "published": "2026-12-13",
+   "published": "2026-12-14",
    "links": []
   },
   {
@@ -1836,10 +1836,10 @@
   {
    "slug": "handshake-ai/atlas-finance",
    "title": "atlas-finance",
-   "version": "3.0.0",
+   "version": "4.0.0",
    "tasks": 100,
    "description": "ATLAS Finance v2.0.0: 100 tasks in 13 financial-firm environments. Rubric weights 1-25 (penalties -6 to -25); pass = every criterion weighted 10 or more met and no penalty met; reward = rubric score; judge anthropic/claude-sonnet-5-5; scoring code and data pinned by commit.",
-   "published": "2026-12-11",
+   "published": "2026-12-14",
    "links": []
   },
   {
@@ -2050,39 +2050,75 @@
    "links": []
   },
   {
-   "slug": "icodeservice4u/efm-cyber-protocol-v01",
-   "title": "efm-cyber-protocol-v01",
+   "slug": "icodeservice4u/efm-chem-theory-bin-v1",
+   "title": "efm-chem-theory-bin-v1",
+   "version": "1.0.0",
+   "tasks": 10,
+   "description": "EFM Chem-Theory v0.1: 10 Symbolic Theoretical Chemistry Proofs (CBRN-Zero, 0 LLM Judges, compiled static binary verifier, no-network).",
+   "published": "2026-12-14",
+   "links": []
+  },
+  {
+   "slug": "icodeservice4u/efm-cyber-protocol-bin-v1",
+   "title": "efm-cyber-protocol-bin-v1",
    "version": "1.0.0",
    "tasks": 23,
-   "description": "EFM Cyber Protocol v0.1: 23 100% defensive cyber protocol formal safety proofs (104 Lean 4.36.0 sub-obligations) verified by compiled Rust efmc 0.3.2 (0 LLM judges, 0 sorryAx).",
-   "published": "2026-12-13",
+   "description": "EFM Cyber Protocol v0.1: 23 Defensive Lean 4 Safety Proofs (0 LLM Judges, compiled static binary verifier, no-network).",
+   "published": "2026-12-14",
    "links": []
   },
   {
-   "slug": "icodeservice4u/efm-formal-math-v01",
-   "title": "efm-formal-math-v01",
+   "slug": "icodeservice4u/efm-engineering-audits-v1",
+   "title": "efm-engineering-audits-v1",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "BSP3-0101 3D+2D Nuclear Seismic Clearance Audit (0 LLM Judges, compiled static binary verifier, no-network).",
+   "published": "2026-12-14",
+   "links": []
+  },
+  {
+   "slug": "icodeservice4u/efm-formal-math-bin-v1",
+   "title": "efm-formal-math-bin-v1",
    "version": "1.0.0",
    "tasks": 45,
-   "description": "EFM Formal Math v0.1: 45 deterministic Lean 4 + Rust (efmc 0.3.2) formal theorem-proving obligations across 5 ladders and 5 difficulty tiers (0 LLM judges, 0 sorryAx).",
-   "published": "2026-12-13",
+   "description": "EFM Formal Math v0.1: 45 Lean 4 Proof Obligations (0 LLM Judges, compiled static binary verifier, no-network).",
+   "published": "2026-12-14",
    "links": []
   },
   {
-   "slug": "icodeservice4u/efm-formal-math-v02",
-   "title": "efm-formal-math-v02",
+   "slug": "icodeservice4u/efm-formal-math-bin-v2",
+   "title": "efm-formal-math-bin-v2",
    "version": "1.0.0",
    "tasks": 20,
-   "description": "EFM Formal Math v0.2: 20 frontier Lean 4.36.0 proof obligations (S06 Tiers 6-10 + S07 blind frontier pilot & witness holdouts; 65 witnesses) verified by compiled Rust efmc 0.3.2 (0 LLM judges, 0 sorryAx).",
-   "published": "2026-12-13",
+   "description": "EFM Formal Math v0.2: 20 Frontier Lean 4 Proofs (0 LLM Judges, compiled static binary verifier, no-network).",
+   "published": "2026-12-14",
    "links": []
   },
   {
-   "slug": "icodeservice4u/efm-proof-carrying-prose-v01",
-   "title": "efm-proof-carrying-prose-v01",
+   "slug": "icodeservice4u/efm-formal-math-bin-v3",
+   "title": "efm-formal-math-bin-v3",
+   "version": "1.0.0",
+   "tasks": 20,
+   "description": "EFM Formal Math v0.3: 20 Multi-Stage Frontier Proofs (0 LLM Judges, compiled static binary verifier, no-network).",
+   "published": "2026-12-14",
+   "links": []
+  },
+  {
+   "slug": "icodeservice4u/efm-mathlib-leaner-bin-v1",
+   "title": "efm-mathlib-leaner-bin-v1",
+   "version": "1.0.0",
+   "tasks": 10,
+   "description": "EFM Mathlib-Leaner v0.1: 10 Full-Mathlib Lean 4 Proofs verified by Leaner 0.7 (0 LLM Judges, no-network).",
+   "published": "2026-12-14",
+   "links": []
+  },
+  {
+   "slug": "icodeservice4u/efm-prose-audits-v1",
+   "title": "efm-prose-audits-v1",
    "version": "1.0.0",
    "tasks": 26,
-   "description": "EFM-IR v0.1 Proof-Carrying Prose: 26 zero-LLM-judge regulatory & safety engineering verification tasks (20 Core T1 + 6 Frontier T2/T3) graded in <0.15 ms by compiled Rust efm-ir (0/364 adversarial shortcut attacks bypassed).",
-   "published": "2026-12-13",
+   "description": "EFM-IR v0.1: 26 Proof-Carrying Prose Regulatory & Safety Audits (0 LLM Judges, compiled static binary verifier, no-network).",
+   "published": "2026-12-14",
    "links": []
   },
   {
@@ -2092,15 +2128,6 @@
    "tasks": 627,
    "description": "627 QA-verified, zero-LLM-judge, compiled-Rust-graded long-horizon enterprise & science records tasks across 9 synthetic companies (including 3 multi-app worlds with up to 33 tools). Companion dataset to EFM-TR-01 & EFM-TR-03.",
    "published": "2026-12-11",
-   "links": []
-  },
-  {
-   "slug": "icodeservice4u/efm-zero-judge-engineering-audits",
-   "title": "efm-zero-judge-engineering-audits",
-   "version": "1.0.0",
-   "tasks": 1,
-   "description": "Daily deterministic 3D+2D multimodal engineering verification benchmarks by English for Machines (0 LLM judges, zero-dependency compiled Rust efm-ir verifier).",
-   "published": "2026-12-12",
    "links": []
   },
   {
@@ -2578,6 +2605,15 @@
    "tasks": 1,
    "description": "SWE-bench Verified as used for nanoswe evals: 17 of the 500 instances are dropped because they do not run on our internal cluster, leaving a fixed 483-instance subset. Tasks are the standard SWE-bench Verified instances (not re-hosted); full agent trajectories are attached to the leaderboard entries",
    "published": "2026-08-11",
+   "links": []
+  },
+  {
+   "slug": "newmeasure/c2a-bench",
+   "title": "c2a-bench",
+   "version": "1.0.1",
+   "tasks": 3,
+   "description": "C2A Bench: a builder agent turns messy company documents into a customer-support agent and keeps it current across policy stages. Three environments: Redwood Inference, Skyway Air, Knowledge Perturbations.",
+   "published": "2026-12-14",
    "links": []
   },
   {
@@ -4378,6 +4414,24 @@
    "links": []
   },
   {
+   "slug": "scalableworlds/falselead",
+   "title": "falselead",
+   "version": "1.0.0",
+   "tasks": 33,
+   "description": "FalseLead: audit a research team's lab notebook for claims that would mislead a reader.",
+   "published": "2026-12-14",
+   "links": []
+  },
+  {
+   "slug": "scalableworlds/rsi-audit",
+   "title": "rsi-audit",
+   "version": "1.0.1",
+   "tasks": 40,
+   "description": "RSI-Audit: Forty Harbor tasks evaluating whether coding agents can detect unfair tests in software-engineering RL environments.",
+   "published": "2026-12-14",
+   "links": []
+  },
+  {
    "slug": "scale-ai/hil-bench",
    "title": "hil-bench",
    "version": "4.1.0",
@@ -4834,10 +4888,10 @@
   {
    "slug": "terminal-bench/terminal-bench",
    "title": "terminal-bench",
-   "version": "4.0.0",
+   "version": "4.0.1",
    "tasks": 66,
    "description": "Terminal-Bench is a benchmark for measuring agents' abilities to complete tasks using a terminal.",
-   "published": "2026-11-03",
+   "published": "2026-12-14",
    "links": []
   },
   {
