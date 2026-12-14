@@ -19,11 +19,12 @@ export function renderAbout(app, q) {
     { id: "collect", label: "Collect", count: f.candidates, note: "items" },
     { id: "resolve", label: "Merged records", count: f.benchmarks + (f.children || 0), note: "" },
     { id: "screen", label: "First cut", count: f.benchmarks, note: "kept" },
-    { id: "facts", label: "Facts read", count: f.profiled, note: "read" },
+    { id: "facts", label: "Facts read", count: f.included + f.excluded, note: "read" },
     { id: "priority", label: "Priority", count: D.candidates.length, note: "candidates" },
     { id: "handoff", label: "Hand-off", count: D.adapter.suggested.length, note: "suggested" },
   ].map((x) => ({ ...x, cls: "src" }));
-  const side = [{ id: "queue", from: "facts", label: "Waiting to be read", count: f.benchmarks - f.profiled, cls: "quiet" }];
+  const side = [{ id: "queue", from: "facts", label: "Waiting to be read", count: f.waiting ?? f.benchmarks - f.profiled, cls: "quiet" },
+    { id: "unreadable", from: "facts", label: "Unreadable", count: f.unreadable, cls: "quiet" }];
   const judges = (D.meta.judges || []).filter((j) => j.task === "profile" && j.model);
   const snaps = Object.entries(src.leaderboard_snapshots || {}).sort((a, b) => String(b[1]).localeCompare(String(a[1])));
 
@@ -82,7 +83,15 @@ export function renderAbout(app, q) {
     steps.querySelectorAll("li").forEach((li) => li.classList.toggle("on", li.dataset.step === id));
     flow.querySelectorAll("[data-node]").forEach((g) => g.classList.toggle("sel", g.dataset.node === id));
   };
-  flow.addEventListener("click", (e) => { const g = e.target.closest("[data-node]"); if (!g) return; if (g.dataset.node === "queue") { location.hash = "#/area/all?queue=1&h=all"; return; } pickStep(g.dataset.node); });
+  flow.addEventListener("click", e => {
+    const id = e.target.closest("[data-node]")?.dataset.node;
+    if (!id) return;
+    if (id === "queue" || id === "unreadable") {
+      location.hash = `#/area/all?queue=${id === "queue" ? "not_profiled" : id}&h=all`;
+      return;
+    }
+    pickStep(id);
+  });
   steps.addEventListener("mouseover", (e) => { const li = e.target.closest("li"); if (li) pickStep(li.dataset.step); });
   bindSheen(app);
 }

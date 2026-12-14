@@ -14,7 +14,7 @@ checkout, an evicted cache), nothing can be said and the profile is left alone.
 than their refetch age, for a bounded number of benchmarks, so a changed README shows up as
 a changed digest on the next look.
 
-Order: ids named with --ids / --ids-file first, in the order given, then newest `first_seen` first.
+Explicit IDs come first. Profiles use model cards, tracking boards and stars before recency.
 """
 from __future__ import annotations
 
@@ -81,7 +81,12 @@ def profile_reason(bench: dict, row: dict | None, version: str, cache: packets.C
         except ValueError:
             pass
         return "prompt"
-    if row.get("include") == "unreadable":
+    if common.needs_sources(row):
+        # A newly recovered primary source should not wait for the retry timer.
+        seen = set(row.get("source_urls") or [])
+        urls = set(packets.source_urls(bench))
+        if urls - seen and ("source_urls" in row or any(l.get("found") for l in bench.get("links") or [])):
+            return "source"
         try:
             age = ((today or common.today()) - dt.date.fromisoformat(str(row.get("judged_at"))[:10])).days
         except ValueError:
@@ -99,7 +104,9 @@ def profile_reason(bench: dict, row: dict | None, version: str, cache: packets.C
 
 def profile_due(state_dir: Path, cache: packets.Cache, version: str, ids: list[str] | None = None,
                 force: bool = False, today: dt.date | None = None) -> list[tuple[dict, str]]:
-    rows = common.by_id(common.read_jsonl(Path(state_dir) / STATE_FILE["profile"]))
+    from bp import priority
+    st = priority.load(Path(state_dir))
+    rows = st["profiles"]
     ids = ids or []
     due = {}
     for bench in benchmarks(state_dir):
@@ -108,7 +115,19 @@ def profile_due(state_dir: Path, cache: packets.Cache, version: str, ids: list[s
             reason = "asked"
         if reason:
             due[bench["id"]] = (bench, reason)
-    return [due[b["id"]] for b in order([b for b, _ in due.values()], ids, "id")]
+    signals = priority.mentions(st, today)
+    explicit = {bid: i for i, bid in enumerate(ids)}
+
+    def rank(item):
+        bid = item[0]["id"]
+        evidence = signals.get(bid, {})
+        sig = st["signals"].get(bid, {})
+        return (explicit.get(bid, len(ids)), -len(evidence.get("cards", [])),
+                -len(evidence.get("boards", [])), -((sig.get("github") or {}).get("stars") or 0))
+
+    # Stable ties retain the original date and ID ordering.
+    ordered = order([b for b, _ in due.values()], ids, "id")
+    return sorted([due[b["id"]] for b in ordered], key=rank)
 
 
 def refresh(state_dir: Path, cache: packets.Cache, limit: int = 40) -> dict:

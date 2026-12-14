@@ -23,6 +23,7 @@ class SiteCheck(unittest.TestCase):
         root = self.directory
         common.write_jsonl(self.state / "priority.jsonl", [self.prio])
         files = {name: [] for name in export.FILES}
+        files["index.json"] = [{"id": "demo", "state": "candidate"}]
         files["candidates.json"] = [self.row]
         files["adapter.json"] = {"suggested": [self.row]}
         sizes = {}
@@ -34,7 +35,7 @@ class SiteCheck(unittest.TestCase):
             integrity[name] = "sha256-" + base64.b64encode(hashlib.sha256(raw).digest()).decode()
         meta = dict(
             today="2026-12-12",
-            funnel={"levels": {"critical": 1}},
+            funnel={"included": 1, "waiting": 0, "unreadable": 0, "excluded": 0, "levels": {"critical": 1}},
             report_review=dict(readings=0, pending=0),
             files=sizes,
             integrity=integrity,

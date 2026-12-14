@@ -1,3 +1,4 @@
+import { queueGroups, stages, statusStrip } from "./reading.js";
 import { englishProse } from "./locale.js";
 /* Definitive Clean Index Explorer for Harbor Prism Finale:
    - Tight, clutter-free left sidebar (Keyword + Domains + Priority + Harbor + Signals — NO messy Headroom radio list!)
@@ -42,7 +43,7 @@ function readState(q) {
     h: HARBOR_FILTER.some(([k]) => k === q.h) ? q.h : "not",
     pub: q.pub === "1", nw: q.nw === "1", sub: q.sub || "",
     sort: SORTS[q.sort] ? q.sort : "level", dir: q.dir === "desc" ? "desc" : "asc",
-    queue: q.queue === "1", qn: Math.max(QSTEP, +q.qn || QSTEP),
+    queue: q.queue === "1" ? "not_profiled" : stages.find(([k]) => k === q.queue)?.[0] || "candidate", qn: Math.max(QSTEP, +q.qn || QSTEP),
   };
 }
 function writeState(s) {
@@ -51,7 +52,7 @@ function writeState(s) {
     lv: s.lv.join(","), h: s.h === "not" ? "" : s.h,
     pub: s.pub ? "1" : "", nw: s.nw ? "1" : "", sub: s.sub,
     sort: s.sort === "level" ? "" : s.sort, dir: s.dir === "desc" ? "desc" : "",
-    queue: s.queue ? "1" : "", qn: s.qn > QSTEP ? s.qn : "",
+    queue: s.queue === "candidate" ? "" : s.queue, qn: s.qn > QSTEP ? s.qn : "",
   });
 }
 
@@ -132,7 +133,8 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
             </div>
           </div>
         </div>
-        <p class="ch-s" id="ch-s"></p>
+        <div class="read-strip" id="reading" role="group" aria-label="Review status"></div>
+        <p class="ch-s" id="ch-s" aria-live="polite"></p>
         <div class="fchips" id="fchips"></div>
       </div>
       <div class="cb" id="cb"></div>
@@ -148,12 +150,17 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
   let lastShown = [];
 
   function sidebar() {
+    const reviewing = s.queue !== "candidate";
+    const source = reviewing ? queue.filter(b => b.state === s.queue) : all;
+    function matching(list, h) {
+      return queueGroups(list, h, s.qtext)[s.queue].length;
+    }
     const areaRow = (k, full, ico, subs) => {
       const name = AREA_SHORT[k] || full;
-      const n = candidatesIn(k).filter((c) => passes(c, s)).length;
+      const n = reviewing ? matching(queueIn(k), s.h) : candidatesIn(k).filter((c) => passes(c, s)).length;
       const on = k === key;
       return `<a class="sr${on ? " on" : ""}${!n && !on ? " zero" : ""}" href="#/area/${k}" title="${esc(full)}">${ico}<span class="sr-l">${esc(name)}</span><span class="sr-n">${n || "0"}</span></a>
-        ${on && subs && subs.length ? `<div class="subs">${subs.map((sub) => {
+        ${!reviewing && on && subs && subs.length ? `<div class="subs">${subs.map((sub) => {
           const m = all.filter((c) => c.sub === sub && passes(c, s, "sub")).length;
           return `<button type="button" class="sr${s.sub === sub ? " on" : ""}" data-sub="${esc(sub)}"><span class="sr-l">${esc(sub)}</span><span class="sr-n">${m || ""}</span></button>`;
         }).join("")}</div>` : ""}`;
@@ -164,13 +171,13 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
         ${D.areas.filter((a) => a.area != null).map((a) => areaRow(String(a.area), a.name, areaIcon(a.area, 16), a.subs)).join("")}
         ${D.areaOf.has("none") ? areaRow("none", "No area yet", areaIcon(null, 16)) : ""}
       </nav>
-      <div class="sg"><div class="sg-h">Priority level</div>
+      <div class="sg" ${reviewing ? "hidden" : ""}><div class="sg-h">Priority level</div>
         <div class="lvpick">${LEVELS.map((lv) => `<button type="button" class="lvb ${lv}" data-lv="${lv}" aria-pressed="${s.lv.includes(lv)}" ${!lvCounts[lv] && !s.lv.includes(lv) ? "disabled" : ""}><i></i>${LEVEL[lv][0]}<b>${lvCounts[lv]}</b></button>`).join("")}</div>
       </div>
       <div class="sg"><div class="sg-h">Harbor status</div>
-        <div class="radio">${HARBOR_FILTER.map(([k, label]) => `<button type="button" data-h="${k}" aria-pressed="${s.h === k}">${label}<b>${all.filter((c) => (k === "all" || c.hgroup === k) && passes(c, s, "h")).length}</b></button>`).join("")}</div>
+        <div class="radio">${HARBOR_FILTER.map(([k, label]) => `<button type="button" data-h="${k}" aria-pressed="${s.h === k}">${label}<b>${reviewing ? matching(source, k) : all.filter((c) => (k === "all" || c.hgroup === k) && passes(c, s, "h")).length}</b></button>`).join("")}</div>
       </div>
-      <div class="sg"><div class="sg-h">Signals</div>
+      <div class="sg" ${reviewing ? "hidden" : ""}><div class="sg-h">Signals</div>
         <label class="tog"><input type="checkbox" data-t="pub" ${s.pub ? "checked" : ""}><span>Tasks public</span><b>${all.filter((c) => c.tasksPublic && passes(c, s, "pub")).length}</b></label>
         <label class="tog"><input type="checkbox" data-t="nw" ${s.nw ? "checked" : ""}><span>Published in 30 days</span><b>${all.filter((c) => c.new && passes(c, s, "nw")).length}</b></label>
       </div>
@@ -182,24 +189,33 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
     const cmp = SORTS[s.sort];
     shown.sort((a, b) => (s.dir === "desc" ? -1 : 1) * cmp(a, b));
     lastShown = shown;
-    const hidden = all.length - shown.length;
-    const qList = queue.filter((b) => (s.h === "all" || harborGroup(b.harbor) === s.h) && (!s.qtext || String(b.name || "").toLowerCase().includes(s.qtext.toLowerCase())));
-    const waiting = qList.filter((b) => b.state === "not_profiled").length;
-
-    $("ch-s").innerHTML = `<b>${plural(shown.length, "candidate")}</b> ${s.h === "not" ? "not in Harbor yet" : s.h === "going" ? "in progress" : s.h === "in" ? "already in Harbor" : ""}${hidden ? `<span class="muted"> · ${num(hidden)} filtered out</span>` : ""}<span class="muted"> · ${num(waiting)} unread</span>`;
-
+    const groups = queueGroups(queue, s.h, s.qtext);
+    const qList = groups[s.queue];
+    const counts = { candidate: shown.length, ...Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length])) };
+    $("reading").innerHTML = statusStrip(counts, s.queue);
+    $("layout-seg").hidden = $("csv-btn").hidden = Boolean(qList);
+    const hints = {
+      not_profiled: "Awaiting a first review",
+      unreadable: "Insufficient source material · Retried automatically",
+      excluded: "Reviewed and left out · Select a row for the reason",
+    };
+    $("ch-s").innerHTML = qList
+      ? `<span>${hints[s.queue]}</span> · <span>Ordered by attention</span>`
+      : `<span>${s.h === "not" ? "Not in Harbor yet" : s.h === "going" ? "In progress" : s.h === "in" ? "Already in Harbor" : "All Harbor statuses"}</span>`;
     const chips = [];
     if (s.qtext) chips.push(["q", `“${s.qtext}”`]);
-    if (s.lens) chips.push(["lens", LENSES[s.lens][0]]);
-    s.lv.forEach((lv) => chips.push([`lv:${lv}`, LEVEL[lv][0]]));
-    if (s.h !== "not") chips.push(["h", HARBOR_FILTER.find(([k]) => k === s.h)[1]]);
-    if (s.pub) chips.push(["pub", "Tasks public"]);
-    if (s.nw) chips.push(["nw", "Published in 30d"]);
-    if (s.sub) chips.push(["sub", s.sub]);
+    if (!qList && s.lens) chips.push(["lens", LENSES[s.lens][0]]);
+    if (!qList) s.lv.forEach((lv) => chips.push([`lv:${lv}`, LEVEL[lv][0]]));
+    if (!qList && s.h !== "not" && s.h !== "all") chips.push(["h", HARBOR_FILTER.find(([k]) => k === s.h)[1]]);
+    if (!qList && s.pub) chips.push(["pub", "Tasks public"]);
+    if (!qList && s.nw) chips.push(["nw", "Published in 30d"]);
+    if (!qList && s.sub) chips.push(["sub", s.sub]);
     $("fchips").innerHTML = chips.map(([k, l]) => `<button type="button" class="fchip" data-x="${esc(k)}">${esc(l)}<span>×</span></button>`).join("");
 
     let bodyHtml = "";
-    if (!shown.length) {
+    if (qList) {
+      lastShown = qList;
+    } else if (!shown.length) {
       bodyHtml = `<div class="none-here"><p>No candidates match these filters.</p><button type="button" class="tbtn" data-clear>Reset filters</button></div>`;
     } else if (s.layout === "cards") {
       bodyHtml = `<div class="idx-cards">${shown.slice(0, 120).map((c) => {
@@ -229,25 +245,19 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
       bodyHtml = `<table class="tbl cands"><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table>`;
     }
 
-    const qRows = qList.slice(0, s.qn).map((b) => `<tr data-id="${b.id}" class="q ${b.id === s.sel ? "sel" : ""}" tabindex="-1">
+    const qRows = (qList || []).slice(0, s.qn).map((b) => `<tr data-id="${b.id}" class="q ${b.id === s.sel ? "sel" : ""}" tabindex="-1">
       <td class="c-nm"><div class="nm"><span class="nm-t">${esc(b.name)}</span></div></td>
       <td class="c-md">${modeWord(b.mode)}</td>
       <td class="c-att r">${attention(b.att)}</td>
       <td class="c-hb">${harborChip(b.harbor)}</td>
       <td class="c-dt r">${b.published ? shortDate(b.published) : ""}</td></tr>`).join("");
 
-    cb.innerHTML = `${bodyHtml}
-      <section class="queue${s.queue ? " open" : ""}">
-        <button type="button" class="q-h" data-queue aria-expanded="${s.queue}">
-          <span class="chev">›</span>
-          <span class="q-t">Waiting to be read <b>${num(waiting)}</b></span>
-          <span class="q-s">Ordered by attention</span>
-        </button>
-        ${s.queue ? `<table class="tbl qtbl"><thead><tr><th>Benchmark</th><th class="c-md">Mode</th><th class="c-att r">Attention</th><th class="c-hb">Harbor</th><th class="c-dt r">Published</th></tr></thead><tbody>${qRows}</tbody></table>
-          ${qList.length > s.qn ? `<button type="button" class="more" data-more>Show ${Math.min(QSTEP, qList.length - s.qn)} more</button>` : ""}` : ""}
-      </section>`;
+    cb.innerHTML = !qList ? bodyHtml : !qList.length
+      ? `<div class="none-here"><p>No benchmarks in this view.</p></div>`
+      : `<table class="tbl qtbl"><thead><tr><th>Benchmark</th><th class="c-md">Mode</th><th class="c-att r">Attention</th><th class="c-hb">Harbor</th><th class="c-dt r">Published</th></tr></thead><tbody>${qRows}</tbody></table>
+        ${qList.length > s.qn ? `<button type="button" class="more" data-more>Show ${Math.min(QSTEP, qList.length - s.qn)} more</button>` : ""}`;
     bindSheen(cb);
-    return shown;
+    return lastShown;
   }
 
   function inspector(id, quiet) {
@@ -279,7 +289,23 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
     if (!o.auto) writeState(s);
   }
 
-  function refresh() { sidebar(); const shown = list(); writeState(s); return shown; }
+  function refresh() {
+    sidebar();
+    const shown = list();
+    cb.scrollTop = 0;
+    if (!shown.some(b => b.id === s.sel)) select(wide() && shown.length ? shown[0].id : null, {quiet: true, auto: true});
+    writeState(s);
+    return shown;
+  }
+
+  $("reading").addEventListener("click", e => {
+    const btn = e.target.closest("[data-stage]");
+    if (!btn || s.queue === btn.dataset.stage) return;
+    s.queue = btn.dataset.stage;
+    s.qn = QSTEP;
+    refresh();
+    $("reading").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+  });
 
   sidebar();
   const shown = list();
@@ -323,7 +349,6 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
     if (cmp) { e.stopPropagation(); onCompare(cmp.dataset.cmp); list(); if (s.sel === cmp.dataset.cmp) inspector(s.sel, true); return; }
     const sort = e.target.closest("[data-sort]");
     if (sort) { const k = sort.dataset.sort; if (s.sort === k) s.dir = s.dir === "asc" ? "desc" : "asc"; else { s.sort = k; s.dir = "asc"; } list(); writeState(s); return; }
-    if (e.target.closest("[data-queue]")) { s.queue = !s.queue; list(); writeState(s); return; }
     if (e.target.closest("[data-more]")) { s.qn += QSTEP; list(); writeState(s); return; }
     if (e.target.closest("[data-clear]")) { Object.assign(s, { lv: [], lens: "", h: "not", pub: false, nw: false, sub: "", qtext: "" }); $("sb-q").value = ""; refresh(); return; }
     if (e.target.closest("a")) return;

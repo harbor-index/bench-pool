@@ -53,7 +53,7 @@ export function renderNew(app, q, openDrawer) {
     <header class="hero sm">
       <div class="aurora" aria-hidden="true"></div>
       <div class="hero-ctl"><div class="seg" id="range">${[["7", "This week"], ["30", "30 days"]].map(([k, l]) => `<button type="button" data-range="${k}" aria-pressed="${!pickDay && String(range) === k}">${l}</button>`).join("")}</div></div>
-      <h1><span class="h-a">${plural(items.length, "benchmark")} arrived ${span}; ${cands.length ? `${plural(cands.length, "is a candidate", "are candidates")}.` : "none read yet."}</span>
+      <h1><span class="h-a">${plural(items.length, "benchmark")} arrived ${span}; ${cands.length ? `${plural(cands.length, "is a candidate", "are candidates")}.` : "no candidates yet."}</span>
       <span class="h-b">“Arrived” means first seen by bench-pool. Click any bar on the right to isolate a single day.</span></h1>
       ${pickDay ? `<div class="fchips" style="margin-top:12px"><button type="button" class="fchip" id="clear-day">Day: ${esc(date(pickDay))}<span>×</span></button></div>` : ""}
     </header>
@@ -69,10 +69,10 @@ export function renderNew(app, q, openDrawer) {
               ${c.hgroup !== "not" ? harborChip(c.harbor, "sm") : ""}</div>
               <p class="dg-h">${esc(c.highlight || "")}</p>
               <p class="dg-r"${c.manual_review ? ' translate="no"' : ""}>${priorityReasons(c).slice(0, 2).map((r) => `<span>${esc(r)}</span>`).join("")}</p></li>`).join("")}</ul></section>` : "";
-        }).join("") : `<p class="quiet-line">None of the arrivals ${span} has been profiled yet.</p>`}
+        }).join("") : `<p class="quiet-line">No candidates yet.</p>`}
 
         <section class="rest">
-          <h2 class="rest-h"><span class="newtag">${num(unread.length)}</span> more arrived and are waiting to be read${rest.length > unread.length ? `<span class="muted">, plus ${rest.length - unread.length} read without becoming candidates</span>` : ""}.</h2>
+          <h2 class="rest-h"><span class="newtag">${num(unread.length)}</span> <span>Waiting to be read</span> · <span>Unreadable</span> ${num(rest.filter(x => x.state === "unreadable").length)} · <span>Excluded</span> ${num(rest.filter(x => x.state === "excluded").length)}</h2>
           <ul class="byarea-new">${areaRows.map(([k, l]) => `<li class="${open === k ? "open" : ""}">
             <button type="button" data-open="${k}" aria-expanded="${open === k}"><span class="chev" aria-hidden="true">›</span>${areaIcon(k === "none" ? null : +k, 15)}<span class="ba-n">${esc(D.areaName.get(k) || "No area yet")}</span><b>${l.length}</b></button>
             ${open === k ? `<ul class="qlist">${l.slice(0, 30).map((b) => `<li><button type="button" class="qbtn" data-inspect="${b.id}">${esc(b.name)}</button><span class="muted">${modeWord(b.mode)}</span>${attention(b.att || {})}${b.harbor ? harborChip(b.harbor, "sm") : ""}</li>`).join("")}</ul>

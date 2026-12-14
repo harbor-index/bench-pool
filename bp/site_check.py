@@ -30,6 +30,13 @@ def validate(out: Path, state: Path) -> dict:
     ):
         raise ValueError("Snapshot identifier mismatch")
     rows = files["candidates.json"]
+    states = collections.Counter(b["state"] for b in files["index.json"])
+    for key, status in (("included", "candidate"), ("waiting", "not_profiled"),
+                        ("unreadable", "unreadable"), ("excluded", "excluded")):
+        if meta["funnel"].get(key) != states[status]:
+            raise ValueError(f"Index count mismatch for {key}")
+    if {b["id"] for b in files["index.json"] if b["state"] == "candidate"} != {c["id"] for c in rows}:
+        raise ValueError("Index and candidate IDs disagree")
     priorities = common.by_id(common.read_jsonl(state / "priority.jsonl"))
     if not rows or len(rows) != len(priorities) or {c["id"] for c in rows} != set(priorities):
         raise ValueError("Candidate IDs disagree with priority state")

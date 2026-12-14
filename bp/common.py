@@ -107,6 +107,15 @@ def by_id(rows: list[dict], key: str = "id") -> dict[str, dict]:
     return {r[key]: r for r in rows}
 
 
+def has_profile_source(row: dict | None) -> bool:
+    read = (row or {}).get("read") or {}
+    return bool(read.get("paper") or read.get("readme") or read.get("pages"))
+
+
+def needs_sources(row: dict) -> bool:
+    return row.get("include") == "unreadable" or (row.get("include") == "yes" and not has_profile_source(row))
+
+
 def keep_good(old: dict | None, new: dict, ok) -> dict:
     """A failed or empty re-check never replaces an earlier good answer.
 

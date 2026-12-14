@@ -1417,13 +1417,16 @@ def main(argv: list[str] | None = None) -> int:
     old = common.by_id(common.read_jsonl(out_path))
 
     # Lacking: nothing to read from the benchmark's own links (those found here earlier do not count).
+    unreadable = {r["id"] for r in common.read_jsonl(state / "profiles.jsonl")
+                  if common.needs_sources(r)}
+    recovery_cutoff = (common.today() - dt.timedelta(days=3)).isoformat()
     lacking = []
     for b in benches:
         if b.get("parent"):
             continue
         mine = {l["url"] for l in (old.get(b["id"]) or {}).get("links") or []}
         own = [l for l in b.get("links") or [] if l["url"] not in mine and not l.get("found")]
-        if not has_something(own):
+        if not has_something(own) or b["id"] in unreadable:
             lacking.append(b)
     only = key(args.only) if args.only else None
 
@@ -1435,14 +1438,14 @@ def main(argv: list[str] | None = None) -> int:
         row = old.get(b["id"])
         if not row:
             return True, True
-        stale = last_checked(row) < cutoff
+        stale = last_checked(row) <= recovery_cutoff if b["id"] in unreadable else last_checked(row) < cutoff
         return stale, stale or SEARCH not in (row.get("tried") or [])
 
     todo = [(b, *due(b)) for b in lacking]
     todo = [t for t in todo if t[1] or t[2]]
     if args.limit is not None:
         todo = todo[:args.limit]
-    say(f"{len(lacking)} top-level benchmarks have nothing to read of their own; {len(todo)} are due a look-up")
+    say(f"{len(lacking)} top-level benchmarks need sources; {len(todo)} are due a look-up")
 
     adapter_rows = {(r.get("sheet"), r.get("row")): r for r in (common.read_json(state / "adapter.json") or {}).get("rows") or []}
     status = common.by_id(common.read_jsonl(state / "harbor_status.jsonl"))

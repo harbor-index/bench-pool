@@ -19,8 +19,7 @@ def review(bench, cache, version, system, stop):
     if stop.is_set():
         return None
     packet = packets.build(bench, cache)
-    if not packet["readable"] or not any(packet["chars"].get(k) for k in
-                                         ("paper", "abstract", "readme", "page", "card")):
+    if not packets.has_material(packet):
         row = packets.unreadable_row(packet, "api", version)
         row["why_not"] = "Could not retrieve enough source material for review. Retry later."
         return row

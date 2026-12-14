@@ -823,13 +823,19 @@ class Resolver:
     def add_found(self, groups: list[dict]) -> None:
         """Links bp/links.py found for a benchmark go after its own, and only then are arxiv, repo and
         hf_dataset derived again. They are added after grouping and ids, so they change neither."""
-        if not self.found:
-            return
+        verified = common.read_json(common.DATA / "verified-sources.json", {})
         merged = self.ids.get("merged") or {}
         found: dict[str, list[dict]] = defaultdict(list)
         for bid, links in self.found.items():
             found[_final(bid, merged)] += links
         for g in groups:
+            source = verified.get(g["id"])
+            if source and source["name"] == g["name"]:
+                links = [{"url": url, "kind": link_kind(url), "found": "verified"}
+                         for url in source["urls"]]
+                skip = set(source.get("obsolete", [])) | set(source["urls"])
+                g["links"] = links + [l for l in g["links"] if l["url"] not in skip]
+                g.update(derived(g["links"]))
             have = {norm_url(l["url"]) for l in g["links"]}
             extra = []
             for l in found.get(g["id"], []):

@@ -352,6 +352,20 @@ def sources(bench: dict) -> list[tuple[str, float | None]]:
     return out
 
 
+def has_material(packet: dict) -> bool:
+    """A catalogue summary or file listing alone is insufficient for review."""
+    return packet["readable"] and any(packet["chars"].get(k) for k in
+                                      ("paper", "abstract", "readme", "page", "card"))
+
+
+def source_urls(bench: dict) -> list[str]:
+    urls = [url for url, _ in sources(bench)]
+    paper_id = arxiv_of(bench)
+    if paper_id:
+        urls.append(f"https://arxiv.org/abs/{paper_id}")
+    return sorted(set(urls))
+
+
 def needs_refresh(bench: dict, cache: Cache) -> bool:
     """Is some source of this benchmark not cached yet, or old enough to fetch again?"""
     arxiv = arxiv_of(bench)

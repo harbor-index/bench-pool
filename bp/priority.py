@@ -113,8 +113,7 @@ def name_index(benchmarks: list[dict]) -> dict[str, str]:
 
 def was_read(profile: dict | None) -> bool:
     """A profile counts only when the judge read a paper, a README or a page."""
-    read = (profile or {}).get("read") or {}
-    return bool(read.get("paper") or read.get("readme") or read.get("pages"))
+    return common.has_profile_source(profile)
 
 
 def mentions(st: dict, today: dt.date | None = None) -> dict[str, dict]:

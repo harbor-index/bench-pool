@@ -56,7 +56,7 @@ def steps(args) -> list[tuple[str, list[str]]]:
         ("links", ["bp.links", *state]),
         ("resolve3", ["bp.resolve"]),
         ("signals", ["bp.signals", *state]),
-        ("profile", ["bp.judge", "run", "--task", "profile", "--limit", str(args.profile_limit), *state]),
+        ("profile", ["bp.judge", "run", "--task", "profile", "--limit", str(args.profile_limit), "--workers", "10", *state]),
         ("link", ["bp.link"]),
         ("priority", ["bp.priority", *state]),
         *verify,
@@ -121,7 +121,7 @@ def main(argv=None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="list the steps and stop")
     parser.add_argument("--from", dest="start", metavar="STAGE", help="start at this stage")
     parser.add_argument("--only", metavar="STAGE", help="run only this stage (and health)")
-    parser.add_argument("--profile-limit", type=int, default=150, help="judge at most N profiles (default 150)")
+    parser.add_argument("--profile-limit", type=int, default=0, help="profile limit, 0 processes all due")
     parser.add_argument("--verify-limit", type=int, default=0, help="extra model checks on cached evidence, off by default")
     parser.add_argument("--report-limit", type=int, default=2, help="AI report calls per run (0 disables)")
     parser.add_argument("--skip-model", action="store_true", help="skip all model stages")
@@ -180,6 +180,9 @@ def main(argv=None) -> int:
             else:
                 verdict = "failed; continuing"
         common.say(f"==== {label}: exit {code} in {row['seconds']}s, {verdict}; RESULT {json.dumps(row['result'])[:300]}")
+        if label == "profile" and code == 0 and not args.profile_limit and (row["result"] or {}).get("deferred") and os.environ.get("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+                fh.write("resume=true\n")
         if label == "export" and code == 0 and os.environ.get("GITHUB_OUTPUT"):
             with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
                 fh.write("exported=true\n")

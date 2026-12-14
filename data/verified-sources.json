@@ -1,0 +1,11 @@
+{
+  "bp-003203": {
+    "name": "CharXiv Reasoning",
+    "urls": ["https://github.com/princeton-nlp/CharXiv", "https://charxiv.github.io/"],
+    "obsolete": ["https://github.com/CharXiv/CharXiv"]
+  },
+  "bp-000425": {
+    "name": "FrontierCode",
+    "urls": ["https://cognition.com/blog/frontier-code"]
+  }
+}

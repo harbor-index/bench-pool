@@ -1,3 +1,4 @@
+import { statusStrip } from "./reading.js";
 /* Harbor Prism Finale — Overview Home
    - Explicit Critical/High/Medium/Low legend + labeled level pills & reasons inside Research Domain cards
    - Rotating light-beam Priority Spotlight card (no scrolling ad-like ticker)
@@ -104,7 +105,6 @@ export function renderFinaleHome(app, openDrawer, onCompare, isCompared) {
   const f = D.meta.funnel;
   const todo = D.candidates.filter((c) => c.hgroup === "not");
   const lc = levelCounts(todo);
-  const inHarbor = D.candidates.filter((c) => c.hgroup === "in").length;
   const wideOpen = todo.filter((c) => c.scorePct != null && c.scorePct < 20).length;
   const onCards = todo.filter((c) => (c.att.cards || 0) > 0).length;
   const pubCount = todo.filter((c) => c.tasksPublic).length;
@@ -160,19 +160,15 @@ export function renderFinaleHome(app, openDrawer, onCompare, isCompared) {
   app.innerHTML = `<div class="page wide">
     <section class="fin-hero">
       <div class="fh-left">
-        <div class="fh-pill"><span class="live-dot"></span>Harbor Index · ${num(f.profiled)} of ${num(f.benchmarks)} profiles read · ${esc(date(D.meta.today))}</div>
-        <h1><span class="prism-txt">${num(todo.length)} benchmarks</span> ready for Harbor.</h1>
-        <p class="fh-sub">Explore candidates by priority, inspect the available evidence, and check adapter progress.</p>
+        <div class="fh-pill"><span>Harbor Index</span> · ${esc(date(D.meta.today))}</div>
+        <h1><span class="prism-txt">${num(f.benchmarks)}</span> <span>benchmarks tracked</span></h1>
+        <div class="read-strip" aria-label="Review status">${statusStrip({
+          candidate: f.included, not_profiled: f.waiting ?? f.benchmarks - f.profiled,
+          unreadable: f.unreadable, excluded: f.excluded
+        })}</div>
         <div class="fh-actions">
-          <a class="btn-primary" href="#/area/all">Open Index Explorer →</a>
-          <a class="btn-glass" href="#/area/all?lv=critical">Critical only (${lc.critical})</a>
+          <a class="btn-primary" href="#/area/all">Explore unadapted candidates →</a>
           <a class="btn-glass" href="#/adapters?v=suggest">Suggested (${A.suggested.length})</a>
-        </div>
-        <div class="fh-stats">
-          <a class="fstat" href="#/area/all?lv=critical"><b data-count="${lc.critical}">${lc.critical}</b><span>Critical open</span></a>
-          <a class="fstat" href="#/area/all?lv=high"><b data-count="${lc.high}">${lc.high}</b><span>High open</span></a>
-          <a class="fstat" href="#/adapters"><b data-count="${inHarbor}">${num(inHarbor)}</b><span>In Harbor</span></a>
-          <a class="fstat" href="#/new"><b data-count="${D.fresh.last_7.length}">${num(D.fresh.last_7.length)}</b><span>New this week</span></a>
         </div>
       </div>
       <div class="beam-card" id="beam-card">${renderPick(picks[0])}</div>
@@ -180,7 +176,8 @@ export function renderFinaleHome(app, openDrawer, onCompare, isCompared) {
 
     <section class="lens-strip" aria-label="Quick Index lenses">
       <span class="lens-lbl">Quick lenses</span>
-      <a class="lens-pill" href="#/area/all?lv=critical"><i class="ldot lav"></i>Critical unadapted <b>${lc.critical}</b></a>
+      <a class="lens-pill" href="#/area/all?lv=critical"><i class="ldot lav"></i>Critical <b>${lc.critical}</b></a>
+      <a class="lens-pill" href="#/area/all?lv=high">High <b>${lc.high}</b></a>
       <a class="lens-pill" href="#/area/all?lens=open"><i class="ldot mint"></i>Wide headroom &lt;20% <b>${wideOpen}</b></a>
       <a class="lens-pill" href="#/area/all?lens=cards"><i class="ldot sky"></i>Frontier model cards <b>${onCards}</b></a>
       <a class="lens-pill" href="#/area/all?pub=1"><i class="ldot indigo"></i>Public tasks ready <b>${pubCount}</b></a>

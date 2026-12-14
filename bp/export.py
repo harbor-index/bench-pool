@@ -56,9 +56,11 @@ def write(out: Path, name: str, obj, sizes: dict) -> None:
 def state_of(b: dict, prof: dict | None) -> str:
     if b.get("parent"):
         return "child"
-    if not prof or (prof.get("include") == "yes" and not prio.was_read(prof)):
+    if not prof:
         return "not_profiled"
-    return {"yes": "candidate", "no": "excluded", "unreadable": "unreadable"}.get(prof.get("include"), "not_profiled")
+    if common.needs_sources(prof):
+        return "unreadable"
+    return {"yes": "candidate", "no": "excluded"}.get(prof.get("include"), "not_profiled")
 
 
 def reviewed_priorities(rows: dict, st: dict, history: dict) -> dict:
@@ -215,7 +217,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                 ad["merged" if status == "Merged" else "in_progress" if status in IN_PROGRESS
                    else "to_be_taken" if status == "To be taken" else "other"] += 1
         areas.append({"area": a, "name": aname, "subs": subs, "benchmarks": len(mine),
-                      "candidates": sum(1 for i in ids if (profiles.get(i) or {}).get("include") == "yes"),
+                      "candidates": sum(1 for i in ids if state_of(by_id[i], profiles.get(i)) == "candidate"),
                       "levels": {k: lv.get(k, 0) for k in prio.LEVELS}, "harbor": dict(sorted(hs.items())),
                       "adapters": {k: ad.get(k, 0) for k in ("merged", "in_progress", "to_be_taken", "other")},
                       "new_7": sum(1 for b in mine if within(b.get("first_seen"), 7, today)),
@@ -224,7 +226,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     unassigned = [b for b in top if b.get("area") not in common.AREAS]
     if unassigned:
         areas.append({"area": None, "name": "No area yet", "subs": [], "benchmarks": len(unassigned),
-                      "candidates": sum(1 for b in unassigned if (profiles.get(b["id"]) or {}).get("include") == "yes"),
+                      "candidates": sum(1 for b in unassigned if state_of(b, profiles.get(b["id"])) == "candidate"),
                       "levels": {k: sum(1 for b in unassigned if (prow.get(b["id"]) or {}).get("level") == k) for k in prio.LEVELS},
                       "harbor": dict(sorted(collections.Counter((st["harbor_status"].get(b["id"]) or {}).get("status") or "none"
                                                                 for b in unassigned).items())),
@@ -333,7 +335,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     ids = common.read_json(state_dir.parent / "ids.json", {}) or {}
     work = state_dir.parent / "work" / "candidates.jsonl"
     screen = common.read_jsonl(state_dir / "screen.jsonl")
-    profiled = [i for i in profiles if i in by_id and not by_id[i].get("parent")]
+    states = collections.Counter(state_of(b, profiles.get(b["id"])) for b in top)
     judges = collections.Counter()
     for task, rows in (("screen", screen), ("profile", profiles.values())):
         for r in rows:
@@ -362,10 +364,11 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                        "screened": len(screen),
                        "benchmarks": len(top),
                        "children": len(st["benchmarks"]) - len(top),
-                       "profiled": len(profiled),
-                       "included": sum(1 for i in profiled if profiles[i].get("include") == "yes"),
-                       "excluded": sum(1 for i in profiled if profiles[i].get("include") == "no"),
-                       "unreadable": sum(1 for i in profiled if profiles[i].get("include") == "unreadable"),
+                       "profiled": len(top) - states["not_profiled"],
+                       "waiting": states["not_profiled"],
+                       "included": states["candidate"],
+                       "excluded": states["excluded"],
+                       "unreadable": states["unreadable"],
                        "levels": {lv: sum(1 for r in prow.values() if r["level"] == lv) for lv in prio.LEVELS},
                        "done": sum(1 for r in prow.values() if r.get("done"))},
             "sources": sources, "last_run": last_run,

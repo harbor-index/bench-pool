@@ -18,9 +18,13 @@ on:
   workflow_dispatch:
     inputs:
       profile_limit:
-        description: "Judge at most this many profiles"
-        type: string
-        default: "150"
+        description: "Profile limit (0 reads all due)"
+        type: number
+        default: 0
+      resume:
+        description: "Resume from profiling (0 runs discovery)"
+        type: number
+        default: 0
       report_limit:
         description: "AI release reports per run (0 disables)"
         type: number
@@ -105,7 +109,10 @@ jobs:
     env:
       INITIAL: ${{ needs.plan.outputs.initial }}
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 340
+    outputs:
+      resume: ${{ steps.pipeline.outputs.resume }}
+      saved: ${{ steps.persist.outcome }}
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
@@ -152,10 +159,15 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           S2_API_KEY: ${{ secrets.S2_API_KEY }}
           REPORT_LIMIT: ${{ inputs.report_limit }}
+          RESUME: ${{ inputs.resume }}
           PROFILE_LIMIT: ${{ inputs.profile_limit }}
           SKIP_MODEL: ${{ inputs.skip_model }}
         run: |
-          args="--profile-limit ${PROFILE_LIMIT:-150} --report-limit ${REPORT_LIMIT:-2}"
+          export BP_PROFILE_DEADLINE=$(( $(date +%s) + 15600 ))
+          args="--profile-limit ${PROFILE_LIMIT:-0} --report-limit ${REPORT_LIMIT:-2}"
+          if [ "${RESUME:-0}" -gt 0 ]; then
+            args="--from profile --profile-limit 0 --report-limit 0"
+          fi
           if [ "$SKIP_MODEL" = "true" ]; then args="$args --skip-model"; fi
           if [ "$INITIAL" = true ]; then
             python3 -m bp.bootstrap --promote
@@ -234,3 +246,21 @@ jobs:
         run: |
           echo "The pipeline or its health check found an error; see the step summary and the Pipeline log."
           exit 1
+
+  continue-reading:
+    needs: run
+    if: needs.run.outputs.resume == 'true' && needs.run.outputs.saved == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Resume unfinished profiles on the saved snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUME: ${{ inputs.resume }}
+        run: |
+          if [ "${RESUME:-0}" -ge 3 ]; then
+            echo "Continuation budget reached. The next daily run will resume."
+            exit 1
+          fi
+          gh workflow run daily.yml --repo "$GITHUB_REPOSITORY" --ref main -f resume="$(( ${RESUME:-0} + 1 ))"

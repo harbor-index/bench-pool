@@ -388,3 +388,24 @@ Only a complete set can be promoted. The first export starts at priority,
 and must pass health and snapshot validation before saving the marker,
 removing the checkpoint and publishing. Rerun daily to resume after a failure.
 Subsequent schedules use the normal incremental pipeline.
+
+### Daily reading and recovery
+
+The index partitions independent benchmarks into candidates, waiting, unreadable
+and excluded. A summary alone cannot qualify a benchmark. Missing evidence is
+recorded separately from a negative review. The site validates each count
+against the exported index before deployment.
+
+Daily profiling defaults to all due items with ten workers. Explicit IDs take
+precedence, then recent frontier model cards, tracking boards, GitHub stars
+and recency. These determine reading order only. A positive profile_limit
+is an optional manual cap. The separate release report budget is unchanged.
+
+At 260 minutes from pipeline start the reader stops taking work to leave
+time for validation, persistence and publication. After a successful save
+and run, up to three continuation runs can resume at the profile stage.
+A hard runner interruption can lose work since the last push. Model failures
+remain due. Missing sources are searched again after three days, including
+benchmarks whose existing links failed. Newly recovered sources bypass the
+normal unreadable cooldown. Reviewed corrections in data/verified-sources.json
+are applied only when both the stable ID and benchmark name match.

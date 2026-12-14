@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import json
 import threading
+import os
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -126,13 +128,28 @@ def run_screen(state_dir: Path, candidates: Path, limit: int | None, ids: list[s
 def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: list[str], force: bool,
                 workers: int = 3, waits=None) -> tuple[Counter, int]:
     version, system = queue.prompt("profile")
-    refresh(state_dir, cache)
+    deadline = float(os.environ.get("BP_PROFILE_DEADLINE") or "inf")
+    if time.time() < deadline:
+        refresh(state_dir, cache)
     due = queue.profile_due(state_dir, cache, version, ids, force)[: limit or None]
     counts, stop, model = Counter(), threading.Event(), api.model_name()
     reason: list[str] = []
 
+    batch = []
+    lock = threading.Lock()
+
+    def save(row):
+        with lock:
+            batch.append(row)
+            if len(batch) >= 30:
+                store.merge("profile", state_dir, batch)
+                batch.clear()
+
     def one(item: tuple[dict, str]) -> None:
         bench, why_due = item
+        if time.time() >= deadline:
+            counts.add("deferred")
+            return
         if stop.is_set():
             counts.add("not_asked")
             return
@@ -144,17 +161,22 @@ def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: l
             return
         for note in packet["notes"]:
             common.say(f"profile {bench['id']}: {note}")
-        if not packet["readable"]:
+        sources = packets.source_urls(bench)
+        if not packets.has_material(packet):
             counts.add("unreadable")
-            store.merge("profile", state_dir, [packets.unreadable_row(packet, "api", version)])
+            save(dict(packets.unreadable_row(packet, "api", version), source_urls=sources))
             common.say(f"profile {bench['id']}: nothing to read, stored as unreadable ({why_due})")
             return
         if stop.is_set():
             counts.add("not_asked")
             return
+        if time.time() >= deadline:
+            counts.add("deferred")
+            return
         counts.add("attempted")
         try:
-            reply = api.complete(system, profile_message(packet), waits=waits)
+            reply = api.complete(system, profile_message(packet), timeout=240,
+                                 waits=waits if deadline == float("inf") else [10, 30])
             answer = store.parse_json(reply, dict)
         except api.Unavailable as err:
             counts.add("refused" if isinstance(err, api.Refused) else "failed")
@@ -173,12 +195,18 @@ def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: l
             common.say(f"profile {bench['id']}: rejected: {'; '.join(problems)}")
             return
         counts.add("fixed" if problems else "ok")
-        store.merge("profile", state_dir, [store.stamp("profile", clean, "api", model, version, packet)])
+        row = store.stamp("profile", clean, "api", model, version, packet)
+        if row["include"] == "unreadable":
+            row["source_urls"] = sources
+        save(row)
         common.say(f"profile {bench['id']} {bench.get('name')}: include {clean['include']} ({why_due})"
                    + (f"; fixed: {'; '.join(problems)}" if problems else ""))
 
     with ThreadPoolExecutor(max(1, workers)) as pool:
+        counts["deferred"] = 0
         list(pool.map(one, due))
+    if batch:
+        store.merge("profile", state_dir, batch)
     if reason:
         common.warn(f"profile: stopped asking: {reason[0]}")
     return counts, _exit(counts, reason[0] if reason else None)

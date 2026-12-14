@@ -215,6 +215,23 @@ class TestValidateScreen(unittest.TestCase):
 # ------------------------------------------------------------------ queue
 
 class TestDue(Scratch):
+    def test_frontier_card_before_newer_arrival(self):
+        older = self.bench("bp-000001")
+        newer = self.bench("bp-000002", first_seen="2026-11-02")
+        self.write_benchmarks([older, newer])
+        common.write_json(self.state / "model_cards.json", {"benchmarks": [
+            {"name": older["name"], "cards": [{"model": "Test", "vendor": "OpenAI", "published": "2026-11-01"}]}]})
+        due = queue.profile_due(self.state, self.cache, "v", today=dt.date(2026, 12, 1))
+        self.assertEqual(due[0][0]["id"], older["id"])
+
+    def test_recovered_source_triggers_immediate_retry(self):
+        bench = self.bench("bp-000001", "2611.00001")
+        row = dict(include="unreadable", source_urls=[], judged_at="2026-12-01", judged_by={"prompt": "v"})
+        today = dt.date(2026, 12, 2)
+        self.assertEqual(queue.profile_reason(bench, row, "v", self.cache, today), "source")
+        row["source_urls"] = packets.source_urls(bench)
+        self.assertIsNone(queue.profile_reason(bench, row, "v", self.cache, today))
+
     def test_profile_due_rules(self):
         version, _ = queue.prompt("profile")
         self.seed_paper("2611.00001")
@@ -374,6 +391,23 @@ class TestApi(Scratch):
         self.seed_paper("2611.00001")
         self.seed_paper("2611.00002")
         self.write_benchmarks([self.bench("bp-000001", "2611.00001", "2026-11-02"), self.bench("bp-000002", "2611.00002", "2026-11-01")])
+
+    def test_deadline_leaves_unstarted_items_due(self):
+        with mock.patch.dict(os.environ, {"BP_PROFILE_DEADLINE": "1"}):
+            code, out = self.main("run", "--task", "profile", "--limit", "0")
+        self.assertEqual(code, 0)
+        self.assertIn('"deferred": 2', out)
+        self.assertFalse(Fake.seen)
+        self.assertFalse((self.state / "profiles.jsonl").exists())
+
+    def test_all_due_and_summary_only(self):
+        self.write_benchmarks([self.bench(str(i), summary="s" * 500) for i in range(165)])
+        code, out = self.main("run", "--task", "profile", "--limit", "0")
+        self.assertEqual(code, 0)
+        rows = common.read_jsonl(self.state / "profiles.jsonl")
+        self.assertEqual(len(rows), 165)
+        self.assertEqual({r["include"] for r in rows}, {"unreadable"})
+        self.assertFalse(Fake.seen)
 
     def test_profile_run(self):
         Fake.replies = [(429, {"error": {"message": "rate limited, slow down"}}),
