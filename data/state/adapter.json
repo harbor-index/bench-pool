@@ -1,13 +1,13 @@
 {
- "as_of": "2026-12-14",
+ "as_of": "2026-12-15",
  "source": "https://docs.google.com/spreadsheets/d/1mJbiASPm32DDNzEnV6eDGwpEf3FlMUe5dhkZmFjjSoo (CSV export, read-only)",
  "summary": {
-  "rows": 394,
+  "rows": 395,
   "by_sheet_status": {
    "v2.0": {
     "Working": 163,
     "Not adaptable right now": 38,
-    "Already harbor format, analysis only": 20
+    "Already harbor format, analysis only": 21
    },
    "v1.0": {
     "Merged": 84,
@@ -20,14 +20,14 @@
    }
   },
   "by_priority": {
-   "(blank)": 109,
+   "(blank)": 110,
    "High": 108,
    "Medium": 107,
    "Critical / ASAP": 66,
    "Low": 4
   },
   "by_pr_state": {
-   "none": 183,
+   "none": 184,
    "merged": 85,
    "open": 79,
    "closed": 47
@@ -1770,7 +1770,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-11T18:20:34Z",
+    "updated_at": "2026-12-14T23:46:28Z",
     "title": "[Ready for Review] Adapter: seccodebench",
     "url": "https://github.com/harbor-framework/adapters/pull/101"
    },
@@ -1916,7 +1916,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-11-24T15:48:01Z",
+    "updated_at": "2026-12-14T23:48:43Z",
     "title": "[Ready for Review] Adapter: gdm-stealth",
     "url": "https://github.com/harbor-framework/adapters/pull/105"
    },
@@ -2042,7 +2042,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-12T15:53:11Z",
+    "updated_at": "2026-12-14T23:44:45Z",
     "title": "[Ready for Review] Adapter: vita-bench",
     "url": "https://github.com/harbor-framework/adapters/pull/100"
    },
@@ -2095,7 +2095,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-11-26T05:41:37Z",
+    "updated_at": "2026-12-14T23:47:29Z",
     "title": "[Ready for Review] Adapter: gdm-situational-awareness",
     "url": "https://github.com/harbor-framework/adapters/pull/104"
    },
@@ -2126,7 +2126,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-01T08:08:11Z",
+    "updated_at": "2026-12-14T23:50:30Z",
     "title": "[Ready for Review] Adapter: ExploitGym",
     "url": "https://github.com/harbor-framework/adapters/pull/107"
    },
@@ -2367,7 +2367,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-13T23:12:45Z",
+    "updated_at": "2026-12-14T23:36:43Z",
     "title": "[Ready for Review] Adapter: AgentDojo",
     "url": "https://github.com/harbor-framework/adapters/pull/64"
    },
@@ -2398,7 +2398,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-14T03:03:03Z",
+    "updated_at": "2026-12-14T23:38:25Z",
     "title": "[Ready for Review] Adapter: DRACO",
     "url": "https://github.com/harbor-framework/adapters/pull/63"
    },
@@ -2482,7 +2482,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-13T08:15:24Z",
+    "updated_at": "2026-12-14T23:43:48Z",
     "title": "[Ready for Review] Adapter: securereviewer",
     "url": "https://github.com/harbor-framework/adapters/pull/97"
    },
@@ -2849,7 +2849,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-14T04:33:01Z",
+    "updated_at": "2026-12-14T23:39:07Z",
     "title": "[Ready for Review] Adapter: ResearchRubrics",
     "url": "https://github.com/harbor-framework/adapters/pull/5"
    },
@@ -2926,7 +2926,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-11-22T18:36:12Z",
+    "updated_at": "2026-12-14T23:37:27Z",
     "title": "[Ready for Review]Adapter: ProcessBench",
     "url": "https://github.com/harbor-framework/adapters/pull/70"
    },
@@ -3039,7 +3039,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-11-25T09:26:51Z",
+    "updated_at": "2026-12-14T23:39:36Z",
     "title": "[Ready for Review] Adapter: prbench",
     "url": "https://github.com/harbor-framework/adapters/pull/83"
    },
@@ -3072,7 +3072,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-11-25T09:26:51Z",
+    "updated_at": "2026-12-14T23:39:36Z",
     "title": "[Ready for Review] Adapter: prbench",
     "url": "https://github.com/harbor-framework/adapters/pull/83"
    },
@@ -3273,7 +3273,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-13T15:16:34Z",
+    "updated_at": "2026-12-14T23:42:03Z",
     "title": "[Ready for Review] Adapter: reward-bench-2",
     "url": "https://github.com/harbor-framework/adapters/pull/84"
    },
@@ -3509,7 +3509,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-14T20:44:24Z",
+    "updated_at": "2026-12-14T23:41:12Z",
     "title": "[Ready for Review] Adapter: gdp-pdf",
     "url": "https://github.com/harbor-framework/adapters/pull/91"
    },
@@ -4262,7 +4262,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-08T22:20:35Z",
+    "updated_at": "2026-12-14T23:51:17Z",
     "title": "[Ready for Review] Adapter: auditing-sabotage-bench",
     "url": "https://github.com/harbor-framework/adapters/pull/122"
    },
@@ -4525,7 +4525,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-14T19:56:03Z",
+    "updated_at": "2026-12-15T01:28:33Z",
     "title": "[Ready for Review] Adapter: tavernbench",
     "url": "https://github.com/harbor-index/adapters/pull/34"
    },
@@ -5533,6 +5533,26 @@
    "notes_links": [
     "https://arxiv.org/abs/2603.02119"
    ],
+   "pr_state": null,
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 223,
+   "name": "FrontierVideo",
+   "link": "https://github.com/FrontierVideo/FrontierVideo",
+   "domain": "coding",
+   "description": "100 tasks across 5 video production forms (Visual Recreation, Footage Editing, Motion Fusion, 3D Camerawork, Script Realization); coding agent delivers an editable source project plus the rendered video, 6-hour budget per task.",
+   "mode": "agentic",
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Already harbor format, analysis only",
+   "pr": "",
+   "prs": [],
+   "pr_other_links": [],
+   "notes_links": [],
    "pr_state": null,
    "pr_states": [],
    "mismatch": null

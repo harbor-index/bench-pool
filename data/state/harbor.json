@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-14",
+ "as_of": "2026-12-15",
  "registry": [
   {
    "name": "ade-bench",
@@ -1535,6 +1535,15 @@
    "links": [
     "https://labs.evaligo.com/swe-race"
    ]
+  },
+  {
+   "slug": "everydayeval/everydaybench",
+   "title": "everydaybench",
+   "version": "1.0.0",
+   "tasks": 77,
+   "description": "77 human-authored everyday digital tasks across eight domains. Agents choose their own sources and outcomes; submissions are judged against fixed success criteria by direct tests, checks against the cited web pages, and rubric scoring.",
+   "published": "2026-12-15",
+   "links": []
   },
   {
    "slug": "evoeval/evoeval",
@@ -4888,7 +4897,7 @@
   {
    "slug": "terminal-bench/terminal-bench",
    "title": "terminal-bench",
-   "version": "4.0.1",
+   "version": "4.1.1",
    "tasks": 66,
    "description": "Terminal-Bench is a benchmark for measuring agents' abilities to complete tasks using a terminal.",
    "published": "2026-12-14",
