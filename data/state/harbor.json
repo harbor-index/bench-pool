@@ -495,10 +495,10 @@
   {
    "slug": "Enterprise-Bench/l1-l2-bench",
    "title": "l1-l2-bench",
-   "version": "2.0.1",
+   "version": "2.0.3",
    "tasks": 14,
    "description": "Enterprise Agent Benchmark",
-   "published": "2026-07-17",
+   "published": "2026-12-16",
    "links": []
   },
   {
@@ -508,15 +508,6 @@
    "tasks": 42,
    "description": "Enterprise-Bench 2.0: 42 L1-L2 tasks across engineering, sales, support, and UK workflows with six MCP services.",
    "published": "2026-11-26",
-   "links": []
-  },
-  {
-   "slug": "Enterprise-Bench/l1-l2-bench-v2",
-   "title": "l1-l2-bench-v2",
-   "version": "1.0.1",
-   "tasks": 42,
-   "description": "Enterprise-Bench v2: 42 L1-L2 tasks across engineering, sales, support, and UK workflows with six MCP services.",
-   "published": "2026-11-24",
    "links": []
   },
   {
@@ -1881,10 +1872,10 @@
   {
    "slug": "harbor/hello-world",
    "title": "hello-world",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "tasks": 1,
    "description": "",
-   "published": "2026-03-21",
+   "published": "2026-12-16",
    "links": []
   },
   {
@@ -4461,10 +4452,10 @@
   {
    "slug": "scalableworlds/rsi-audit",
    "title": "rsi-audit",
-   "version": "1.0.1",
+   "version": "2.0.0",
    "tasks": 40,
    "description": "RSI-Audit: Forty Harbor tasks evaluating whether coding agents can detect unfair tests in software-engineering RL environments.",
-   "published": "2026-12-14",
+   "published": "2026-12-16",
    "links": []
   },
   {
@@ -5351,10 +5342,10 @@
   {
    "slug": "zeredy879/syz-pulse-bench",
    "title": "syz-pulse-bench",
-   "version": "4.0.0",
-   "tasks": 30,
-   "description": "Syz Pulse Bench runtime snapshot 8550d4191a24d5b3",
-   "published": "2026-12-15",
+   "version": "5.0.0",
+   "tasks": 36,
+   "description": "Syz Pulse Bench runtime snapshot dbfd1af00a1712dd",
+   "published": "2026-12-16",
    "links": []
   }
  ]
