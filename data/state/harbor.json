@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-15",
+ "as_of": "2026-12-16",
  "registry": [
   {
    "name": "ade-bench",
@@ -748,6 +748,15 @@
    "tasks": 322,
    "description": "PatchEvolution GCC -O2 stripped patch-presence Harbor dataset (322 tasks, 85 CVEs, 6 projects, shim metadata, REA off).",
    "published": "2026-11-24",
+   "links": []
+  },
+  {
+   "slug": "akshat-metrum-ai/agent-sizing",
+   "title": "agent-sizing",
+   "version": "1.0.0",
+   "tasks": 3,
+   "description": "Three tasks that size servers for coding agents: one CPU-heavy, one GPU-heavy and one mixed.",
+   "published": "2026-12-16",
    "links": []
   },
   {
@@ -2185,6 +2194,15 @@
    "links": []
   },
   {
+   "slug": "infronai/nes-bench",
+   "title": "nes-bench",
+   "version": "1.0.0",
+   "tasks": 93,
+   "description": "Evaluate NES controllers on 93 fixed-start tasks with independent emulator replay.",
+   "published": "2026-12-15",
+   "links": []
+  },
+  {
    "slug": "infronai/tinygamegym-bench",
    "title": "tinygamegym-bench",
    "version": "1.0.1",
@@ -2443,6 +2461,15 @@
    "tasks": 100,
    "description": "",
    "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "llamaindex/BackOfficeBench",
+   "title": "BackOfficeBench",
+   "version": "1.0.3",
+   "tasks": 20,
+   "description": "BackOfficeBench: 20 simulated companies, 71 working days, graded on the company's system of record.",
+   "published": "2026-12-15",
    "links": []
   },
   {
@@ -5324,10 +5351,10 @@
   {
    "slug": "zeredy879/syz-pulse-bench",
    "title": "syz-pulse-bench",
-   "version": "3.0.0",
-   "tasks": 20,
-   "description": "Syz Pulse Bench runtime snapshot 61672fe201f71243",
-   "published": "2026-12-12",
+   "version": "4.0.0",
+   "tasks": 30,
+   "description": "Syz Pulse Bench runtime snapshot 8550d4191a24d5b3",
+   "published": "2026-12-15",
    "links": []
   }
  ]

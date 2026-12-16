@@ -1,0 +1,3 @@
+{"connector":"blogs","date":"2026-12-16","evidence_items":[
+{"source":"Blog: Latent Space","title":"How Harbor Became the Standard for AI Agent Evals — Alex Shaw, Manifest","url":"https://latent.space/p/harbor/","summary":"How did the team behind Terminal-Bench end up building the standard for AI agent evals? When we went to a Harbor meetup in February, it was standing room only. At NeurIPS, Xiangning Lin, a Har...","published_at":"2026-12-15","authors":[],"organizations":["Latent Space"],"artifact_urls":[],"metrics":{},"categories":["benchmark","agentic"],"source_tags":[],"event_kind":"released"}
+]}
