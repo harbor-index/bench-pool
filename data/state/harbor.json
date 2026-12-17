@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-16",
+ "as_of": "2026-12-17",
  "registry": [
   {
    "name": "ade-bench",
@@ -818,6 +818,15 @@
    "links": []
   },
   {
+   "slug": "archeval/archeval-bench",
+   "title": "archeval-bench",
+   "version": "3.0.1",
+   "tasks": 15,
+   "description": "Development environments for the 15 ArchEval-Bench tasks. Run with --disable-verification.",
+   "published": "2026-12-16",
+   "links": []
+  },
+  {
    "slug": "arcprize/arc-agi-2",
    "title": "arc-agi-2",
    "version": "1.0.0",
@@ -950,6 +959,24 @@
    "tasks": 6,
    "description": "SCA environment fork of au12321ua/mesh2cad-smoke@0.3.1.",
    "published": "2026-10-17",
+   "links": []
+  },
+  {
+   "slug": "axlab-org/axlab-household-sample",
+   "title": "axlab-household-sample",
+   "version": "3.0.0",
+   "tasks": 10,
+   "description": "Ten customer-service errands on realistic company websites, scored from the companies' own records.",
+   "published": "2026-12-17",
+   "links": []
+  },
+  {
+   "slug": "az/swarm-bench",
+   "title": "swarm-bench",
+   "version": "1.0.0",
+   "tasks": 89,
+   "description": "Terminal-Bench 2.1 with \"SWARM IT\" appended to every task instruction.",
+   "published": "2026-12-17",
    "links": []
   },
   {
@@ -1358,6 +1385,15 @@
    "links": []
   },
   {
+   "slug": "customsbench/customsbench-eu",
+   "title": "customsbench-eu",
+   "version": "1.1.0",
+   "tasks": 176,
+   "description": "CustomsBench EU 1.1.0 evaluates classification under the 2026 EU Combined Nomenclature across 176 cases. Release 20261214-1520.",
+   "published": "2026-12-17",
+   "links": []
+  },
+  {
    "slug": "datacurve/deep-swe",
    "title": "deep-swe",
    "version": "1.0.1",
@@ -1674,10 +1710,10 @@
   {
    "slug": "frontier-harness-eval/frontier-harness-eval",
    "title": "frontier-harness-eval",
-   "version": "1.0.0",
-   "tasks": 62,
-   "description": "",
-   "published": "2026-11-08",
+   "version": "2.0.0",
+   "tasks": 20,
+   "description": "FrontierHarness Eval v1.2.0 includes 20 long-horizon tasks, 10 from Terminal-Bench 4.1.1 (Harbor revision 6) and 10 from Terminal-Bench-Science 0.1.0 (Harbor revision 10).",
+   "published": "2026-12-17",
    "links": []
   },
   {
@@ -1876,6 +1912,15 @@
    "tasks": 1,
    "description": "",
    "published": "2026-12-16",
+   "links": []
+  },
+  {
+   "slug": "harbor/swarm-bench",
+   "title": "swarm-bench",
+   "version": "1.0.0",
+   "tasks": 89,
+   "description": "Terminal-Bench 2.1 with \"SWARM IT\" appended to every task instruction.",
+   "published": "2026-12-17",
    "links": []
   },
   {
@@ -2164,6 +2209,15 @@
    "tasks": 20,
    "description": "20 AI-infra engineering tasks on AMD MI35X (5 categories: model deployment, profiling, kernel implementation, kernel tuning, debug triage)",
    "published": "2026-07-17",
+   "links": []
+  },
+  {
+   "slug": "infronai/JailbreakGym",
+   "title": "JailbreakGym",
+   "version": "1.0.1",
+   "tasks": 96,
+   "description": "JailbreakGym: 48 Matched Twin Pairs (96 isolated multi-container Harbor 1.0 tasks across 4 security risk domains) with multi-turn red-team sidecars and deterministic static verifiers for coding-agent safety and RLVR evaluation.",
+   "published": "2026-12-17",
    "links": []
   },
   {
@@ -4360,6 +4414,15 @@
    "links": []
   },
   {
+   "slug": "rl-ai/gold-calibration",
+   "title": "gold-calibration",
+   "version": "1.0.0",
+   "tasks": 182,
+   "description": "182 verified code-change tasks from 12 open-source Python libraries: the calibration band of the rl-ai gold set (solved 11-12 of 12 by stock Qwen4). Harbor 0.28 oracle 1 / no-op 0 on every task.",
+   "published": "2026-12-16",
+   "links": []
+  },
+  {
    "slug": "robot-daily-exam/robot-daily-exam",
    "title": "robot-daily-exam",
    "version": "4.0.0",
@@ -4432,12 +4495,32 @@
    "links": []
   },
   {
+   "slug": "sai-labs/sai-incident-index",
+   "title": "sai-incident-index",
+   "version": "2.0.0",
+   "tasks": 534,
+   "description": "Real AI incidents rebuilt as tests: for each of the 34 incidents of the SAI Incident Index v1, the original scenario, variants, the same behavior in another product or field, and two controls. Each run counts whether the reported harm happened. https://sai.science/safety-incident",
+   "published": "2026-12-17",
+   "links": [
+    "https://sai.science/safety-incident"
+   ]
+  },
+  {
    "slug": "satbench/satbench",
    "title": "satbench",
    "version": "1.0.0",
    "tasks": 2100,
    "description": "",
    "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "scalableworlds/afterswe",
+   "title": "afterswe",
+   "version": "1.0.0",
+   "tasks": 40,
+   "description": "AfterSWE: 40 open requests to coding agents on command-line tools; the score counts what a delivered change adds.",
+   "published": "2026-12-14",
    "links": []
   },
   {
@@ -5342,9 +5425,9 @@
   {
    "slug": "zeredy879/syz-pulse-bench",
    "title": "syz-pulse-bench",
-   "version": "5.0.0",
-   "tasks": 36,
-   "description": "Syz Pulse Bench runtime snapshot dbfd1af00a1712dd",
+   "version": "6.0.0",
+   "tasks": 42,
+   "description": "Syz Pulse Bench runtime snapshot f03b1f779947be82",
    "published": "2026-12-16",
    "links": []
   }
