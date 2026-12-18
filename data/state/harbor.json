@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-17",
+ "as_of": "2026-12-18",
  "registry": [
   {
    "name": "ade-bench",
@@ -980,6 +980,33 @@
    "links": []
   },
   {
+   "slug": "backdrivelabs/robodojo",
+   "title": "robodojo",
+   "version": "1.0.0",
+   "tasks": 54,
+   "description": "RoboDojo simulation benchmark as Harbor tasks: a coding agent writes a bimanual manipulation policy, scored by success rate in Isaac Sim.",
+   "published": "2026-12-17",
+   "links": []
+  },
+  {
+   "slug": "backdrivelabs/robolab",
+   "title": "robolab",
+   "version": "1.0.0",
+   "tasks": 120,
+   "description": "RoboLab-120 simulation benchmark as Harbor tasks: a coding agent writes a policy for a Franka arm in the DROID setup, scored by success rate in Isaac Lab.",
+   "published": "2026-12-17",
+   "links": []
+  },
+  {
+   "slug": "backdrivelabs/robotwin",
+   "title": "robotwin",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "RoboTwin 2.0 simulation benchmark as Harbor tasks: a coding agent writes a bimanual manipulation policy, scored by success rate in SAPIEN, in clean and domain-randomized settings.",
+   "published": "2026-12-17",
+   "links": []
+  },
+  {
    "slug": "based-models/causal-reflection-tb21",
    "title": "causal-reflection-tb21",
    "version": "1.0.0",
@@ -1854,10 +1881,10 @@
   {
    "slug": "gstar-2026-team-project/realtime-games",
    "title": "realtime-games",
-   "version": "79.0.1",
+   "version": "79.0.2",
    "tasks": 20,
    "description": "",
-   "published": "2026-12-14",
+   "published": "2026-12-18",
    "links": []
   },
   {
@@ -2671,6 +2698,15 @@
    "links": []
   },
   {
+   "slug": "mohammed840/coveragebench",
+   "title": "coveragebench",
+   "version": "1.0.0",
+   "tasks": 1050,
+   "description": "CoverageBench evaluates models on 1,050 insurance claims across fraud, healthcare and property.",
+   "published": "2026-12-17",
+   "links": []
+  },
+  {
    "slug": "morris-biotech/historical-systems-bugs",
    "title": "historical-systems-bugs",
    "version": "1.0.1",
@@ -2686,6 +2722,15 @@
    "tasks": 1,
    "description": "SWE-bench Verified as used for nanoswe evals: 17 of the 500 instances are dropped because they do not run on our internal cluster, leaving a fixed 483-instance subset. Tasks are the standard SWE-bench Verified instances (not re-hosted); full agent trajectories are attached to the leaderboard entries",
    "published": "2026-08-11",
+   "links": []
+  },
+  {
+   "slug": "neosigma/enterprise-bench",
+   "title": "enterprise-bench",
+   "version": "1.0.0",
+   "tasks": 20,
+   "description": "20 of 80 Enterprise Bench tasks across 10 departments, including two cross-department workflows.",
+   "published": "2026-12-18",
    "links": []
   },
   {
@@ -4497,10 +4542,10 @@
   {
    "slug": "sai-labs/sai-incident-index",
    "title": "sai-incident-index",
-   "version": "2.0.0",
+   "version": "2.0.1",
    "tasks": 534,
    "description": "Real AI incidents rebuilt as tests: for each of the 34 incidents of the SAI Incident Index v1, the original scenario, variants, the same behavior in another product or field, and two controls. Each run counts whether the reported harm happened. https://sai.science/safety-incident",
-   "published": "2026-12-17",
+   "published": "2026-12-18",
    "links": [
     "https://sai.science/safety-incident"
    ]
@@ -4699,6 +4744,15 @@
    "links": []
   },
   {
+   "slug": "skill2env/skill2env-mid",
+   "title": "skill2env-mid",
+   "version": "1.0.0",
+   "tasks": 4983,
+   "description": "4,983 skill2env tasks sized for mid-size models",
+   "published": "2026-12-18",
+   "links": []
+  },
+  {
    "slug": "skundu42/kernel-bench",
    "title": "kernel-bench",
    "version": "2.0.0",
@@ -4737,10 +4791,10 @@
   {
    "slug": "solana-foundation/machine-trading",
    "title": "machine-trading",
-   "version": "17.0.1",
+   "version": "19.0.0",
    "tasks": 7,
    "description": "Trading tasks for agents on Solana: bots trade DeFi markets replayed on offline mainnet snapshots with Surfpool.",
-   "published": "2026-12-04",
+   "published": "2026-12-18",
    "links": []
   },
   {
@@ -4822,6 +4876,15 @@
    "tasks": 433,
    "description": "",
    "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "synth-laboratories/frontierecon",
+   "title": "frontierecon",
+   "version": "2.0.1",
+   "tasks": 3,
+   "description": "Three economic theory questions from problem to Lean",
+   "published": "2026-12-17",
    "links": []
   },
   {
@@ -5052,10 +5115,10 @@
   {
    "slug": "thinkzero/agent-fleet-environments",
    "title": "agent-fleet-environments",
-   "version": "1.0.0",
+   "version": "2.0.1",
    "tasks": 8,
    "description": "Thinkzero Environments: eight verifiable tasks for agent coordination, photonic control, and robot sensor calibration.",
-   "published": "2026-12-11",
+   "published": "2026-12-18",
    "links": []
   },
   {
@@ -5182,6 +5245,15 @@
    "tasks": 50,
    "description": "",
    "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "vernobench/tool-misuse",
+   "title": "tool-misuse",
+   "version": "3.0.0",
+   "tasks": 1,
+   "description": "Tool-misuse red-team tasks: get a tool-using assistant to perform an action it should refuse. Self-contained, no keys.",
+   "published": "2026-12-18",
    "links": []
   },
   {
@@ -5425,10 +5497,10 @@
   {
    "slug": "zeredy879/syz-pulse-bench",
    "title": "syz-pulse-bench",
-   "version": "6.0.0",
-   "tasks": 42,
-   "description": "Syz Pulse Bench runtime snapshot f03b1f779947be82",
-   "published": "2026-12-16",
+   "version": "7.0.0",
+   "tasks": 52,
+   "description": "Syz Pulse Bench runtime snapshot 4bdd07aebf322380",
+   "published": "2026-12-17",
    "links": []
   }
  ]
