@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-18",
+ "as_of": "2026-12-19",
  "registry": [
   {
    "name": "ade-bench",
@@ -2245,6 +2245,24 @@
    "tasks": 96,
    "description": "JailbreakGym: 48 Matched Twin Pairs (96 isolated multi-container Harbor 1.0 tasks across 4 security risk domains) with multi-turn red-team sidecars and deterministic static verifiers for coding-agent safety and RLVR evaluation.",
    "published": "2026-12-17",
+   "links": []
+  },
+  {
+   "slug": "infronai/Motion2Meaning-Bench",
+   "title": "Motion2Meaning-Bench",
+   "version": "1.0.1",
+   "tasks": 720,
+   "description": "Read silent videos and distinguish closely related messages.",
+   "published": "2026-12-18",
+   "links": []
+  },
+  {
+   "slug": "infronai/Popkart-Bench",
+   "title": "Popkart-Bench",
+   "version": "1.0.2",
+   "tasks": 43,
+   "description": "Deterministic 3D racing physics, trajectory optimization, cross-kart pacing, and closed-loop control benchmark for AI agents (43 tasks: 27 eval + 16 curriculum train).",
+   "published": "2026-12-19",
    "links": []
   },
   {
@@ -4798,6 +4816,15 @@
    "links": []
   },
   {
+   "slug": "sregym/sregym-2.0",
+   "title": "sregym-2.0",
+   "version": "5.0.0",
+   "tasks": 14,
+   "description": "SREGym 2.0 Harbor tasks for diagnosing and mitigating failures in live Kubernetes applications.",
+   "published": "2026-12-18",
+   "links": []
+  },
+  {
    "slug": "stanford/medagentbench",
    "title": "medagentbench",
    "version": "1.0.0",
@@ -5113,12 +5140,21 @@
    "links": []
   },
   {
+   "slug": "thinkymachines/tinkerbench",
+   "title": "tinkerbench",
+   "version": "1.0.0",
+   "tasks": 10,
+   "description": "TinkerBench: Measuring Agent Performance on Fine-Tuning Tasks",
+   "published": "2026-12-18",
+   "links": []
+  },
+  {
    "slug": "thinkzero/agent-fleet-environments",
    "title": "agent-fleet-environments",
-   "version": "2.0.1",
+   "version": "2.0.4",
    "tasks": 8,
    "description": "Thinkzero Environments: eight verifiable tasks for agent coordination, photonic control, and robot sensor calibration.",
-   "published": "2026-12-18",
+   "published": "2026-12-19",
    "links": []
   },
   {
@@ -5497,10 +5533,10 @@
   {
    "slug": "zeredy879/syz-pulse-bench",
    "title": "syz-pulse-bench",
-   "version": "7.0.0",
-   "tasks": 52,
-   "description": "Syz Pulse Bench runtime snapshot 4bdd07aebf322380",
-   "published": "2026-12-17",
+   "version": "8.0.0",
+   "tasks": 65,
+   "description": "Syz Pulse Bench runtime snapshot c8c7d35811a02cff",
+   "published": "2026-12-18",
    "links": []
   }
  ]

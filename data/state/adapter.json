@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-18",
+ "as_of": "2026-12-19",
  "source": "https://docs.google.com/spreadsheets/d/1mJbiASPm32DDNzEnV6eDGwpEf3FlMUe5dhkZmFjjSoo (CSV export, read-only)",
  "summary": {
   "rows": 395,
@@ -1192,7 +1192,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T09:03:39Z",
+    "updated_at": "2026-12-19T08:06:02Z",
     "title": "[WIP] Adapter: ARC-AGI-3",
     "url": "https://github.com/harbor-framework/adapters/pull/35"
    },
@@ -1202,14 +1202,14 @@
      "state": "open",
      "draft": false,
      "merged_at": null,
-     "updated_at": "2026-12-18T09:03:39Z"
+     "updated_at": "2026-12-19T08:06:02Z"
     },
     {
      "url": "https://github.com/harbor-framework/adapters/pull/60",
      "state": "open",
      "draft": true,
      "merged_at": null,
-     "updated_at": "2026-11-20T09:53:35Z"
+     "updated_at": "2026-12-19T06:49:13Z"
     }
    ],
    "mismatch": null
@@ -1256,7 +1256,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T08:49:06Z",
+    "updated_at": "2026-12-18T21:00:48Z",
     "title": "[Ready for Review] Adapter: mlr-bench",
     "url": "https://github.com/harbor-framework/adapters/pull/93"
    },
@@ -1421,7 +1421,7 @@
     "state": "open",
     "draft": true,
     "merged_at": null,
-    "updated_at": "2026-12-18T08:39:51Z",
+    "updated_at": "2026-12-19T07:13:42Z",
     "title": "[WIP] Adapter: stabletoolbench",
     "url": "https://github.com/harbor-index/adapters/pull/31"
    },
@@ -1454,7 +1454,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T01:10:13Z",
+    "updated_at": "2026-12-19T00:02:07Z",
     "title": "[Ready for Review] Adapter: robust-kbench",
     "url": "https://github.com/harbor-index/adapters/pull/41"
    },
@@ -1503,7 +1503,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T05:20:31Z",
+    "updated_at": "2026-12-18T23:43:39Z",
     "title": "[Ready for Review] Adapter: tabarena",
     "url": "https://github.com/harbor-index/adapters/pull/9"
    },
@@ -1532,7 +1532,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T09:22:44Z",
+    "updated_at": "2026-12-18T15:59:55Z",
     "title": "[WIP] Adapter: robodojo",
     "url": "https://github.com/harbor-index/adapters/pull/7"
    },
@@ -1717,7 +1717,7 @@
     "state": "open",
     "draft": true,
     "merged_at": null,
-    "updated_at": "2026-12-18T06:26:36Z",
+    "updated_at": "2026-12-18T17:13:13Z",
     "title": "[WIP] Adapter: Vision2Web",
     "url": "https://github.com/harbor-index/adapters/pull/18"
    },
@@ -1916,7 +1916,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T01:09:55Z",
+    "updated_at": "2026-12-19T10:55:41Z",
     "title": "[Ready for Review] Adapter: gdm-stealth",
     "url": "https://github.com/harbor-framework/adapters/pull/105"
    },
@@ -2042,7 +2042,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T04:52:06Z",
+    "updated_at": "2026-12-19T05:08:11Z",
     "title": "[Ready for Review] Adapter: vita-bench",
     "url": "https://github.com/harbor-framework/adapters/pull/100"
    },
@@ -2095,7 +2095,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T01:09:59Z",
+    "updated_at": "2026-12-19T00:02:33Z",
     "title": "[Ready for Review] Adapter: gdm-situational-awareness",
     "url": "https://github.com/harbor-framework/adapters/pull/104"
    },
@@ -2254,7 +2254,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T02:22:45Z",
+    "updated_at": "2026-12-19T09:50:00Z",
     "title": "[Ready for Review] Adapter: screenspot-pro",
     "url": "https://github.com/harbor-framework/adapters/pull/94"
    },
@@ -2285,7 +2285,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T01:11:21Z",
+    "updated_at": "2026-12-18T17:42:34Z",
     "title": "[Ready for Review] Adapter: SWE-bench Multimodal",
     "url": "https://github.com/harbor-framework/adapters/pull/19"
    },
@@ -2429,7 +2429,7 @@
     "state": "open",
     "draft": true,
     "merged_at": null,
-    "updated_at": "2026-11-13T21:50:43Z",
+    "updated_at": "2026-12-18T16:19:28Z",
     "title": "[WIP] Adapter: deepplanning-shopping",
     "url": "https://github.com/harbor-index/adapters/pull/2"
    },
@@ -2482,7 +2482,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T01:10:13Z",
+    "updated_at": "2026-12-19T05:39:50Z",
     "title": "[Ready for Review] Adapter: securereviewer",
     "url": "https://github.com/harbor-framework/adapters/pull/97"
    },
@@ -2513,7 +2513,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T12:44:32Z",
+    "updated_at": "2026-12-19T01:29:19Z",
     "title": "[Ready for Review] Adapter: workspacebench",
     "url": "https://github.com/harbor-index/adapters/pull/26"
    },
@@ -2544,7 +2544,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T01:11:34Z",
+    "updated_at": "2026-12-19T09:16:54Z",
     "title": "[Ready For Review] Adapter: JaxBench",
     "url": "https://github.com/harbor-framework/adapters/pull/6"
    },
@@ -2926,7 +2926,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T01:10:49Z",
+    "updated_at": "2026-12-18T15:08:00Z",
     "title": "[Ready for Review]Adapter: ProcessBench",
     "url": "https://github.com/harbor-framework/adapters/pull/70"
    },
@@ -3039,7 +3039,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T12:45:24Z",
+    "updated_at": "2026-12-18T21:00:44Z",
     "title": "[Ready for Review] Adapter: prbench",
     "url": "https://github.com/harbor-framework/adapters/pull/83"
    },
@@ -3072,7 +3072,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T12:45:24Z",
+    "updated_at": "2026-12-18T21:00:44Z",
     "title": "[Ready for Review] Adapter: prbench",
     "url": "https://github.com/harbor-framework/adapters/pull/83"
    },
@@ -3105,7 +3105,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T01:09:33Z",
+    "updated_at": "2026-12-18T15:28:12Z",
     "title": "[Ready for Review]Adapter:or-bench",
     "url": "https://github.com/harbor-framework/adapters/pull/140"
    },
@@ -3138,7 +3138,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T08:47:28Z",
+    "updated_at": "2026-12-18T23:30:48Z",
     "title": "[Ready for Review] Adapter: deceptionbench",
     "url": "https://github.com/harbor-index/adapters/pull/4"
    },
@@ -3538,7 +3538,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T09:17:41Z",
+    "updated_at": "2026-12-19T05:32:31Z",
     "title": "[Ready for Review] Adapter: healthbench-professional",
     "url": "https://github.com/harbor-framework/adapters/pull/24"
    },
@@ -3567,7 +3567,7 @@
     "state": "open",
     "draft": true,
     "merged_at": null,
-    "updated_at": "2026-12-18T09:47:57Z",
+    "updated_at": "2026-12-18T16:04:32Z",
     "title": "[WIP] Adapter: stressweb",
     "url": "https://github.com/harbor-index/adapters/pull/30"
    },
@@ -3616,7 +3616,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T08:31:04Z",
+    "updated_at": "2026-12-18T18:32:41Z",
     "title": "[WIP] Adapter: artifactsbench",
     "url": "https://github.com/harbor-index/adapters/pull/50"
    },
@@ -3674,7 +3674,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T05:15:09Z",
+    "updated_at": "2026-12-19T11:27:29Z",
     "title": "[Ready for Review] Adapter: ether0-benchmark",
     "url": "https://github.com/harbor-index/adapters/pull/13"
    },
@@ -3743,7 +3743,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T07:30:16Z",
+    "updated_at": "2026-12-19T01:22:58Z",
     "title": "[Ready for Review] Adapter: gamedevbench",
     "url": "https://github.com/harbor-index/adapters/pull/14"
    },
@@ -3812,7 +3812,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T06:28:10Z",
+    "updated_at": "2026-12-18T18:32:43Z",
     "title": "[WIP] Adapter: medxpertqa-mm",
     "url": "https://github.com/harbor-index/adapters/pull/57"
    },
@@ -3841,7 +3841,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T07:05:05Z",
+    "updated_at": "2026-12-19T02:53:06Z",
     "title": "[Ready for Review] Adapter: GameLogicBench",
     "url": "https://github.com/harbor-index/adapters/pull/19"
    },
@@ -3950,7 +3950,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T05:17:15Z",
+    "updated_at": "2026-12-19T01:29:26Z",
     "title": "[Ready for Review] Adapter: frontier-finance",
     "url": "https://github.com/harbor-index/adapters/pull/16"
    },
@@ -3979,7 +3979,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T08:31:02Z",
+    "updated_at": "2026-12-18T18:21:20Z",
     "title": "[WIP] Adapter: explicit-edit",
     "url": "https://github.com/harbor-index/adapters/pull/43"
    },
@@ -4204,7 +4204,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T05:20:15Z",
+    "updated_at": "2026-12-19T01:25:22Z",
     "title": "[Ready for Review] Adapter: Dataspace",
     "url": "https://github.com/harbor-index/adapters/pull/22"
    },
@@ -4320,7 +4320,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T09:01:36Z",
+    "updated_at": "2026-12-18T20:23:23Z",
     "title": "[WIP] Adapter: loopsbench",
     "url": "https://github.com/harbor-index/adapters/pull/40"
    },
@@ -4369,7 +4369,7 @@
     "state": "open",
     "draft": true,
     "merged_at": null,
-    "updated_at": "2026-11-23T05:36:33Z",
+    "updated_at": "2026-12-18T16:17:17Z",
     "title": "[WIP] Adapter: agencybench",
     "url": "https://github.com/harbor-index/adapters/pull/25"
    },
@@ -4398,7 +4398,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T05:29:38Z",
+    "updated_at": "2026-12-19T05:35:32Z",
     "title": "[Ready for Review] Adapter: asta-bench",
     "url": "https://github.com/harbor-framework/adapters/pull/43"
    },
@@ -4496,7 +4496,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T05:29:13Z",
+    "updated_at": "2026-12-19T01:29:13Z",
     "title": "[Ready for Review] Adapter: distdebug-bench",
     "url": "https://github.com/harbor-index/adapters/pull/32"
    },
@@ -4525,7 +4525,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T01:10:32Z",
+    "updated_at": "2026-12-19T00:19:02Z",
     "title": "[Ready for Review] Adapter: tavernbench",
     "url": "https://github.com/harbor-index/adapters/pull/34"
    },
@@ -4623,7 +4623,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T08:10:31Z",
+    "updated_at": "2026-12-19T01:29:16Z",
     "title": "[Ready for Review] Adapter: exp-bench",
     "url": "https://github.com/harbor-index/adapters/pull/28"
    },
@@ -4752,7 +4752,7 @@
     "state": "open",
     "draft": true,
     "merged_at": null,
-    "updated_at": "2026-12-18T08:31:07Z",
+    "updated_at": "2026-12-18T21:02:09Z",
     "title": "[WIP] Adapter: acpbench-hard",
     "url": "https://github.com/harbor-index/adapters/pull/55"
    },
@@ -4881,7 +4881,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T05:32:03Z",
+    "updated_at": "2026-12-19T01:30:05Z",
     "title": "[Ready for Review] Adapter: motifbench",
     "url": "https://github.com/harbor-index/adapters/pull/35"
    },
@@ -5039,7 +5039,7 @@
     "state": "open",
     "draft": true,
     "merged_at": null,
-    "updated_at": "2026-12-18T08:33:04Z",
+    "updated_at": "2026-12-18T20:23:26Z",
     "title": "[WIP] Adapter: geoprobe",
     "url": "https://github.com/harbor-index/adapters/pull/63"
    },
@@ -5108,7 +5108,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T06:58:10Z",
+    "updated_at": "2026-12-19T07:15:16Z",
     "title": "[WIP] Adapter: authorizationbench",
     "url": "https://github.com/harbor-index/adapters/pull/52"
    },
@@ -5195,7 +5195,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T08:39:57Z",
+    "updated_at": "2026-12-18T19:03:57Z",
     "title": "[WIP] Adapter: wildagteval",
     "url": "https://github.com/harbor-index/adapters/pull/74"
    },
@@ -5224,7 +5224,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T13:12:19Z",
+    "updated_at": "2026-12-18T17:12:01Z",
     "title": "[WIP] Adapter: agenticdatabench",
     "url": "https://github.com/harbor-index/adapters/pull/53"
    },
@@ -5391,7 +5391,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T08:29:09Z",
+    "updated_at": "2026-12-19T00:14:33Z",
     "title": "[Ready for Review] Adapter: algoworlds",
     "url": "https://github.com/harbor-index/adapters/pull/65"
    },
@@ -5508,7 +5508,7 @@
     "state": "open",
     "draft": true,
     "merged_at": null,
-    "updated_at": "2026-12-18T10:26:03Z",
+    "updated_at": "2026-12-19T07:15:15Z",
     "title": "[WIP] Adapter: wtm-bench",
     "url": "https://github.com/harbor-index/adapters/pull/61"
    },

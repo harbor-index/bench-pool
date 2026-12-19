@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-18",
+ "as_of": "2026-12-19",
  "snapshots": [
   {
    "id": "llm_stats_2026-08-17",
@@ -52,9 +52,9 @@
   {
    "id": "epoch",
    "source": "Epoch AI",
-   "crawled": "2026-12-17",
+   "crawled": "2026-12-19",
    "url": "https://epoch.ai/benchmarks",
-   "benchmarks": 94,
+   "benchmarks": 95,
    "score_rows": null
   }
  ],
@@ -2315,7 +2315,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/apex-agents",
    "released": "2026-01-21",
-   "models": 73,
+   "models": 75,
    "top": {
     "model": "Gemini 4 Carbon",
     "org": "Google DeepMind",
@@ -2337,7 +2337,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/arc-agi",
    "released": "2019-11-05",
-   "models": 332,
+   "models": 339,
    "top": {
     "model": "Claude Fable 5 (XHigh)",
     "org": "Anthropic",
@@ -2346,6 +2346,7 @@
     "date": "2026-06-09"
    },
    "description": "A concept-learning benchmark that evaluates few-shot abstraction, pattern induction, and program-like reasoning from input–output examples.",
+   "ceiling": 98.5,
    "raw_result": {
     "score": 0.985,
     "unit": "unknown",
@@ -2359,7 +2360,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/arc-agi-2",
    "released": "2025-03-24",
-   "models": 315,
+   "models": 321,
    "top": {
     "model": "GPT-6.2 Astra (XHigh)",
     "org": "OpenAI",
@@ -2368,6 +2369,7 @@
     "date": "2026-11-17"
    },
    "description": "A harder successor to ARC-AGI that tests few-shot abstract reasoning and pattern generalization on grid-based tasks, with an added emphasis on efficiency of compute per task solved.",
+   "ceiling": 98.5,
    "raw_result": {
     "score": 0.9583333333333335,
     "unit": "unknown",
@@ -2606,7 +2608,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks",
    "released": "2026-10-22",
-   "models": 144,
+   "models": 147,
    "top": {
     "model": "Claude Fable 5.2 (Max, Default Fallback)",
     "org": "Anthropic",
@@ -2919,7 +2921,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/frontiermath-tier-4-v2-private",
    "released": "2026-06-12",
-   "models": 96,
+   "models": 97,
    "top": {
     "model": "gpt-6.3-astra_max",
     "org": "OpenAI",
@@ -2941,7 +2943,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/frontiermath-tiers-1-3-v2-private",
    "released": "2026-06-12",
-   "models": 140,
+   "models": 141,
    "top": {
     "model": "claude-fable-5-2_max",
     "org": "Anthropic",
@@ -3077,7 +3079,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/gpqa-diamond",
    "released": "2023-11-20",
-   "models": 357,
+   "models": 358,
    "top": {
     "model": "gpt-6.2-astra_max",
     "org": "OpenAI",
@@ -3137,7 +3139,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks",
    "released": "2025-05-29",
-   "models": 42,
+   "models": 40,
    "top": {
     "model": "claude-fable-5-1_unknown",
     "org": "Anthropic",
@@ -3415,7 +3417,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/mystery-game-puzzles",
    "released": "2026-07-30",
-   "models": 163,
+   "models": 164,
    "top": {
     "model": "gpt-6.3-astra_max",
     "org": "OpenAI",
@@ -3500,13 +3502,13 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/otis-mock-aime-2024-2025",
    "released": "2024-12-19",
-   "models": 335,
+   "models": 336,
    "top": {
-    "model": "gpt-6.3-astra_max",
-    "org": "OpenAI",
+    "model": "mistral-5-0-flash_max",
+    "org": "Mistral AI,Nvidia",
     "score": 100.0,
     "scale": 100,
-    "date": "2026-12-11"
+    "date": "2026-12-17"
    },
    "description": "45 competition-style math problems from OTIS, harder than MATH Level 5 but easier than FrontierMath.",
    "raw_result": {
@@ -3544,7 +3546,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks",
    "released": "2026-03-11",
-   "models": 25,
+   "models": 26,
    "top": {
     "model": "Fable 5.1 (Max)",
     "org": "Anthropic",
@@ -3559,13 +3561,23 @@
    }
   },
   {
+   "name": "Precision Chess",
+   "source": "Epoch AI",
+   "source_id": "Precision Chess",
+   "snapshot": "epoch",
+   "url": "https://epoch.ai/benchmarks",
+   "released": "2026-12-18",
+   "models": 0,
+   "top": null
+  },
+  {
    "name": "ProofBench",
    "source": "Epoch AI",
    "source_id": "proofbench_external.csv",
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/proofbench",
    "released": "2026-01-30",
-   "models": 85,
+   "models": 86,
    "top": {
     "model": "anthropic/claude-fable-5-1",
     "org": "Anthropic",
@@ -3587,7 +3599,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks",
    "released": "2025-10-29",
-   "models": 21,
+   "models": 22,
    "top": {
     "model": "Fable 5.2",
     "org": "Anthropic",
@@ -3651,7 +3663,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/simpleqa-verified",
    "released": "2025-09-09",
-   "models": 119,
+   "models": 120,
    "top": {
     "model": "claude-fable-5-2_max",
     "org": "Anthropic",
@@ -3691,17 +3703,17 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/spireclimb",
    "released": "2026-10-14",
-   "models": 18,
+   "models": 19,
    "top": {
-    "model": "gemini-4-neon_xhigh",
-    "org": "Google DeepMind",
-    "score": 51.2,
+    "model": "gpt-6.3-astra_max",
+    "org": "OpenAI",
+    "score": 66.2,
     "scale": 100,
-    "date": "2026-11-18"
+    "date": "2026-12-11"
    },
    "description": "Models play both Slay the Spire games at their respective maximum difficulties through a computer-use harness.",
    "raw_result": {
-    "score": 0.5116666666666667,
+    "score": 0.6616666666666666,
     "unit": "unknown",
     "scale": null
    }
@@ -3942,7 +3954,7 @@
    "snapshot": "epoch",
    "url": "https://epoch.ai/benchmarks/weirdml",
    "released": "2025-01-16",
-   "models": 173,
+   "models": 171,
    "top": {
     "model": "gpt-6-astra_promax",
     "org": "OpenAI",

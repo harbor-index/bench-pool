@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-18",
+ "as_of": "2026-12-19",
  "source": "Benchmark Radar (CC BY-NC-SA 4.0)",
  "cards_total": 121,
  "benchmarks": [
@@ -2114,14 +2114,16 @@
    "scores": []
   },
   {
-   "name": "Apex-Accounting",
+   "name": "APEX-Accounting",
    "radar_id": "apex_accounting",
    "released": null,
    "aliases": [
+    "APEX-Accounting",
+    "AccountingBench",
     "Apex-Accounting v1.1"
    ],
-   "domain": "uncategorized",
-   "url": null,
+   "domain": "finance",
+   "url": "https://www.mercor.com/apex/apex-accounting-leaderboard/",
    "cards": [
     {
      "model": "Inkling 2 Small",
@@ -2131,7 +2133,24 @@
      "kind": "release_post"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "GPT-6.3 Astra (Max)",
+     "org": "OpenAI",
+     "score": 72.9,
+     "scale": 100,
+     "date": "2026-12-17",
+     "protocol": "Mercor APEX AccountingBench leaderboard (Ramp), 100-task Mercor card (mean score, criteria passed), separate from 160-task paper edition; top row retrieved 2026-12-17",
+     "instrument": "apex_accounting_mercor_100",
+     "url": "https://www.mercor.com/apex/apex-accounting-leaderboard/",
+     "from_card": false
+    }
+   ],
+   "metric": {
+    "name": "mean_score",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "APEX-Agents",
@@ -6315,6 +6334,94 @@
      "from_card": false
     },
     {
+     "model": "Claude Haiku 4.5",
+     "org": "Anthropic",
+     "score": 15.4,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Daily category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Daily success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_daily",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Claude Haiku 4.5",
+     "org": "Anthropic",
+     "score": 33.3,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Finance category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Finance success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_finance",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Claude Haiku 4.5",
+     "org": "Anthropic",
+     "score": 19.0,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Work category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Work success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_work",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Claude Haiku 4.5",
+     "org": "Anthropic",
+     "score": 27.8,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Dev category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Dev success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_dev",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Claude Haiku 4.5",
+     "org": "Anthropic",
+     "score": 21.4,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Academic category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Academic success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_academic",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Claude Haiku 4.5",
+     "org": "Anthropic",
+     "score": 7.7,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Travel category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Travel success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_travel",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Claude Haiku 4.5",
+     "org": "Anthropic",
+     "score": 16.7,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Social category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Social success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_social",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Claude Haiku 4.5",
+     "org": "Anthropic",
+     "score": 18.2,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Pets category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Pets success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_pets",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
      "model": "Claude Sonnet 4.6",
      "org": "Anthropic",
      "score": 33.3,
@@ -6322,6 +6429,94 @@
      "date": "2026-07-20",
      "protocol": "OpenClaw harness; 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 overall success rate; high reasoning effort; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
      "instrument": "clawbench_paper_153_tasks",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Claude Sonnet 4.6",
+     "org": "Anthropic",
+     "score": 44.2,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Daily category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Daily success rate; high reasoning effort; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_daily",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Claude Sonnet 4.6",
+     "org": "Anthropic",
+     "score": 50.0,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Finance category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Finance success rate; high reasoning effort; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_finance",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Claude Sonnet 4.6",
+     "org": "Anthropic",
+     "score": 19.0,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Work category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Work success rate; high reasoning effort; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_work",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Claude Sonnet 4.6",
+     "org": "Anthropic",
+     "score": 11.1,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Dev category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Dev success rate; high reasoning effort; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_dev",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Claude Sonnet 4.6",
+     "org": "Anthropic",
+     "score": 50.0,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Academic category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Academic success rate; high reasoning effort; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_academic",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Claude Sonnet 4.6",
+     "org": "Anthropic",
+     "score": 23.1,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Travel category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Travel success rate; high reasoning effort; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_travel",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Claude Sonnet 4.6",
+     "org": "Anthropic",
+     "score": 38.9,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Social category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Social success rate; high reasoning effort; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_social",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Claude Sonnet 4.6",
+     "org": "Anthropic",
+     "score": 18.2,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Pets category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Pets success rate; high reasoning effort; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_pets",
      "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
      "from_card": false
     },
@@ -6337,6 +6532,94 @@
      "from_card": false
     },
     {
+     "model": "GLM-5",
+     "org": "Z.ai",
+     "score": 30.8,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Daily category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Daily success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_daily",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "GLM-5",
+     "org": "Z.ai",
+     "score": 16.7,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Finance category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Finance success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_finance",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "GLM-5",
+     "org": "Z.ai",
+     "score": 38.1,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Work category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Work success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_work",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "GLM-5",
+     "org": "Z.ai",
+     "score": 16.7,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Dev category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Dev success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_dev",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "GLM-5",
+     "org": "Z.ai",
+     "score": 28.6,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Academic category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Academic success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_academic",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "GLM-5",
+     "org": "Z.ai",
+     "score": 0.0,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Travel category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Travel success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_travel",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "GLM-5",
+     "org": "Z.ai",
+     "score": 16.7,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Social category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Social success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_social",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "GLM-5",
+     "org": "Z.ai",
+     "score": 18.2,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Pets category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Pets success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_pets",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
      "model": "GPT-5.4",
      "org": "OpenAI",
      "score": 6.5,
@@ -6344,6 +6627,94 @@
      "date": "2026-07-20",
      "protocol": "OpenClaw harness; 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 overall success rate; high reasoning effort; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
      "instrument": "clawbench_paper_153_tasks",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "GPT-5.4",
+     "org": "OpenAI",
+     "score": 9.6,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Daily category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Daily success rate; high reasoning effort; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_daily",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "GPT-5.4",
+     "org": "OpenAI",
+     "score": 0.0,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Finance category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Finance success rate; high reasoning effort; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_finance",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "GPT-5.4",
+     "org": "OpenAI",
+     "score": 0.0,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Work category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Work success rate; high reasoning effort; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_work",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "GPT-5.4",
+     "org": "OpenAI",
+     "score": 11.1,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Dev category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Dev success rate; high reasoning effort; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_dev",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "GPT-5.4",
+     "org": "OpenAI",
+     "score": 7.1,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Academic category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Academic success rate; high reasoning effort; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_academic",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "GPT-5.4",
+     "org": "OpenAI",
+     "score": 7.7,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Travel category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Travel success rate; high reasoning effort; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_travel",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "GPT-5.4",
+     "org": "OpenAI",
+     "score": 0.0,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Social category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Social success rate; high reasoning effort; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_social",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "GPT-5.4",
+     "org": "OpenAI",
+     "score": 9.1,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Pets category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Pets success rate; high reasoning effort; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_pets",
      "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
      "from_card": false
     },
@@ -6359,6 +6730,94 @@
      "from_card": false
     },
     {
+     "model": "Gemini 3 Flash",
+     "org": "Google",
+     "score": 15.4,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Daily category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Daily success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_daily",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3 Flash",
+     "org": "Google",
+     "score": 33.3,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Finance category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Finance success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_finance",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3 Flash",
+     "org": "Google",
+     "score": 23.8,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Work category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Work success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_work",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3 Flash",
+     "org": "Google",
+     "score": 22.2,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Dev category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Dev success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_dev",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3 Flash",
+     "org": "Google",
+     "score": 28.6,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Academic category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Academic success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_academic",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3 Flash",
+     "org": "Google",
+     "score": 30.8,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Travel category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Travel success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_travel",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3 Flash",
+     "org": "Google",
+     "score": 11.1,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Social category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Social success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_social",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3 Flash",
+     "org": "Google",
+     "score": 0.0,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Pets category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Pets success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_pets",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
      "model": "Gemini 3.1 Flash-Lite",
      "org": "Google",
      "score": 3.3,
@@ -6366,6 +6825,94 @@
      "date": "2026-07-20",
      "protocol": "OpenClaw harness; 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 overall success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
      "instrument": "clawbench_paper_153_tasks",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.1 Flash-Lite",
+     "org": "Google",
+     "score": 1.9,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Daily category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Daily success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_daily",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.1 Flash-Lite",
+     "org": "Google",
+     "score": 0.0,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Finance category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Finance success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_finance",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.1 Flash-Lite",
+     "org": "Google",
+     "score": 0.0,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Work category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Work success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_work",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.1 Flash-Lite",
+     "org": "Google",
+     "score": 5.6,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Dev category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Dev success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_dev",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.1 Flash-Lite",
+     "org": "Google",
+     "score": 14.3,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Academic category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Academic success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_academic",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.1 Flash-Lite",
+     "org": "Google",
+     "score": 0.0,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Travel category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Travel success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_travel",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.1 Flash-Lite",
+     "org": "Google",
+     "score": 0.0,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Social category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Social success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_social",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.1 Flash-Lite",
+     "org": "Google",
+     "score": 9.1,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Pets category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Pets success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_pets",
      "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
      "from_card": false
     },
@@ -6381,6 +6928,94 @@
      "from_card": false
     },
     {
+     "model": "Gemini 3.1 Pro",
+     "org": "Google",
+     "score": 5.8,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Daily category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Daily success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_daily",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.1 Pro",
+     "org": "Google",
+     "score": 16.7,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Finance category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Finance success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_finance",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.1 Pro",
+     "org": "Google",
+     "score": 9.5,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Work category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Work success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_work",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.1 Pro",
+     "org": "Google",
+     "score": 22.2,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Dev category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Dev success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_dev",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.1 Pro",
+     "org": "Google",
+     "score": 14.3,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Academic category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Academic success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_academic",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.1 Pro",
+     "org": "Google",
+     "score": 15.4,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Travel category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Travel success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_travel",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.1 Pro",
+     "org": "Google",
+     "score": 5.6,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Social category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Social success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_social",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.1 Pro",
+     "org": "Google",
+     "score": 0.0,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Pets category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Pets success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_pets",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
      "model": "Qwen3.5-397B-A17B",
      "org": "Qwen",
      "score": 26.1,
@@ -6388,6 +7023,94 @@
      "date": "2026-07-20",
      "protocol": "OpenClaw harness; 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 overall success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
      "instrument": "clawbench_paper_153_tasks",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Qwen3.5-397B-A17B",
+     "org": "Qwen",
+     "score": 25.0,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Daily category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Daily success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_daily",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Qwen3.5-397B-A17B",
+     "org": "Qwen",
+     "score": 50.0,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Finance category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Finance success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_finance",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Qwen3.5-397B-A17B",
+     "org": "Qwen",
+     "score": 28.6,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Work category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Work success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_work",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Qwen3.5-397B-A17B",
+     "org": "Qwen",
+     "score": 22.2,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Dev category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Dev success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_dev",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Qwen3.5-397B-A17B",
+     "org": "Qwen",
+     "score": 28.6,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Academic category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Academic success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_academic",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Qwen3.5-397B-A17B",
+     "org": "Qwen",
+     "score": 30.8,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Travel category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Travel success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_travel",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Qwen3.5-397B-A17B",
+     "org": "Qwen",
+     "score": 22.2,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Social category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Social success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_social",
+     "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
+     "from_card": false
+    },
+    {
+     "model": "Qwen3.5-397B-A17B",
+     "org": "Qwen",
+     "score": 18.2,
+     "scale": 100,
+     "date": "2026-07-20",
+     "protocol": "OpenClaw harness; Pets category group of the 153 live-web tasks; trajectory Agent-as-Judge (Claude Sonnet 4.6) against human references; paper Table 3 Pets success rate; greedy decoding at provider default; provider-default top_p (1.0); 8192 output tokens per turn; 1800s wall-clock limit; 5min idle timeout",
+     "instrument": "clawbench_paper_pets",
      "url": "https://arxiv.org/html/2604.08523v2#S3.T3",
      "from_card": false
     }
@@ -14699,6 +15422,35 @@
    "scores": []
   },
   {
+   "name": "FrontierCode 1.1",
+   "radar_id": "frontiercode_1_1",
+   "released": "2026-07-07",
+   "aliases": [
+    "FrontierCode 1.1"
+   ],
+   "domain": "coding_agent",
+   "url": "https://www.mercor.com/apex/partner-benchmarks/frontiercode-leaderboard/",
+   "cards": [],
+   "scores": [
+    {
+     "model": "Claude Opus 5.5 (Medium)",
+     "org": "Anthropic",
+     "score": 54.6,
+     "scale": 100,
+     "date": "2026-12-17",
+     "protocol": "Mercor APEX partner leaderboard, FrontierCode 1.1 (150 tasks, blocker-gated weighted rubric score); separate from unversioned FrontierCode and FrontierCode 2.0; top row retrieved 2026-12-17",
+     "instrument": "frontiercode_1_1_mercor",
+     "url": "https://www.mercor.com/apex/partner-benchmarks/frontiercode-leaderboard/",
+     "from_card": false
+    }
+   ],
+   "metric": {
+    "name": "weighted_rubric_score",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
+  },
+  {
    "name": "FrontierCyber",
    "radar_id": "frontiercyber",
    "released": null,
@@ -17282,8 +18034,8 @@
     "Harvey LAB-AA",
     "Harvey LAB-AA v1.1"
    ],
-   "domain": "uncategorized",
-   "url": null,
+   "domain": "legal",
+   "url": "https://www.mercor.com/apex/partner-benchmarks/harvey-lab-leaderboard/",
    "cards": [
     {
      "model": "Claude Opus 4.8",
@@ -17370,7 +18122,24 @@
      "kind": "release_post"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Gemini 4 Argon (High)",
+     "org": "Google",
+     "score": 27.4,
+     "scale": 100,
+     "date": "2026-12-17",
+     "protocol": "Mercor APEX partner leaderboard, 1,749 tasks, Pass@1; top row retrieved 2026-12-17",
+     "instrument": "harvey_lab_mercor_1749",
+     "url": "https://www.mercor.com/apex/partner-benchmarks/harvey-lab-leaderboard/",
+     "from_card": false
+    }
+   ],
+   "metric": {
+    "name": "pass@1",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "HealthBench",
@@ -39891,14 +40660,33 @@
   {
    "name": "Physical Engineering's Last Exam",
    "radar_id": "physical_engineering_s_last_exam",
-   "released": null,
+   "released": "2026-10-21",
    "aliases": [
-    "Physical Engineering's Last Exam"
+    "Physical Engineering's Last Exam",
+    "Physical-Engineering's Last Exam",
+    "PLE"
    ],
-   "domain": "uncategorized",
-   "url": null,
+   "domain": "engineering",
+   "url": "https://ple-bench.com/",
    "cards": [],
-   "scores": []
+   "scores": [
+    {
+     "model": "Gemini 4 Neon (Antigravity)",
+     "org": "Google",
+     "score": 50.7,
+     "scale": 100,
+     "date": "2026-12-17",
+     "protocol": "Mercor APEX partner leaderboard, 85 tasks (mean score over 56 hidden test tasks); leaderboard ple-bench.com, paper arXiv:2610.30537, code google-research/ple; top row retrieved 2026-12-17",
+     "instrument": "ple_hidden_56",
+     "url": "https://www.mercor.com/apex/partner-benchmarks/ple-bench-leaderboard/",
+     "from_card": false
+    }
+   ],
+   "metric": {
+    "name": "mean_score",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "PhysicianBench",
@@ -49843,6 +50631,37 @@
    }
   },
   {
+   "name": "tau3-Banking",
+   "radar_id": "tau3_banking",
+   "released": "2026-03-04",
+   "aliases": [
+    "tau3-Banking",
+    "τ³-Banking",
+    "tau3-bench banking"
+   ],
+   "domain": "finance",
+   "url": "https://www.mercor.com/apex/partner-benchmarks/tau-3-banking-leaderboard/",
+   "cards": [],
+   "scores": [
+    {
+     "model": "Kimi K3.1 Pro (Max)",
+     "org": "Moonshot AI",
+     "score": 59.8,
+     "scale": 100,
+     "date": "2026-12-17",
+     "protocol": "Mercor APEX partner leaderboard, 97 tasks, Pass@1; source-partitioned Mercor run, not merged with Sierra/Artificial Analysis rows; top row retrieved 2026-12-17",
+     "instrument": "tau3_banking_mercor_97",
+     "url": "https://www.mercor.com/apex/partner-benchmarks/tau-3-banking-leaderboard/",
+     "from_card": false
+    }
+   ],
+   "metric": {
+    "name": "pass@1",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
+  },
+  {
    "name": "τ³-bench",
    "radar_id": "tau3_bench",
    "released": null,
@@ -49974,6 +50793,104 @@
     }
    ],
    "scores": []
+  },
+  {
+   "name": "TCS-Bench",
+   "radar_id": "tcs_bench",
+   "released": "2026-08-10",
+   "aliases": [
+    "TCS-Bench",
+    "TCSBench",
+    "TCS Bench",
+    "TCS-BENCH: Benchmarking State-of-the-Art Generative AI Theoretical Computer Science Research Ability"
+   ],
+   "domain": "math",
+   "url": "https://arxiv.org/abs/2608.09538",
+   "cards": [],
+   "scores": [
+    {
+     "model": "Claude Opus 5",
+     "org": "Anthropic",
+     "score": 32.77,
+     "scale": 100,
+     "date": "2026-08-29",
+     "protocol": "All 300 tasks, maximum publicly available thinking budget; a proof counts when at least 3 of 4 Gemini 3.1 Flash verifier calls accept it; 128K-token budget, exhausted before an answer on 162 of 300 tasks; Table 1",
+     "instrument": "tcs_bench_300",
+     "url": "https://arxiv.org/pdf/2608.09538v3",
+     "from_card": false
+    },
+    {
+     "model": "Colosseum (Gemini 3.1 Pro + Gemini 3.7 Flash)",
+     "org": "Google",
+     "score": 71.0,
+     "scale": 100,
+     "date": "2026-08-29",
+     "protocol": "All 300 tasks, maximum publicly available thinking budget; a proof counts when at least 3 of 4 Gemini 3.1 Flash verifier calls accept it; Colosseum on both base models, each proof chosen by 8 cross-model critiques, 213 of 300 tasks; Table 2",
+     "instrument": "tcs_bench_300",
+     "url": "https://arxiv.org/pdf/2608.09538v3",
+     "from_card": false
+    },
+    {
+     "model": "GPT-5.6 Pro",
+     "org": "OpenAI",
+     "score": 68.0,
+     "scale": 100,
+     "date": "2026-08-29",
+     "protocol": "All 300 tasks, maximum publicly available thinking budget; a proof counts when at least 3 of 4 Gemini 3.1 Flash verifier calls accept it; max reasoning, 204 of 300 tasks proved; Table 1",
+     "instrument": "tcs_bench_300",
+     "url": "https://arxiv.org/pdf/2608.09538v3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.1 Deep Think",
+     "org": "Google",
+     "score": 52.0,
+     "scale": 100,
+     "date": "2026-08-29",
+     "protocol": "All 300 tasks, maximum publicly available thinking budget; a proof counts when at least 3 of 4 Gemini 3.1 Flash verifier calls accept it; Table 1",
+     "instrument": "tcs_bench_300",
+     "url": "https://arxiv.org/pdf/2608.09538v3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.1 Pro",
+     "org": "Google",
+     "score": 30.3,
+     "scale": 100,
+     "date": "2026-08-29",
+     "protocol": "All 300 tasks, maximum publicly available thinking budget; a proof counts when at least 3 of 4 Gemini 3.1 Flash verifier calls accept it; Table 1",
+     "instrument": "tcs_bench_300",
+     "url": "https://arxiv.org/pdf/2608.09538v3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.1 Pro",
+     "org": "Google",
+     "score": 54.0,
+     "scale": 100,
+     "date": "2026-08-29",
+     "protocol": "All 300 tasks, maximum publicly available thinking budget; a proof counts when at least 3 of 4 Gemini 3.1 Flash verifier calls accept it; Colosseum agentic proof-search harness on this base model, 162 of 300 tasks; Table 2",
+     "instrument": "tcs_bench_300",
+     "url": "https://arxiv.org/pdf/2608.09538v3",
+     "from_card": false
+    },
+    {
+     "model": "Gemini 3.7 Flash",
+     "org": "Google",
+     "score": 55.0,
+     "scale": 100,
+     "date": "2026-08-29",
+     "protocol": "All 300 tasks, maximum publicly available thinking budget; a proof counts when at least 3 of 4 Gemini 3.1 Flash verifier calls accept it; Colosseum agentic proof-search harness on this base model, 165 of 300 tasks; Table 2",
+     "instrument": "tcs_bench_300",
+     "url": "https://arxiv.org/pdf/2608.09538v3",
+     "from_card": false
+    }
+   ],
+   "metric": {
+    "name": "proof_accuracy",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "TermiBench",
@@ -52538,12 +53455,13 @@
   {
    "name": "WANDR",
    "radar_id": "wandr",
-   "released": null,
+   "released": "2026-07-14",
    "aliases": [
-    "WANDR"
+    "WANDR",
+    "Wide and Deep Research"
    ],
-   "domain": "uncategorized",
-   "url": null,
+   "domain": "agent",
+   "url": "https://arxiv.org/abs/2608.14747",
    "cards": [
     {
      "model": "Claude Opus 5.5",
