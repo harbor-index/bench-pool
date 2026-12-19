@@ -77,8 +77,7 @@ export function renderNew(app, q, openDrawer) {
           <h2 class="rest-h"><span class="newtag">${num(pending.length)}</span> <span>Waiting to be read</span> · <span>Unreadable</span> ${num(unreadable)} · <span>Excluded</span> ${num(excluded)}</h2>
           <ul class="byarea-new">${areaRows.map(([k, l]) => `<li class="${open === k ? "open" : ""}">
             <button type="button" data-open="${k}" aria-expanded="${open === k}"><span class="chev" aria-hidden="true">›</span>${areaIcon(k === "none" ? null : +k, 15)}<span class="ba-n">${esc(D.areaName.get(k) || "No area yet")}</span><b>${l.length}</b></button>
-            ${open === k ? `<ul class="qlist">${l.slice(0, 30).map((b) => `<li><button type="button" class="qbtn" data-inspect="${b.id}">${esc(b.name)}</button><span class="muted">${modeWord(b.mode)}</span>${attention(b.att || {})}${b.harbor ? harborChip(b.harbor, "sm") : ""}</li>`).join("")}</ul>
-              ${l.length > 30 ? `<a class="more-l" href="#/area/${k}?queue=1&h=all">All ${l.length} in the area's queue →</a>` : ""}` : ""}
+            ${open === k ? `<ul class="qlist">${l.map((b) => `<li><button type="button" class="qbtn" title="${esc(b.sub || "")}" data-inspect="${b.id}">${esc(b.name)}</button><span class="muted">${modeWord(b.mode)}</span>${attention(b.att || {})}${b.harbor ? harborChip(b.harbor, "sm") : ""}</li>`).join("")}</ul>` : ""}
           </li>`).join("")}</ul>
         </section>
       </div>

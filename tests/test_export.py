@@ -58,6 +58,12 @@ class ExportCounts(unittest.TestCase):
         for a in out["areas.json"]:
             self.assertEqual(a["candidates"], sum(c["area"] == a["area"] for c in cands))
             self.assertEqual(a["candidates"], sum(a["levels"].values()))
+            mine = [r for r in rows.values() if not r.get("parent") and r["area"] == a["area"]]
+            self.assertEqual(len(mine), sum(s["benchmarks"] for s in a["sub_counts"]))
+            for s in a["sub_counts"]:
+                in_sub = [r for r in mine if r["sub"] == s["sub"]]
+                self.assertEqual(s["benchmarks"], len(in_sub))
+                self.assertEqual(s["candidates"], sum(r["state"] == "candidate" for r in in_sub))
 
     def test_arrivals_are_distinct_top_level_records_in_n_calendar_days(self):
         for n, age in [(11, 0), (12, 0), (13, 6), (14, 7), (16, 29), (17, 30), (18, -1)]:

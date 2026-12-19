@@ -5,7 +5,7 @@ import { D, details } from "./data.js";
 import { mismatchText, pullRequests } from "./adapters.js";
 import { reviewEditor, reviewHistory } from "./review-controls.js";
 import {
-  esc, safeUrl, num, taskCount, short, date, plural, areaIcon, areaKey, levelChip, harborChip, PACKAGED, headroomGauge,
+  esc, safeUrl, num, taskCount, short, date, plural, areaIcon, areaKey, subKey, levelChip, harborChip, PACKAGED, headroomGauge,
   modeWord, MODE, TASKS, TRAJ, ORACLE, VERIFIER, ORIGIN, PURPOSE, HFORMAT, LINK_KIND, RELATION, RELATION_TAG, glyph,
   statusWord, statusCls, prChip, STATE, plainText,
 } from "./util.js";
@@ -166,8 +166,13 @@ function childrenList(id) {
 function head(b, opts, extra = "") {
   const ak = areaKey(b.area);
   const aname = D.areaName.get(ak) || "No area yet";
+  const query = new URLSearchParams({ h: "all" });
+  if (b.state && b.state !== "child") query.set("queue", b.state);
+  const domain = `#/area/${ak}?${query}`;
+  const source = b.sub_inferred ? "Inferred from the benchmark description" : b.domain_source === "profile" ? "Classified from primary sources" : "";
+  const sub = b.area == null ? "" : `<span class="sep">›</span><a href="${domain}&amp;sub=${encodeURIComponent(subKey(b))}"${source ? ` title="${source}"` : ""}>${esc(subKey(b))}</a>`;
   return `<header class="ihead">
-    <div class="crumb"><a href="#/area/${ak}">${areaIcon(b.area, 15)}<span>${esc(aname)}</span></a>${b.sub ? `<span class="sep">›</span><span>${esc(b.sub)}</span>` : ""}</div>
+    <div class="crumb"><a href="${domain}">${areaIcon(b.area, 15)}<span>${esc(aname)}</span></a>${sub}</div>
     <h2 class="iname">${esc(b.name)}${extra}</h2>
     ${opts.lede ? `<p class="lede">${esc(opts.lede)}</p>` : ""}
     <div class="itags">${opts.tags || ""}<span class="mode" title="${esc((MODE[b.mode] || [""])[1] || "")}">${modeWord(b.mode)}</span>${b.mm ? `<span class="mode">Multimodal</span>` : ""}${harborChip(b.harbor, "sm")}</div>

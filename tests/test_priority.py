@@ -245,7 +245,7 @@ class AreaGap(unittest.TestCase):
                 st["harbor_status"][f"b{n}"] = {"status": "adapter_working"}
         counts, gap = P.area_gaps(st)
         self.assertEqual(counts[10], 0)
-        self.assertEqual(gap, {8, 9, 10})               # 0, 0, 1 are the lowest third of ten areas
+        self.assertEqual(gap, {9, 10, 11})
 
     def test_children_and_listed_do_not_count(self):
         st = {"benchmarks": [{"id": "a", "area": 1, "parent": None}, {"id": "b", "area": 1, "parent": "a"},

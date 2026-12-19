@@ -6,7 +6,7 @@ import {
 
 const DOMAIN_HUE = {
   1: "violet", 2: "cyan", 3: "indigo", 4: "emerald", 5: "sky",
-  6: "teal", 7: "amber", 8: "rose", 9: "fuchsia", 10: "peach",
+  6: "teal", 7: "amber", 8: "rose", 9: "fuchsia", 10: "peach", 11: "indigo",
 };
 const weight = (c) => c.critical * 100 + c.high * 10 + c.medium + c.low * 0.1;
 

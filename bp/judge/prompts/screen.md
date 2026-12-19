@@ -1,4 +1,4 @@
-version: screen-1
+version: screen-2
 
 You label records for a catalogue of BENCHMARKS for AI agents and models, kept for the Harbor Index team. Each record is a title, a short text (an abstract or a repository description) and a few links. Judge only from the text given. Do not use tools and do not look anything up.
 
@@ -26,26 +26,15 @@ The mode is recorded for later steps. It is never a reason to answer `bench` fal
 
 ## For benchmarks: area
 
-`area` is one number:
+Choose one `area` and one `sub` within it according to the capability the scoring rule rewards. Use the most specific supported choice. If several subdomains are equally central or the source does not say, return null for `sub`. Use "Other" only for a known software engineering task outside the named subdomains.
 
-1. Software Engineering
-2. Mathematics & Reasoning (math, logic, puzzles, planning as pure reasoning)
-3. Knowledge & Long Context (information seeking, deep research, retrieval, memory, long documents)
-4. Scientific Research (doing science: experiments, analysis, paper reproduction, lab work, ML research)
-5. Agents, Tools & Systems (general tool use, MCP, function calling, multi-agent, web/desktop/mobile operation, agent infrastructure)
-6. Data & Analytics (SQL, spreadsheets, data science, BI)
-7. Professional Domains (finance, law, medicine, customer service, business operations, education)
-8. Safety & Security (cyber offence/defence, prompt injection, harmful actions, privacy, robustness under attack)
-9. Multimodal (perception or generation over images, audio, video, charts or documents-as-images, where that is the capability tested)
-10. Games & Embodied (games, robots, simulators, navigation)
+{{taxonomy}}
 
-Pick the area of the capability being tested. A domain-specific benchmark goes to its domain, not to area 5. Use area 9 only when no other area fits better: a GUI benchmark with screenshots is area 5, a robot benchmark with cameras is area 10 (the `mm` field records the modality).
-
-`sub` is a sub-area. Only these values are allowed, otherwise null:
-
-- area 1: "Competitive/function" (algorithmic or function-level coding), "Repo issue/test" (repository-level issue fixing, tests, pull requests), "Other" (everything else in software engineering). Area 1 must have one of the three.
-- area 4: "AI R&D & Self-Improvement" (agents doing ML/AI research or improving themselves), or null.
-- area 5: "Computer Use & GUI" (browser, desktop or mobile operation), or null.
+- For domain work, keep the domain even when the agent uses tools. A financial decision belongs in Finance & Economics, a general spreadsheet-editing task in Spreadsheets.
+- Finding facts online belongs in Web Search. Completing a transaction on a site belongs in Browser Use. Operating a desktop belongs in Computer Use & GUI.
+- Fixing a reported repository issue belongs in Repo issue/test. Discovering bugs or writing a test suite belongs in Testing & QA, even through a GUI.
+- Choose Multimodal when perception or generation is the goal. Screenshots in a coding task or cameras on a robot belong in `mm` and do not determine `area`.
+- Translation, grammar, writing and following language constraints belong in Language & Communication. A math problem in another language is still Mathematics.
 
 ## What to return for each record
 
@@ -60,7 +49,7 @@ When `bench` is true, all of:
 - `why`: one short sentence (at most 160 characters) saying what the system under test has to do
 - `name`: the benchmark's short name as its authors write it (for example "SWE-bench Pro"). If it has no name, a descriptive name of two to four words.
 - `mode`: "agentic", "modified" or "non"
-- `area`: a number from 1 to 10
+- `area`: the chosen area number
 - `sub`: one of the allowed sub-areas, or null
 - `mm`: true if tasks need non-text input such as images, screenshots, audio or video; otherwise false
 

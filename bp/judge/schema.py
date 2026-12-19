@@ -41,10 +41,11 @@ QUOTE_KEYS = ("tasks_count", "highlight", "tasks", "verifier", "origin", "trajec
 LIMITS = {"highlight": 160, "why_not": 160, "problem": 160, "design": 300, "quote": 200, "note": 200,
           "why": 160, "name": 80}
 
+DOMAIN_ENUMS = {"area": {str(k): v[0] for k, v in AREAS.items()},
+                "sub": {str(k): v[1] for k, v in AREAS.items()}}
 ENUMS = {
-    "screen": {"mode": list(MODES), "area": {str(k): v[0] for k, v in AREAS.items()},
-               "sub": {str(k): v[1] for k, v in AREAS.items() if v[1]}},
-    "profile": {"include": list(INCLUDE), "release.tasks": list(TASKS), "release.subsets[].purpose": list(SUBSET_PURPOSE),
+    "screen": {**DOMAIN_ENUMS, "mode": list(MODES)},
+    "profile": {**DOMAIN_ENUMS, "include": list(INCLUDE), "release.tasks": list(TASKS), "release.subsets[].purpose": list(SUBSET_PURPOSE),
                 "release.trajectories": list(TRAJECTORIES), "release.oracle": list(ORACLE),
                 "release.verifier[]": list(VERIFIER), "release.origin[]": list(ORIGIN),
                 "harbor_format.value": list(HARBOR), "quotes keys": list(QUOTE_KEYS)},
@@ -57,7 +58,7 @@ EXAMPLES = {
         {"id": "r-1111111111", "bench": False, "why": "A training method evaluated on existing benchmarks."},
     ],
     "profile": {
-        "id": "bp-000000", "include": "yes",
+        "id": "bp-000000", "include": "yes", "area": 7, "sub": "Finance & Economics",
         "highlight": "Tasks are real month-end close files from accounting firms, checked by practising accountants.",
         "why_not": None,
         "problem": "Whether an agent can carry out multi-step accounting work on real company files.",
@@ -225,13 +226,8 @@ def validate_screen(row, candidate: dict | None = None) -> tuple[dict | None, li
         return None, [f"mode must be one of {', '.join(MODES)}, got {str(row.get('mode'))[:30]!r}"]
     area = _int(row.get("area", row.get("cls")))
     if area not in AREAS:
-        return None, [f"area must be a number from 1 to 10, got {str(row.get('area'))[:30]!r}"]
-    sub = row.get("sub")
-    if sub is not None and sub not in AREAS[area][1]:
-        problems.append(f"sub {str(sub)[:40]!r} is not a sub-area of area {area}, dropped")
-        sub = None
-    if area == 1 and sub is None:
-        sub = "Other"
+        return None, [f"unknown area, expected one of {list(AREAS)}, got {str(row.get('area'))[:30]!r}"]
+    sub = _enum(row.get("sub"), AREAS[area][1], None, problems, f"sub for area {area}")
     name = _text(row, "name", LIMITS["name"], problems) or clip(candidate.get("title") or "", LIMITS["name"])
     if not name:
         return None, ["a benchmark needs a name"]
@@ -300,6 +296,15 @@ def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tupl
             problems.append(f"quotes: unknown key {str(key)[:30]!r} dropped")
 
     out: dict = {"id": bench_id or row.get("id"), "include": include}
+    if include != "unreadable":
+        area = _int(row.get("area"))
+        if area in AREAS:
+            out["area"] = area
+            out["sub"] = _enum(row.get("sub"), AREAS[area][1], None, problems, f"sub for area {area}")
+        else:
+            if row.get("area") is not None or row.get("sub") is not None:
+                problems.append("profile domain missing or invalid, keeping the screen classification")
+            out.update(area=None, sub=None)
     highlight = _text(row, "highlight", LIMITS["highlight"], problems)
     why_not = _text(row, "why_not", LIMITS["why_not"], problems)
     if include == "yes":

@@ -30,6 +30,14 @@ Values:
 - "no": there is no highlight at all. Say why in `why_not`; `highlight` is null.
 - "unreadable": there was nothing to read beyond a title or a one-line description. `highlight` is null and `why_not` says what was missing.
 
+## Domain and subdomain
+
+Use the authors' tasks and grading criteria to choose one `area` number and one exact `sub` label from that area. Classify what earns credit. For example, closing the books in a spreadsheet tests Finance & Economics, while editing arbitrary spreadsheets tests Spreadsheets. Finding facts on the web belongs in Web Search, completing transactions on a website in Browser Use. Fixing a reported issue belongs in Repo issue/test, finding bugs or writing tests in Testing & QA.
+
+When several subdomains are equally central or the material is unclear, set `sub` to null. Reserve Other for known software engineering work outside its named subdomains. If the area itself is unclear or the material is unreadable, set both fields to null.
+
+{{taxonomy}}
+
 ## The facts about the release
 
 These are FACTS to record, not quality judgements. Each one must be "not_stated" (or an empty list) unless the text says it. Do not infer a fact from what is usual for benchmarks of this kind. A fact you record needs a short quote copied word for word from the text (see `quotes` below); if you cannot quote it, it is "not_stated".
@@ -78,6 +86,8 @@ One JSON object per benchmark, with exactly these fields (the values here are an
     {
       "id": "the benchmark's id, copied exactly",
       "include": "yes",
+      "area": 7,
+      "sub": "Finance & Economics",
       "highlight": "Tasks are real month-end close files from accounting firms, checked by practising accountants.",
       "why_not": null,
       "problem": "Whether an agent can carry out multi-step accounting work on real company files.",

@@ -122,6 +122,14 @@ export async function loadLabels() {
   if (chinese) labels = await dictionary("zh-ui.json");
 }
 
+export function registerDomains(areas) {
+  if (!chinese) return;
+  for (const a of areas) {
+    if (a.name_zh) labels[a.name] = a.name_zh;
+    Object.assign(labels, a.subs_zh);
+  }
+}
+
 export async function loadProse() {
   if (chinese) prose = await dictionary("zh-data.json");
 }

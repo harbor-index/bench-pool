@@ -439,10 +439,6 @@
  "✓ Pinned": "✓ 已加入对比",
  "leaderboard": "排行榜",
  "leaderboards": "排行榜",
- "Repo issue/test": "Repo issue / 测试",
- "Competitive/function": "竞赛题 / 函数级",
- "AI R&D & Self-Improvement": "AI 研发与自我改进",
- "Computer Use & GUI": "Computer Use 与 GUI",
  "No score reported yet": "尚无得分报告",
  "Tasks are public": "任务已公开",
  "Tasks are partly public": "任务部分公开",
@@ -493,5 +489,6 @@
  "benchmarks tracked": "个跟踪中的基准",
  "Explore unadapted candidates →": "浏览待适配候选 →",
  "No candidates yet.": "暂无候选。",
- "no candidates yet.": "暂无候选。"
+ "no candidates yet.": "暂无候选。",
+ "Classified from primary sources": "根据原始资料分类"
 }

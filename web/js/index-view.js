@@ -80,14 +80,14 @@ function scorePill(c) {
 export function indexCsv(list) {
   const escCsv = (v) => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
   const head = ["id", "name", "area", "subdomain", "level", "best_score_pct", "saturation", "harbor", "model_cards", "stars", "citations", "published", "highlight",
-    "state", "priority_stars"];
+    "state", "domain_source", "priority_stars"];
   const lines = [head.join(",")];
   for (const c of list) {
     lines.push([
       c.id, c.name, D.areaName.get(areaKey(c.area)) || "", c.sub, c.level,
       c.scorePct ?? "", c.saturation || "", c.harbor || "none",
       c.att.cards, c.att.stars, c.att.cites, c.published || "", c.highlight || "",
-      c.state || "candidate", LEVEL[c.level]?.[0],
+      c.state || "candidate", c.domain_source, LEVEL[c.level]?.[0],
     ].map(escCsv).join(","));
   }
   return lines.join("\n");
@@ -163,7 +163,7 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
       if (!on || !subs) return link;
       const counts = new Map();
       for (const c of rows) counts.set(subKey(c), (counts.get(subKey(c)) || 0) + 1);
-      const visible = subs.filter(sub => counts.has(sub) || s.sub === sub);
+      const visible = [...subs, "No subdomain yet"].filter(sub => counts.has(sub) || s.sub === sub);
       if (!visible.length) return link;
       return link + `<div class="subs">${visible.map(sub => {
         const active = s.sub === sub;
@@ -235,7 +235,7 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
           <h3 class="ic-nm">${esc(c.name)}</h3>
           <p class="ic-hl">${esc(c.highlight || c.problem || "")}</p>
           <div class="ic-scrow">${scorePill(c)}<span class="ic-dt">${c.published ? shortDate(c.published) : ""}</span></div>
-          <div class="ic-foot">${attention(c.att)}<span class="ic-area">${areaIcon(c.area, 12)}${esc(AREA_SHORT[c.area] || "")}</span></div>
+          <div class="ic-foot">${attention(c.att)}<span class="ic-area" title="${esc(c.sub || "")}">${areaIcon(c.area, 12)}${esc(AREA_SHORT[c.area] || "")}</span></div>
         </article>`;
       }).join("")}</div>`;
       if (shown.length > cardLimit) bodyHtml += `<button type="button" class="more" data-more-cards>Show ${Math.min(CARD_STEP, shown.length - cardLimit)} more</button>`;
@@ -245,7 +245,7 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
         const cmpOn = isCompared(c.id);
         return `<tr data-id="${c.id}" class="${c.id === s.sel ? "sel" : ""}" tabindex="-1">
           <td class="c-lv">${levelChip(c.level)}</td>
-          <td class="c-nm"><div class="nm"><span class="nm-t">${esc(c.name)}</span>${c.new ? `<span class="newtag">new</span>` : ""}</div><div class="hl">${esc(c.highlight || "")}</div></td>
+          <td class="c-nm" title="${esc(c.sub || "")}"><div class="nm"><span class="nm-t">${esc(c.name)}</span>${c.new ? `<span class="newtag">new</span>` : ""}</div><div class="hl">${esc(c.highlight || "")}</div></td>
           <td class="c-sc">${scorePill(c)}</td>
           <td class="c-att r">${attention(c.att)}</td>
           <td class="c-hb">${harborChip(c.harbor)}</td>
@@ -256,7 +256,7 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
     }
 
     const qRows = (qList || []).slice(0, s.qn).map((b) => `<tr data-id="${b.id}" class="q ${b.id === s.sel ? "sel" : ""}" tabindex="-1">
-      <td class="c-nm"><div class="nm"><span class="nm-t">${esc(b.name)}</span></div></td>
+      <td class="c-nm" title="${esc(b.sub || "")}"><div class="nm"><span class="nm-t">${esc(b.name)}</span></div></td>
       <td class="c-md">${modeWord(b.mode)}</td>
       <td class="c-att r">${attention(b.att)}</td>
       <td class="c-hb">${harborChip(b.harbor)}</td>
