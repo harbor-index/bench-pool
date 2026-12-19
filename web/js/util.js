@@ -127,9 +127,15 @@ export function harborChip(s, cls = "", long = false) {
 export const PACKAGED = { authors: "the authors", team: "the Harbor team, through an adapter", third_party: "a third party" };
 
 /* ------------------------------------------------------------------ saturation & gauges */
+export const scoreText = pct => `${+pct.toFixed(2)}%`;
+export function missingScore(c) {
+  if (c.saturation !== "Hard to Define") return "No score yet";
+  return c.score_evidence?.some(r => r.excluded === "unreviewed") ? "Pending review" : "Not comparable";
+}
+export const scoreTone = pct => pct > 80 ? "hot" : pct >= 50 ? "amber" : pct >= 20 ? "sky" : "mint";
 export const SAT = {
   "No (<20)": ["Far from solved", 1, "Best known score below 20%"],
-  "Somewhat (20-50)": ["Room to grow", 2, "Best known score 20–50%"],
+  "Somewhat (20-50)": ["Room to grow", 2, "Best known score from 20% to below 50%"],
   "Almost (50-80)": ["Getting close", 3, "Best known score 50–80%"],
   "Yes (>80)": ["Saturated", 4, "Best known score above 80%"],
   "Hard to Define": ["Hard to say", 0, "Scores are not comparable on one scale"],
@@ -144,16 +150,15 @@ export function satMeter(s) {
 export const SAT_RANK = (s) => (SAT[s] || SAT.Unknown)[1] || 9;
 
 /** Semi-circular SVG headroom gauge (score 0..100, marks 80% saturation line) */
-export function headroomGauge(pct, sat) {
+export function headroomGauge(pct, empty) {
   const has = pct != null && !Number.isNaN(pct);
   const clamped = has ? Math.max(0, Math.min(100, pct)) : 0;
   const r = 42, cx = 56, cy = 54;
   const C = Math.PI * r;
   const dash = has ? (clamped / 100) * C : 0;
-  const tone = !has ? "none" : clamped > 80 ? "hot" : clamped > 50 ? "amber" : clamped > 20 ? "sky" : "mint";
-  const label = has ? `${clamped >= 10 ? Math.round(clamped) : +clamped.toFixed(1)}%` : "—";
-  const empty = sat === "Hard to Define" ? "Not comparable" : "No score yet";
-  const sub = has ? `${Math.round(100 - clamped)}% headroom` : empty;
+  const tone = !has ? "none" : scoreTone(clamped);
+  const label = has ? scoreText(clamped) : "—";
+  const sub = has ? `${scoreText(100 - clamped)} headroom` : empty;
   // 80% tick on the semi-circle (from left 180deg to right 0deg)
   const ang = Math.PI * (1 - 0.8);
   const tx1 = cx + Math.cos(ang) * (r - 5), ty1 = cy - Math.sin(ang) * (r - 5);

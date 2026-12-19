@@ -37,6 +37,19 @@ class Evidence(unittest.TestCase):
         self.assertTrue(check(page, row, "page-5"))
         self.assertIsNone(check(page, row, "page-5", value="1255"))
 
+    def test_split_model_columns(self):
+        lines = ["      Delta 2.0    Delta 2.0", "Metric", "         Pro         Lite"]
+        self.assertTrue(R.aligned_header(lines, 8, 4, "Delta 2.0 Pro"))
+        self.assertFalse(R.aligned_header(lines, 20, 4, "Delta 2.0 Pro"))
+        self.assertTrue(R.reports.own_header("Delta 2.0 Lite", "Delta 2.0 (Pro / Lite / Mini)"))
+        self.assertFalse(R.reports.own_header("Lite", "Delta 2.0 (Pro / Lite / Mini)"))
+
+    def test_score_before_label(self):
+        text = "Delta 2.0 also scores 1234 on SampleBench-AA"
+        self.assertTrue(check(text, text))
+        comparison = "Delta 2.0 beats Delta 1.0 which scores 1234 on SampleBench-AA"
+        self.assertIsNone(check(comparison, comparison))
+
     def test_chart_coordinates(self):
         text = M.chart_lines(
             [

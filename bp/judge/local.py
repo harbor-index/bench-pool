@@ -117,7 +117,7 @@ def export(task: str, state_dir: Path, work: Path, cache: packets.Cache, candida
                 store.merge("profile", state_dir, [packets.unreadable_row(packet, "local", version)])
                 common.say(f"profile {bench['id']}: nothing to read, stored as unreadable")
                 continue
-            items.append({k: packet[k] for k in ("id", "name", "text", "input", "read")})
+            items.append({k: packet[k] for k in ("id", "name", "text", "input", "read", "sections")})
     counts.add("attempted", len(items))
     for path in _write_batches(task, work, items, size):
         data = common.read_json(path)

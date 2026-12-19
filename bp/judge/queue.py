@@ -3,7 +3,7 @@
 screen:  candidates in `data/work/candidates.jsonl` with no row in `screen.jsonl`.
 profile: benchmarks in `benchmarks.jsonl` with `parent: null` that have
          - no profile ("new"), or
-         - a profile made with another prompt version ("prompt"), or
+         - an incompatible prompt version ("prompt", excludes v3 to v4), or
          - a profile whose `input` digest differs from what there is to read now ("input"), or
          - an `unreadable` profile more than 7 days old ("retry").
 
@@ -36,6 +36,8 @@ def prompt(task: str) -> tuple[str, str]:
     if not first.startswith("version:"):
         raise ValueError(f"{task}.md must start with a line 'version: ...'")
     rest = rest.replace("{{taxonomy}}", taxonomy.prompt())
+    if task == "profile":
+        rest = rest.replace("{{results}}", (PROMPTS / "results.md").read_text().strip())
     return first.split(":", 1)[1].strip(), rest.strip() + "\n"
 
 
@@ -74,7 +76,9 @@ def profile_reason(bench: dict, row: dict | None, version: str, cache: packets.C
     """Why this benchmark is due, or None. `cache` is only read."""
     if row is None:
         return "new"
-    if (row.get("judged_by") or {}).get("prompt") != version:
+    # New and naturally due profiles use v4. Backfill v3 explicitly, never on a daily schedule.
+    previous = (row.get("judged_by") or {}).get("prompt")
+    if previous != version and (previous, version) != ("profile-3", "profile-4"):
         last = row.get("last_attempt") or {}
         try:
             if 0 <= ((today or common.today()) - dt.date.fromisoformat(last.get("at","")[:10])).days < RETRY_UNREADABLE_DAYS:
@@ -92,7 +96,11 @@ def profile_reason(bench: dict, row: dict | None, version: str, cache: packets.C
             age = ((today or common.today()) - dt.date.fromisoformat(str(row.get("judged_at"))[:10])).days
         except ValueError:
             age = RETRY_UNREADABLE_DAYS + 1
-        return "retry" if age > RETRY_UNREADABLE_DAYS else None
+        if age > RETRY_UNREADABLE_DAYS:
+            return "retry"
+        if row.get("include") == "unreadable":
+            return None
+        # A summary-only profile can gain a cached README before its next retry.
     offline = packets.Cache(cache.root, offline=True)
     now = packets.build(bench, offline)
     if now["input"] == row.get("input"):
@@ -116,7 +124,7 @@ def profile_due(state_dir: Path, cache: packets.Cache, version: str, ids: list[s
             reason = "asked"
         if reason:
             due[bench["id"]] = (bench, reason)
-    signals = priority.mentions(st, today)
+    signals = priority.mentions(st, today, include_scores=False)
     explicit = {bid: i for i, bid in enumerate(ids)}
 
     def rank(item):

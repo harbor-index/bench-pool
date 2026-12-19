@@ -109,7 +109,7 @@ jobs:
           export BP_PROFILE_DEADLINE=$(( $(date +%s) + 15600 ))
           args="--profile-limit ${PROFILE_LIMIT:-0} --report-limit ${REPORT_LIMIT:-2}"
           if [ "${RESUME:-0}" -gt 0 ]; then
-            args="--from profile --profile-limit 0 --report-limit 0"
+            args="--from profile --profile-limit 0 --report-limit 0 --score-limit 0"
           fi
           if [ "$SKIP_MODEL" = "true" ]; then args="$args --skip-model"; fi
           python3 -m bp daily $args --translation-limit "${TRANSLATION_LIMIT:-0}"

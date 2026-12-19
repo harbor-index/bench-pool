@@ -23,6 +23,7 @@ Run as `python3 -m bp <stage>`; `python3 -m bp daily` runs them in this order.
 | # | Stage | Module | Reads | Writes |
 |---|---|---|---|---|
 | 1 | collect | `bp/collect/radar.py` | Benchmark Radar | `data/raw/radar/`, `data/state/model_cards.json`, `data/state/leaderboards.json` |
+| 1 | collect reports | `bp/collect/reports.py` | model cards and release reports | `data/state/release_reports.jsonl` |
 | 1 | collect | `bp/collect/sources.py` | arXiv, Hugging Face, GitHub, lab blogs | `data/raw/sources/`, `data/sources/` |
 | 1 | collect | `bp/collect/adapter.py` | Adapter List sheet, GitHub pull requests | `data/raw/adapter_list/`, `data/state/adapter.json`, `data/state/adapter_prs.jsonl` |
 | 1 | collect | `bp/collect/harbor.py` | Harbor registry, Harbor Hub | `data/state/harbor.json` |
@@ -32,7 +33,10 @@ Run as `python3 -m bp <stage>`; `python3 -m bp daily` runs them in this order.
 | 4 | signals | `bp/signals.py` | GitHub, Semantic Scholar, Hugging Face | `data/state/signals.jsonl` |
 | 5 | profile | `bp/judge/` task `profile` | paper and README of each benchmark | `data/state/profiles.jsonl` |
 | 6 | link | `bp/link.py` | benchmarks, adapter, harbor, profiles | `data/state/harbor_status.jsonl` |
+| 7 | read reports | `bp/judge/release.py` | release report text and charts | `data/state/release_readings.jsonl` |
+| 7 | review external scores | `bp/judge/scores.py` | profiles, model cards, leaderboards and release evidence | `data/state/score_reviews.jsonl` |
 | 7 | priority | `bp/priority.py` | all state | `data/state/priority.jsonl` |
+| 7 | optional verification and rerank | `bp/judge/verify.py`, `bp/priority.py` | selected profiles and source packets | `data/state/verification.jsonl`, `data/state/priority.jsonl` |
 | 8 | export | `bp/export.py` | all state | `web/data/v2/` |
 | 8 | translate (optional) | `bp/translate.py` | exported candidates and existing translations | `web/zh-data.json` |
 | 9 | check | `bp/check.py` | `tests/checkset.json` and current state | check results |
@@ -143,7 +147,9 @@ From Benchmark Radar's `model_cards.yml`, `benchmark_scores.yml` and the leaderb
 
 ```json
 {"as_of": "2026-12-05", "snapshots": [{"id": "llm_stats_2026-08-17", "source": "LLM Stats", "crawled": "2026-08-17"}],
- "benchmarks": [{"name": "DeepSWE", "source": "LLM Stats", "url": "...", "models": 14, "top": {"model": "...", "score": 72.7, "scale": 100, "date": "2026-08-17"}}]}
+ "benchmarks": [{"name": "DeepSWE", "source": "LLM Stats", "url": "...", "models": 1,
+   "scores": [{"model": "...", "score": 72.7, "scale": 100, "date": "2026-08-17"}],
+   "top": {"model": "...", "score": 72.7, "scale": 100, "date": "2026-08-17"}}]}
 ```
 
 ### `data/state/profiles.jsonl`
@@ -151,9 +157,10 @@ From Benchmark Radar's `model_cards.yml`, `benchmark_scores.yml` and the leaderb
 One line per benchmark that has been read. This is the only place a model's judgement is stored.
 
 ```json
-{"id": "bp-002461", "judged_at": "2026-12-05", "judged_by": {"backend": "api|local", "model": "...", "prompt": "profile-1"},
- "input": "16-hex digest of what was read", "read": {"paper": true, "paper_chars": 79667, "readme": true, "pages": ["https://arxiv.org/html/2611.22085"]},
+{"id": "bp-002461", "judged_at": "2026-12-05", "judged_by": {"backend": "api|local", "model": "...", "prompt": "profile-4"},
+ "input": "16-hex digest of what was read", "read": {"paper": true, "paper_chars": 79667, "readme": false, "pages": ["https://example.org/paper"]},
  "include": "yes|no|unreadable",
+ "area": 7, "sub": "Finance & Economics",
  "highlight": "what would make someone other than the authors care, up to 160 characters; null when include is not yes",
  "why_not": "null, or why not, up to 160 characters",
  "problem": "the domain problem it addresses, up to 160 characters",
@@ -167,8 +174,13 @@ One line per benchmark that has been read. This is the only place a model's judg
    "verifier": ["tests|state_check|exact_match|llm_judge|expert_rubric|human|other"], "verifier_note": "...",
    "origin": ["real_artifacts|expert_written|generated|reformed|crowd|other"], "origin_note": "...", "reformed_from": ["SWE-bench"]},
  "harbor_format": {"value": "authors|third_party|no|not_stated", "quote": "Tasks are distributed in Harbor format.", "url": "..."},
- "best_reported": {"score": 11, "scale": 100, "metric": "task pass rate", "model": "Claude Opus", "quote": "..."},
- "quotes": {"highlight": "...", "tasks": "...", "verifier": "...", "origin": "..."}}
+ "best_reported": {"score": 11, "scale": 100, "unit": "percent", "denominator": 100,
+   "metric": "task pass rate", "measure": "task_success", "direction": "higher_is_better", "primary": true,
+   "scope": "overall", "version": "Full", "setting": "standard_agent", "agent": "Example Agent", "model": "Example Model",
+   "protocol": "one attempt with default tools", "source": "paper", "url": "https://example.org/paper",
+   "reason": "The paper reports the default agent on all tasks.", "quote": "Example Agent with Example Model passed 11% of all 100 tasks."},
+ "other_results": [],
+ "quotes": {"tasks_count": "all 100 tasks", "highlight": "...", "tasks": "...", "verifier": "...", "origin": "..."}}
 ```
 
 - `include: "unreadable"` means there was no paper, README or page to read. Such benchmarks are parked and tried again later; they are not shown as candidates and not counted as rejected.
@@ -233,7 +245,7 @@ For benchmarks with `include: "yes"`. Written by code from the other files; no m
 
 ```json
 {"id": "bp-002461", "level": "critical|high|medium|low", "reasons": ["On 2 frontier model cards", "Tasks already in Harbor format", "No adapter yet in Professional Domains"],
- "saturation": "No (<20)|Somewhat (20-50)|Almost (50-80)|Yes (>80)|Hard to Define|Unknown", "score_pct": 11, "score_evidence": [], "best": {"score": 11, "scale": 100, "source": "paper|model card|leaderboard", "date": "..."},
+ "saturation": "No (<20)|Somewhat (20-50)|Almost (50-80)|Yes (>80)|Hard to Define|Unknown", "score_pct": 11, "score_evidence": [], "best": {"score": 11, "scale": 100, "source": "paper|model card|leaderboard|release report", "date": "..."},
  "new": true}
 ```
 
@@ -248,7 +260,10 @@ One harness, two tasks (`screen`, `profile`), two backends that share the prompt
 - `api`: an OpenAI-compatible endpoint from `.env` (`OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL`). Used by the daily run on GitHub.
 - `local`: `python3 -m bp judge export --task profile --limit N --batch 10` writes self-contained batch files to `data/work/judge/<task>/batch-NNN.json`, each holding the prompt and the packets. An agent reads a batch and writes `batch-NNN.out.json`. `python3 -m bp judge ingest --task profile` validates every answer and adds the valid ones to the state file; invalid ones are reported and stay in the queue.
 
-Each stored row is stamped with backend, model and prompt version. A row is due again when the prompt version changes, when what there is to read changes (`input` digest), or when it was `unreadable` and a week has passed.
+Each stored row carries the backend, model and prompt version. Daily profiling picks up
+new benchmarks, changed input, recovered sources and retries after seven days. A prompt
+change normally requests a new profile. The move from profile-3 to profile-4 is explicit
+so a regular daily run cannot start the whole migration just because the version changed.
 
 When the endpoint refuses calls for lack of credit, the stage stops asking, records how many were refused and exits with code 3. The runner treats 3 as "model unavailable": later stages still run on what is already known, and the health check reports it.
 
@@ -273,7 +288,8 @@ reference fields only. Missing information is neutral. Manual overrides remain s
 ### Frontier release tables
 
 After Radar, `python3 -m bp.collect.reports` checks up to 12 due reports per run.
-It reads the last 366 days of registered releases. Successful checks refresh after 30 days,
+Registered past releases remain eligible evidence even after the one-year window for
+adoption. Tables keep captions and metric headers. Successful checks refresh after 30 days,
 failed fetches retry after three. Raw pages stay under data/raw. Use `--offline` to reparse
 cached documents. Export review rows without fetching with
 `python3 -m bp.collect.reports --csv data/work/release-review.csv`.
@@ -283,12 +299,12 @@ a candidate match. Check the original label, header, date, linked source and pro
 An unlisted pair means this Radar benchmark lacks that URL in its card list. Other
 reports or aliases may already cover the same evaluation. A reported score can come
 from a third party. Tables do not establish who ran the evaluation. Missing cells,
-unsupported layouts and PDFs are inconclusive. The review queue cannot affect tiers,
-suggestions or saturation. Curated report links remain separate.
+unsupported layouts and PDFs are inconclusive. Only reviewed results can contribute
+to saturation. Curated report links remain separate.
 
 ### AI reading of release evidence
 
-`read-reports` follows ranking and precedes export. Daily runs select at most two
+`read-reports` precedes score review and ranking. Daily runs select at most two
 reports by default, using the existing model endpoint on public evidence. Set
 `--report-limit 0` or `--skip-model` to disable. Preview with
 `python3 -m bp.judge.release --limit 3`. Add `--apply --charts` for actual reading.
@@ -305,10 +321,10 @@ can still need manual inspection.
 
 Store evidence separately in release_readings.jsonl with the source hash,
 reader, location, original labels and quote. Changed or unavailable reports
-invalidate displayed readings. OCR and text matches are review leads only.
+invalidate displayed readings. OCR and text matches go to score review.
 The third-party flag detects explicit attribution phrases. Absence of the flag
-does not establish who performed the test. The model cannot change adoption,
-scores, saturation, adapter status or priority.
+does not establish who performed the test. These matches have no effect on adoption,
+adapter status or priority.
 
 The reader skips HTML table rows processed by the structured collector. A prose
 block must reference both a benchmark and a released model. Failed calls without
@@ -384,17 +400,37 @@ Refresh the site after the issue closes. The site reads the shared history
 from `main` and updates rankings and suggestions. The daily export includes
 the same decisions. The source Adapter List keeps its own priority.
 
-### Score evidence (profile-3)
+## Score evidence and classification
 
-Keep each original score and scale. The primary result carries direction, scope, version and protocol.
-Secondary results are contextual only. A compatible task count needs a matching total. Legacy profiles
-use a conservative whole-label matcher for common accuracy and pass rates. This cannot prove that the
-old extractor chose the right column, so re-read ambiguous results before promoting a new snapshot.
-Use the primary profile's comparison group when available. Otherwise require a single eligible group.
-Only compare results with matching metric, version, protocol and instrument. LLM Stats remains a fallback.
-The backend exports score_pct or null. Unknown means no extracted result. Hard to Define means there
-is evidence without a comparable percentage. The UI must never infer a percentage from raw units.
-Publish the regenerated priority and site export together with the new client.
+The profile reader and the reader for model cards, leaderboards and release reports
+share `bp/judge/prompts/results.md`. They identify the primary outcome, units, direction,
+evaluation population, protocol, agent and model for each row. A model-only benchmark
+can use a standalone model. A domain agent or an author's system qualifies under the
+same rules as any other agent. Benchmark-specific optimization, extra privileges,
+different versions and subsets cannot establish the full benchmark score.
+
+`review-scores` checks up to 10 batches per daily run, each with at most 16 results
+for one benchmark. Set `--score-limit 0` to disable it. The reader sees the original
+rows and the target evaluation. Each decision in `score_reviews.jsonl` applies only
+while the source row, target and prompt still match. Missing evidence stays unresolved.
+Leaderboard rows are reviewed individually, including those below the raw leader.
+Rows share the board's evaluation notes. For sparse listings the collector checks the
+board's evaluation page and caches the relevant text for 30 days. Generic units such as
+`score` remain in `raw_unit` when the reader identifies a more precise unit. The value
+alone cannot establish whether a result is a fraction or a percentage.
+
+The profile validator checks quotes against the supplied text. External reviews keep
+the source row's value, model, URL and date. Only an explicit higher-is-better primary task
+success measure with evidence and a known standard setting qualifies. A count needs a
+quoted denominator equal to both the scale and the full task total. A percent or fraction
+needs the corresponding scale and no conflicting task count. One qualifying result
+suffices. The highest eligible percentage across all sources wins. Priority is
+independent of the score and the Adapter List's priority.
+
+The site displays the original results, including ratings, losses, error rates,
+subsets and records awaiting review. `score_pct` stays null when no row qualifies.
+`Unknown` means no score was extracted. `Hard to Define` means results exist but none
+qualify. The client also identifies historical scores awaiting interpretation.
 
 ## Daily reading and recovery
 

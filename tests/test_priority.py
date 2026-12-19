@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from bp import priority as P  # noqa: E402
+from tests.test_scoring import result
 
 TODAY = dt.date(2026, 12, 5)
 NO_GAP = ({a: 5 for a in range(1, 11)}, set())
@@ -45,16 +46,10 @@ class Saturation(unittest.TestCase):
         self.assertEqual(P.bucket(None, False), "Unknown")
         self.assertEqual(P.bucket(None, True), "Hard to Define")
 
-    def test_scales(self):
-        self.assertEqual(P.percent(0.31, 1), 31.0)
-        self.assertEqual(P.percent(45, 100), 45.0)
-        self.assertIsNone(P.percent(1512, None))      # an Elo is not a percentage
-        self.assertIsNone(P.percent(140, 100))        # out of range
-
     def test_best_is_highest_of_all_sources(self):
-        m = ment(scores=[{"score": 40, "scale": 100, "metric": "accuracy", "source": "leaderboard", "date": "2026-11-30"},
-                         {"score": 62.3, "scale": 100, "metric": "accuracy", "source": "model card", "date": "2026-09-15"}])
-        row = decide(p=profile(best={"score": 11, "scale": 100, "metric": "accuracy"}), m=m)
+        m = ment(scores=[result(40, source="leaderboard", date="2026-11-30"),
+                         result(62.3, source="model card", date="2026-09-15")])
+        row = decide(p=profile(best=result(11)), m=m)
         self.assertEqual(row["best"]["source"], "model card")
         self.assertEqual(row["saturation"], "Almost (50-80)")
         self.assertEqual(row["best"]["date"], "2026-09-15")
@@ -138,15 +133,15 @@ class Levels(unittest.TestCase):
     def test_score_never_changes_level(self):
         for score in (None, 0, 20, 80, 99):
             m = adoption()
-            m["scores"] = [{"score":score,"scale":100,"metric":"accuracy","source":"model card"}]
+            m["scores"] = [result(score, source="model card")]
             x = decide(p=documented(),m=m)
             self.assertEqual(x["level"],"critical")
             self.assertFalse(any("solved" in text for text in x["reasons"]))
 
-    def test_listing_score_yields_to_a_maintained_board(self):
-        m = ment(boards=["Epoch AI"], scores=[{"score": 90, "scale": 100, "metric": "accuracy", "source": "leaderboard", "board": "LLM Stats"},
-                                              {"score": 69.9, "scale": 100, "metric": "accuracy", "source": "leaderboard", "board": "Epoch AI"}])
-        self.assertEqual(decide(m=m)["best"]["score"], 69.9)
+    def test_best_verified_score_wins_regardless_of_board(self):
+        m = ment(boards=["Epoch AI"], scores=[result(90, source="leaderboard", board="LLM Stats"),
+                                              result(69.9, source="leaderboard", board="Epoch AI")])
+        self.assertEqual(decide(m=m)["best"]["score"], 90)
 
     def test_unverified_release_is_neutral(self):
         self.assertEqual(decide(m=ment(boards=["LLM Stats"]), p=profile(tasks="not_released"))["level"], "medium")
@@ -216,7 +211,7 @@ class Reasons(unittest.TestCase):
         self.assertIn("Tracked by Epoch AI and LLM Stats", row["reasons"])
 
     def test_citations_and_room(self):
-        row = decide(sig={"citations": {"count": 62}}, p=profile(best={"score": 11, "scale": 100, "metric": "accuracy"}))
+        row = decide(sig={"citations": {"count": 62}}, p=profile(best=result(11)))
         self.assertIn("62 citations", row["reasons"])
         self.assertEqual(row["score_pct"], 11)
         self.assertIn("Tasks are public", row["reasons"])
@@ -255,6 +250,18 @@ class AreaGap(unittest.TestCase):
 
 
 class Matching(unittest.TestCase):
+    def test_ambiguous_name_does_not_fall_through_to_another_edition(self):
+        benches = [dict(id="a", name="Demo"), dict(id="b", name="Demo"), dict(id="c", name="Demo Pro")]
+        entry = dict(name="Demo", aliases=["Demo Pro"], cards=[dict(model="M", published="2026-10-01")],
+                     scores=[dict(model="M", score=92)])
+        state = dict(benchmarks=benches, by_id={b["id"]: b for b in benches},
+                     model_cards=dict(benchmarks=[entry]), leaderboards={})
+        self.assertEqual(P.mentions(state, TODAY), {})
+        benches.pop(1)
+        self.assertEqual(list(P.mentions(state, TODAY)), ["a"])
+        entry["scores"][0]["instrument"] = "demo_pro"
+        self.assertEqual(P.mentions(state, TODAY)["a"]["scores"][0]["via"], "Demo Pro")
+
     def test_alias_and_child_roll_up(self):
         st = {"benchmarks": [{"id": "p", "name": "MCP Atlas", "aliases": ["Model Context Protocol Atlas"], "parent": None},
                              {"id": "c", "name": "OSWorld-Verified", "parent": "o"},

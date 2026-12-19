@@ -18,9 +18,8 @@ The yml files are cached under data/raw/radar/ and fetched again when older than
 refetch fails the copy on disk is used; when a file cannot be read at all, the state file that
 depends on it is left as it was.
 
-Scores in leaderboards.json: `top.score` with `top.scale` 100 is a percentage. Scores that are
-not on a 0-1 or 0-100 scale (Elo, dollars, 10-point ratings) keep their raw value with
-`scale: null`, so nobody reads them as a percentage.
+Scores keep their published units. Each leaderboard entry has all numeric results in
+`scores` and a raw `top` for display. Eligibility is decided downstream.
 """
 from __future__ import annotations
 
@@ -30,6 +29,7 @@ import datetime as dt
 import hashlib
 import io
 import json
+import math
 import re
 import shutil
 import zipfile
@@ -60,7 +60,7 @@ csv.field_size_limit(10**9)
 # Enough for Radar's hand-written files: nested maps and lists by indentation, `- key: value`
 # list items, quoted keys and values, one-line flow lists `[a, "b, c"]`, folded and literal
 # block scalars (`>-`, `|`), plain and quoted scalars continued on deeper lines, comments.
-# Not supported (and not used there): anchors, tags, flow maps, multiple documents.
+# Radar reuses scalar dates through YAML anchors. Collections cannot be anchored here.
 
 class YamlError(ValueError):
     pass
@@ -165,6 +165,7 @@ class _Reader:
     def __init__(self, text: str):
         self.lines = text.replace("\t", "    ").splitlines()
         self.i = 0
+        self.anchors = {}
 
     def skip(self) -> None:
         while self.i < len(self.lines) and _blank(self.lines[self.i]):
@@ -232,6 +233,14 @@ class _Reader:
                 rest = _uncomment(rest)
             rest += " " + line.strip()
             self.i += 1
+        if anchor := re.fullmatch(r"&([\w-]+)\s+(.+)", rest):
+            name, scalar = anchor.groups()
+            self.anchors[name] = _scalar(scalar)
+            return self.anchors[name]
+        if alias := re.fullmatch(r"\*([\w-]+)", rest):
+            if alias[1] not in self.anchors:
+                raise YamlError(f"unknown anchor: {rest}")
+            return self.anchors[alias[1]]
         return _scalar(rest)
 
     def node(self, indent: int):
@@ -384,69 +393,109 @@ def number(text) -> float | None:
         value = float(text)
     except (TypeError, ValueError):
         return None
-    return value if value == value else None      # not NaN
+    return value if math.isfinite(value) else None
 
 
-# Sources whose scores are percentages even though the file states no maximum.
-PERCENT_WITHOUT_MAX = {"Benchmark Saturation"}
 BENCH_URL = {"LLM Stats": "https://llm-stats.com/benchmarks/{id}"}
 DATE_PREFIX = {"LLM Stats": "llm-stats", "Artificial Analysis": "artificial-analysis"}
+BOARD_PAGES = {
+    "Artificial Analysis": "https://artificialanalysis.ai/evaluations/",
+    "Epoch AI": "https://epoch.ai/benchmarks/",
+    "LLM Stats": "https://llm-stats.com/benchmarks/",
+}
 
 
-def as_percent(score: float | None, max_score: float | None = None, metric: str = "", unit: str = "",
-               percent_without_max: bool = False) -> float | None:
-    """The score as a percentage, or None when its scale does not allow that.
-
-    - Elo-style metrics are never a percentage.
-    - A stated unit of percent is taken at its word.
-    - Maximum 1: a fraction. Maximum 100: a percentage, except that a top score of at most 1 is
-      read as a fraction (LLM Stats stores SimpleVQA's 0.8 against 100) and one between 1 and 10
-      is not trusted (MT-Bench's 9.0 is a ten-point rating).
-    - No maximum: a fraction when it is between 0 and 1; a percentage only for sources known to
-      publish percentages. Any other maximum (3000 for an Elo, dollars): not a percentage.
-    """
-    if score is None or "elo" in (metric or "").lower() or (unit or "").lower() == "elo":
-        return None
-    if (unit or "").lower() in ("percent", "%"):
-        return round(score, 1) if 0 <= score <= 100 else None
-    if max_score is None:
-        if 0 <= score <= 1:
-            return round(score * 100, 1)
-        return round(score, 1) if percent_without_max and score <= 100 else None
-    if max_score == 1.0:
-        return round(score * 100, 1) if 0 <= score <= 1 else None
-    if max_score == 100.0:
-        if not 0 <= score <= 100:
-            return None
-        if score <= 1:
-            return round(score * 100, 1)
-        return None if score <= 10 else round(score, 1)
-    return None
+def _day(value) -> str | None:
+    return str(value)[:10] if value not in (None, "") else None
 
 
-def top_rows(score_rows: list[dict], cols: dict) -> dict[str, dict]:
-    """Per benchmark id: the row with the highest score, and how many different models have one.
+def _context(row: dict, meta: dict) -> dict:
+    result = {key: row[key] for key in ("row_id", "source_id", "model_id", "quote") if row.get(key)}
+    for key in ("metric", "version", "protocol", "agent", "instrument", "split", "scope", "setting",
+                "tools", "budget", "attempts", "max_steps"):
+        value = row.get(key) or meta.get(key)
+        if value:
+            result[key] = value
+    primary = row.get("primary")
+    if primary in (None, ""):
+        primary = meta.get("primary")
+    flag = str(primary).strip().lower()
+    if flag in ("true", "false"):
+        result["primary"] = flag == "true"
+    denominator = number(row.get("denominator") or meta.get("denominator"))
+    if denominator is not None and denominator.is_integer():
+        result["denominator"] = int(denominator)
+    if row.get("reported_at"):
+        result["reported_at"] = _day(row["reported_at"])
+    url = row.get("source_url") or row.get("url")
+    if url:
+        result["url"] = url
+    return result
 
-    `cols` is the manifest's mapping of our words (benchmark_id, model, model_id, score) to the
-    file's headers. The best row is the highest score, not the row ranked 1: some files leave
-    rank empty (Aider), and a file's order is not promised.
-    """
-    c_bench, c_score = cols.get("benchmark_id", "benchmark_id"), cols.get("score", "benchmark_score")
-    c_model = cols.get("model", "model_name")
-    c_ident = cols.get("model_id") or c_model
-    best: dict[str, dict] = {}
-    models: dict[str, set] = {}
-    for row in score_rows:
-        bid = row.get(c_bench)
-        score = number(row.get(c_score))
-        if bid is None or score is None:
+
+def board_scores(rows: list[dict], meta: dict) -> dict:
+    """Keep separate attempts and settings, even for the same model."""
+    scores, models = [], set()
+    for row in rows:
+        score = number(row.get("score"))
+        if score is None:
             continue
-        models.setdefault(bid, set()).add(row.get(c_ident) or row.get(c_model) or "")
-        if bid not in best or score > best[bid]["score"]:
-            best[bid] = {"row": row, "score": score}
-    for bid, top in best.items():
-        top["models"] = len(models[bid])
-    return best
+        model = row.get("model") or row.get("model_id") or ""
+        models.add(row.get("model_id") or model)
+        scale = number(row.get("scale") or row.get("benchmark_max_score") or row.get("max_score"))
+        result = {"model": model, "org": row.get("organization") or None, "score": score,
+                  "scale": scale if scale is not None else number(meta.get("scale") or meta.get("max_score")),
+                  "unit": row.get("unit") or meta.get("unit"), "direction": row.get("direction") or meta.get("direction"),
+                  "date": _day(row.get("score_date") or row.get("evaluation_date")), **_context(row, meta)}
+        if row.get("model_release_date"):
+            result["model_released"] = _day(row["model_release_date"])
+        if row.get("self_reported") not in (None, ""):
+            result["self_reported"] = str(row["self_reported"]).lower() == "true"
+        scores.append(result)
+    pick = min if scores and scores[0]["direction"] == "lower_is_better" else max
+    return {"scores": scores, "models": len(models), "top": pick(scores, key=lambda r: r["score"], default=None)}
+
+
+def _board_context(meta: dict) -> str:
+    fields = ("description", "metric_description", "scoring", "methodology", "evaluation_protocol", "tool_policy")
+    return "\n".join(dict.fromkeys(str(meta[k]).strip() for k in fields if meta.get(k)))[:1600]
+
+
+def _board_page(url: str) -> dict:
+    """Keep the evaluation instructions separate from tables of model results."""
+    from bp.judge.release_material import Article
+
+    article = Article()
+    article.feed(common.fetch_text(url, timeout=12, tries=1))
+    article.close()
+    article.flush()
+    relevant = re.compile(r"\b(score[sd]?|scoring|accuracy|solved|correct|pass@\d+|attempts?|"
+                          r"tools?|protocol|questions?|tasks?|test set|evaluated)\b", re.I)
+    prose = (s for i, s in enumerate(article.blocks, 1)
+             if i not in article.table_blocks and len(s) > 30 and relevant.search(s))
+    return {"text": "\n".join(dict.fromkeys(prose))[:1200]}
+
+
+def add_board_context(entries: list[dict]) -> None:
+    """Read sparse boards' own evaluation pages once per URL, sharing across models."""
+    from bp.judge.packets import Cache
+
+    cache = Cache(RADAR / "board-context")
+    pages = {}
+    for entry in entries:
+        url = entry.get("url") or ""
+        base = BOARD_PAGES.get(entry["source"])
+        context = entry.get("context") or entry.get("description") or ""
+        if not base or not url.startswith(base) or url == base or len(context) >= 100:
+            continue
+        if entry.get("context_url") or all(row.get("protocol") for row in entry.get("scores", [])):
+            continue
+        if url not in pages:
+            page = cache.load(url, lambda: _board_page(url), 30, [])
+            pages[url] = page["text"] if page else ""
+        if pages[url]:
+            entry["context"] = (context + "\n" + pages[url]).strip()
+            entry["context_url"] = url
 
 
 def release_dates(text: str | None) -> dict[str, str]:
@@ -464,26 +513,31 @@ def release_dates(text: str | None) -> dict[str, str]:
 def board_entries(snap: dict, bench_rows: list[dict], score_rows: list[dict], dates: dict[str, str]) -> list[dict]:
     """One entry per benchmark of one crawl, in the shape docs/design.md gives."""
     source = snap["source"]
-    crawled = str(snap.get("crawled_at") or "")[:10]
-    cols = snap.get("columns") or {}
+    cols = {"score": "benchmark_score", "model": "model_name", "organization": "organization_name",
+            **(snap.get("columns") or {})}
     bcols = snap.get("benchmark_columns") or {}
-    c_id, c_name = bcols.get("benchmark_id", "benchmark_id"), bcols.get("benchmark_name", "name")
-    c_model, c_org = cols.get("model", "model_name"), cols.get("organization", "organization_name")
-    tops = top_rows(score_rows, cols)
+    grouped = {}
+    for raw in score_rows:
+        row = {**raw, **{key: raw[col] for key, col in cols.items() if col in raw}}
+        grouped.setdefault(row.get("benchmark_id"), []).append(row)
     out = []
-    for bench in bench_rows:
-        bid = bench.get(c_id) or ""
-        full = bench.get(c_name) or bid
+    for raw in bench_rows:
+        bench = {**raw, **{key: raw[col] for key, col in bcols.items() if col in raw}}
+        bid = bench.get("benchmark_id") or ""
+        full = bench.get("benchmark_name") or bench.get("name") or bid
         # The Saturation study's names carry the paper title: "GPQA: A Graduate-Level ...".
         name = re.split(r":\s", full, maxsplit=1)[0].strip() if source == "Benchmark Saturation" else full
         url = BENCH_URL[source].format(id=bid) if source in BENCH_URL else \
             (bench.get("detail_source_url") or snap.get("source_url") or "")
         entry = {"name": name, "source": source, "source_id": bid, "snapshot": snap["id"], "url": url,
                  "released": (bench.get("released") or dates.get(f"{DATE_PREFIX.get(source, '')}:{bid}") or None),
-                 "models": 0, "top": None}
+                 **board_scores(grouped.get(bid, []), bench)}
         for key in ("description", "metric"):
             if bench.get(key):
                 entry[key] = bench[key][:600]
+        context = _board_context(bench)
+        if context and context != entry.get("description"):
+            entry["context"] = context
         if name != full:
             entry["description"] = full[:600]
         if bench.get("categories"):
@@ -491,26 +545,6 @@ def board_entries(snap: dict, bench_rows: list[dict], score_rows: list[dict], da
                 entry["categories"] = json.loads(bench["categories"])
             except ValueError:
                 pass
-        top = tops.get(bid)
-        if top:
-            row, score = top["row"], top["score"]
-            max_score = number(row.get("benchmark_max_score"))
-            if max_score is None:
-                max_score = number(bench.get("max_score"))
-            pct = as_percent(score, max_score, bench.get("metric") or "", bench.get("unit") or "",
-                             source in PERCENT_WITHOUT_MAX)
-            entry["models"] = top["models"]
-            entry["top"] = {
-                "model": row.get(c_model) or "", "org": row.get(c_org) or None,
-                "score": pct if pct is not None else score, "scale": 100 if pct is not None else None,
-                "date": (row.get("score_date") or crawled)[:10],
-            }
-            entry["raw_result"] = {"score": score, "scale": max_score, "unit": bench.get("unit"),
-                                   "direction": bench.get("direction")}
-            if pct is None:
-                entry["top"]["raw_max"] = max_score
-            if row.get("self_reported") not in (None, ""):
-                entry["top"]["self_reported"] = str(row["self_reported"]).lower() == "true"
         out.append(entry)
     return out
 
@@ -550,8 +584,7 @@ def collect_boards(manifest_text: str, dates: dict[str, str], previous: dict | N
             found = board_entries(snap, bench_rows, score_rows, dates)
             entries += found
             stat["with_scores"] += 1
-            say(f"  {sid}: {len(found)} benchmarks, {sum(1 for e in found if e['top'])} with a top score, "
-                f"{sum(1 for e in found if e['top'] and e['top']['scale'])} as a percentage")
+            say(f"  {sid}: {len(found)} benchmarks, {sum(len(e['scores']) for e in found)} scores")
         except Exception as err:  # noqa: BLE001  one bad crawl is reported; the others still count
             note = str(err)[:160]
             stat["failed"].append(f"{sid}: {note}")
@@ -576,9 +609,12 @@ def epoch_entries(zip_bytes: bytes, pages: dict[str, dict] | None = None) -> lis
         page = (pages or {}).get(m["benchmark"]) or {}
         entry = {"name": m["benchmark"], "source": "Epoch AI", "source_id": m.get("source_file") or m["benchmark"],
                  "snapshot": "epoch", "url": page.get("url") or "https://epoch.ai/benchmarks",
-                 "released": m.get("release_date") or None, "models": 0, "top": None}
+                 "released": m.get("release_date") or None}
         if page.get("description"):
             entry["description"] = page["description"][:600]
+        context = _board_context(m)
+        if context:
+            entry["context"] = (entry.get("description", "") + "\n" + context).strip()
         if page.get("links"):
             entry["links"] = page["links"]
         ceiling = number(m.get("score_ceiling"))
@@ -587,22 +623,16 @@ def epoch_entries(zip_bytes: bytes, pages: dict[str, dict] | None = None) -> lis
         if m.get("superseded_by"):
             entry["superseded_by"] = m["superseded_by"]
         f, col = m.get("source_file"), m.get("score_column")
+        rows = []
         if f and f in names:
-            results = []
             for r in csv.DictReader(io.TextIOWrapper(z.open(names[f]), "utf-8")):
-                s = number(r.get(col))
-                if s is None:
-                    continue
-                results.append({"model": r.get("Name") or r.get("Model version") or "", "org": r.get("Organization") or None,
-                                "date": (r.get("Release date") or r.get("Date") or "")[:10], "score": s})
-            if results:
-                percent = max(x["score"] for x in results) > 1.5          # some files state percent, most fractions
-                top = max(results, key=lambda x: x["score"])
-                entry["models"] = len({x["model"] for x in results})
-                entry["raw_result"] = {"score": top["score"], "unit": "unknown", "scale": None}
-                entry["top"] = {"model": top["model"], "org": top["org"],
-                                "score": round(top["score"] * (1 if percent else 100), 1), "scale": 100,
-                                "date": top["date"] or None}
+                row = {k.lower().replace(" ", "_"): v for k, v in r.items() if k}
+                row["score"] = r.get(col)
+                row["model"] = row.get("name") or row.get("model_version") or row.get("model")
+                row["model_release_date"] = row.get("model_release_date") or row.get("release_date")
+                row["score_date"] = row.get("score_date") or row.get("evaluation_date") or row.get("date")
+                rows.append(row)
+        entry.update(board_scores(rows, {**m, "metric": m.get("metric") or col}))
         out.append(entry)
     return out
 
@@ -634,15 +664,11 @@ def collect_epoch(previous: dict | None) -> tuple[dict | None, list[dict], str |
     day = dt.datetime.fromtimestamp(EPOCH_ZIP.stat().st_mtime, dt.timezone.utc).date().isoformat()
     say(f"  epoch ({how}): {len(found)} benchmarks, {sum(1 for e in found if e['top'])} with a top score")
     snap = {"id": "epoch", "source": "Epoch AI", "crawled": day, "url": "https://epoch.ai/benchmarks",
-            "benchmarks": len(found), "score_rows": None}
+            "benchmarks": len(found), "score_rows": sum(len(e["scores"]) for e in found)}
     return snap, found, None
 
 
 # ------------------------------------------------------------------ model cards
-
-def _day(value) -> str | None:
-    return str(value)[:10] if value not in (None, "") else None
-
 
 def build_model_cards(cards_text: str, scores_text: str | None) -> dict:
     """model_cards.yml (+ benchmark_scores.yml) -> the shape docs/design.md gives.
@@ -653,6 +679,7 @@ def build_model_cards(cards_text: str, scores_text: str | None) -> dict:
     """
     reg = parse_yaml(cards_text)
     docs = {d["id"]: d for d in (reg.get("source_documents") or []) + (reg.get("model_cards") or [])}
+    card_ids = {d["id"] for d in reg.get("model_cards") or []}
     known = {b["id"] for b in reg.get("benchmarks") or []}
     cards: dict[str, list] = {}
     for card in reg.get("model_cards") or []:
@@ -669,13 +696,18 @@ def build_model_cards(cards_text: str, scores_text: str | None) -> dict:
         metric = {b["benchmark_id"]: b for b in sc.get("benchmarks") or []}
         for r in sc.get("results") or []:
             bid = r.get("benchmark_id")
-            unit = (metric.get(bid) or {}).get("unit")
+            meta = metric.get(bid) or {}
+            unit = r.get("unit") or meta.get("unit")
             doc = docs.get(r.get("source_id")) or {}
-            row = {"model": r.get("model"), "org": r.get("organization"), "score": r.get("value"),
-                   "scale": 100 if unit == "percent" else None, "date": _day(r.get("reported_at")),
-                   "protocol": r.get("protocol"), "instrument": r.get("instrument"), "url": doc.get("url"),
-                   "from_card": (doc.get("document_type") or "") != "benchmark_leaderboard" and bool(doc)}
-            if (metric.get(bid) or {}).get("direction") == "lower_is_better":
+            scale = number(r.get("scale") or meta.get("scale"))
+            row = {"model": r.get("model"), "org": r.get("organization"), "score": number(r.get("value")),
+                   "scale": scale if scale is not None else {"percent": 100, "fraction": 1}.get(unit),
+                   "unit": unit, "direction": r.get("direction") or meta.get("direction"),
+                   "date": _day(r.get("score_date") or r.get("reported_at") or doc.get("published")),
+                   "url": doc.get("url"), "document_type": doc.get("document_type"),
+                   "from_card": r.get("source_id") in card_ids,
+                   **_context(r, meta)}
+            if row["direction"] == "lower_is_better":
                 row["lower_is_better"] = True             # an error rate: a low score is not headroom
             if r.get("reported_by"):
                 row["reported_by"] = r["reported_by"]     # a third party repeating someone else's figure
@@ -700,10 +732,12 @@ def build_model_cards(cards_text: str, scores_text: str | None) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--state-dir", type=Path, default=common.STATE)
     ap.add_argument("--days", type=int, help="snapshots: only the last N days")
     ap.add_argument("--no-snapshots", action="store_true", help="skip the daily snapshots")
     ap.add_argument("--no-epoch", action="store_true", help="leave Epoch AI out of leaderboards.json")
     ap.add_argument("--refresh", action="store_true", help="fetch the yml files again even when a day old or less")
+    ap.add_argument("--strict", action="store_true", help="require every requested feed")
     args = ap.parse_args(argv)
     age = 0.0 if args.refresh else 1.0
     result: dict = {"attempted": 0, "ok": 0, "failed": 0, "failures": []}
@@ -724,7 +758,7 @@ def main(argv: list[str] | None = None) -> int:
     result["yml"] = {YML[key]: how for key, (_, how) in texts.items()}
 
     # 2 + 4. leaderboard crawls
-    board_path = common.STATE / "leaderboards.json"
+    board_path = args.state_dir / "leaderboards.json"
     previous = common.read_json(board_path)
     manifest_text = texts["manifest"][0]
     snaps, entries, failed_boards = None, [], None
@@ -749,6 +783,7 @@ def main(argv: list[str] | None = None) -> int:
             snaps.append(esnap)
         entries += eentries
     if entries:
+        add_board_context(entries)
         entries.sort(key=lambda e: (e["source"], common.norm(e["name"]), str(e.get("source_id"))))
         common.write_json(board_path, {"as_of": common.today().isoformat(), "snapshots": snaps, "benchmarks": entries})
         by_source: dict[str, int] = {}
@@ -775,10 +810,10 @@ def main(argv: list[str] | None = None) -> int:
             if not benches:
                 raise ValueError("no benchmarks in model_cards.yml")
             if scores_note:                                       # keep the scores we had
-                old = {b["radar_id"]: b for b in (common.read_json(common.STATE / "model_cards.json") or {}).get("benchmarks") or []}
+                old = {b["radar_id"]: b for b in (common.read_json(args.state_dir / "model_cards.json") or {}).get("benchmarks") or []}
                 for b in benches:
                     b["scores"] = (old.get(b["radar_id"]) or {}).get("scores") or []
-            common.write_json(common.STATE / "model_cards.json", table)
+            common.write_json(args.state_dir / "model_cards.json", table)
             result["model_cards"] = {"benchmarks": len(benches), "cards": table["cards_total"],
                                      "on_a_card": sum(1 for b in benches if b["cards"]),
                                      "with_scores": sum(1 for b in benches if b["scores"]),
@@ -794,7 +829,7 @@ def main(argv: list[str] | None = None) -> int:
         done("model cards", False, "model_cards.yml not available")
 
     say("RESULT " + json.dumps(result, ensure_ascii=False))
-    return 0 if result["ok"] else 1
+    return int(not result["ok"] or (args.strict and result["failed"] > 0))
 
 
 if __name__ == "__main__":

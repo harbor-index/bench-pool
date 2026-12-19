@@ -16,7 +16,12 @@ test("live priority changes agree with the daily export, including restore and s
   // Keep the manual demotion case: give the fixture documented execution traces.
   const profiles = join(state, "profiles.jsonl");
   const rows = readFileSync(profiles, "utf8").trimEnd().split("\n").map(line => JSON.parse(line));
-  rows.find(r => r.id === "bp-000017").best_reported = { score: 35, scale: 100, metric: "task pass rate" };
+  rows.find(r => r.id === "bp-000017").best_reported = {
+    score: 35, scale: 100, metric: "task pass rate", measure: "task_success", unit: "percent",
+    direction: "higher_is_better", scope: "overall", primary: true, setting: "standard_agent",
+    protocol: "one attempt", agent: "Agent", model: "Model", source: "paper",
+    url: "https://example.org/paper", quote: "The agent passed 35% of the tasks.",
+  };
   const sweep = rows.find(r => r.id === "bp-000017");
   sweep.release.trajectories = "yes";
   sweep.quotes.trajectories = "traces published";

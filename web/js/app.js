@@ -9,7 +9,7 @@ import { renderAdapters } from "./adapters.js";
 import { renderNew } from "./fresh.js";
 import { renderAbout } from "./about.js";
 import {
-  esc, num, taskCount, short, date, parseHash, setQuery, areaIcon, AREA_SHORT, subKey, levelChip, harborChip,
+  esc, num, scoreText, missingScore, taskCount, short, date, parseHash, setQuery, areaIcon, AREA_SHORT, subKey, levelChip, harborChip,
   TASKS, ORACLE, TRAJ, VERIFIER, STATE, reduced, plural, modeWord, normalizeName,
 } from "./util.js";
 
@@ -63,8 +63,6 @@ function drawTray() {
 function openCompareModal() {
   const cols = pinned.map((id) => D.cand.get(id)).filter(Boolean);
   if (!cols.length) return;
-  const scored = cols.filter((c) => c.scorePct != null);
-  const lowestScore = scored.length > 1 ? Math.min(...scored.map((c) => c.scorePct)) : null;
   const maxCards = cols.length > 1 ? Math.max(...cols.map((c) => c.att.cards || 0)) : 0;
 
   const rows = [
@@ -72,9 +70,8 @@ function openCompareModal() {
     ["Domain", (c) => `<span class="cmp-area">${areaIcon(c.area, 13)}${esc(AREA_SHORT[c.area] || "—")}</span>`],
     ["Subdomain", (c) => esc(subKey(c))],
     ["Best score", (c) => {
-      if (c.scorePct == null) return `<span class="muted">${c.saturation === "Hard to Define" ? "Not comparable" : "No score yet"}</span>`;
-      const best = lowestScore != null && c.scorePct === lowestScore;
-      return `<span class="${best ? "cmp-win" : ""}"><b>${Math.round(c.scorePct)}%</b> (${Math.round(100 - c.scorePct)}% room)${best ? " ★ widest" : ""}</span>`;
+      if (c.scorePct == null) return `<span class="muted">${missingScore(c)}</span>`;
+      return `<b>${scoreText(c.scorePct)}</b> <span class="muted">${esc(c.best?.metric || "")}</span>`;
     }],
     ["Harbor status", (c) => harborChip(c.harbor, "sm", true)],
     ["Model cards", (c) => {

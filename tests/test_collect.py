@@ -1,4 +1,4 @@
-"""Collect stage, without the network: the YAML reader, the arXiv replace rule, the leaderboard top row.
+"""Collect stage, without the network: the YAML reader, the arXiv replace rule and score sources.
 
     python3 -m unittest tests.test_collect
 """
@@ -6,15 +6,22 @@ from __future__ import annotations
 
 import datetime as dt
 import http.client
+import io
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 from bp.collect import radar, sources
 from bp.collect.radar import YamlError, parse_yaml
 
 
 class YamlReader(unittest.TestCase):
+    def test_shared_report_date(self):
+        rows = parse_yaml("- reported_at: &d 2026-11-03\n- reported_at: *d\n- reported_at: '*d'\n")
+        self.assertEqual([r["reported_at"] for r in rows], ["2026-11-03", "2026-11-03", "*d"])
+
     def test_manifest_shape(self):
         text = """\
 # a header comment
@@ -174,22 +181,18 @@ class TopRow(unittest.TestCase):
             {"benchmark_id": "a", "model_name": "M3", "model_id": "m3", "benchmark_score": "", "rank": ""},
             {"benchmark_id": "b", "model_name": "M1", "model_id": "m1", "benchmark_score": "0.81", "rank": "1"},
         ]
-        tops = radar.top_rows(rows, self.cols)
-        self.assertEqual(tops["a"]["score"], 72.5)
-        self.assertEqual(tops["a"]["row"]["model_name"], "M2")
-        self.assertEqual(tops["a"]["models"], 2)               # distinct models with a score
-        self.assertEqual(tops["b"]["models"], 1)
+        snap = {"id": "test", "source": "Example", "columns": self.cols}
+        a, b = radar.board_entries(snap, [{"benchmark_id": "a"}, {"benchmark_id": "b"}], rows, {})
+        self.assertEqual(a["top"]["score"], 72.5)
+        self.assertEqual(a["top"]["model"], "M2")
+        self.assertEqual(a["models"], 2)
+        self.assertEqual([r["score"] for r in a["scores"]], [50, 72.5, 60])
+        self.assertEqual(b["scores"], [b["top"]])
+        self.assertIsNone(b["top"]["scale"])
 
-    def test_percent_scales(self):
-        self.assertEqual(radar.as_percent(0.81, 1.0), 81.0)
-        self.assertEqual(radar.as_percent(0.8, 100.0), 80.0)    # LLM Stats: a fraction stored against 100
-        self.assertIsNone(radar.as_percent(9.0, 100.0))        # MT-Bench: a ten-point rating
-        self.assertEqual(radar.as_percent(72.7, 100.0), 72.7)
-        self.assertIsNone(radar.as_percent(1769.0, 3000.0))    # Elo against a maximum
-        self.assertIsNone(radar.as_percent(0.9, 1.0, metric="Elo"))
-        self.assertEqual(radar.as_percent(88.0, None, unit="percent"), 88.0)
-        self.assertIsNone(radar.as_percent(88.0, None))        # no maximum, no unit: not trusted
-        self.assertEqual(radar.as_percent(88.0, None, percent_without_max=True), 88.0)
+    def test_lower_is_better(self):
+        scores = radar.board_scores([{"score": n} for n in (0.92, 0.31)], {"direction": "lower_is_better"})
+        self.assertEqual(scores["top"]["score"], 0.31)
 
     def test_board_entry(self):
         snap = {"id": "x_2026-08-17", "source": "LLM Stats", "crawled_at": "2026-08-17T18:49:35+00:00",
@@ -199,10 +202,111 @@ class TopRow(unittest.TestCase):
         rows = [{"benchmark_id": "simplevqa", "model_name": "Q", "model_id": "q", "organization_name": "Org",
                  "benchmark_score": "0.817", "benchmark_max_score": "100", "self_reported": "True"}]
         out = radar.board_entries(snap, bench, rows, {})
-        self.assertEqual(out[0]["top"], {"model": "Q", "org": "Org", "score": 81.7, "scale": 100,
-                                         "date": "2026-08-17", "self_reported": True})
+        self.assertEqual(out[0]["top"], {"model": "Q", "model_id": "q", "org": "Org", "score": 0.817, "scale": 100,
+                                         "unit": None, "direction": None,
+                                         "date": None, "self_reported": True})
         self.assertEqual(out[0]["url"], "https://llm-stats.com/benchmarks/simplevqa")
         self.assertEqual((out[1]["models"], out[1]["top"]), (0, None))
+        self.assertEqual(out[1]["scores"], [])
+
+    def test_board_preserves_protocol_and_evidence_by_row(self):
+        snap = {"id": "test", "source": "Example", "columns": {"agent": "runner", "score": "points"},
+                "benchmark_columns": {"metric": "outcome"}}
+        bench = [{"benchmark_id": "a", "outcome": "Solved", "unit": "percent", "version": "v2", "primary": "True"}]
+        rows = [{"benchmark_id": "a", "model": "M", "points": 97, "runner": "specialized"},
+                {"benchmark_id": "a", "model": "M", "points": 71, "runner": "general",
+                 "protocol": "single pass", "source_url": "https://example.org/run", "quote": "71% solved",
+                 "primary": "false", "scope": "subset", "setting": "standard_agent", "denominator": "100",
+                 "score_date": "2026-08-10T23:00:00Z"}]
+        entry, = radar.board_entries(snap, bench, rows, {})
+        result = entry["scores"][1]
+        self.assertEqual((result["metric"], result["unit"], result["version"]), ("Solved", "percent", "v2"))
+        self.assertEqual((result["agent"], result["protocol"]), ("general", "single pass"))
+        self.assertIs(entry["top"]["primary"], True)
+        self.assertIs(result["primary"], False)
+        self.assertIs(type(result["denominator"]), int)
+        self.assertEqual((result["scope"], result["setting"], result["denominator"]), ("subset", "standard_agent", 100))
+        self.assertEqual((result["url"], result["date"], result["quote"]),
+                         ("https://example.org/run", "2026-08-10", "71% solved"))
+
+    def test_shared_board_evidence_keeps_run_settings(self):
+        snap = {"id": "demo", "source": "Example"}
+        meta = dict(benchmark_id="a", description="Coding", methodology="Single pass",
+                    metric_description="Percent solved", evaluation_protocol="Full set", scale=100)
+        runs = [dict(benchmark_id="a", model_name="M", benchmark_score=83, attempts=1, tools="none")]
+        entry, = radar.board_entries(snap, [meta], runs, {})
+        self.assertEqual(entry["description"], "Coding")
+        self.assertIn("Full set", entry["context"])
+        self.assertIn("Percent solved", entry["context"])
+        self.assertEqual((entry["top"]["scale"], entry["top"]["attempts"], entry["top"]["tools"]), (100, 1, "none"))
+
+    def test_sparse_board_page_shared_and_cached(self):
+        url = "https://artificialanalysis.ai/evaluations/example"
+        board = dict(source="Artificial Analysis", url=url, description="Coding", scores=[{}, {}])
+        html = ("<script>score 99</script><p>Accuracy counts tasks solved in one attempt.</p>"
+                "<table><tr><td>A score from an unrelated model on a different task</td></tr></table>")
+        entries = [dict(board), dict(board), dict(board, url=url + "-empty", scores=[]),
+                   dict(board, url=url + "-complete", scores=[dict(protocol="single pass")]),
+                   dict(board, url="https://example.org/unrelated")]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(radar, "RADAR", Path(tmp)), \
+                patch.object(radar.common, "fetch_text", return_value=html) as fetch:
+            radar.add_board_context(entries)
+            radar.add_board_context([dict(board)])
+        fetch.assert_called_once()
+        self.assertEqual(entries[0]["context"], "Coding\nAccuracy counts tasks solved in one attempt.")
+        self.assertEqual(entries[1]["context_url"], url)
+        self.assertTrue(all("context" not in b for b in entries[2:]))
+
+    def test_epoch_preserves_scores_and_separates_release_date(self):
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as z:
+            z.writestr("benchmark_metadata.csv", "benchmark,source_file,score_column\nExample,runs.csv,Elo\n")
+            z.writestr("runs.csv", "Name,Elo,Release date,Score date,Protocol\n"
+                       "A,1200,2025-05-06,,custom\nB,900,2024-01-01,2025-03-03,default\nC,,,,\n")
+        entry, = radar.epoch_entries(archive.getvalue())
+        top, second = entry["scores"]
+        self.assertEqual((entry["models"], entry["top"]["score"]), (2, 1200))
+        self.assertEqual((top["model_released"], top["date"], top["scale"]), ("2025-05-06", None, None))
+        self.assertEqual((second["date"], second["metric"], second["protocol"]), ("2025-03-03", "Elo", "default"))
+
+    def test_model_card_preserves_version_and_quote(self):
+        cards = "benchmarks:\n  - id: a\nmodel_cards:\n  - id: c\n    url: https://example.org/card\n"
+        scores = """\
+benchmarks:
+  - benchmark_id: a
+    metric: solved
+    unit: percent
+results:
+  - benchmark_id: a
+    source_id: c
+    reported_at: 2026-01-01
+    score_date: 2025-12-10
+    value: 74
+    version: v2
+    instrument: v2-full
+    protocol: default
+    agent: Example
+    quote: 74% solved
+"""
+        row, = radar.build_model_cards(cards, scores)["benchmarks"][0]["scores"]
+        self.assertEqual((row["score"], row["metric"], row["unit"]), (74, "solved", "percent"))
+        self.assertEqual((row["source_id"], row["reported_at"], row["date"]), ("c", "2026-01-01", "2025-12-10"))
+        self.assertEqual((row["version"], row["instrument"], row["protocol"]), ("v2", "v2-full", "default"))
+        self.assertEqual((row["agent"], row["quote"], row["url"]), ("Example", "74% solved", "https://example.org/card"))
+
+    def test_external_refresh_writes_only_to_requested_state(self):
+        cards = "benchmarks:\n  - id: a\n    name: Demo\n"
+        board = dict(name="Demo", source="Example", scores=[])
+        def source(name, age):
+            return (cards if name == "model_cards.yml" else "schema_version: 1"), "cached"
+
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(radar, "load_yml", source), \
+                patch.object(radar, "collect_boards", return_value=([], [board], {"failed": []})), \
+                patch.object(radar.common, "write_json") as write:
+            self.assertEqual(radar.main(["--state-dir", tmp, "--no-snapshots", "--no-epoch"]), 0)
+            self.assertEqual([call.args[0] for call in write.call_args_list],
+                             [Path(tmp) / "leaderboards.json", Path(tmp) / "model_cards.json"])
 
 
 class Feeds(unittest.TestCase):

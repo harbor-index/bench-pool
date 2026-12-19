@@ -23,7 +23,6 @@ from pathlib import Path
 
 from . import common
 from . import priority as prio
-from .collect.reports import review_rows
 from .taxonomy import LABELS_ZH
 from .judge.release import review_rows as ai_rows
 
@@ -126,37 +125,15 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     by_id, profiles, signals = st["by_id"], st["profiles"], st["signals"]
     states = {bid: state_of(b, profiles.get(bid)) for bid, b in by_id.items()}
     prow = reviewed_priorities(prow, states, common.read_json(state_dir.parent / "priority-reviews.json", {}))
-    ment = prio.mentions(st, today)
-    # Report leads stay outside the priority calculation, including manual projections.
-    leads = collections.defaultdict(list)
-    names = prio.name_index(st["benchmarks"])
-    registry = st["model_cards"].get("benchmarks", [])
-    reports = common.read_jsonl(state_dir / "release_reports.jsonl")
-    reading_rows = common.read_jsonl(state_dir / "release_readings.jsonl")
+    ment = prio.mentions(st, today, include_scores=False)
+    leads, readings = prio.report_rows(st, today)
+    reports = st["release_reports"]
+    # Pending includes current readings with no matching benchmark in the index.
+    active = list(ai_rows(st["model_cards"].get("benchmarks", []), reports, st["release_readings"], today))
 
-    def dossier(row):
-        bid = names.get(common.norm(row["benchmark"]))
-        if not bid:
-            return None
-        scope = st.get("task_scopes", {}).get(bid, {})
-        if scope.get("name") == by_id[bid].get("name"):
-            protocols = scope.get("protocols", {})
-            for label in sorted(protocols, key=len, reverse=True):
-                target = protocols[label].get("target")
-                if target in by_id and common.norm(row["label"]).startswith(common.norm(label)):
-                    return target
-        return prio.top_of(bid, by_id)
+    def excerpts(rows):
+        return [{k: v for k, v in row.items() if k not in ("via", "scope")} for row in rows]
 
-    for lead in review_rows(registry, reports):
-        bid = dossier(lead)
-        if bid and not lead["stale"] and lead["published"] <= today.isoformat():
-            leads[bid].append(lead)
-    readings = collections.defaultdict(list)
-    active = list(ai_rows(registry, reports, reading_rows, today))
-    for result in active:
-        bid = dossier(result)
-        if bid:
-            readings[bid].append(result)
     rows_by_key = adapter_rows(st)
     children: dict[str, list] = collections.defaultdict(list)
     for b in st["benchmarks"]:
@@ -190,8 +167,8 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
             "saturation": p.get("saturation"), "best": p.get("best"), "score_pct": p.get("score_pct"),
             "verification": p.get("verification"), "direct_vendors": p.get("direct_vendors", []),
             "direct_boards": p.get("direct_boards", []), "adapter_eligible": bool(p.get("adapter_eligible")),
-            **({"report_readings": readings[b["id"]]} if b["id"] in readings else {}),
-            **({"report_leads": leads[b["id"]]} if b["id"] in leads else {}),
+            **({"report_readings": excerpts(readings[b["id"]])} if b["id"] in readings else {}),
+            **({"report_leads": excerpts(leads[b["id"]])} if b["id"] in leads else {}),
             **({"task_scope": p["task_scope"]} if p.get("task_scope") else {}),
             "score_evidence": p.get("score_evidence", []),
             "best_reported": {k: br.get(k) for k in ("score", "scale", "metric", "model")} if br.get("score") is not None else None,
