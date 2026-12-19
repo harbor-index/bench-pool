@@ -78,6 +78,15 @@ One line per candidate that has been screened. Seeded from the first version's `
  "judged_by": {"backend": "api|local|legacy", "model": "...", "prompt": "screen-1"}, "judged_at": "2026-12-05"}
 ```
 
+Screen and profile share the catalogue in `bp/taxonomy.py`. The full read classifies the
+capability rewarded by the grading rule alongside score extraction. A valid profile area takes
+precedence, including an explicitly empty subdomain. If the area is unclear, the screen stands.
+Only records from before screen-2 without a profile classification use legacy description cues.
+The original screen stays intact. Exports distinguish `screen`, `profile` and `inferred` in
+`domain_source` and retain `sub_inferred` for older clients. Each area's `sub_counts` partitions
+top-level benchmarks and candidates, including a null bucket. Index filters and CSV cover all
+review states and keep priority stars separate from GitHub stars.
+
 ### `data/state/benchmarks.jsonl`
 
 One line per benchmark: every candidate the screen called a benchmark, plus Adapter List rows, leaderboard entries and Harbor datasets that match nothing else.

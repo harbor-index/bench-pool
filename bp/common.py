@@ -19,6 +19,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from bp.taxonomy import AREAS
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 RAW = DATA / "raw"            # downloads; git-ignored, kept between CI runs by the Actions cache
@@ -29,19 +31,6 @@ WEB_DATA = ROOT / "web" / "data" / "v2"   # what the site reads
 
 UA = "bench-pool/2 (benchmark discovery; https://github.com/harbor-index/bench-pool)"
 
-# The ten areas, unchanged from the first version so old labels stay valid.
-AREAS = {
-    1: ("Software Engineering", ["Competitive/function", "Repo issue/test", "Other"]),
-    2: ("Mathematics & Reasoning", []),
-    3: ("Knowledge & Long Context", []),
-    4: ("Scientific Research", ["AI R&D & Self-Improvement"]),
-    5: ("Agents, Tools & Systems", ["Computer Use & GUI"]),
-    6: ("Data & Analytics", []),
-    7: ("Professional Domains", []),
-    8: ("Safety & Security", []),
-    9: ("Multimodal", []),
-    10: ("Games & Embodied", []),
-}
 MODES = ("agentic", "modified", "non")
 
 

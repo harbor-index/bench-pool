@@ -52,6 +52,10 @@ test("exported totals agree with the Index, review queue and arrival charts", as
     const rows = candidatesIn(String(a.area ?? "none"));
     assert.equal(a.candidates, rows.length);
     assert.deepEqual(a.levels, levelCounts(rows));
+    assert.equal(a.benchmarks, a.sub_counts.reduce((sum, s) => sum + s.benchmarks, 0));
+    for (const s of a.sub_counts) {
+      assert.equal(s.candidates, rows.filter(r => r.sub === s.sub).length);
+    }
   }
   const queue = queueIn("all");
   assert.equal(queue.length, f.waiting + f.unreadable + f.excluded);

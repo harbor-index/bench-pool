@@ -24,6 +24,7 @@ from pathlib import Path
 from . import common
 from . import priority as prio
 from .collect.reports import review_rows
+from .taxonomy import LABELS_ZH
 from .judge.release import review_rows as ai_rows
 
 LEVEL_RANK = {lv: i for i, lv in enumerate(prio.LEVELS)}
@@ -79,6 +80,15 @@ def reviewed_priorities(rows: dict, states: dict, history: dict) -> dict:
 def clip(text, n: int):
     text = " ".join(str(text or "").split())
     return text if len(text) <= n else text[: n - 1].rstrip() + "\u2026"
+
+
+def domain(b: dict) -> dict:
+    if b.get("area") not in common.AREAS:
+        return {"area": None, "sub": None, "domain_source": None}
+    sub = b.get("sub")
+    return {"area": b["area"], "sub": sub if sub in common.AREAS[b["area"]][1] else None,
+            "domain_source": "inferred" if b.get("sub_inferred") else b.get("domain_source", "screen"),
+            **({"sub_inferred": True} if b.get("sub_inferred") else {})}
 
 
 def attention(b: dict, sig: dict, m: dict) -> dict:
@@ -172,7 +182,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
         if hf.get("quote"):
             quotes["harbor"] = clip(hf["quote"], 200)
         cands.append({
-            "id": b["id"], "name": b.get("name"), "area": b.get("area"), "sub": b.get("sub"), "mode": b.get("mode"), "mm": b.get("mm"),
+            "id": b["id"], "name": b.get("name"), **domain(b), "mode": b.get("mode"), "mm": b.get("mm"),
             "published": b.get("published"), "first_seen": b.get("first_seen"), "new": p.get("new"),
             "links": b.get("links") or [], "problem": prof.get("problem"), "highlight": prof.get("highlight"),
             "design": prof.get("design"), "tasks_count": prof.get("tasks_count"), "release": prof.get("release"),
@@ -206,6 +216,15 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     # ---- areas
     linked = linked_rows(st)
     areas = []
+
+    def sub_counts(rows, subs):
+        counts = {s: {"sub": s, "benchmarks": 0, "candidates": 0} for s in [*subs, None]}
+        for b in rows:
+            item = counts[domain(b)["sub"]]
+            item["benchmarks"] += 1
+            item["candidates"] += states[b["id"]] == "candidate"
+        return list(counts.values())
+
     for a, (aname, subs) in common.AREAS.items():
         mine = [b for b in top if b.get("area") == a]
         ids = {b["id"] for b in mine}
@@ -219,6 +238,8 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                 ad["merged" if status == "Merged" else "in_progress" if status in IN_PROGRESS
                    else "to_be_taken" if status == "To be taken" else "other"] += 1
         areas.append({"area": a, "name": aname, "subs": subs, "benchmarks": len(mine),
+                      "sub_counts": sub_counts(mine, subs),
+                      "name_zh": LABELS_ZH[aname], "subs_zh": {s: LABELS_ZH[s] for s in subs},
                       "candidates": sum(states[i] == "candidate" for i in ids),
                       "levels": {k: lv.get(k, 0) for k in prio.LEVELS}, "harbor": dict(sorted(hs.items())),
                       "adapters": {k: ad.get(k, 0) for k in ("merged", "in_progress", "to_be_taken", "other")},
@@ -228,6 +249,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     unassigned = [b for b in top if b.get("area") not in common.AREAS]
     if unassigned:
         areas.append({"area": None, "name": "No area yet", "subs": [], "benchmarks": len(unassigned),
+                      "sub_counts": sub_counts(unassigned, []),
                       "candidates": sum(states[b["id"]] == "candidate" for b in unassigned),
                       "levels": {k: sum(1 for b in unassigned if (prow.get(b["id"]) or {}).get("level") == k) for k in prio.LEVELS},
                       "harbor": dict(sorted(collections.Counter((st["harbor_status"].get(b["id"]) or {}).get("status") or "none"
@@ -271,7 +293,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                else "https://github.com/" + ref if ev.get("kind") == "repo" and ref else None)
         far = family_row(tid, st, children)
         frow = rows_by_key.get((far["sheet"], far.get("row"))) if far else None
-        item = {"id": tid, "name": by_id[tid].get("name"), "area": by_id[tid].get("area"), "by": who,
+        item = {"id": tid, "name": by_id[tid].get("name"), **domain(by_id[tid]), "by": who,
                 "where": "hub" if ev.get("kind") == "hub" else "registry" if ev.get("kind") == "registry" else "repo",
                 "ref": ref if not ref.startswith("http") else None, "url": url, "level": cand_level.get(tid),
                 "sheet_status": (frow.get("status") or "No status") if frow else None}
@@ -286,7 +308,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                             for pr in c.get("adapter_prs", []))
         c["can_suggest"] = (c["adapter_eligible"] and c["id"] not in in_list and c["id"] not in ready_ids
                             and c["harbor"] == "none" and not c["done"] and not c["adapter"] and not possible_work)
-    suggested = [{k: c[k] for k in ("id", "name", "area", "level", "reasons")}
+    suggested = [{k: c[k] for k in ("id", "name", "area", "sub", "domain_source", "level", "reasons")}
                  for c in cands if c["can_suggest"] and c["level"] in ("critical", "high")]
     adapter = {"as_of": st["adapter"].get("as_of"),
                "counts": {"by_sheet_status": {s: dict(sorted(c.items())) for s, c in sorted(by_sheet.items())},
@@ -299,7 +321,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     # ---- new
     def new_item(b):
         prof = profiles.get(b["id"]) or {}
-        return {"id": b["id"], "name": b.get("name"), "area": b.get("area"), "mode": b.get("mode"),
+        return {"id": b["id"], "name": b.get("name"), **domain(b), "mode": b.get("mode"),
                 "published": b.get("published"), "first_seen": b.get("first_seen"), "state": states[b["id"]],
                 "level": (prow.get(b["id"]) or {}).get("level"), "highlight": prof.get("highlight") if prof.get("include") == "yes" else None}
     recent = sorted((b for b in top if within(b.get("first_seen"), 30, today)), key=lambda b: (b.get("first_seen") or "", b["id"]), reverse=True)
@@ -312,7 +334,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     def index_item(b):
         hs = (st["harbor_status"].get(b["id"]) or {}).get("status")
         p = prow.get(b["id"]) or {}
-        return {"id": b["id"], "name": b.get("name"), "area": b.get("area"), "mode": b.get("mode"), "published": b.get("published"),
+        return {"id": b["id"], "name": b.get("name"), **domain(b), "mode": b.get("mode"), "published": b.get("published"),
                 "state": states[b["id"]], **({"parent": b["parent"]} if b.get("parent") else {}),
                 **({"level": p["level"]} if p else {}), **({"auto_level": p["auto_level"]} if "auto_level" in p else {}),
                 **({"first_seen": b["first_seen"]} if b.get("first_seen") else {}),

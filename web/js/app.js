@@ -9,7 +9,7 @@ import { renderAdapters } from "./adapters.js";
 import { renderNew } from "./fresh.js";
 import { renderAbout } from "./about.js";
 import {
-  esc, num, taskCount, short, date, parseHash, setQuery, areaIcon, AREA_SHORT, levelChip, harborChip,
+  esc, num, taskCount, short, date, parseHash, setQuery, areaIcon, AREA_SHORT, subKey, levelChip, harborChip,
   TASKS, ORACLE, TRAJ, VERIFIER, STATE, reduced, plural, modeWord, normalizeName,
 } from "./util.js";
 
@@ -70,6 +70,7 @@ function openCompareModal() {
   const rows = [
     ["Priority", (c) => levelChip(c.level, "sm")],
     ["Domain", (c) => `<span class="cmp-area">${areaIcon(c.area, 13)}${esc(AREA_SHORT[c.area] || "—")}</span>`],
+    ["Subdomain", (c) => esc(subKey(c))],
     ["Best score", (c) => {
       if (c.scorePct == null) return `<span class="muted">${c.saturation === "Hard to Define" ? "Not comparable" : "No score yet"}</span>`;
       const best = lowestScore != null && c.scorePct === lowestScore;

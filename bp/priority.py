@@ -28,7 +28,7 @@ import datetime as dt
 import json
 from pathlib import Path
 
-from . import common, scoring
+from . import common, scoring, taxonomy
 from .judge.verify import fingerprint
 
 # ------------------------------------------------------------------ thresholds
@@ -69,11 +69,13 @@ def month(text) -> str:
 def load(state: Path) -> dict:
     """Everything priority and export read, keyed for lookup. Absent files give empty values."""
     benchmarks = common.read_jsonl(state / "benchmarks.jsonl")
+    profiles = common.by_id(common.read_jsonl(state / "profiles.jsonl"))
+    taxonomy.apply(benchmarks, profiles)
     st = {
         "benchmarks": benchmarks,
         "task_scopes": common.read_json(state.parent / "task-scopes.json", {}) or {},
         "by_id": common.by_id(benchmarks),
-        "profiles": common.by_id(common.read_jsonl(state / "profiles.jsonl")),
+        "profiles": profiles,
         "reviews": common.by_id(common.read_jsonl(state / "verification.jsonl")),
         "signals": common.by_id(common.read_jsonl(state / "signals.jsonl")),
         "harbor_status": common.by_id(common.read_jsonl(state / "harbor_status.jsonl")),
@@ -256,7 +258,7 @@ def attention(sig: dict | None) -> tuple[list[str], bool, dict]:
 def area_gaps(st: dict) -> tuple[dict[int, int], set[int]]:
     """Adapters merged or in progress per area (top-level benchmarks), and the areas in the lowest third.
 
-    All ten areas are counted, empty ones included. Ties go into the gap: an area is in it when its
+    All areas are counted, empty ones included. Ties go into the gap: an area is in it when its
     count is at most the count of the area at the one-third mark.
     """
     counts = {a: 0 for a in common.AREAS}

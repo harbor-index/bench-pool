@@ -1,5 +1,5 @@
 /* Loads exported v2 JSON data once and derives lookups shared across Observatory views. */
-import { loadLabels, loadProse, localizeRecords } from "./locale.js";
+import { loadLabels, loadProse, localizeRecords, registerDomains } from "./locale.js";
 import { areaKey, harborGroup, attScore, LEVELS, matchesName } from "./util.js";
 
 const BASE = "./data/v2/";
@@ -24,6 +24,7 @@ export async function load(onSummary) {
     file("candidates.json"), file("areas.json"), file("new.json"), file("index.json"), summary, loadProse(),
   ]);
   const { adapter } = D;
+  registerDomains(areas);
   for (const records of [candidates, areas, adapter, fresh, index]) localizeRecords(records);
   detailsP = null;
   Object.assign(D, { candidates, areas, fresh, index });
@@ -117,7 +118,7 @@ export function applyReviews(history) {
   });
   D.adapter.suggested = D.candidates
     .filter((c) => c.can_suggest && ["critical", "high"].includes(c.level))
-    .map(({ id, name, area, level, reasons }) => ({ id, name, area, level, reasons }));
+    .map(({ id, name, area, sub, domain_source, level, reasons }) => ({ id, name, area, sub, domain_source, level, reasons }));
   return true;
 }
 
@@ -130,7 +131,7 @@ export function details() {
 export function matchesDomain(b, query) {
   if (b?.area == null) return false;
   const a = D.areaOf.get(areaKey(b.area));
-  return [a?.name, b.sub].some(label => label && matchesName(label, query));
+  return [a?.name, a?.name_zh, b.sub, a?.subs_zh?.[b.sub]].some(label => label && matchesName(label, query));
 }
 
 export function candidatesIn(key) {

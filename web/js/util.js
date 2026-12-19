@@ -50,12 +50,13 @@ export const AREA_ICON = {
   8: '<path d="M12 3l8 3v6c0 4.6-3.2 8-8 9.2C7.2 20 4 16.6 4 12V6l8-3zM9 12l2.2 2.2L15 10.2"/>',
   9: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M3 16.5l5-4.5 4 3.5 3.5-3 5.5 4.5"/>',
   10: '<path d="M6.5 8h11a4.5 4.5 0 0 1 4.5 4.5A3.5 3.5 0 0 1 15.8 15H8.2A3.5 3.5 0 0 1 2 12.5 4.5 4.5 0 0 1 6.5 8zM7.5 10.3v3M6 11.8h3"/><circle cx="16" cy="10.8" r=".7"/><circle cx="18" cy="12.8" r=".7"/>',
+  11: '<path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 3V6a2 2 0 0 1 2-2zM7 9h10M7 13h6"/>',
   all: '<circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="10"/>',
   none: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="2.5 3"/><path d="M12 8.5v4M12 15.6v.4"/>',
 };
 export const icon = (paths, size = 16, cls = "ci") => `<svg class="${cls}" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 export const areaIcon = (a, size) => icon(AREA_ICON[a == null ? "none" : a] || AREA_ICON.none, size);
-export const AREA_SHORT = { 1: "Software", 2: "Math & reasoning", 3: "Knowledge & long context", 4: "Science", 5: "Agents & tools", 6: "Data & analytics", 7: "Professional", 8: "Safety & security", 9: "Multimodal", 10: "Games & embodied" };
+export const AREA_SHORT = { 1: "Software", 2: "Math & reasoning", 3: "Knowledge & long context", 4: "Science", 5: "Agents & tools", 6: "Data & analytics", 7: "Professional", 8: "Safety & security", 9: "Multimodal", 10: "Games & embodied", 11: "Language" };
 export const AREA_SCOPE = {
   1: "Code generation, repository issues, testing and review",
   2: "Proofs, competition mathematics, formal and logical reasoning",
@@ -67,6 +68,7 @@ export const AREA_SCOPE = {
   8: "Security tasks, red-teaming, safety and reliability",
   9: "Images, audio, video and documents with text",
   10: "Games, simulation and robots",
+  11: "Reading, writing, translation, dialogue and instruction following",
 };
 export const areaKey = (a) => (a == null ? "none" : String(a));
 export const subKey = b => b.sub || "No subdomain yet";

@@ -979,6 +979,7 @@ class Resolver:
             "parent": None, "relation": None,
             "mode": row.get("mode") or next((c.get("_mode") for c in ms if c.get("_mode")), None),
             "area": row.get("area"), "sub": row.get("sub"),
+            "screen_prompt": (row.get("judged_by") or {}).get("prompt"),
             "mm": any((self.screen.get(c["rid"]) or {}).get("mm") for c in ms),
             "links": links[:15],
             **derived(links),
@@ -1145,7 +1146,10 @@ class Resolver:
     def public(g: dict) -> dict:
         keys = ("id", "key", "name", "aliases", "parent", "relation", "mode", "area", "sub", "mm", "links", "arxiv",
                 "repo", "hf_dataset", "published", "first_seen", "sources", "rids", "summary")
-        return {k: g.get(k) for k in keys}
+        out = {k: g.get(k) for k in keys}
+        if g.get("screen_prompt") not in (None, "legacy-1", "legacy-2", "screen-1"):
+            out["screen_prompt"] = g["screen_prompt"]
+        return out
 
 
 def derived(links: list[dict]) -> dict:

@@ -42,6 +42,7 @@ export function renderAbout(app, q) {
         <blockquote class="pull">“Would someone other than the authors care about this benchmark and want it in the index?”</blockquote>
         <p>${num(f.included)} candidates · ${num(f.waiting)} awaiting review · ${num(f.unreadable)} unreadable · ${num(f.excluded)} excluded</p>
         <p>The cut looks for a highlight, not flaws, and keeps domains diverse. “Not stated” and “no score yet” are ordinary values and never count against a benchmark.</p>
+        <p>Domains describe the skill being measured. For older records, we infer subdomains from task descriptions and leave unclear cases unassigned.</p>
       </section>
       <section class="panel sheen"><h2>Priority levels</h2>
         <dl class="defs">${LEVELS.map((lv) => `<div><dt>${levelChip(lv)}</dt><dd>${esc(LEVEL[lv][1])}.</dd></div>`).join("")}</dl>

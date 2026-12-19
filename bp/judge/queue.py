@@ -21,7 +21,7 @@ from __future__ import annotations
 import datetime as dt
 from pathlib import Path
 
-from bp import common
+from bp import common, taxonomy
 from bp.judge import packets
 
 TASKS = ("screen", "profile")
@@ -35,6 +35,7 @@ def prompt(task: str) -> tuple[str, str]:
     first, _, rest = (PROMPTS / f"{task}.md").read_text().partition("\n")
     if not first.startswith("version:"):
         raise ValueError(f"{task}.md must start with a line 'version: ...'")
+    rest = rest.replace("{{taxonomy}}", taxonomy.prompt())
     return first.split(":", 1)[1].strip(), rest.strip() + "\n"
 
 
