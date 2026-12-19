@@ -1,9 +1,3 @@
-/* Harbor Prism Finale — Sample 7 (Definitive Synthesis)
-   Prism's luminous light-aurora glass palette + Noir's rotating light-beam Priority Spotlight
-   + Noir's cursor-following radial spotlight shading on Research Domain cards + clean Index
-   (no left Headroom radio clutter, inline score progress bars, CSV export, Rows/Cards toggle)
-   + floating Side-by-Side Compare Tray + Adapter Pulse & scrubbable 30-day Discovery Wave. */
-
 @import url("base.css");
 
 @property --beam {
@@ -70,7 +64,7 @@
 
 .bg-grid, .aurora { display: none; }
 
-/* Living drifting iridescent Aurora Mesh with smooth per-page atmospheric mood shifts */
+/* Page backgrounds */
 body { transition: background-color 1s cubic-bezier(.22, 1, .36, 1); }
 .aurora-mesh { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
 .aurora-mesh .blob {
@@ -97,7 +91,7 @@ body[data-page="adapters"] .aurora-mesh .b1 { background: radial-gradient(circle
 body[data-page="adapters"] .aurora-mesh .b2 { background: radial-gradient(circle, #fde68a, transparent 70%); transform: translate(-60px, 40px) scale(1.04); }
 body[data-page="adapters"] .aurora-mesh .b3 { background: radial-gradient(circle, #67e8f9, transparent 70%); transform: translate(-90px, -30px); }
 
-/* New: Fresh Lagoon-Teal + Crisp Sky + Soft Sunlit Gold (zero red!) */
+/* New: Lagoon, Sky, Gold */
 :root[data-theme="light"] body[data-page="new"] { --bg: #f1fbfb; }
 body[data-page="new"] .aurora-mesh .b1 { background: radial-gradient(circle, #5eead4, transparent 70%); transform: translate(70px, 35px) scale(1.08); }
 body[data-page="new"] .aurora-mesh .b2 { background: radial-gradient(circle, #7dd3fc, transparent 70%); transform: translate(-80px, -15px) scale(1.06); }
@@ -111,7 +105,7 @@ body[data-page="about"] .aurora-mesh .b3 { background: radial-gradient(circle, #
 
 @keyframes floatBlob { from { translate: 0 0; } to { translate: 36px 22px; } }
 
-/* Floating Liquid-Glass Nav Bar (transparent refractive capsule so scrolling content breathes through) */
+/* Navigation */
 .nav-wrap { position: sticky; top: 0; z-index: 60; padding: 10px 20px 6px; pointer-events: none; }
 .nav-bar {
   pointer-events: auto; max-width: 1380px; margin: 0 auto; height: 54px; padding: 0 12px 0 14px;
@@ -154,7 +148,7 @@ body[data-page="about"] .aurora-mesh .b3 { background: radial-gradient(circle, #
   box-shadow: 0 6px 18px -6px rgba(124, 58, 237, .55);
 }
 .logo-word { font-weight: 700; font-size: 16px; letter-spacing: -.02em; color: var(--ink); }
-.nav-r { margin-left: auto; display: flex; align-items: center; gap: 9px; }
+.nav-r { min-width: 0; margin-left: auto; display: flex; align-items: center; gap: 9px; }
 .pool-badge { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 11px; border-radius: 10px; background: rgba(255, 255, 255, .48); box-shadow: inset 0 0 0 1px rgba(124, 58, 237, .12); font-size: 13px; color: var(--muted); white-space: nowrap; }
 :root[data-theme="dark"] .pool-badge { background: rgba(255, 255, 255, .06); }
 .pool-badge b { color: var(--ink); font-weight: 640; }
@@ -268,7 +262,7 @@ body[data-page="about"] .aurora-mesh .b3 { background: radial-gradient(circle, #
 .sring.mint .sr-fg { stroke: var(--mint); } .sring.amber .sr-fg { stroke: var(--amber); } .sring.hot .sr-fg { stroke: var(--rose); }
 .sring span { position: absolute; font: 650 12px var(--mono); color: var(--ink); }
 
-/* ======================================================================= Quick Lenses Strip (Vals AI / Algolia style) */
+/* ======================================================================= Quick Lenses Strip */
 .lens-strip {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
   padding: 10px 14px; margin-bottom: 26px; border-radius: 15px;
@@ -285,7 +279,7 @@ body[data-page="about"] .aurora-mesh .b3 { background: radial-gradient(circle, #
 .lens-pill:hover { text-decoration: none; transform: translateY(-1.5px); background: var(--surface-solid); box-shadow: var(--shadow), inset 0 0 0 1px var(--line-2); color: var(--ink); }
 .lens-pill b { font: 650 12px var(--mono); color: var(--muted); }
 .ldot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
-.ldot.lav { background: var(--lav); } .ldot.mint { background: var(--mint); }
+.ldot.mint { background: var(--mint); }
 .ldot.sky { background: var(--sky); } .ldot.indigo { background: #6366f1; } .ldot.rose { background: var(--rose); } .ldot.teal { background: #14b8a6; }
 
 /* ======================================================================= Cursor-Tracking Spotlight Shading (.spot-glow) */
@@ -339,9 +333,6 @@ body[data-page="about"] .aurora-mesh .b3 { background: radial-gradient(circle, #
 /* Explicit priority legend row right below level bar so color meanings are immediately self-evident */
 .dc-key { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); margin-top: -4px; }
 .dc-key .dk { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
-.dc-key .dk i { width: 7px; height: 7px; border-radius: 50%; }
-.dc-key .critical i { background: var(--lav); } .dc-key .high i { background: var(--sky); }
-.dc-key .medium i { background: var(--slate); } .dc-key .low i { background: var(--line-2); }
 
 .dc-list { margin: 2px 0 0; padding: 0; list-style: none; display: grid; gap: 3px; min-width: 0; }
 .dc-list li { min-width: 0; }
@@ -447,8 +438,7 @@ body[data-page="about"] .aurora-mesh .b3 { background: radial-gradient(circle, #
 .cmp-clear { padding: 6px 10px; border-radius: 8px; font-size: 12.5px; color: var(--muted); }
 .cmp-go { padding: 7px 14px; border-radius: 10px; background: linear-gradient(125deg, #7c3aed, #06b6d4); color: #fff; font-size: 13px; font-weight: 640; white-space: nowrap; }
 
-.cmp-modal-wrap { position: fixed; inset: 0; z-index: 140; display: grid; place-items: center; padding: 20px; pointer-events: none; }
-.cmp-modal-wrap.open { pointer-events: auto; }
+.cmp-modal-wrap[open] { display: grid; place-items: center; }
 .cmp-modal-wrap .drawer-scrim { opacity: 0; }
 .cmp-modal-wrap.open .drawer-scrim { opacity: 1; }
 .cmp-modal {
@@ -470,23 +460,81 @@ body[data-page="about"] .aurora-mesh .b3 { background: radial-gradient(circle, #
 .fn[data-node="review"] .fn-bar { fill: var(--sky); }
 .fn[data-node="review"] .cnt { fill: var(--sky-ink); }
 
-.review-editor, .review-history { margin-top: 12px; }
-.review-editor summary, .review-history summary { width: fit-content; cursor: pointer; color: var(--lav-ink); font-weight: 600; }
-.review-editor[open] > summary, .review-history[open] > summary { margin-bottom: 8px; }
+.review-trigger { white-space: nowrap; color: var(--lav-ink); background: var(--lav-soft); font-size: 13px; font-weight: 620; }
+.review-trigger b { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 7px; background: var(--surface-solid); }
+.review-trigger:hover { box-shadow: inset 0 0 0 1px var(--line-2); }
+.review-editor { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 .review-editor fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-.review-editor legend, .review-note, .review-meta { color: var(--muted); font-size: 13px; }
-.review-account, .review-choices, .review-actions, .review-auto { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.review-account, .review-auto { margin: 8px 0; }
-.review-auto { font-size: 13px; font-weight: 600; }
-.review-choice { position: relative; cursor: pointer; }
+.review-editor legend { font-weight: 620; color: var(--ink-2); padding: 0 0 7px; }
+.review-choices, .review-actions, .review-auto, .review-transition, .review-note, #review-links {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+}
+.review-choices { width: min(100%, 400px); }
+.review-choice { flex: 1; position: relative; cursor: pointer; }
 .review-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.review-choice .lv { height: 30px; padding-inline: 8px; border: 1px solid var(--line); }
-.review-choice input:checked + .lv { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+.review-choice .lv {
+  width: 100%; height: 32px; padding-inline: 7px;
+  border: 1px solid var(--line-2); border-radius: 9px; transition: border-color var(--t-fast);
+}
+.review-choice:hover .lv, .review-choice input:checked + .lv { border-color: currentColor; }
+.review-choice input:checked + .lv { box-shadow: inset 0 0 0 1px currentColor; }
 .review-choice input:focus-visible + .lv { outline: 2px solid var(--focus); outline-offset: 2px; }
-.review-note { display: block; margin: 10px 0; }
-.review-note textarea { display: block; width: 100%; margin-top: 4px; padding: 6px 8px; box-sizing: border-box; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface-solid); color: var(--ink); font: inherit; resize: vertical; }
-.review-editor button:disabled { opacity: .55; }
-.review-editor [role=status]:empty { display: none; }
+.review-choice input:disabled + .lv { opacity: .55; cursor: default; }
+.review-note, .review-meta, .review-auto { color: var(--muted); font-size: 13px; }
+.review-note, .review-auto { margin-top: 8px; }
+.review-note button { color: var(--lav-ink); font-weight: 600; padding-inline: 3px; }
+.review-note button:hover, #review-dialog .cmp-clear:hover { background: var(--tint); border-radius: 6px; }
+.review-history { margin-top: 10px; }
+.review-history summary { width: fit-content; cursor: pointer; color: var(--lav-ink); font-weight: 600; font-size: 13px; }
+.review-history[open] > summary { margin-bottom: 8px; }
+#review-dialog {
+  width: min(570px, 94vw); max-height: 84dvh; padding: 0; border: 1px solid var(--line);
+  border-radius: var(--r-panel); background: var(--surface-solid); color: var(--ink); box-shadow: var(--shadow-lift);
+}
+#review-dialog[open] { display: flex; flex-direction: column; }
+#review-dialog::backdrop { background: rgba(16, 12, 42, .35); backdrop-filter: blur(5px); }
+#review-dialog header, .review-actions { display: flex; justify-content: space-between; align-items: center; }
+#review-dialog header { padding: 13px 14px 13px 22px; border-bottom: 1px solid var(--hair); }
+#review-dialog h2 { font-size: 18px; letter-spacing: -.02em; }
+#review-rows { overflow: auto; padding: 0 22px; }
+.review-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; padding: 13px 0; gap: 6px 14px; }
+.review-row + .review-row { border-top: 1px solid var(--hair); }
+.review-row strong { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.review-transition { font-size: 13px; color: var(--muted); }
+.review-transition .lv { min-width: 66px; }
+.review-conflict { grid-column: 1 / -1; color: var(--amber-ink); font-size: 13px; }
+#review-dialog footer { padding: 14px 22px 18px; background: var(--surface-2); border-top: 1px solid var(--line); }
+#review-help { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+#review-links { justify-content: flex-end; }
+#review-links .cmp-go:hover { text-decoration: none; box-shadow: 0 2px 10px var(--line-2); }
+@media (max-width: 1320px) {
+  .review-trigger:not([hidden]) + .pool-badge { display: none; }
+}
+@media (max-width: 1120px) {
+  .review-trigger { padding: 0 7px; }
+  .review-trigger span { position: absolute; clip-path: inset(50%); }
+  .find-box { min-width: 80px; }
+  .find-box kbd { display: none; }
+}
+@media (max-width: 890px) {
+  .nav-bar .logo-word { display: none; }
+  .nav-bar .tabs a { padding-inline: 8px; }
+}
+@media (max-width: 760px) {
+  .nav-r { flex: 1; }
+  .nav-bar .tabs a { padding-inline: 3px; }
+  .nav-bar .hits { right: -80px; }
+  .nav-bar .find-box { transition: none; }
+}
+@media (max-width: 520px) {
+  .bp-in { padding: 20px 14px; }
+  .review-transition .lv { min-width: 0; }
+  .review-row { grid-template-columns: 1fr auto; }
+  .review-transition { grid-column: 1; }
+  .review-row button { grid-area: 1 / 2 / 3; }
+  .review-choice .lv { padding-inline: 4px; font-size: 12px; }
+  .review-choices { gap: 4px; }
+}
 .review-history ol { margin: 0; padding-inline-start: 1.5em; }
 .review-history li { margin: 6px 0 10px; }
 .review-meta, .review-reason { overflow-wrap: anywhere; }
@@ -501,7 +549,7 @@ body[data-page="about"] .aurora-mesh .b3 { background: radial-gradient(circle, #
 }
 @media (max-width: 760px) {
   .nav-wrap { padding: 8px; }
-  .nav-bar { flex-wrap: wrap; height: auto; padding: 8px 10px; }
+  .nav-bar { gap: 8px; flex-wrap: wrap; height: auto; padding: 8px 10px; }
   .find-box, .find-box:focus-within { width: auto; flex: 1; }
   .dgrid, .fh-stats { grid-template-columns: minmax(0, 1fr); }
   .dcard.feat { grid-column: auto; }

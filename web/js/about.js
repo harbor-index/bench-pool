@@ -5,25 +5,25 @@ import { esc, num, date, LEVELS, LEVEL, levelChip, harborChip, satMeter, bindShe
 
 const STEPS = [
   ["collect", "Collect", "Daily discovery covers papers, datasets, evaluation frameworks and lab feeds, alongside Benchmark Radar, Harbor and the Adapter List."],
+  ["screen", "Screening", "A model identifies benchmarks in the collected records. The catalog also includes benchmarks from the Adapter List, leaderboards and Harbor."],
   ["resolve", "One record per benchmark", "Mentions of the same benchmark merge under one permanent id. Versions, subsets and ports sit under their parent."],
-  ["screen", "First cut", "A model asks one loose question: would someone other than the authors care about this benchmark? Attention never excludes a benchmark."],
-  ["facts", "Facts", "A model reads the paper and README and extracts structured facts, each backed by a verbatim quote. Unquoted claims stay not stated."],
-  ["priority", "Priority", "One priority guides Index v2 review and adapter work. Saturation is shown for reference only."],
-  ["handoff", "Hand-off", "Candidates are matched against the Adapter List and Harbor. Eligible Critical and High projects without an existing adapter or assignment appear in Suggestions."],
+  ["facts", "Source review", "A review counts here when it used a paper, README or project page. A source may still lack enough information for a decision."],
+  ["priority", "Priority", "One to four stars indicate review and adapter priority. Four stars come first. Saturation is shown for reference only."],
+  ["handoff", "Hand-off", "Candidates are matched against the Adapter List and Harbor. Suggestions include eligible three- and four-star projects with no adapter or assignment."],
 ];
 
 export function renderAbout(app, q) {
   const f = D.meta.funnel, src = D.meta.sources || {};
   const pick = q.step || "";
   const spine = [
-    { id: "collect", label: "Collect", count: f.candidates, note: "items" },
+    ...(f.candidates == null ? [] : [{ id: "collect", label: "Collected records", count: f.candidates, note: "" }]),
     { id: "resolve", label: "Merged records", count: f.benchmarks + (f.children || 0), note: "" },
     { id: "screen", label: "First cut", count: f.benchmarks, note: "kept" },
     { id: "facts", label: "Facts read", count: f.included + f.excluded, note: "read" },
     { id: "priority", label: "Priority", count: D.candidates.length, note: "candidates" },
     { id: "handoff", label: "Hand-off", count: D.adapter.suggested.length, note: "suggested" },
   ].map((x) => ({ ...x, cls: "src" }));
-  const side = [{ id: "queue", from: "facts", label: "Waiting to be read", count: f.waiting ?? f.benchmarks - f.profiled, cls: "quiet" },
+  const side = [{ id: "queue", from: "facts", label: "Waiting to be read", count: f.waiting, cls: "quiet" },
     { id: "unreadable", from: "facts", label: "Unreadable", count: f.unreadable, cls: "quiet" }];
   const judges = (D.meta.judges || []).filter((j) => j.task === "profile" && j.model);
   const snaps = Object.entries(src.leaderboard_snapshots || {}).sort((a, b) => String(b[1]).localeCompare(String(a[1])));
@@ -40,6 +40,7 @@ export function renderAbout(app, q) {
     <div class="about-grid">
       <section class="panel sheen"><h2>The first cut</h2>
         <blockquote class="pull">“Would someone other than the authors care about this benchmark and want it in the index?”</blockquote>
+        <p>${num(f.included)} candidates · ${num(f.waiting)} awaiting review · ${num(f.unreadable)} unreadable · ${num(f.excluded)} excluded</p>
         <p>The cut looks for a highlight, not flaws, and keeps domains diverse. “Not stated” and “no score yet” are ordinary values and never count against a benchmark.</p>
       </section>
       <section class="panel sheen"><h2>Priority levels</h2>

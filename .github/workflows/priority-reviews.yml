@@ -1,0 +1,26 @@
+name: Review benchmark priorities
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  review:
+    if: github.event.issue.title == 'Review benchmark priorities'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            bp
+            scripts
+      - name: Apply priority changes
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -m scripts.priority_reviews

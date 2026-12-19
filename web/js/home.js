@@ -1,12 +1,7 @@
 import { statusStrip } from "./reading.js";
-/* Harbor Prism Finale — Overview Home
-   - Explicit Critical/High/Medium/Low legend + labeled level pills & reasons inside Research Domain cards
-   - Rotating light-beam Priority Spotlight card (no scrolling ad-like ticker)
-   - Compact Adapter Hand-Off Pulse with 4 distinct stage colors (To be taken / Working / Under review / Merged)
-   - Scrubbable 30-day Discovery Wave */
 import { D, candidatesIn, levelCounts } from "./data.js";
 import {
-  esc, num, date, areaIcon, AREA_SHORT, AREA_SCOPE, LEVELS, LEVEL, levelChip, priorityReasons, attention, countUp,
+  esc, num, date, areaIcon, AREA_SHORT, AREA_SCOPE, LEVELS, levelLabel, levelChip, priorityReasons, attention, countUp,
 } from "./util.js";
 
 const DOMAIN_HUE = {
@@ -63,10 +58,11 @@ function mountWave(el) {
     line += ` C${mx.toFixed(1)},${y0.toFixed(1)} ${mx.toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;
   }
   const area = `${line} L${xy[xy.length - 1][0].toFixed(1)},${pad.t + ih} L${xy[0][0].toFixed(1)},${pad.t + ih} Z`;
+  const summary = `<b>${num(D.fresh.last_7.length)}</b> in 7d · ${num(D.fresh.last_30.length)} in 30d`;
 
   el.innerHTML = `<div class="p-h">
       <h2>30-day discovery wave</h2>
-      <span class="wave-read" id="wave-read"><b>${num(D.fresh.last_7.length)}</b> this week · ${num(D.fresh.last_30.length)} in 30d</span>
+      <span class="wave-read" id="wave-read">${summary}</span>
     </div>
     <svg class="wave-svg" id="wave-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
       <defs>
@@ -97,7 +93,7 @@ function mountWave(el) {
   });
   svg.addEventListener("pointerleave", () => {
     dot.setAttribute("opacity", "0"); guide.setAttribute("opacity", "0");
-    read.innerHTML = `<b>${num(D.fresh.last_7.length)}</b> this week · ${num(D.fresh.last_30.length)} in 30d`;
+    read.innerHTML = summary;
   });
 }
 
@@ -113,8 +109,8 @@ export function renderFinaleHome(app, openDrawer, onCompare, isCompared) {
   const picks = todo.filter((c) => c.level === "critical").slice(0, 8);
   let pickIdx = 0;
 
-  const domains = D.areas.filter((a) => a.area != null).map((a) => {
-    const k = String(a.area);
+  const domains = D.areas.map((a) => {
+    const k = a.area == null ? "none" : String(a.area);
     const allA = candidatesIn(k);
     const t = allA.filter((c) => c.hgroup === "not");
     const inC = allA.filter((c) => c.hgroup === "in").length;
@@ -163,7 +159,7 @@ export function renderFinaleHome(app, openDrawer, onCompare, isCompared) {
         <div class="fh-pill"><span>Harbor Index</span> · ${esc(date(D.meta.today))}</div>
         <h1><span class="prism-txt">${num(f.benchmarks)}</span> <span>benchmarks tracked</span></h1>
         <div class="read-strip" aria-label="Review status">${statusStrip({
-          candidate: f.included, not_profiled: f.waiting ?? f.benchmarks - f.profiled,
+          candidate: f.included, not_profiled: f.waiting,
           unreadable: f.unreadable, excluded: f.excluded
         })}</div>
         <div class="fh-actions">
@@ -176,19 +172,19 @@ export function renderFinaleHome(app, openDrawer, onCompare, isCompared) {
 
     <section class="lens-strip" aria-label="Quick Index lenses">
       <span class="lens-lbl">Quick lenses</span>
-      <a class="lens-pill" href="#/area/all?lv=critical"><i class="ldot lav"></i>Critical <b>${lc.critical}</b></a>
-      <a class="lens-pill" href="#/area/all?lv=high">High <b>${lc.high}</b></a>
+      <a class="lens-pill" href="#/area/all?lv=critical">${levelChip("critical", "plain")} <b>${lc.critical}</b></a>
+      <a class="lens-pill" href="#/area/all?lv=high">${levelChip("high", "plain")} <b>${lc.high}</b></a>
       <a class="lens-pill" href="#/area/all?lens=open"><i class="ldot mint"></i>Wide headroom &lt;20% <b>${wideOpen}</b></a>
       <a class="lens-pill" href="#/area/all?lens=cards"><i class="ldot sky"></i>Frontier model cards <b>${onCards}</b></a>
       <a class="lens-pill" href="#/area/all?pub=1"><i class="ldot indigo"></i>Public tasks ready <b>${pubCount}</b></a>
-      <a class="lens-pill" href="#/area/all?nw=1"><i class="ldot teal"></i>Fresh last 30 days <b>${fresh30}</b></a>
+      <a class="lens-pill" href="#/area/all?nw=1" title="Published up to 30 days ago, using first seen if undated"><i class="ldot teal"></i>Age ≤ 30 days <b>${fresh30}</b></a>
     </section>
 
     <section class="dom-sec">
       <div class="sec-h">
         <div>
-          <h2>Research domains <span class="p-n">10 areas</span></h2>
-          <p class="sec-sub">Ordered by Critical &amp; High priority weight. Click any benchmark to inspect its dossier, or open the domain in Index.</p>
+          <h2>Research domains <span class="p-n">${domains.length} areas</span></h2>
+          <p class="sec-sub">Four-star candidates carry the most weight in domain order. Select a benchmark for details or open its domain in Index.</p>
         </div>
         <a class="sec-link" href="#/area/all">Explore all in Index →</a>
       </div>
@@ -203,13 +199,13 @@ export function renderFinaleHome(app, openDrawer, onCompare, isCompared) {
               <span class="dc-ic">${areaIcon(d.a.area, 18)}</span>
               <div><h3>${esc(d.a.name)}</h3><p>${esc(AREA_SCOPE[d.a.area] || "")}</p></div>
             </a>
-            <div class="dc-num"><b>${d.todo.length}</b><span>candidates</span></div>
+            <div class="dc-num"><b>${d.todo.length}</b><span>unadapted</span></div>
           </div>
           <div class="dc-bars">
-            <div class="dc-lv">${LEVELS.filter((lv) => d.counts[lv]).map((lv) => `<i class="${lv}" style="flex:${d.counts[lv]}" title="${d.counts[lv]} ${LEVEL[lv][0]}"></i>`).join("")}</div>
+            <div class="dc-lv">${LEVELS.filter((lv) => d.counts[lv]).map((lv) => `<i class="${lv}" style="flex:${d.counts[lv]}" title="${levelLabel(lv)} · ${d.counts[lv]}"></i>`).join("")}</div>
             <span class="dc-cov">${covPct}% Harbor cov.</span>
           </div>
-          <div class="dc-key">${LEVELS.filter((lv) => d.counts[lv]).map((lv) => `<span class="dk ${lv}"><i></i>${d.counts[lv]} ${LEVEL[lv][0].toLowerCase()}</span>`).join("")}</div>
+          <div class="dc-key">${LEVELS.filter((lv) => d.counts[lv]).map((lv) => `<span class="dk">${levelChip(lv, "plain")} ${d.counts[lv]}</span>`).join("")}</div>
           <ol class="dc-list">${shown.map((c) => `<li>
             <button type="button" class="dc-row" data-inspect="${c.id}">
               ${levelChip(c.level, "sm")}
