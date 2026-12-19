@@ -1,0 +1,145 @@
+name: Benchmark Backfill
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      WORK: data/work/backfill
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Check catalogue
+        run: |
+          if [ -f data/bootstrap/profile-4.json ]; then
+            echo "This catalogue has already been migrated. Use daily for incremental updates."
+            exit 1
+          fi
+          echo "BASE=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "KEY=backfill-${{ hashFiles('data/state/benchmarks.jsonl', 'data/state/profiles.jsonl', 'data/ids.json', 'bp/judge/prompts/**') }}" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check readers
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr
+          python3 -m unittest discover -s tests
+          node --test tests/*.test.mjs
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw
+          key: raw-${{ github.run_id }}
+          restore-keys: raw-
+      - name: Restore review progress
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/work/backfill
+            data/raw/release-reports
+          key: ${{ env.KEY }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ env.KEY }}-
+          fail-on-cache-miss: ${{ github.actor == 'github-actions[bot]' }}
+
+      - name: Review candidates
+        id: review
+        env:
+          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          OPENAI_MAX_TOKENS: ${{ secrets.OPENAI_MAX_TOKENS }}
+          OPENAI_THINKING: ${{ secrets.OPENAI_THINKING }}
+          GITHUB_TOKEN: ${{ github.token }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ ! -d "$WORK/state" ]; then
+            python3 -m bp backfill prepare --apply
+          fi
+          status=0
+          timeout 270m bash -e <<'REVIEW' || status=$?
+          if [ ! -f "$WORK/sources.ready" ]; then
+            python3 -m bp backfill sources --all --apply
+            touch "$WORK/sources.ready"
+          fi
+          python3 -m bp backfill profile --all --apply
+          python3 -m bp backfill reports --all --apply
+          python3 -m bp backfill scores --all --apply
+          REVIEW
+          if [ "$status" = 124 ]; then
+            echo "resume=true" >> "$GITHUB_OUTPUT"
+          else
+            exit "$status"
+          fi
+
+      - name: Save review progress
+        if: ${{ !cancelled() && (steps.review.outcome == 'success' || steps.review.outcome == 'failure') }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/work/backfill
+            data/raw/release-reports
+          key: ${{ env.KEY }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Continue on a fresh runner
+        if: steps.review.outputs.resume == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run backfill.yml --ref main
+
+      - name: Build and check the complete site
+        id: build
+        if: steps.review.outcome == 'success' && steps.review.outputs.resume != 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git pull --ff-only origin main
+          git diff --exit-code --quiet "$BASE" HEAD -- bp data web .github ':!data/priority-reviews.json'
+          python3 -m bp.collect.adapter --state-dir "$WORK/state"
+          python3 -m bp backfill export --all --apply
+          python3 -m bp backfill usage
+          cp "$WORK/ids.json" data/ids.json
+          for file in adapter.json adapter_prs.jsonl benchmarks.jsonl profiles.jsonl harbor_status.jsonl \
+                      model_cards.json leaderboards.json release_reports.jsonl release_readings.jsonl \
+                      score_reviews.jsonl priority.jsonl; do
+            cp "$WORK/state/$file" "data/state/$file"
+            git add -- "data/state/$file"
+          done
+          cp "$WORK/site/"{adapter,areas,candidates,details,index,meta,new}.json web/data/v2/
+          python3 -m bp.site_check > data/bootstrap/profile-4.json
+          node --test tests/site-counts.mjs
+          git add -- data/ids.json data/bootstrap/profile-4.json web/data/v2
+          git config user.name "bench-pool daily"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "Refresh benchmark profiles and scores"
+          git push origin HEAD:main
+          chmod -R a+rX web
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.build.outcome == 'success'
+        with:
+          path: web
+      - uses: actions/deploy-pages@v4
+        id: deploy
+        if: steps.build.outcome == 'success'

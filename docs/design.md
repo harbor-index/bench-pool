@@ -432,6 +432,49 @@ subsets and records awaiting review. `score_pct` stays null when no row qualifie
 `Unknown` means no score was extracted. `Hard to Define` means results exist but none
 qualify. The client also identifies historical scores awaiting interpretation.
 
+## Benchmark backfill
+
+The manual **Benchmark Backfill** workflow and **daily** share a concurrency group.
+The daily publisher waits for `data/bootstrap/profile-4.json`. The backfill saves
+review progress in the Actions cache and continues on another runner after 270
+minutes. A retry reuses the latest matching cache while it is available.
+
+Before publication the workflow refreshes adapter links, reads the latest manual
+priority changes and checks for pending profiles, report readings and score reviews.
+The completion record, validated site data and updated catalogue go to `main` in
+one commit. Only then does the workflow deploy Pages. Subsequent updates use **daily**.
+
+### Local commands
+
+Use `python3 -m bp backfill STAGE` to preview one stage. Add `--apply` to execute it.
+The review lives in `data/work/backfill/`. Downloads reuse the shared raw cache.
+The batch commands leave the tracked data and site untouched.
+
+| Stage | Work |
+| --- | --- |
+| `prepare` | Copy state once. Reconcile matching names and papers, keep conflicting versions separate and redirect merged IDs. |
+| `sources` | Refresh the external feeds and report tables without repeating discovery or screening. |
+| `profile` | Read included profile-3 candidates for both classification and results. Higher priorities go first. |
+| `reports` | Read matching release documents. Reuse unchanged readings. |
+| `scores` | Review pending external results against the new profiles. |
+| `export` | Recalculate links and priority from local state, then write and validate the site data under `site/`. |
+| `usage` | Summarize model responses and token counts by stage. This step only reads local logs. |
+
+For each model stage choose `--ids-file PATH` for a selection of benchmark IDs or
+`--all` for all eligible IDs. A release report can cover several benchmarks.
+Score review stays inside the selection. Profile and score review default to 10
+and 4 workers respectively. Override either with `--workers N`.
+Repeat the same stage to pick up unfinished work. Completed profiles and matching
+score reviews are reused. Each response writes provider token counts to the stage's
+`.usage.jsonl` file. Cached input and reasoning output are included in their
+respective totals. Missing usage is reported separately.
+
+Long papers retain the opening and prioritize evaluation methods, result tables
+and appendices within the text budget. Losing a previously available paper,
+README or expected project page keeps the old profile for another attempt.
+Before using new data, compare changed admissions, task access, sources, domains,
+scores and adapter links with the original state.
+
 ## Daily reading and recovery
 
 The index partitions independent benchmarks into candidates, waiting, unreadable

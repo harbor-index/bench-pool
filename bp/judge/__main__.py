@@ -3,7 +3,7 @@
     python3 -m bp.judge run    --task screen|profile [--limit N] [--backend api]
     python3 -m bp.judge export --task profile --limit N [--batch 8] [--ids-file F]
     python3 -m bp.judge ingest --task profile
-    python3 -m bp.judge status [--task profile]
+    python3 -m bp.judge status --task profile [--backfill]
 
 Every command takes --state-dir (default data/state), --work-dir (default data/work/judge),
 --cache-dir (default data/raw/pages2) and --candidates (default data/work/candidates.jsonl).
@@ -31,6 +31,9 @@ def _args(argv):
         p.add_argument("--work-dir", type=Path, default=local.WORK)
         p.add_argument("--cache-dir", type=Path, default=packets.CACHE)
         p.add_argument("--candidates", type=Path, default=common.WORK / "candidates.jsonl")
+        if name in ("run", "status"):
+            p.add_argument("--backfill", action="store_true",
+                           help="only existing candidates still on profile-3, restricted to named IDs if supplied")
         if name in ("run", "export"):
             p.add_argument("--limit", type=int, default=None)
             p.add_argument("--ids", default=None, help="ids to take first, comma or space separated")
@@ -41,7 +44,10 @@ def _args(argv):
             p.add_argument("--workers", type=int, default=None)
         if name == "export":
             p.add_argument("--batch", type=int, default=None, help="items per batch file (default: screen 20, profile 8)")
-    return ap.parse_args(argv)
+    args = ap.parse_args(argv)
+    if getattr(args, "backfill", False) and args.task != "profile":
+        ap.error("--backfill requires --task profile")
+    return args
 
 
 def status(args) -> dict:
@@ -54,7 +60,7 @@ def status(args) -> dict:
             due = queue.screen_due(args.candidates, args.state_dir)
             reasons = collections.Counter({"new": len(due)})
         else:
-            due = queue.profile_due(args.state_dir, cache, version)
+            due = queue.profile_due(args.state_dir, cache, version, backfill=args.backfill)
             reasons = collections.Counter(r for _, r in due)
         by = collections.Counter("{backend} / {model} / {prompt}".format(**{k: (r.get("judged_by") or {}).get(k) for k in ("backend", "model", "prompt")})
                                  for r in rows)
@@ -84,7 +90,10 @@ def main(argv=None) -> int:
         if args.task == "screen":
             counts, code = runner.run_screen(args.state_dir, args.candidates, args.limit, ids, args.force, args.workers or 2)
         else:
-            counts, code = runner.run_profile(args.state_dir, cache, args.limit, ids, args.force, args.workers or 3)
+            if args.backfill and (args.ids_file or args.ids is not None) and not ids:
+                raise SystemExit("Empty backfill selection")
+            counts, code = runner.run_profile(args.state_dir, cache, args.limit, ids, args.force, args.workers or 3,
+                                              backfill=args.backfill)
     elif args.command == "export":
         counts, code = local.export(args.task, args.state_dir, args.work_dir, cache, args.candidates,
                                     args.limit, args.batch, ids, args.force)

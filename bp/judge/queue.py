@@ -111,15 +111,28 @@ def profile_reason(bench: dict, row: dict | None, version: str, cache: packets.C
     return "input"
 
 
+def needs_backfill(row):
+    return (common.has_profile_source(row) and row.get("include") == "yes"
+            and row.get("judged_by", {}).get("prompt") == "profile-3")
+
+
 def profile_due(state_dir: Path, cache: packets.Cache, version: str, ids: list[str] | None = None,
-                force: bool = False, today: dt.date | None = None) -> list[tuple[dict, str]]:
+                force: bool = False, today: dt.date | None = None, *, backfill=False) -> list[tuple[dict, str]]:
     from bp import priority
     st = priority.load(Path(state_dir))
     rows = st["profiles"]
     ids = ids or []
+    selected = set(ids)
     due = {}
     for bench in benchmarks(state_dir):
-        reason = profile_reason(bench, rows.get(bench["id"]), version, cache, today)
+        row = rows.get(bench["id"])
+        if backfill:
+            if selected and bench["id"] not in selected:
+                continue
+            if needs_backfill(row):
+                due[bench["id"]] = (bench, "backfill")
+            continue
+        reason = profile_reason(bench, row, version, cache, today)
         if reason is None and force and bench["id"] in ids:
             reason = "asked"
         if reason:

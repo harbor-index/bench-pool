@@ -26,6 +26,7 @@ STAGES = {
     "check": ("bp.check", "test the state against the check set"),
     "health": ("bp.health", "findings about a run; exit 1 on an error"),
     "daily": ("bp.daily", "run every stage in order, then health"),
+    "backfill": ("bp.backfill", "review existing candidates in a separate local workspace"),
 }
 
 
