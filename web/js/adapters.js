@@ -1,6 +1,7 @@
 /* Adapter List, GitHub activity and candidates for adaptation. */
 import { D, matchesDomain } from "./data.js";
 import { flowChart } from "./flow.js";
+import { chinese } from "./locale.js";
 import {
   esc, num, date, safeUrl, areaIcon, areaKey, subKey, AREA_SHORT, levelChip, priorityReasons, STAGES, SIDE, statusWord, statusCls, prChip, setQuery, countUp, bindSheen, matchesName,
 } from "./util.js";
@@ -20,6 +21,36 @@ const BY = {
   unknown: ["On Harbor Hub, publisher not checked", "A dataset with this name is on Harbor Hub. Nobody has confirmed yet who published it."],
 };
 const areaOf = (x) => `<span class="area" title="${esc(subKey(x))}">${areaIcon(x.area, 13)}${esc(AREA_SHORT[x.area] || "No area yet")}</span>`;
+
+export function mismatchText(message) {
+  if (!chinese) return message;
+  const labels = { "Under Review": "待审核", "To be taken": "待认领", "Not adaptable right now": "暂不可适配", Working: "开发中", Merged: "已合并" };
+  return message
+    .replace(/^The listed pull request (.+) belongs to (.+)\.$/, "表内 PR $1 实际对应 $2。")
+    .replace(/^The listed PRs were closed\. Work continues in pull request (.+)\.$/, "表内 PR 已关闭，当前开发见 $1。")
+    .replace(/^The sheet says (.+) but pull request /, (_, stage) => `表内为${labels[stage]}，`)
+    .replace(/ was closed without merging on (.+)\.$/, " 于 $1 关闭，未合并。")
+    .replace(/ was merged on (.+)\.$/, " 已于 $1 合并。")
+    .replace(/ is (?:still )?open(?: as a draft)?\.$/, " 仍处于开放状态。");
+}
+
+export function pullRequests(prs, compact = false) {
+  const [main, ...more] = prs;
+  const entry = (pr) => {
+    const label = pr.url.replace("https://github.com/", "").replace("/pull/", "#");
+    const ref = compact ? label.slice(label.lastIndexOf("#")) : label;
+    const stage = pr.migrated ? (chinese ? "已迁移" : "Moved")
+      : pr.state === "open" && (pr.draft || pr.wip) ? (chinese ? "开发中" : "WIP") : "";
+    const pending = pr.unverified ? (chinese ? "仅目录匹配，待核实" : "Folder match only, unverified") : "";
+    return `<span title="${esc(label)}">${prChip(pr.state, pr.url)}
+      <small class="muted">${[esc(ref), stage, pending].filter(Boolean).join(" · ")}</small></span>`;
+  };
+  if (!more.length) return entry(main);
+  const caption = compact ? `+${more.length} PR`
+    : chinese ? `另有 ${more.length} 个关联 PR` : `${more.length} related PR${more.length === 1 ? "" : "s"}`;
+  return `${entry(main)}<details><summary class="muted">${caption}</summary>
+    ${more.map(pr => `<div>${entry(pr)}</div>`).join("")}</details>`;
+}
 
 export function renderAdapters(app, q, openDrawer) {
   const A = D.adapter;
@@ -74,7 +105,10 @@ export function renderAdapters(app, q, openDrawer) {
   }
 
   function drawList() {
-    view.innerHTML = `<p class="vnote">Read from the team's sheet on ${asOf}, with live pull request states from GitHub. Click any pipeline stage to filter rows.</p>
+    const source = chinese
+      ? `清单来自团队表格（${asOf}）。点击流程图筛选行，展开关联 PR 查看迁移和并行开发记录。`
+      : `Team sheet from ${asOf}. Select a stage to filter rows. Expand related PRs to see previous and parallel work.`;
+    view.innerHTML = `<p class="vnote">${esc(source)}</p>
       <section class="panel flowp sheen"><div class="flowwrap" id="flow"></div><div class="offflow" id="off"></div></section>
       <div class="adgrid">
         <section class="panel tablep" aria-label="Adapter List rows">
@@ -91,7 +125,7 @@ export function renderAdapters(app, q, openDrawer) {
           <section class="panel sheen" aria-label="Sheet and GitHub disagree">
             <div class="p-h"><h2>Sheet &amp; GitHub disagree</h2><span class="st-tag amber">${A.mismatches.length}</span></div>
             <p class="p-s">Rows whose status on the sheet differs from their pull request.</p>
-            <ul class="mms">${A.mismatches.map((m) => `<li><b>${esc(m.name)}</b><span class="muted"> · ${esc(m.sheet)} row ${m.row}</span><p>${esc(m.mismatch)}</p></li>`).join("") || `<li class="none">The sheet and GitHub agree on every row.</li>`}</ul>
+            <ul class="mms">${A.mismatches.map((m) => `<li><b>${esc(m.name)}</b><span class="muted"> · ${esc(m.sheet)} row ${m.row}</span><p>${esc(mismatchText(m.mismatch))}</p></li>`).join("") || `<li class="none">The sheet and GitHub agree on every row.</li>`}</ul>
           </section>
         </div>
       </div>`;
@@ -129,11 +163,11 @@ export function renderAdapters(app, q, openDrawer) {
       tableEl.innerHTML = rows.length ? `<table class="tbl adt"><thead><tr>${th("", "Sheet", "c-sh")}${th("name", "Benchmark")}${th("status", "Status")}${th("priority", "Team priority", "c-pr")}${th("", "Saturated", "c-sa")}${th("", "Pull request", "c-pl")}${th("", "Pool level", "c-po")}</tr></thead>
         <tbody>${rows.map((r) => `<tr>
           <td class="c-sh muted">${esc(r.sheet)}</td>
-          <td class="c-nm"><div class="nm">${r.link ? `<a class="nm-t" href="${esc(safeUrl(r.link))}" target="_blank" rel="noopener">${esc(r.name)}</a>` : `<span class="nm-t">${esc(r.name)}</span>`}${r.mismatch ? `<span class="warnmark" title="${esc(r.mismatch)}">≠ disagree</span>` : ""}</div></td>
+          <td class="c-nm"><div class="nm">${r.link ? `<a class="nm-t" href="${esc(safeUrl(r.link))}" target="_blank" rel="noopener">${esc(r.name)}</a>` : `<span class="nm-t">${esc(r.name)}</span>`}${r.mismatch ? `<span class="warnmark" title="${esc(mismatchText(r.mismatch))}">≠ disagree</span>` : ""}</div></td>
           <td><span class="st ${statusCls(r.status)}">${esc(statusWord(r.status))}</span></td>
           <td class="c-pr">${PRIO_WORD[r.priority || ""] ? `<span class="prio-w">${PRIO_WORD[r.priority]}</span>` : ""}</td>
           <td class="c-sa muted">${esc(SATW[r.saturated || ""] ?? r.saturated)}</td>
-          <td class="c-pl">${prChip(r.pr_state, r.pr)}</td>
+          <td class="c-pl">${r.pr_states ? pullRequests(r.pr_states, true) : prChip(r.pr_state, r.pr)}</td>
           <td class="c-po">${pool(r.benchmark)}</td></tr>`).join("")}</tbody></table>` : `<div class="none-here"><p>No rows match.</p></div>`;
     }
 

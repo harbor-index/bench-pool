@@ -28,9 +28,8 @@ Two steps, both run by `python3 -m bp.resolve`:
      word ("SWE-Bench Pro", "SWE-bench Live") leaves two separate benchmarks. Children
      always point at a top-level benchmark.
    - Judgement calls no rule can make live in `data/families.json`.
-   - Links that `bp/links.py` found for a benchmark (`data/state/found_links.jsonl`) are added
-     after its own, once grouping and ids are settled, before `arxiv`, `repo` and `hf_dataset`
-     are derived; they carry `"found": "<source>"`.
+   - Existing paper and dataset links help disambiguate names. Discovered links come after
+     the benchmark's own links and carry `"found": "<source>"`.
 
    Permanent ids come from `data/ids.json` (record ids first, then the first version's
    name keys). When one group holds several old ids, the oldest stays and the others go to
@@ -460,7 +459,8 @@ def load_adapter_rows() -> list[dict]:
     it is still a benchmark, and its permanent id must keep resolving."""
     def row_of(r: dict, earlier: bool = False) -> dict:
         return {"name": r["name"], "link": r.get("link") or "", "description": r.get("description") or "",
-                "domain": r.get("domain") or "", "mode": r.get("mode"), "earlier": earlier}
+                "domain": r.get("domain") or "", "mode": r.get("mode"), "earlier": earlier,
+                "notes_links": r.get("notes_links") or []}
     new = common.read_json(common.STATE / "adapter.json")
     full = common.read_json(DATA / "adapter_list.json")
     old_rows = [r for r in (full or {}).get("rows") or [] if r.get("name")]
@@ -639,6 +639,7 @@ def build_candidates(keys: Keys, known_rids: set[str], seen: Counter) -> list[di
             "published": None, "first_seen": None,
             "sources": ["Harbor Adapter List (earlier)" if row.get("earlier") else "Harbor Adapter List"],
             "authors": [], "orgs": [], "metrics": {}, "origin": "adapter_list",
+            "_adapter": row,
             "_mode": row.get("mode") if row.get("mode") in common.MODES else None,
         })
     seen["adapter list candidates"] = n_al
@@ -799,6 +800,7 @@ class Resolver:
         members = self.admitted()
         keys_of = {c["rid"]: self.group_keys(c) for c in members}
         self.split_collisions(members, keys_of)
+        self.align_sources(members, keys_of)
         uf = Groups()
         for c in members:
             ks = keys_of[c["rid"]]
@@ -820,14 +822,45 @@ class Resolver:
         self.add_found(groups)
         return groups
 
-    def add_found(self, groups: list[dict]) -> None:
-        """Links bp/links.py found for a benchmark go after its own, and only then are arxiv, repo and
-        hf_dataset derived again. They are added after grouping and ids, so they change neither."""
-        verified = common.read_json(common.DATA / "verified-sources.json", {})
+    def align_sources(self, members, keys_of):
+        """Use the previous pass's source discoveries before assigning permanent IDs."""
+        by_record = self.ids.get("by_record", {})
+        found = self.found_by_id()
+        records = {}
+        for c in members:
+            rid = c["rid"]
+            names = self.names_of(c)
+            name = names[0][0] if names else c["title"]
+            links = c["links"] + found.get(by_record.get(rid), [])
+            records[rid] = dict(id=rid, name=name, **derived(links))
+        for group in _same_sources(records.values()):
+            keys = {keys_of[r["id"]][0] for r in group}
+            if not any(k.startswith("id:") for k in keys):
+                continue
+            key = min(keys, key=lambda k: (k.startswith("id:"), k))
+            for r in group:
+                keys_of[r["id"]] = [key]
+
+        papers = {ks[0]: records[rid] for rid, ks in keys_of.items() if rid.startswith("arxiv-")}
+        for c in members:
+            row = c.get("_adapter")
+            if row and (paper := papers.get(keys_of[c["rid"]][0])):
+                repo = _independent_repo(row, paper)
+                if repo:
+                    keys_of[c["rid"]] = keys_of.get(_hub_rid(row), ["id:" + c["rid"]])
+                    c["links"] = _adapter_links(row, repo)
+
+    def found_by_id(self):
         merged = self.ids.get("merged") or {}
         found: dict[str, list[dict]] = defaultdict(list)
         for bid, links in self.found.items():
             found[_final(bid, merged)] += links
+        return found
+
+    def add_found(self, groups: list[dict]) -> None:
+        """Append discovered links after the benchmark's own, then refresh its source fields."""
+        verified = common.read_json(common.DATA / "verified-sources.json", {})
+        found = self.found_by_id()
         for g in groups:
             source = verified.get(g["id"])
             if source and source["name"] == g["name"]:
@@ -1119,10 +1152,107 @@ def derived(links: list[dict]) -> dict:
     """arxiv, repo and hf_dataset: the first link of each kind, in the order given."""
     return {
         "arxiv": _first(links, r"arxiv\.org/(?:abs|pdf|html)/(\d{4}\.\d{4,5})|huggingface\.co/papers/(\d{4}\.\d{4,5})"),
-        "repo": _first([l for l in links if l["kind"] != "leaderboard"],
+        "repo": _first([l for l in links if l.get("kind") != "leaderboard"],
                        r"github\.com/([A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+?)(?:\.git)?(?:[/#?]|$)"),
         "hf_dataset": _first(links, r"huggingface\.co/datasets/([A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+?)(?:[/#?]|$)"),
     }
+
+
+def _same_sources(records):
+    """A shared paper only resolves an exact name when the artifacts agree."""
+    groups = defaultdict(list)
+    for b in records:
+        if b.get("arxiv") and not b.get("parent"):
+            groups[norm_name(b["name"]), b["arxiv"]].append(b)
+    for (name, _), rows in groups.items():
+        if name and len(rows) > 1 and all(
+            len({b[k].lower() for b in rows if b.get(k)}) <= 1 for k in ("repo", "hf_dataset")
+        ):
+            yield rows
+
+
+def _independent_repo(row, paper):
+    """A Hub entry and a same-named paper can point to different projects."""
+    if not (row.get("link") or "").startswith("https://hub.harborframework.com/datasets/"):
+        return None
+    if not paper.get("arxiv") or not paper.get("repo") or norm_name(row["name"]) != norm_name(paper["name"]):
+        return None
+    notes = row.get("notes_links") or []
+    repos = {m[1].lower() for url in notes if (m := re.match(r"https://github\.com/([^/]+/[^/#?]+)", url))}
+    if len(repos) != 1 or any(paper["arxiv"] in url for url in notes):
+        return None
+    repo, = repos
+    owner, slug = repo.split("/")
+    old_owner, old_slug = paper["repo"].lower().split("/")
+    if owner != old_owner and norm_name(slug) == norm_name(row["name"]) and norm_name(old_slug) != norm_name(slug):
+        return repo
+    return None
+
+
+def _adapter_links(row, repo):
+    return [{"url": row["link"], "kind": "web"}, {"url": "https://github.com/" + repo, "kind": "code"}]
+
+
+def _hub_rid(row):
+    return "hub-" + norm_title(row["link"].split("/datasets/")[1])
+
+
+def reconcile(benchmarks: list[dict], adapter_rows: list[dict], ids: dict) -> tuple[list[dict], dict[str, str]]:
+    """Reconcile an existing catalogue without the raw discovery feeds. Update its ID registry in place."""
+    rows = {b["id"]: dict(b) for b in benchmarks}
+    adapters = {"al-" + norm_title(a["name"]): a for a in adapter_rows}
+    for b in benchmarks:
+        if b.get("parent") or not any(r.startswith("arxiv-") for r in b.get("rids", [])):
+            continue
+        for rid in b["rids"]:
+            row = adapters.get(rid)
+            if not row or not (repo := _independent_repo(row, b)):
+                continue
+            paper = rows[b["id"]]
+            paper["links"] = [l for l in paper["links"] if l["url"] != row["link"]]
+            paper["rids"] = [r for r in paper["rids"] if r != rid]
+            paper["sources"] = [s for s in paper["sources"] if not s.startswith("Harbor Adapter List")]
+            paper["aliases"] = [a for a in paper["aliases"] if a != row["name"]]
+            hub = rows.get(ids["by_record"].get(_hub_rid(row)))
+            if hub and hub is not paper:
+                hub["links"] = _dedup_links(hub["links"] + _adapter_links(row, repo))
+                hub["repo"] = hub.get("repo") or repo
+                hub["rids"] = sorted(hub["rids"] + [rid])
+                hub["sources"] = sorted(set(hub["sources"]) | {"Harbor Adapter List"})
+                hub["aliases"] = sorted((set(hub["aliases"]) | {hub["name"]}) - {row["name"]})
+                hub["name"] = row["name"]
+                ids["by_record"][rid] = hub["id"]
+                continue
+            bid = f"bp-{ids['next']:06d}"
+            ids["next"] += 1
+            ids["by_key"]["id:" + rid] = ids["by_record"][rid] = bid
+            rows[bid] = dict(id=bid, key="id:" + rid, name=row["name"], aliases=[], parent=None, relation=None,
+                             mode=row.get("mode"), area=None, sub=None, mm=False, links=_adapter_links(row, repo),
+                             arxiv=None, repo=repo, hf_dataset=None, published=None, first_seen=None,
+                             sources=["Harbor Adapter List"], rids=[rid], summary=row.get("description") or "")
+
+    redirects = {}
+    for group in _same_sources(rows.values()):
+        group.sort(key=lambda b: b["id"])
+        keep = group[0]
+        keep["links"] = _dedup_links([l for b in group for l in b["links"]])
+        for field in ("repo", "hf_dataset"):
+            keep[field] = next((b[field] for b in group if b.get(field)), None)
+        for field in ("sources", "rids"):
+            keep[field] = sorted({v for b in group for v in b[field]})
+        keep["aliases"] = sorted({v for b in group for v in [b["name"], *b["aliases"]]} - {keep["name"]})
+        for old in group[1:]:
+            redirects[old["id"]] = keep["id"]
+            del rows[old["id"]]
+    for b in rows.values():
+        if b.get("parent") in redirects:
+            b["parent"] = redirects[b["parent"]]
+    ids["merged"].update(redirects)
+    for table in ("by_key", "by_record"):
+        for key, bid in ids[table].items():
+            if bid in redirects:
+                ids[table][key] = redirects[bid]
+    return list(rows.values()), redirects
 
 
 def load_found(path: Path = FOUND) -> dict[str, list[dict]]:

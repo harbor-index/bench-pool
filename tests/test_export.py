@@ -25,6 +25,18 @@ class ExportCounts(unittest.TestCase):
             f = out["meta.json"]["funnel"]
             self.assertEqual((f["candidates"], f["screened"]), (2, 1))
 
+    def test_possible_live_adapter_holds_suggestion_until_checked(self):
+        bid = "bp-000006"
+        pr = {"url": "https://github.com/harbor-index/adapters/pull/1", "unverified": True}
+        self.state["harbor_status"][bid] = {"status": "none", "adapter_prs": [pr]}
+        for stage in ("open", "merged", "closed"):
+            pr["state"] = stage
+            out = export.build(self.state, self.priorities, TODAY, STATE)
+            c = common.by_id(out["candidates.json"])[bid]
+            self.assertEqual(c["harbor"], "none")
+            self.assertEqual(c["adapter_prs"], [pr])
+            self.assertEqual(c["can_suggest"], stage == "closed")
+
     def test_summary_only_record_is_unreadable_even_with_a_stale_priority(self):
         self.state["profiles"]["bp-000001"]["read"] = {}
         self.state["by_id"]["bp-000001"]["area"] = None

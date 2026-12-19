@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import unittest
+from unittest.mock import patch
 
 from bp import link
 from bp.collect import adapter
@@ -109,7 +110,140 @@ class RowStatus(unittest.TestCase):
 
     def test_closed_pr(self):
         r = row("X", "Under Review", prs=[PR], states={PR: {"state": "closed"}})
+        self.assertEqual(link.row_status(r)[0], "listed")
+        r["status"] = "Working"
         self.assertEqual(link.row_status(r)[0], "adapter_working")
+
+
+class AdapterHistory(unittest.TestCase):
+    def test_new_adapter_files_only(self):
+        repo = "harbor-index/adapters"
+        node = {"url": f"https://github.com/{repo}/pull/1", "state": "OPEN", "isDraft": False,
+                "title": "[WIP] Adapter: example", "body": f"Migrated from {PR}. bp-000123 https://github.com/Org/Example",
+                "updatedAt": "2026-12-01", "mergedAt": None, "files": {"nodes": []}}
+        files = node["files"]["nodes"]
+        files.append({"path": "src/example/README.md", "changeType": "MODIFIED"})
+        self.assertIsNone(adapter.adapter_pr(repo, node))
+        files.append({"path": "src/example/adapter.py", "changeType": "ADDED"})
+        pr = adapter.adapter_pr(repo, node)
+        self.assertEqual((pr["slug"], pr["refs"], pr["wip"]), ("example", [PR], True))
+        self.assertEqual((pr["pool_ids"], pr["repos"]), (["bp-000123"], ["org/example"]))
+        files.append({"path": "src/second/adapter.py", "changeType": "ADDED"})
+        self.assertIsNone(adapter.adapter_pr(repo, node))
+
+    def test_move_and_parallel_work_do_not_duplicate_a_benchmark(self):
+        legacy = PR.replace("harbor-framework", "laude-institute")
+        listed = row("Example", "Working", prs=[legacy], states={legacy: {"state": "closed"}})
+        st = {"adapter": {"rows": [listed]}, "benchmarks": [bench("x", "Example"), bench("y", "Example Verified")],
+              "harbor_status": {"x": {"status": "adapter_working", "adapter_row": {"sheet": "v2.0", "row": 2}},
+                                "y": {"status": "none"}}}
+        new = "https://github.com/harbor-index/adapters/pull/2"
+        other = "https://github.com/harbor-framework/adapters/pull/2"
+        prs = [{"url": PR, "slug": "example", "state": "closed", "updated_at": "2026-11-03"},
+               {"url": new, "slug": "example", "state": "open", "updated_at": "2026-11-01", "refs": [PR]},
+               {"url": other, "slug": "example", "state": "open", "updated_at": "2026-11-02", "draft": True}]
+        with patch.object(link.common, "read_jsonl", return_value=prs):
+            link.apply_adapter_prs(st, link.common.STATE)
+        self.assertEqual(listed["pr"], new)
+        self.assertEqual(listed["status"], "Working")
+        self.assertEqual(len(listed["pr_states"]), 3)
+        self.assertEqual(st["harbor_status"]["x"]["status"], "adapter_review")
+        self.assertEqual(st["harbor_status"]["y"], {"status": "none"})
+
+    def test_unlisted_and_merged(self):
+        st = {"adapter": {}, "benchmarks": [bench("x", "Example Pro", repo="acme/example-pro")], "harbor_status": {}}
+        with patch.object(link.common, "read_jsonl", return_value=[
+            {"url": PR, "slug": "example-pro", "repos": ["acme/example-pro"], "state": "open", "updated_at": "2026-11-01"}
+        ]):
+            link.apply_adapter_prs(st, link.common.STATE)
+        self.assertEqual(st["harbor_status"]["x"]["status"], "adapter_review")
+        self.assertEqual(adapter.deciding([(PR, {"state": "closed"}), (PR2, {"state": "merged"})])[0], PR2)
+
+    def test_ambiguous_folders_and_conflicting_papers(self):
+        idx = link.Index([
+            bench("agents", "APEX-Agents"), bench("reasoning", "Apex"),
+            bench("a", "RoboEscape", repo="FudanCVL/RoboEscape"),
+            bench("b", "RoboEscape"), bench("books", "Rec Books", repo="o/rec"),
+            bench("c", "Unique") | {"arxiv": "2601.00001"},
+            bench("d", "Single", repo="owner/single"), bench("e", "Another", repo="unrelated/single"),
+        ])
+        prs = {
+            "sheet": {"slug": "apex"},
+            "collision": {"slug": "apex"},
+            "move": {"slug": "apex", "refs": ["sheet"]},
+            "duplicate": {"slug": "roboescape", "refs": ["sheet"]},
+            "upstream": {"slug": "roboescape", "repos": ["fudancvl/roboescape"]},
+            "wrong_paper": {"slug": "unique", "papers": ["2601.00002"]},
+            "wrong_repo": {"slug": "single", "repos": ["unrelated/single"]},
+            "other_split": {"slug": "rec", "repos": ["o/rec"]},
+        }
+        owners, tentative = link.pr_owners(idx, prs, {"sheet": {"agents"}})
+        self.assertEqual(owners, {"sheet": {"agents"}, "move": {"agents"}, "upstream": {"a"}})
+        self.assertFalse(tentative)
+
+    def test_folder_only_cannot_confirm_work_or_overrule_an_open_pr(self):
+        st = {"adapter": {}, "benchmarks": [bench("x", "Example")], "harbor_status": {}}
+        possible = {"url": PR, "slug": "example", "state": "merged", "updated_at": "2026-12-12"}
+        with patch.object(link.common, "read_jsonl", return_value=[possible]):
+            link.apply_adapter_prs(st, link.common.STATE)
+        self.assertEqual(st["harbor_status"]["x"]["status"], "none")
+        self.assertTrue(st["harbor_status"]["x"]["adapter_prs"][0]["unverified"])
+        active = {"url": PR2, "slug": "example", "state": "open", "updated_at": "2026-12-11", "pool_ids": ["x"]}
+        with patch.object(link.common, "read_jsonl", return_value=[possible, active]):
+            link.apply_adapter_prs(st, link.common.STATE)
+        self.assertEqual(st["harbor_status"]["x"]["status"], "adapter_review")
+        self.assertEqual(st["harbor_status"]["x"]["adapter_prs"][0]["url"], PR2)
+
+    def test_checked_links_override_a_wrong_sheet_url(self):
+        listed = row("DeepResearch Bench", "Working", prs=[PR], states={PR: {"state": "closed"}})
+        st = {"adapter": {"rows": [listed]}, "benchmarks": [bench("old", "DeepResearch Bench"), bench("new", "Deep Research Bench II")],
+              "harbor_status": {"old": {"status": "adapter_working", "adapter_row": {"sheet": "v2.0", "row": 2}}}}
+        new = "https://github.com/harbor-framework/adapters/pull/51"
+        prs = [{"url": PR, "slug": "deepresearch-bench", "state": "closed", "updated_at": "2026-11-18"},
+               {"url": new, "slug": "deepresearch-bench", "state": "open", "updated_at": "2026-12-18", "refs": [PR]}]
+        with patch.object(link.common, "read_jsonl", return_value=prs), \
+             patch.object(link.common, "read_json", return_value={PR: {"id": "new"}}):
+            link.apply_adapter_prs(st, link.common.STATE)
+        self.assertEqual(listed["pr"], "")
+        self.assertIn("Deep Research Bench II", listed["mismatch"])
+        self.assertNotIn("adapter_prs", st["harbor_status"]["old"])
+        self.assertEqual([p["url"] for p in st["harbor_status"]["new"]["adapter_prs"]], [new, PR])
+
+    def test_exact_hub_dataset_outranks_a_paper_link_to_it(self):
+        url = "https://hub.harborframework.com/datasets/Enterprise-Bench/l1-l2-bench"
+        paper = bench("x", "EnterpriseBench", links=[url])
+        dataset = bench("y", "l1 l2 bench", links=[url])
+        dataset["links"][0]["kind"] = "data"
+        self.assertEqual(link.Index([paper, dataset]).by_links([url], "EnterpriseBench"), "y")
+        ref = {"sheet": "v2.0", "row": 2}
+        st = {"adapter": {"rows": [row("EnterpriseBench", link_url=url)]}, "benchmarks": [paper, dataset],
+              "harbor_status": {"x": {"status": "hub", "adapter_row": ref}, "y": {"status": "hub"}}}
+        with patch.object(link.common, "read_jsonl", return_value=[]):
+            link.apply_adapter_prs(st, link.common.STATE)
+        self.assertIsNone(st["harbor_status"]["x"]["adapter_row"])
+        self.assertEqual(st["harbor_status"]["y"]["adapter_row"], ref)
+
+    def test_migrated_open_pr_does_not_resurrect_closed_work(self):
+        moved = {"state": "open", "migrated": True, "updated_at": "2026-12-10"}
+        self.assertEqual(adapter.deciding([(PR, moved), (PR2, {"state": "closed"})])[0], PR2)
+        self.assertEqual(link.row_status({"pr_state": moved, "status": "Under Review"})[0], "listed")
+        reopened = {"state": "open", "draft": True, "updated_at": "2026-12-01"}
+        self.assertEqual(adapter.deciding([(PR, moved), (PR2, reopened)])[0], PR2)
+
+    def test_incremental_inventory_reads_reopened_pr(self):
+        old = {"url": PR, "slug": "example", "state": "closed", "updated_at": "2026-12-01"}
+        reopened = {"url": PR, "state": "OPEN", "isDraft": False, "title": "Adapter: example",
+                    "body": "", "updatedAt": "2026-12-12", "mergedAt": None,
+                    "files": {"pageInfo": {"hasNextPage": False},
+                              "nodes": [{"path": "adapters/example/adapter.py", "changeType": "ADDED"}]}}
+        page = {"nodes": [reopened], "pageInfo": {"hasNextPage": False}}
+        with patch.object(adapter, "ROOTS", {"harbor-framework/harbor": "adapters"}), \
+             patch.object(adapter, "query_github", return_value={"repository": {"pullRequests": page}}), \
+             patch.object(adapter.common, "read_jsonl", return_value=[old]), \
+             patch.object(adapter.common, "write_jsonl") as write:
+            current = adapter.refresh_inventory(False)
+        self.assertEqual(current[PR]["state"], "open")
+        self.assertEqual(write.call_args.args[1], [current[PR]])
 
 
 class Mismatch(unittest.TestCase):

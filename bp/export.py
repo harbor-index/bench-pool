@@ -97,9 +97,9 @@ def linked_rows(st: dict) -> dict[tuple, str]:
     """(sheet, row) -> benchmark id, from harbor_status."""
     out = {}
     for hs in st["harbor_status"].values():
-        ar = hs.get("adapter_row") or {}
-        if ar.get("sheet") is not None:
-            out[(ar["sheet"], ar.get("row"))] = hs["id"]
+        for ar in hs.get("adapter_rows") or [hs.get("adapter_row")]:
+            if ar:
+                out[(ar["sheet"], ar["row"])] = hs["id"]
     return out
 
 
@@ -191,6 +191,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                         "model_cards": len({common.norm(c.get("model") or "") for c in m["cards"]} - {""}),
                         "leaderboards": sorted({x.get("source") for x in m["boards"] if x.get("source")})},
             "harbor": hs.get("status") or "none", "packaged_by": hs.get("packaged_by"),
+            **({"adapter_prs": hs["adapter_prs"]} if hs.get("adapter_prs") and not hs.get("adapter_row") else {}),
             "adapter": {"sheet": row.get("sheet"), "row": row.get("row"), "status": row.get("status") or None,
                         "name": row.get("name"), "link": row.get("link") or None, "pr": row.get("pr") or None,
                         "pr_state": (row.get("pr_state") or {}).get("state")} if row else None,
@@ -211,9 +212,10 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
         lv = collections.Counter(prow[i]["level"] for i in ids if i in prow)
         hs = collections.Counter((st["harbor_status"].get(i) or {}).get("status") or "none" for i in ids)
         ad = collections.Counter()
-        for key, bid in linked.items():
-            if prio.top_of(bid, by_id) in ids and key in rows_by_key:
-                status = rows_by_key[key].get("status") or ""
+        for bid in ids:
+            ref = family_row(bid, st, children)
+            if ref:
+                status = rows_by_key[(ref["sheet"], ref["row"])].get("status") or ""
                 ad["merged" if status == "Merged" else "in_progress" if status in IN_PROGRESS
                    else "to_be_taken" if status == "To be taken" else "other"] += 1
         areas.append({"area": a, "name": aname, "subs": subs, "benchmarks": len(mine),
@@ -239,10 +241,12 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     arows = []
     for r in st["adapter"].get("rows") or []:
         bid = linked.get((r.get("sheet"), r.get("row")))
+        history = st["harbor_status"].get(bid, {}).get("adapter_prs") or r.get("pr_states")
         arows.append({"sheet": r.get("sheet"), "row": r.get("row"), "name": r.get("name"), "link": r.get("link"),
                       "domain": r.get("domain"), "mode": r.get("mode"), "status": r.get("status"), "priority": r.get("priority"),
                       "saturated": r.get("saturated"), "include": r.get("include"), "pr": r.get("pr"),
                       "pr_state": (r.get("pr_state") or {}).get("state"), "mismatch": r.get("mismatch"),
+                      **({"pr_states": history} if history else {}),
                       "benchmark": prio.top_of(bid, by_id) if bid else None,
                       "level": level_of.get(prio.top_of(bid, by_id)) if bid else None})
     by_sheet = collections.defaultdict(collections.Counter)
@@ -278,8 +282,10 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                                                           LEVEL_RANK.get(x["level"], 9), str(x["name"]).lower()))
     ready_ids = set(ready)
     for c in cands:
+        possible_work = any(pr.get("unverified") and pr["state"] in ("open", "merged") and not pr.get("migrated")
+                            for pr in c.get("adapter_prs", []))
         c["can_suggest"] = (c["adapter_eligible"] and c["id"] not in in_list and c["id"] not in ready_ids
-                            and c["harbor"] == "none" and not c["done"] and not c["adapter"])
+                            and c["harbor"] == "none" and not c["done"] and not c["adapter"] and not possible_work)
     suggested = [{k: c[k] for k in ("id", "name", "area", "level", "reasons")}
                  for c in cands if c["can_suggest"] and c["level"] in ("critical", "high")]
     adapter = {"as_of": st["adapter"].get("as_of"),
@@ -327,6 +333,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
              "sources": b.get("sources") or [],
              "links": [{"url": x.get("url"), "kind": x.get("kind")} for x in (b.get("links") or [])[:LINKS_MAX] if x.get("url")],
              "relation": b.get("relation"), "packaged_by": hs.get("packaged_by"),
+             "adapter_prs": hs.get("adapter_prs") if not hs.get("adapter_row") or b.get("parent") else None,
              "why_not": prof.get("why_not") if prof.get("include") in ("no", "unreadable") else None,
              "read_at": prof.get("judged_at")}
         details[b["id"]] = {k: v for k, v in d.items() if v}
