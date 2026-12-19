@@ -229,6 +229,21 @@ class TestValidateScreen(unittest.TestCase):
 # ------------------------------------------------------------------ queue
 
 class TestDue(Scratch):
+    def test_backfill_skips_incomplete_sources_and_retries_the_original_profile(self):
+        bench = self.bench("bp-000001", "2611.00001")
+        self.write_benchmarks([bench])
+        old = dict(id=bench["id"], include="yes", read={"paper": True}, judged_by={"prompt": "profile-3"})
+        common.write_jsonl(self.state / "profiles.jsonl", [old])
+        self.cache.put("https://arxiv.org/abs/2611.00001", {"ok": True, "text": PAPER, "via": "arxiv abstract"})
+        with mock.patch.object(api, "model_name", return_value="fake"), mock.patch.object(api, "complete") as ask:
+            _, output = self.main("run", "--task", "profile", "--backfill")
+        ask.assert_not_called()
+        self.assertEqual(self.result(output)["unreadable"], 1)
+        row, = common.read_jsonl(self.state / "profiles.jsonl")
+        self.assertEqual(row["judged_by"], old["judged_by"])
+        self.assertIn("paper", row["last_attempt"]["note"])
+        self.assertEqual(queue.profile_due(self.state, self.cache, "profile-4", backfill=True), [(bench, "backfill")])
+
     def test_local_profile_keeps_sources_but_allows_a_supported_no(self):
         page = "https://example.org"
         prior = dict(id="bp-1", include="yes", read={"readme": True, "pages": [page]})
@@ -239,6 +254,27 @@ class TestDue(Scratch):
         revised = dict(prior, include="no", why_not="The project was withdrawn.")
         self.assertEqual(store.merge("profile", self.state, [revised])["written"], 1)
         self.assertEqual(common.read_jsonl(self.state / "profiles.jsonl"), [revised])
+
+    def test_candidate_backfill_is_separate_from_daily(self):
+        self.seed_paper("2611.00001")
+        benches = [self.bench(f"bp-{n}", "2611.00001") for n in range(5)]
+        self.write_benchmarks(benches)
+        rows = []
+        for b in benches[:4]:
+            packet = packets.build(b, self.cache)
+            rows.append(dict(id=b["id"], include="yes", judged_by={"prompt": "profile-3"},
+                             input=packet["input"], read=packet["read"]))
+        rows[2]["include"] = "no"
+        rows[3]["judged_by"]["prompt"] = "profile-4"
+        common.write_jsonl(self.state / "profiles.jsonl", rows)
+        def due(**kwargs):
+            return [b["id"] for b, _ in queue.profile_due(self.state, self.cache, "profile-4", **kwargs)]
+        self.assertEqual(due(), ["bp-4"])
+        self.assertEqual(due(backfill=True), ["bp-0", "bp-1"])
+        self.assertEqual(due(backfill=True, ids=["bp-1", "bp-3", "bp-4"]), ["bp-1"])
+        self.seed_paper("2611.00001", PAPER + " Changed.")
+        self.assertIn("bp-0", due())
+
 
     def test_frontier_card_before_newer_arrival(self):
         older = self.bench("bp-000001")
@@ -431,6 +467,20 @@ class TestApi(Scratch):
         self.seed_paper("2611.00001")
         self.seed_paper("2611.00002")
         self.write_benchmarks([self.bench("bp-000001", "2611.00001", "2026-11-02"), self.bench("bp-000002", "2611.00002", "2026-11-01")])
+
+    def test_backfill_calls_once_for_score_and_domain_and_resumes(self):
+        bid = "bp-000002"
+        old = dict(id=bid, judged_by={"prompt": "profile-3"}, include="yes", read={"paper": True})
+        common.write_jsonl(self.state / "profiles.jsonl", [old])
+        Fake.replies = [(200, chat(good_profile(bid)))]
+        for _ in range(2):
+            code, out = self.main("run", "--task", "profile", "--backfill", "--ids", bid)
+            self.assertEqual(code, 0, out)
+        self.assertEqual(len(Fake.seen), 1)
+        row, = common.read_jsonl(self.state / "profiles.jsonl")
+        self.assertEqual((row["area"], row["sub"]), (7, "Finance & Economics"))
+        self.assertEqual(row["best_reported"]["url"], "https://arxiv.org/html/2611.00002")
+        self.assertEqual(row["best_reported"]["measure"], "task_success")
 
     def test_deadline_leaves_unstarted_items_due(self):
         with mock.patch.dict(os.environ, {"BP_PROFILE_DEADLINE": "1"}):

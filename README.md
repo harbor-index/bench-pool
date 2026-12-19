@@ -56,6 +56,13 @@ Python 3.10 or later, standard library only.
 Keys go in `.env` (see `.env.example`). The model steps need an OpenAI-compatible endpoint; the
 rest runs without one and leaves new benchmarks as "not read yet".
 
+### Refresh existing candidates
+
+Run **Actions → Benchmark Backfill → Run workflow** on `main` to migrate the
+catalogue to profile-4. Daily updates wait for this migration. The current site
+stays online until the new catalogue passes validation. If a run fails, fix the
+reported problem and run the same workflow again to reuse cached progress.
+
 ## More
 
 - [docs/design.md](docs/design.md): the stages, the record shapes and the rules

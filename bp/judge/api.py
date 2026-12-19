@@ -17,6 +17,7 @@ import http.client
 import json
 import os
 import re
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -26,6 +27,7 @@ from bp import common
 
 RETRY_WAITS = (15, 45, 120, 300, 300)      # seconds; an overloaded endpoint is waited out, not skipped
 EFFORT = "medium"
+_usage_lock = threading.Lock()
 QUOTA_WORDS = re.compile(r"quota|credit|balance|billing|insufficient|payment|exceeded your|out of funds|recharge", re.I)
 
 
@@ -68,6 +70,19 @@ def refusal(code: int, detail: str) -> bool:
     return False
 
 
+def record_usage(path, data, model):
+    """Log only provider counters. Reasoning and cached tokens are subsets of the totals."""
+    usage = data.get("usage") or {}
+    row = {
+        "at": common.now(), "model": data.get("model") or model,
+        "input": usage.get("prompt_tokens"), "output": usage.get("completion_tokens"),
+        "cached": usage.get("prompt_cache_hit_tokens", (usage.get("prompt_tokens_details") or {}).get("cached_tokens")),
+        "reasoning": (usage.get("completion_tokens_details") or {}).get("reasoning_tokens"),
+    }
+    with _usage_lock, open(path, "a", encoding="utf-8") as file:
+        file.write(json.dumps(row) + "\n")
+
+
 def complete(system: str, user: str, timeout: int = 900, waits=None) -> str:
     """The model's reply as text. Raises Refused, Unavailable or CallError."""
     conf = configured()
@@ -88,10 +103,6 @@ def complete(system: str, user: str, timeout: int = 900, waits=None) -> str:
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 data = json.loads(resp.read())
-            try:
-                return data["choices"][0]["message"]["content"] or ""
-            except (KeyError, IndexError, TypeError):
-                raise CallError(f"the endpoint's answer has no message: {json.dumps(data)[:200]}") from None
         except urllib.error.HTTPError as err:
             detail = err.read().decode("utf-8", "replace")[:300]
             if err.code == 400 and "reasoning" in detail.lower() and "reasoning_effort" in body:
@@ -112,3 +123,9 @@ def complete(system: str, user: str, timeout: int = 900, waits=None) -> str:
             raise CallError(f"endpoint not reachable: {err}") from None
         except ValueError as err:
             raise CallError(f"the endpoint's answer is not JSON: {err}") from None
+        if path := os.environ.get("BP_USAGE_FILE"):
+            record_usage(path, data, model)
+        try:
+            return data["choices"][0]["message"]["content"] or ""
+        except (KeyError, IndexError, TypeError):
+            raise CallError(f"the endpoint's answer has no message: {json.dumps(data)[:200]}") from None

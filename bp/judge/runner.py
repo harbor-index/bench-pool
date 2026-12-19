@@ -126,12 +126,12 @@ def run_screen(state_dir: Path, candidates: Path, limit: int | None, ids: list[s
 # ------------------------------------------------------------------ profile
 
 def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: list[str], force: bool,
-                workers: int = 3, waits=None) -> tuple[Counter, int]:
+                workers: int = 3, waits=None, *, backfill=False) -> tuple[Counter, int]:
     version, system = queue.prompt("profile")
     deadline = float(os.environ.get("BP_PROFILE_DEADLINE") or "inf")
-    if time.time() < deadline:
+    if not backfill and time.time() < deadline:
         refresh(state_dir, cache)
-    due = queue.profile_due(state_dir, cache, version, ids, force)[: limit or None]
+    due = queue.profile_due(state_dir, cache, version, ids, force, backfill=backfill)[: limit or None]
     previous = common.by_id(common.read_jsonl(state_dir / queue.STATE_FILE["profile"])) if due else {}
     counts, stop, model = Counter(), threading.Event(), api.model_name()
     reason: list[str] = []
