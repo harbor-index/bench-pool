@@ -132,6 +132,7 @@ def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: l
     if time.time() < deadline:
         refresh(state_dir, cache)
     due = queue.profile_due(state_dir, cache, version, ids, force)[: limit or None]
+    previous = common.by_id(common.read_jsonl(state_dir / queue.STATE_FILE["profile"])) if due else {}
     counts, stop, model = Counter(), threading.Event(), api.model_name()
     reason: list[str] = []
 
@@ -162,10 +163,12 @@ def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: l
         for note in packet["notes"]:
             common.say(f"profile {bench['id']}: {note}")
         sources = packets.source_urls(bench)
-        if not packets.has_material(packet):
+        lost = store.lost_source(previous.get(bench["id"]), packet["read"])
+        if lost or not packets.has_material(packet):
             counts.add("unreadable")
             save(dict(packets.unreadable_row(packet, "api", version), source_urls=sources))
-            common.say(f"profile {bench['id']}: nothing to read, stored as unreadable ({why_due})")
+            status = f"missing {lost}, kept earlier profile" if lost else "nothing to read"
+            common.say(f"profile {bench['id']}: {status} ({why_due})")
             return
         if stop.is_set():
             counts.add("not_asked")

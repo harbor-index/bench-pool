@@ -3,7 +3,7 @@ import { D, matchesDomain } from "./data.js";
 import { flowChart } from "./flow.js";
 import { chinese } from "./locale.js";
 import {
-  esc, num, date, safeUrl, areaIcon, areaKey, subKey, AREA_SHORT, levelChip, priorityReasons, STAGES, SIDE, statusWord, statusCls, prChip, setQuery, countUp, bindSheen, matchesName,
+  esc, num, date, safeUrl, areaIcon, areaKey, subKey, AREA_SHORT, scoreText, levelChip, priorityReasons, STAGES, SIDE, statusWord, statusCls, prChip, setQuery, countUp, bindSheen, matchesName,
 } from "./util.js";
 
 const STAGE_KEYS = {
@@ -224,7 +224,7 @@ export function renderAdapters(app, q, openDrawer) {
       grid.innerHTML = list.map((x, i) => {
         const c = D.cand.get(x.id);
         return `<button type="button" class="scard sheen" data-inspect="${x.id}" style="--i:${Math.min(i, 12)}">
-          <div class="sc-h">${levelChip(x.level)}<h2>${esc(x.name)}</h2>${c && c.scorePct != null ? `<span class="ac-sc">${Math.round(c.scorePct)}%</span>` : ""}</div>
+          <div class="sc-h">${levelChip(x.level)}<h2>${esc(x.name)}</h2>${c && c.scorePct != null ? `<span class="ac-sc">${scoreText(c.scorePct)}</span>` : ""}</div>
           <div class="sc-sub">${areaOf(x)}</div>
           <ul${c?.manual_review ? ' translate="no"' : ""}>${priorityReasons(c || x).slice(0, 3).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
         </button>`;

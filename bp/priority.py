@@ -1,7 +1,8 @@
 """Stage 7, priority: a level and plain reasons for every included benchmark. No model call.
 
 Reads  data/state/benchmarks.jsonl, profiles.jsonl, signals.jsonl, model_cards.json,
-       leaderboards.json, harbor_status.jsonl, adapter.json
+       leaderboards.json, release_reports.jsonl, release_readings.jsonl, score_reviews.jsonl,
+       harbor_status.jsonl, adapter.json
 Writes data/state/priority.jsonl, one line per top-level benchmark whose profile says include "yes"
 
     python3 -m bp priority
@@ -12,13 +13,11 @@ one of its versions, subsets or ports; the reason then says which. Scores are no
 best known score, and so saturation, comes only from scores reported for the benchmark itself, because
 MBPP being solved says nothing about MBPP+, and one easy subset does not make the whole benchmark solved.
 
-Which sources count (checked 2026-12-06):
+Source rules
   - Model cards count when a frontier lab published them in the last CARD_MONTHS months.
   - TRACKING_BOARDS are maintained and date their own scores; being on one is a reason.
-  - SCORE_ONLY_BOARDS (LLM Stats) list vendor-reported scores; a score from one is shown with the day it
-    was collected, but being listed there is not a reason.
-  - Any other board is ignored. Benchmark Saturation is a one-off research release whose table last
-    changed on 2026-01-18; it is used to discover names only.
+  - SCORE_ONLY_BOARDS contribute results without contributing adoption signals.
+  - Other boards are ignored for ranking. Benchmark Saturation is used only for discovery.
 One research priority feeds Index v2 and adapter work. Saturation is for reference only.
 """
 from __future__ import annotations
@@ -29,6 +28,9 @@ import json
 from pathlib import Path
 
 from . import common, scoring, taxonomy
+from .collect.reports import review_rows as table_rows
+from .judge.release import review_rows as ai_rows
+from .judge import scores as external
 from .judge.verify import fingerprint
 
 # ------------------------------------------------------------------ thresholds
@@ -37,7 +39,7 @@ NEW_DAYS = 30               # "new": published (or, when unknown, first seen) at
 CARD_MONTHS = 12            # a model card older than this no longer says the benchmark is in use
 CARD_VENDORS_SKIP = {"ai2", "alephalpharesearch"}     # labs whose models are small research releases, not the frontier
 TRACKING_BOARDS = ("Epoch AI", "Artificial Analysis", "Aider")   # maintained; scores run or collected with dates
-SCORE_ONLY_BOARDS = ("LLM Stats",)                    # vendor-reported scores, dated by the day they were collected
+SCORE_ONLY_BOARDS = ("LLM Stats",)                    # score evidence only, no adoption signal
 STARS_SHOWN = 200           # GitHub stars worth stating as a reason
 STARS_STRONG = 1000         # GitHub stars that count as strong attention on their own
 CITATIONS_SHOWN = 20        # citations worth stating as a reason
@@ -81,11 +83,58 @@ def load(state: Path) -> dict:
         "harbor_status": common.by_id(common.read_jsonl(state / "harbor_status.jsonl")),
         "model_cards": common.read_json(state / "model_cards.json", {}) or {},
         "leaderboards": common.read_json(state / "leaderboards.json", {}) or {},
+        "release_reports": common.read_jsonl(state / "release_reports.jsonl"),
+        "release_readings": common.read_jsonl(state / "release_readings.jsonl"),
+        "score_reviews": common.by_id(common.read_jsonl(state / "score_reviews.jsonl")),
         "adapter": common.read_json(state / "adapter.json", {}) or {},
     }
     from bp.link import apply_adapter_prs
     apply_adapter_prs(st, state)
     return st
+
+
+def report_rows(st: dict, today: dt.date) -> tuple[dict, dict]:
+    """Group current release evidence by benchmark, retaining version and protocol limits."""
+    reports = st.get("release_reports", [])
+    if not reports:
+        return {}, {}
+    names = name_index(st["benchmarks"])
+    by_id = st["by_id"]
+    registry = st["model_cards"].get("benchmarks", [])
+    match = source_matcher(st["benchmarks"], names)
+    targets = {entry["radar_id"]: match(entry) for entry in registry}
+
+    def group(rows):
+        grouped = {}
+        for row in rows:
+            bid = targets.get(row["radar_id"])
+            if not bid:
+                continue
+            root = top_of(bid, by_id)
+            label = common.norm(row["label"])
+            child = names.get(label)
+            if child and child != root and top_of(child, by_id) == root:
+                bid = child
+            scope = st.get("task_scopes", {}).get(root, {})
+            if bid != root:
+                row["via"] = by_id[bid]["name"]
+            elif scope.get("name") == by_id[root]["name"] and scope.get("protocols"):
+                protocols = scope["protocols"]
+                key = next((k for k in sorted(protocols, key=len, reverse=True)
+                            if label.startswith(common.norm(k))), scope.get("reports", {}).get(row["url"]))
+                spec = protocols.get(key, {})
+                target = spec.get("target")
+                if target in by_id and target != root and not by_id[target].get("parent"):
+                    root = target
+                elif spec.get("kind") != "direct":
+                    row["scope"] = "variant" if spec.get("kind") == "variant" else "unresolved_protocol"
+            if child and top_of(child, by_id) != root:
+                row["scope"] = "variant"
+            grouped.setdefault(root, []).append(row)
+        return grouped
+
+    cells = (r for r in table_rows(registry, reports) if not r["stale"] and r["published"] <= today.isoformat())
+    return group(cells), group(ai_rows(registry, reports, st.get("release_readings", []), today))
 
 
 def top_of(bid: str, by_id: dict) -> str:
@@ -116,20 +165,39 @@ def name_index(benchmarks: list[dict]) -> dict[str, str]:
     return {k: v for k, v in index.items() if v}
 
 
+def source_matcher(benchmarks, index=None):
+    """An ambiguous title must not fall through to another edition in the alias list."""
+    if index is None:
+        index = name_index(benchmarks)
+    titles = {common.norm(b["name"]) for b in benchmarks}
+
+    def match(entry):
+        title = common.norm(entry["name"])
+        if title in titles or title in index:
+            return index.get(title)
+        aliases = {index.get(common.norm(name)) for name in entry.get("aliases") or []}
+        aliases.discard(None)
+        return aliases.pop() if len(aliases) == 1 else None
+
+    return match
+
+
 def was_read(profile: dict | None) -> bool:
     """A profile counts only when the judge read a paper, a README or a page."""
     return common.has_profile_source(profile)
 
 
-def mentions(st: dict, today: dt.date | None = None) -> dict[str, dict]:
+def mentions(st: dict, today: dt.date | None = None, *, include_scores=True) -> dict[str, dict]:
     """Per top-level id: the model cards, leaderboard entries and scores that name it or one of its family."""
     index = name_index(st["benchmarks"])
     out: dict[str, dict] = {}
     today = today or common.today()
     oldest_card = (today - dt.timedelta(days=round(CARD_MONTHS * 30.5))).isoformat()
 
-    def slot(*names: str):
-        bid = next((index[common.norm(n)] for n in names if n and common.norm(n) in index), None)
+    match = source_matcher(st["benchmarks"], index)
+
+    def slot(entry):
+        bid = match(entry)
         if not bid:
             return None, None
         return out.setdefault(top_of(bid, st["by_id"]), {"cards": [], "boards": [], "scores": []}), bid
@@ -140,7 +208,7 @@ def mentions(st: dict, today: dt.date | None = None) -> dict[str, dict]:
             out[bid] = {"cards": [], "boards": [], "scores": [], "scope": scope}
 
     for entry in st["model_cards"].get("benchmarks") or []:
-        got, bid = slot(entry.get("name", ""), *(entry.get("aliases") or []))
+        got, bid = slot(entry)
         if got is None:
             continue
         via = None if bid == top_of(bid, st["by_id"]) else st["by_id"][bid]["name"]
@@ -155,53 +223,70 @@ def mentions(st: dict, today: dt.date | None = None) -> dict[str, dict]:
                 spec = protocols.get(label, {})
                 kind = spec.get("kind", "unresolved" if protocols else "direct")
                 got["cards"].append({**card, "via": via, "use": kind, "protocol_name": label})
+        if not include_scores:
+            continue
         for s in entry.get("scores") or []:
-            record = {**s, "source": "model card" if s.get("from_card") else "external",
-                      "via": via, "metric": metric.get("name"), "direction": metric.get("direction")}
+            source = "model card" if s.get("from_card") else "external"
+            if s.get("document_type") == "benchmark_leaderboard":
+                source = "leaderboard"
+            record = {"metric": metric.get("name"), "unit": metric.get("unit"), "direction": metric.get("direction"), **s,
+                      "label": entry["name"], "source": source, "via": via}
             spec = next((v for v in protocols.values() if s.get("instrument") in v.get("instruments", [])), {})
             target = spec.get("target")
             if target and target in st["by_id"] and not st["by_id"][target].get("parent"):
                 out.setdefault(target, {"cards": [], "boards": [], "scores": []})["scores"].append(record)
             elif protocols and spec.get("kind") != "direct":
-                got["scores"].append({**record, "scope": "unresolved_protocol"})
+                got["scores"].append({**record, "scope": "variant" if spec.get("kind") == "variant" else "unresolved_protocol"})
             else:
                 got["scores"].append(record)
     for entry in st["leaderboards"].get("benchmarks") or []:
         tracking = entry.get("source") in TRACKING_BOARDS
         if not tracking and entry.get("source") not in SCORE_ONLY_BOARDS:
             continue
-        got, bid = slot(entry.get("name", ""))
+        got, bid = slot(entry)
         if got is None:
             continue
         via = None if bid == top_of(bid, st["by_id"]) else st["by_id"][bid]["name"]
         if tracking:
             got["boards"].append({"source": entry.get("source"), "url": entry.get("url"), "models": entry.get("models"), "via": via})
-        top = entry.get("top") or {}
-        if top.get("score") is not None:
-            raw = entry.get("raw_result") or {}
-            if raw:
-                unit = str(raw.get("unit") or "").lower()
-                scale = 100 if unit in ("percent", "%") else raw.get("scale")
-                top = {**top, **raw, "scale": scale, "direction": raw.get("direction") or "unknown"}
-            got["scores"].append({**top, "source": "leaderboard", "via": via, "board": entry.get("source"),
-                                  "url": entry.get("url"), "metric": entry.get("metric")})
+        if not include_scores:
+            continue
+        rows = entry.get("scores")
+        if rows is None and entry.get("top"):
+            rows = [{**entry["top"], "date": None, **(entry.get("raw_result") or {})}]
+        for row in rows or []:
+            got["scores"].append({"metric": entry.get("metric"), "context": entry.get("context") or entry.get("description"),
+                                  "context_url": entry.get("context_url") or entry.get("url"),
+                                  "url": entry.get("url"), **row,
+                                  "label": entry["name"], "source": "leaderboard", "via": via, "board": entry["source"],
+                                  "date": row.get("date") or row.get("reported_at")})
+
+    if not include_scores:
+        return out
+    for reports in report_rows(st, today):
+        for root, items in reports.items():
+            got = out.setdefault(root, {"cards": [], "boards": [], "scores": []})
+            for item in items:
+                value = str(item["value"])
+                row = {k: item[k] for k in ("label", "model", "url", "header", "table", "row", "column", "block",
+                                            "quote", "context", "attribution", "via", "scope") if k in item}
+                if value.endswith("%"):
+                    row.update(unit="percent", scale=100)
+                got["scores"].append({**row, "model": item.get("header") or item["model"],
+                                      "score": float(value.rstrip("%")), "date": item["published"],
+                                      "source": "release report"})
+
+    for root, info in out.items():
+        for row in info["scores"]:
+            for field in ("instrument", "version", "label"):
+                child = index.get(common.norm(str(row.get(field) or "")))
+                if child and child != root and (field == "instrument" or top_of(child, st["by_id"]) == root):
+                    row["via"] = st["by_id"][child]["name"]
+                    break
     return out
 
 
 # ------------------------------------------------------------------ scores
-
-def percent(score, scale) -> float | None:
-    """A score as a percentage, or None when it is not one (an Elo, a cost, an unknown scale)."""
-    if not isinstance(score, (int, float)) or isinstance(score, bool):
-        return None
-    if scale in (100, 100.0):
-        pct = float(score)
-    elif scale in (1, 1.0):
-        pct = float(score) * 100
-    else:
-        return None
-    return pct if 0 <= pct <= 100 else None
-
 
 def bucket(pct: float | None, any_score: bool) -> str:
     if pct is None:
@@ -346,9 +431,10 @@ def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, stat
     scores = []
     for result in [profile.get("best_reported"), *(profile.get("other_results") or [])]:
         if result:
-            scores.append({**result, "source": "paper", "date": bench.get("published"),
+            scores.append({**result, "source": result.get("source") or "profile",
+                           "date": bench.get("published") if result.get("source") == "paper" else result.get("date"),
                            "audit": review.get("score") if result is profile.get("best_reported") else None})
-    best, evidence = scoring.select(scores + ment["scores"], profile.get("tasks_count"), SCORE_ONLY_BOARDS)
+    best, evidence = scoring.select(scores + ment["scores"], profile.get("tasks_count"), today=today)
     pct = best["pct"] if best else None
     saturation = bucket(pct, bool(evidence))
     # ready
@@ -446,6 +532,7 @@ def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, stat
 
 def compute(st: dict, today: dt.date) -> list[dict]:
     ment = mentions(st, today)
+    external.apply_reviews(st, ment)
     gaps = area_gaps(st)
     rows = []
     for b in st["benchmarks"]:

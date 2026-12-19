@@ -6,6 +6,30 @@ const { D } = await import("../web/js/data.js");
 const { indexCsv } = await import("../web/js/index-view.js");
 const { renderCandidate, renderOther } = await import("../web/js/bench.js");
 
+test("the best recorded score links to its dated source and keeps all raw results available", () => {
+  D.areaName = new Map();
+  D.children = new Map();
+  const best = { source: "release report", url: "https://example.org/report", date: "2026-04-05",
+    version: "v2", agent: "Agent A", model: "Model A", protocol: "one attempt", metric: "success rate",
+    score: 0.73, unit: "fraction", pct: 73, quote: "Model A scored 0.73." };
+  const rows = [
+    { source: "model card", score: 99, unit: "percent", excluded: "nonstandard protocol" },
+    { source: "leaderboard", board: "Example Board", score: 61, unit: "percent", raw_unit: "score", pct: 61,
+      context_url: "https://example.org/protocol" },
+    { source: "external", score: 95, unit: "percent", excluded: "unreviewed" },
+    { source: "model card", score: 93, unit: "percent", excluded: "incomplete evidence" },
+    best,
+  ];
+  const html = renderCandidate({ id: "a", name: "Alpha", level: "high", best, scorePct: 73, score_evidence: rows }, true);
+  const [summary, results] = html.split("Reported results");
+  assert.match(summary, /73%.*Agent A \+ Model A.*href="https:\/\/example\.org\/report".*release report.*5 Apr 2026/);
+  assert.match(summary, /Version<\/span> v2 · one attempt/);
+  assert.match(results, /\(5\).*0\.73.*Model A scored 0\.73\..*61%.*Example Board.*99%.*Nonstandard protocol.*95%.*Result pending review/s);
+  assert.match(results, /93%.*Insufficient evidence for comparison/s);
+  assert.match(results, /Original unit<\/span> score.*https:\/\/example\.org\/protocol.*Evaluation protocol/s);
+  assert.equal(rows[0].score, 99);
+});
+
 test("filtered CSV separates priority from GitHub stars and keeps unknown subdomains empty", () => {
   D.areaName = new Map([["5", "Agents, Tools & Systems"]]);
   const item = { id: "a", area: 5, name: "Alpha", att: { cards: 0, stars: 700, cites: 5 } };

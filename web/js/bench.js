@@ -5,7 +5,7 @@ import { D, details } from "./data.js";
 import { mismatchText, pullRequests } from "./adapters.js";
 import { reviewEditor, reviewHistory } from "./review-controls.js";
 import {
-  esc, safeUrl, num, taskCount, short, date, plural, areaIcon, areaKey, subKey, levelChip, harborChip, PACKAGED, headroomGauge,
+  esc, safeUrl, scoreText, missingScore, num, taskCount, short, date, plural, areaIcon, areaKey, subKey, levelChip, harborChip, PACKAGED, headroomGauge,
   modeWord, MODE, TASKS, TRAJ, ORACLE, VERIFIER, ORIGIN, PURPOSE, HFORMAT, LINK_KIND, RELATION, RELATION_TAG, glyph,
   statusWord, statusCls, prChip, STATE, plainText,
 } from "./util.js";
@@ -69,8 +69,8 @@ function reportReadings(rows) {
       <blockquote>${esc(r.quote)}</blockquote>
       <small>${esc(r.reader)} · ${esc(r.checked)}</small></li>`;
   });
-  return `<details><summary>AI report readings to review</summary>
-    <p>Source matches only. Chart values use OCR. These leads do not affect priority or saturation.</p>
+  return `<details><summary>Release report excerpts</summary>
+    <p>Chart values come from OCR. Only verified results count toward saturation.</p>
     <ul class="reasons">${items.join("")}</ul></details>`;
 }
 
@@ -78,8 +78,8 @@ function reportLeads(rows) {
   if (!rows?.length) return "";
   const items = rows.map(r => `<li><a class="fl-a" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${esc(r.header)} ↗</a>
     · ${esc(r.label)} · ${esc(r.value)} · ${esc(r.published)}</li>`);
-  return `<details><summary>Release tables to review</summary>
-    <p>Model column matches only. Versions and grading may differ. These cells do not affect priority or saturation.</p>
+  return `<details><summary>Release report tables</summary>
+    <p>Scores from the model column count only after review of the benchmark version and scoring method.</p>
     <ul class="reasons">${items.join("")}</ul></details>`;
 }
 
@@ -114,24 +114,60 @@ function released(c) {
   ${subs.length ? `<div class="subsets"><span class="fk">${fIcon("subsets")}Subsets</span><div class="chips">${subs.map((s) => `<span class="sub" title="${esc(s.note || "")}"><b>${esc(s.name)}</b>${PURPOSE[s.purpose] ? `<span>${PURPOSE[s.purpose]}</span>` : ""}${s.size != null ? `<span>${num(s.size)}</span>` : ""}</span>`).join("")}</div></div>` : ""}`;
 }
 
-function scores(c) {
-  const b = c.best, p = c.scorePct;
-  const records = c.score_evidence || [];
-  const describe = (r) => {
-    const source = r.board || r.source;
-    const link = r.url ? `<a href="${safeUrl(r.url)}" target="_blank" rel="noopener">${esc(source)}</a>` : esc(source);
-    const detail = [r.metric, r.model, r.scope, r.direction, r.version, r.protocol, r.date, r.excluded].filter(Boolean).join(" · ");
-    const count = /^(tasks? (completed|solved|passed|resolved)|task pass count|solve count|successes)/i.test(r.metric || "");
-    const raw = count && r.scale ? `${r.score}/${r.scale}` : r.score;
-    const quote = r.quote ? `<blockquote>${esc(r.quote)}</blockquote>` : "";
-    return `<p class="score-meta"><b>${esc(raw)}</b> · ${link} <span class="fsub">${esc(detail)}</span></p>${quote}`;
-  };
-  let meta = p != null && b ? describe({...b, quote: null}) : `<p class="score-meta">${records.length ? "No comparable overall score" : "No score extracted"}</p>`;
-  if (records.length) {
-    meta += `<details><summary><span>Reported results</span> (${records.length})</summary>${records.map(describe).join("")}</details>`;
+const scoreNotes = {
+  "other metric": "Not the main task success measure",
+  unreviewed: "Result pending review",
+  "incomplete evidence": "Insufficient evidence for comparison",
+  variant: "Different benchmark version",
+  "source unconfirmed": "Source passage unconfirmed",
+  direction: "Lower is better or the direction is unknown",
+  subset: "Subset result",
+  scope: "Overall scope unconfirmed",
+  "nonstandard protocol": "Nonstandard protocol",
+  "unknown scale": "Unknown scale",
+  "conflicting denominator": "Conflicting denominator",
+  "unverified denominator": "Unverified denominator",
+  "out of range": "Outside the stated scale",
+  "unconfirmed by review": "Unconfirmed by review",
+  "future date": "Later than this snapshot",
+};
+
+function scoreRow(r, full) {
+  const source = r.board || r.source;
+  const link = r.url ? `<a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener"><span>${esc(source)}</span> ↗</a>` : `<span>${esc(source)}</span>`;
+  const count = r.unit === "count" && r.denominator;
+  const raw = count ? `${r.score}/${r.denominator}` : r.unit === "percent" ? `${r.score}%` : r.score;
+  const scale = full && !count && r.scale && r.unit !== "percent" ? ` <span class="fsub">(<span>Scale</span> ${esc(r.scale)})</span>` : "";
+  const number = full || count ? raw : scoreText(r.pct);
+  const version = r.version ? `<span>Version</span> ${esc(r.version)}` : "";
+  const origin = [esc(r.via), version, esc(r.instrument), esc(r.protocol)].filter(Boolean);
+  if (r.denominator) origin.push(`<span>${num(r.denominator)} tasks</span>`);
+  if (full && r.raw_unit) origin.push(`<span>Original unit</span> ${esc(r.raw_unit)}`);
+  if (full && r.context_url && r.context_url !== r.url) {
+    origin.push(`<a href="${esc(safeUrl(r.context_url))}" target="_blank" rel="noopener">Evaluation protocol ↗</a>`);
   }
+  const system = [r.agent, r.model].filter(Boolean).map(esc).join(" + ");
+  const reported = r.date ? `<span>Reported</span> ${esc(date(r.date))}` : "";
+  const direction = {lower_is_better:"↓",higher_is_better:"↑"}[r.direction] || "";
+  return `<div class="score-result">
+    <p class="score-meta"><b>${esc(number)}</b>${scale} ${esc(r.metric)} ${direction} · ${[system, link, reported].filter(Boolean).join(" · ")}</p>
+    ${origin.length ? `<p class="quiet-line">${origin.join(" · ")}</p>` : ""}
+    ${full && r.reason ? `<p class="quiet-line">${esc(r.reason)}</p>` : ""}
+    ${full && r.excluded ? `<span class="score-note">${esc(scoreNotes[r.excluded] || r.excluded)}</span>` : ""}
+    ${full && r.quote ? `<blockquote>${esc(r.quote)}</blockquote>` : ""}
+  </div>`;
+}
+
+function scores(c) {
+  const records = c.score_evidence || [];
   const lbs = (c.signals || {}).leaderboards || [];
-  return `<div class="score-card">${headroomGauge(p, c.saturation)}<div class="score-info">${meta}${lbs.length ? `<p class="quiet-line">Tracked by ${esc(lbs.join(", "))}</p>` : ""}</div></div>`;
+  let meta = c.scorePct != null && c.best ? scoreRow(c.best, false)
+    : `<p class="score-meta">${records.length ? "No comparable overall score" : "No score extracted"}</p>`;
+  if (records.length) {
+    const ranked = records.slice().sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1));
+    meta += `<details><summary><span>Reported results</span> (${num(records.length)})</summary>${ranked.map(r => scoreRow(r, true)).join("")}</details>`;
+  }
+  return `<div class="score-card">${headroomGauge(c.scorePct, missingScore(c))}<div class="score-info">${meta}${lbs.length ? `<p class="quiet-line">Tracked by ${esc(lbs.join(", "))}</p>` : ""}</div></div>`;
 }
 
 function adapterRow(r, prs) {
@@ -206,7 +242,7 @@ export function renderCandidate(c, full) {
       ${reviewEditor(c)}
       ${reviewHistory(c.id)}
     </section>
-    <section class="isec"><h3>Headroom &amp; best score</h3>${scores(c)}</section>
+    <section class="isec"><h3>Best recorded score &amp; headroom</h3>${scores(c)}</section>
     <section class="isec what"><h3>What it measures</h3>
       ${englishProse.has(c) ? `<details class="src"><summary>查看英文原文</summary>${["highlight", "problem", "design"].filter(k => englishProse.get(c)[k]).map(k => `<p lang="en">${esc(englishProse.get(c)[k])}</p>`).join("")}</details>` : ""}
       ${c.problem ? `<p><span class="k">Problem</span>${esc(c.problem)}</p>` : ""}

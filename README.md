@@ -20,7 +20,8 @@ Every day it
    are public, how answers are verified, whether reference solutions and run logs are released,
    how the tasks were made, the best reported score. Every fact carries a quote from the text;
    what the text does not say is recorded as "not stated";
-5. links it to the team's Adapter List and to Harbor (registry, Hub, authors' own Harbor release);
+5. compares scores from the benchmark, model cards, leaderboards and release reports under the same rules,
+   and links the benchmark to the team's Adapter List, adapter pull requests and Harbor releases;
 6. shows a priority of one to four stars and the reasons behind it.
 
 The first cut is loose: a benchmark is included when someone other than its authors would care

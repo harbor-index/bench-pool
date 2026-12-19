@@ -1,6 +1,9 @@
-"""Model-column matches are unverified leads, never direct use or scores."""
+"""Check model columns, cached report evidence and historical coverage."""
 
+import hashlib
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 from bp.collect import reports as R
 
@@ -36,7 +39,6 @@ class Reports(unittest.TestCase):
             path.return_value.is_file.return_value = True
             self.assertFalse(R.due(record, day))
 
-
     def test_only_model_column_with_raw_label(self):
         rows = cells("<tr><td>GDPval-AA v2</td><td>1200</td><td>1686</td></tr>")
         self.assertEqual(len(rows), 1)
@@ -44,6 +46,38 @@ class Reports(unittest.TestCase):
             (rows[0]["column"], rows[0]["value"], rows[0]["label"], rows[0]["qualified"]),
             (3, "1686", "GDPval-AA v2", True),
         )
+
+    def test_carry_the_table_protocol_and_metric(self):
+        html = b"""<table><caption>Full set, single attempt</caption>
+            <tr><th>Tasks solved (%)</th><th>Demo-5.4</th></tr>
+            <tr><td>GDPval</td><td>83</td></tr></table>"""
+        row, = R.extract(html, CARD, NAMES)[1]
+        self.assertEqual(row["context"], "Full set, single attempt Tasks solved (%)")
+
+    def test_reparse_old_table_without_redating_or_losing_history(self):
+        html = b"""<table><caption>One attempt</caption><tr><th>Accuracy</th><th>Demo-5.4</th></tr>
+                       <tr><td>GDPval</td><td>83</td></tr></table>"""
+        card = dict(CARD, published="2024-04-01")
+        rid = hashlib.sha256((card["url"] + "\n" + card["model"]).encode()).hexdigest()
+        report = dict(id=rid, card=card, status="table", checked="2026-12-01", retry="2026-12-31",
+                      sha256=hashlib.sha256(html).hexdigest(), cells=[dict(radar_id="gdpval", value="83")])
+        with tempfile.TemporaryDirectory() as tmp, patch.object(R.common, "RAW", Path(tmp)), \
+                patch.object(R.common, "today", return_value=R.dt.date(2026, 12, 12)), \
+                patch.object(R.urllib.request, "urlopen", side_effect=AssertionError("unexpected download")):
+            path = Path(tmp) / "release_reports.jsonl"
+            R.common.write_jsonl(path, [report])
+            R.common.write_json(Path(tmp) / "model_cards.json", {
+                "benchmarks": [dict(name="GDPval", radar_id="gdpval", cards=[card])]})
+            cached = R.cache_path(card["url"])
+            cached.parent.mkdir()
+            cached.write_bytes(R.gzip.compress(html))
+            self.assertEqual(R.main(["--state-dir", tmp]), 0)
+            current, = R.common.read_jsonl(path)
+            self.assertEqual(current["checked"], report["checked"])
+            self.assertEqual(current["cells"][0]["context"], "One attempt Accuracy")
+            cached.unlink()
+            self.assertEqual(R.main(["--state-dir", tmp, "--offline"]), 1)
+            self.assertEqual(R.common.read_jsonl(path), [current])
 
     def test_footnotes_and_missing_models_not_inferred(self):
         for v in ("-", "83.2*", "reported 90", ""):

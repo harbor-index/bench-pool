@@ -36,7 +36,7 @@ PAPER = ("ExampleBench: Benchmarking Agents on Month-End Close\n"
          "Each task ships with a script that checks the final state of the workbook.\n"
          "We release 80 tasks at https://huggingface.co/datasets/example-org/example-bench and keep 40 as a private test set.\n"
          "Tasks are distributed in Harbor format.\n"
-         "The best agent, Example Model 4, passes 31.5% of tasks.\n" + "Filler sentence about the method. " * 150)
+         "The best agent, Example Model 4, passes 32.5% of tasks.\n" + "Filler sentence about the method. " * 150)
 
 
 def good_profile(bench_id="bp-000001") -> dict:
@@ -48,7 +48,7 @@ def good_profile(bench_id="bp-000001") -> dict:
                      "origin": "Tasks were written by practising accountants from real close files",
                      "trajectories": None, "oracle": None}
     row["release"]["trajectories"] = "not_stated"
-    row["best_reported"]["quote"] = "The best agent, Example Model 4, passes 31.5% of tasks"
+    row["best_reported"]["quote"] = "The best agent, Example Model 4, passes 32.5% of tasks"
     return row
 
 
@@ -107,6 +107,18 @@ class TestQuotes(unittest.TestCase):
 
 
 class TestPacketText(unittest.TestCase):
+    def test_long_paper_keeps_late_protocol_tables_and_appendix_in_order(self):
+        filler = "Background material.\n" * 3600
+        evidence = ["1 Introduction", "3 Methods\nSplit by repository.", "4 Evaluation protocol\nOne attempt.",
+                    "Table 8: Full set\nModel A 65%", "Appendix B\nNo extra tools."]
+        paper = filler.join(evidence) + filler
+        excerpt = packets.paper_excerpt(paper, 90_000)
+        self.assertLessEqual(len(excerpt), 90_000)
+        self.assertTrue(excerpt.startswith(evidence[0]))
+        self.assertTrue(schema.Text(excerpt, literal=True).has(" ... ".join(evidence)))
+        self.assertIn("[passage omitted]", excerpt)
+        self.assertEqual(packets.paper_excerpt(PAPER, 90_000), PAPER)
+
     def test_pdf_appendix_kept_after_references(self):
         body = ("Intro text. " * 400 + "\nReferences\n"
                 "A. Smith, B. Jones. A paper. 2024.\nC. Lee. Another, 2025.\n"
@@ -115,6 +127,8 @@ class TestPacketText(unittest.TestCase):
         out = packets.drop_references(body)
         self.assertNotIn("A. Smith", out)
         self.assertIn("Tasks are distributed in Harbor format.", out)
+        single = body.split("A. Benchmark")[0] + "A. Evaluation Protocol\nOne attempt."
+        self.assertIn("One attempt.", packets.drop_references(single))
 
 
 class TestValidateProfile(unittest.TestCase):
@@ -123,7 +137,7 @@ class TestValidateProfile(unittest.TestCase):
         self.assertEqual(problems, [])
         self.assertEqual(clean["release"]["tasks"], "partial")
         self.assertEqual(clean["harbor_format"]["value"], "authors")
-        self.assertEqual(clean["best_reported"]["score"], 31.5)
+        self.assertEqual(clean["best_reported"]["score"], 32.5)
         self.assertEqual(clean["release"]["tasks_url"], "https://huggingface.co/datasets/example-org/example-bench")
 
     def test_bad_quote_downgrades_fact(self):
@@ -215,6 +229,17 @@ class TestValidateScreen(unittest.TestCase):
 # ------------------------------------------------------------------ queue
 
 class TestDue(Scratch):
+    def test_local_profile_keeps_sources_but_allows_a_supported_no(self):
+        page = "https://example.org"
+        prior = dict(id="bp-1", include="yes", read={"readme": True, "pages": [page]})
+        common.write_jsonl(self.state / "profiles.jsonl", [prior])
+        for read in ({"paper": True}, {"readme": True, "missing": [page]}):
+            stats = store.merge("profile", self.state, [dict(prior, read=read, include="no")])
+            self.assertEqual(stats["kept_old"], 1)
+        revised = dict(prior, include="no", why_not="The project was withdrawn.")
+        self.assertEqual(store.merge("profile", self.state, [revised])["written"], 1)
+        self.assertEqual(common.read_jsonl(self.state / "profiles.jsonl"), [revised])
+
     def test_frontier_card_before_newer_arrival(self):
         older = self.bench("bp-000001")
         newer = self.bench("bp-000002", first_seen="2026-11-02")
@@ -263,6 +288,20 @@ class TestDue(Scratch):
         self.assertEqual([b["id"] for b, _ in due][:2], ["bp-000003", "bp-000001"])
         self.assertEqual(dict((b["id"], r) for b, r in due)["bp-000001"], "asked")
 
+    def test_summary_only_profile_is_due_when_source_becomes_available(self):
+        bench = self.bench("bp-000001", summary="Description. " * 30, links=[{"url": "https://github.com/o/r", "kind": "code"}])
+        self.write_benchmarks([bench])
+        packet = packets.build(bench, packets.Cache(self.cache_dir, offline=True))
+        version, _ = queue.prompt("profile")
+        common.write_jsonl(self.state / "profiles.jsonl", [{
+            "id": bench["id"], "include": "yes", "input": packet["input"], "judged_at": common.today().isoformat(),
+            "read": packet["read"], "judged_by": {"prompt": version},
+        }])
+        self.assertEqual(queue.profile_due(self.state, self.cache, version), [])
+        with mock.patch.object(packets, "_repo", return_value={"text": PAPER, "files": ["README.md"]}):
+            queue.refresh(self.state, self.cache)
+        self.assertEqual(queue.profile_due(self.state, self.cache, version), [(bench, "input")])
+
     def test_screen_due(self):
         common.write_jsonl(self.tmp / "candidates.jsonl",
                            [{"rid": "r-a", "first_seen": "2026-11-01"}, {"rid": "r-b", "first_seen": "2026-11-03"},
@@ -308,6 +347,7 @@ class TestLocal(Scratch):
         self.assertEqual(rows["bp-000001"]["judged_by"], {"backend": "local", "model": "test-model", "prompt": batch["prompt_version"]})
         self.assertEqual(rows["bp-000001"]["input"], batch["items"][0]["input"] if batch["items"][0]["id"] == "bp-000001" else batch["items"][1]["input"])
         self.assertEqual(rows["bp-000001"]["harbor_format"]["value"], "authors")
+        self.assertEqual(rows["bp-000001"]["best_reported"]["url"], rows["bp-000001"]["read"]["pages"][0])
         self.assertEqual(rows["bp-000003"]["include"], "unreadable")
         self.assertTrue((self.work / "profile" / "done" / "batch-001.out.json").exists())
         # the rejected one is due again and goes into a new batch with a new number

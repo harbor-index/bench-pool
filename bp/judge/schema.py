@@ -8,6 +8,7 @@
 Rules for quotes (docs/design.md): a quote must occur in the text that was read. Text is
 compared after Unicode folding with everything but letters and digits removed, so line
 breaks, ligatures, curly quotes, dashes and the stray spaces of HTML-to-text do not matter.
+Score and task total quotes preserve punctuation and numeric boundaries.
 "..." in a quote means the model left words out; each side must occur, in order.
 
 What happens when a quote is missing or not found:
@@ -36,6 +37,14 @@ ORACLE = ("yes", "partial", "no", "not_stated")
 VERIFIER = ("tests", "state_check", "exact_match", "llm_judge", "expert_rubric", "human", "other")
 ORIGIN = ("real_artifacts", "expert_written", "generated", "reformed", "crowd", "other")
 HARBOR = ("authors", "third_party", "no", "not_stated")
+RESULT_FIELDS = {
+    "measure": ("task_success", "error", "rating", "loss", "other", "unknown"),
+    "unit": ("percent", "fraction", "count", "native", "unknown"),
+    "direction": ("higher_is_better", "lower_is_better", "unknown"),
+    "scope": ("overall", "subset", "variant", "unknown"),
+    "setting": ("standard_agent", "standard_model", "nonstandard", "unknown"),
+    "source": ("paper", "abstract", "readme", "card", "page", "unknown"),
+}
 QUOTE_KEYS = ("tasks_count", "highlight", "tasks", "verifier", "origin", "trajectories", "oracle")
 
 LIMITS = {"highlight": 160, "why_not": 160, "problem": 160, "design": 300, "quote": 200, "note": 200,
@@ -48,7 +57,7 @@ ENUMS = {
     "profile": {**DOMAIN_ENUMS, "include": list(INCLUDE), "release.tasks": list(TASKS), "release.subsets[].purpose": list(SUBSET_PURPOSE),
                 "release.trajectories": list(TRAJECTORIES), "release.oracle": list(ORACLE),
                 "release.verifier[]": list(VERIFIER), "release.origin[]": list(ORIGIN),
-                "harbor_format.value": list(HARBOR), "quotes keys": list(QUOTE_KEYS)},
+                "harbor_format.value": list(HARBOR), "quotes keys": list(QUOTE_KEYS), "result": RESULT_FIELDS},
 }
 
 EXAMPLES = {
@@ -74,8 +83,10 @@ EXAMPLES = {
             "origin": ["real_artifacts", "expert_written"], "origin_note": "Real close files, turned into tasks by accountants.",
             "reformed_from": []},
         "harbor_format": {"value": "authors", "quote": "Tasks are distributed in Harbor format.", "url": None},
-        "best_reported": {"score": 31.5, "scale": 100, "metric": "task pass rate", "model": "Example Model 4",
-                          "quote": "the best agent passes 31.5% of tasks", "scope": "overall",
+        "best_reported": {"score": 32.5, "scale": 100, "metric": "task pass rate", "model": "Example Model 4",
+                          "quote": "Example Agent with Example Model 4 passes 32.5% of all 120 tasks.", "scope": "overall",
+                          "measure": "task_success", "unit": "percent", "denominator": 120, "source": "paper",
+                          "setting": "standard_agent", "agent": "Example Agent", "reason": "Full evaluation using the default tools.",
                           "direction": "higher_is_better", "protocol": "standard", "version": "", "primary": True},
         "other_results": [],
         "quotes": {"tasks_count": "120 accounting tasks", "highlight": "sourced from the month-end close of 14 firms",
@@ -98,20 +109,31 @@ def fold(text: str) -> str:
 class Text:
     """The text that was read, prepared once for many quote checks."""
 
-    def __init__(self, text: str):
+    def __init__(self, text: str, *, literal=False):
         self.raw = text or ""
-        self.folded = fold(self.raw)
+        self.literal = literal
+        # Score citations must preserve decimal points, signs and column boundaries.
+        self.normalize = (lambda s: " ".join(unicodedata.normalize("NFKC", s).split())) if literal else fold
+        self.folded = self.normalize(self.raw)
 
     def has(self, quote) -> bool:
         """Does `quote` occur? "..." separates parts that must each occur, in order."""
         if not isinstance(quote, str):
             return False
-        parts = [fold(p) for p in re.split(r"\[?\s*(?:\.{3,}|…)\s*\]?", quote)]
+        parts = [self.normalize(p) for p in re.split(r"\[?\s*(?:\.{3,}|…)\s*\]?", quote)]
         parts = [p for p in parts if p]
         if not parts or sum(len(p) for p in parts) < 12 or any(len(p) < 4 for p in parts):
             return False
         at = 0
         for part in parts:
+            if self.literal and (part[0].isdigit() or part[-1].isdigit()):
+                left = r"(?<![\d.+−-])" if part[0].isdigit() else ""
+                right = r"(?!\d|[.,]\d)" if part[-1].isdigit() else ""
+                match = re.compile(left + re.escape(part) + right).search(self.folded, at)
+                if not match:
+                    return False
+                at = match.end()
+                continue
             found = self.folded.find(part, at)
             if found < 0:
                 return False
@@ -175,7 +197,7 @@ def _enum_list(value, allowed, problems: list[str], label: str) -> list[str]:
 def _int(value) -> int | None:
     if isinstance(value, bool):
         return None
-    if isinstance(value, (int, float)) and value == int(value) and value >= 0:
+    if isinstance(value, (int, float)) and math.isfinite(value) and value == int(value) and value >= 0:
         return int(value)
     if isinstance(value, str) and re.fullmatch(r"\s*\d[\d,]*\s*", value):
         return int(value.replace(",", ""))
@@ -266,6 +288,22 @@ def _subsets(value, problems: list[str]) -> list[dict]:
     return out
 
 
+def score_numbers(quote):
+    plain = re.sub(r"(?<=\d),(?=\d{3})", "", unicodedata.normalize("NFKC", quote))
+    return [float(n) for n in re.findall(r"(?<![\d.])[+-]?(?:\d+(?:\.\d+)?|\.\d+)", plain)]
+
+
+def result_fields(row, problems):
+    """Fields interpreted by the reader for both publication and external results."""
+    fields = {k: _enum(row.get(k), allowed, "unknown", problems, k)
+              for k, allowed in RESULT_FIELDS.items() if k != "source"}
+    for key, length in (("metric", 120), ("agent", 100), ("reason", 240), ("protocol", 200), ("version", 80)):
+        fields[key] = _text(row, key, length, problems)
+    scale = _number(row.get("scale"))
+    return {**fields, "scale": scale if scale is not None and math.isfinite(scale) else None,
+            "denominator": _int(row.get("denominator")), "primary": row.get("primary") is True}
+
+
 def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tuple[dict | None, list[str]]:
     """A profile answer as the judged part of a `profiles.jsonl` row (without id stamps, `input`, `read`).
 
@@ -279,6 +317,7 @@ def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tupl
     if include not in INCLUDE:
         return None, [f"include must be yes, no or unreadable, got {str(include)[:30]!r}"]
 
+    score_text = Text(hay.raw, literal=True)
     quotes_in = row.get("quotes") if isinstance(row.get("quotes"), dict) else {}
     if row.get("quotes") is not None and not isinstance(row.get("quotes"), dict):
         problems.append("quotes: not an object, ignored")
@@ -287,7 +326,7 @@ def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tupl
         quote = quotes_in.get(key)
         if quote is None or not str(quote).strip():
             continue
-        if hay.has(quote):
+        if (score_text if key == "tasks_count" else hay).has(quote):
             quotes[key] = clip(quote, LIMITS["quote"]) if len(str(quote)) > LIMITS["quote"] else str(quote).strip()
         else:
             problems.append(f"quote for {key} is not in the text that was read: {clip(quote, 70)!r}")
@@ -329,7 +368,7 @@ def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tupl
     out["tasks_count"] = _int(count)
     if out["tasks_count"] is not None:
         count_text = re.sub(r"(?<=\d),(?=\d{3})", "", quotes.get("tasks_count", ""))
-        if out["tasks_count"] <= 0 or not re.search(rf"(?<![\d.]){out['tasks_count']}(?!\d)", count_text):
+        if out["tasks_count"] <= 0 or not re.search(rf"(?<![\d.]){out['tasks_count']}(?!\d|\.\d)", count_text):
             problems.append("tasks_count missing an exact total in its quote, dropped")
             out["tasks_count"] = None
             quotes.pop("tasks_count", None)
@@ -403,41 +442,40 @@ def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tupl
             url = None
     out["harbor_format"] = {"value": value, "quote": quote, "url": url}
 
-    def result(best, primary):
+    def result(best):
         if best is None:
             return None
         if not isinstance(best, dict):
             problems.append("invalid score record")
             return None
         score, quote = _number(best.get("score")), best.get("quote")
-        scale = _number(best.get("scale"))
         why = None
         if score is None or not math.isfinite(score):
             why = "its score is not a number"
-        elif not isinstance(quote, str) or len(quote) > 1200 or not hay.has(quote):
+        elif not isinstance(quote, str) or len(quote) > 1200 or not score_text.has(quote):
             why = "its quote is too long or absent from the source"
         else:
-            number = f"{score:g}"
-            plain = re.sub(r"(?<=\d),(?=\d{3})", "", unicodedata.normalize("NFKC", quote))
-            if not any(n and re.search(rf"(?<![\d.]){re.escape(n)}(?!\d)", plain) for n in {number, number.lstrip("0") if number.startswith("0.") else number}):
-                why = f"its quote does not contain the number {number}"
+            numbers = score_numbers(quote)
+            if score not in numbers:
+                why = f"its quote does not contain the number {score}"
         if why:
             problems.append(f"score dropped: {why}")
             return None
-        return {"score": score, "scale": scale if scale and math.isfinite(scale) else None,
-                "metric": clip(best.get("metric") or "", 120) or None,
-                "model": clip(best.get("model") or "", 100) or None,
-                "primary": primary and best.get("primary") is True,
-                "direction": best.get("direction") if best.get("direction") in ("higher_is_better", "lower_is_better") else "unknown",
-                "scope": best.get("scope") if best.get("scope") in ("overall", "subset") else "unknown",
-                "protocol": clip(best.get("protocol") or "", 200),
-                "version": clip(best.get("version") or "", 80),
+        fields = result_fields(best, problems)
+        n = fields["denominator"]
+        supported = n in numbers or (fields["unit"] != "count" and n == out["tasks_count"])
+        if best.get("denominator") is not None and (not n or not supported):
+            problems.append("score denominator not supported by the quoted evidence")
+            fields["scope"] = "unknown"
+            n = None
+        return {**fields, "score": score, "denominator": n, "model": _text(best, "model", 100, problems),
+                "source": _enum(best.get("source"), RESULT_FIELDS["source"], "unknown", problems, "source"),
                 "quote": quote.strip()}
 
-    out["best_reported"] = result(row.get("best_reported"), True)
+    out["best_reported"] = result(row.get("best_reported"))
     others = row.get("other_results")
     if isinstance(others, list):
-        out["other_results"] = [r for x in others[:8] if (r := result(x, False))]
+        out["other_results"] = [r for x in others[:8] if (r := result(x))]
     out["quotes"] = quotes
 
     for key in ("highlight", "why_not", "problem", "design"):

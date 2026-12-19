@@ -1,7 +1,7 @@
 import { statusStrip } from "./reading.js";
 import { D, candidatesIn, levelCounts } from "./data.js";
 import {
-  esc, num, date, areaIcon, AREA_SHORT, AREA_SCOPE, LEVELS, levelLabel, levelChip, priorityReasons, attention, countUp,
+  esc, num, scoreText, scoreTone, date, areaIcon, AREA_SHORT, AREA_SCOPE, LEVELS, levelLabel, levelChip, priorityReasons, attention, countUp,
 } from "./util.js";
 
 const DOMAIN_HUE = {
@@ -22,10 +22,10 @@ function scoreRing(pct) {
   const has = pct != null;
   const r = 21, C = 2 * Math.PI * r;
   const fill = has ? (pct / 100) * C : 0;
-  const tone = !has ? "na" : pct > 80 ? "hot" : pct > 50 ? "amber" : pct > 20 ? "sky" : "mint";
-  return `<div class="sring ${tone}" title="${has ? `Best score ${Math.round(pct)}% (${Math.round(100 - pct)}% headroom)` : "No comparable overall score"}">
+  const tone = !has ? "na" : scoreTone(pct);
+  return `<div class="sring ${tone}" title="${has ? `Best known score: ${scoreText(pct)} (${scoreText(100 - pct)} headroom)` : "No comparable overall score"}">
     <svg viewBox="0 0 50 50" width="50" height="50"><circle class="sr-bg" cx="25" cy="25" r="${r}"/>${has ? `<circle class="sr-fg" cx="25" cy="25" r="${r}" stroke-dasharray="${fill.toFixed(1)} ${C.toFixed(1)}"/>` : ""}</svg>
-    <span>${has ? `${Math.round(pct)}%` : "—"}</span>
+    <span>${has ? scoreText(pct) : "—"}</span>
   </div>`;
 }
 
@@ -212,7 +212,7 @@ export function renderFinaleHome(app, openDrawer, onCompare, isCompared) {
               <span class="dc-nm">${esc(c.name)}</span>
               ${c.new ? `<span class="newtag">new</span>` : ""}
               ${feat && priorityReasons(c).length ? `<em class="dc-why"${c.manual_review ? ' translate="no"' : ""}>${esc(priorityReasons(c)[0])}</em>` : ""}
-              ${c.scorePct != null ? `<span class="dc-sc${c.scorePct > 80 ? " hot" : ""}">${Math.round(c.scorePct)}%</span>` : ""}
+              ${c.scorePct != null ? `<span class="dc-sc${c.scorePct > 80 ? " hot" : ""}">${scoreText(c.scorePct)}</span>` : ""}
             </button>
           </li>`).join("")}</ol>
           <div class="dc-foot">

@@ -3,7 +3,7 @@ import { englishProse } from "./locale.js";
 import { D, candidatesIn, matchesDomain, queueIn } from "./data.js";
 import { renderBench } from "./bench.js";
 import {
-  esc, num, plural, date, areaIcon, areaKey, subKey, LEVEL, LEVELS, levelChip, HARBOR_FILTER, harborGroup, harborChip,
+  esc, num, scoreText, missingScore, scoreTone, plural, date, areaIcon, areaKey, subKey, LEVEL, LEVELS, levelChip, HARBOR_FILTER, harborGroup, harborChip,
   matchesName, attention, attScore, modeWord, setQuery, parseHash, shortDate, AREA_SHORT, bindSheen,
 } from "./util.js";
 
@@ -68,12 +68,12 @@ function passes(c, s, skip = "") {
 const filtersOn = (s) => s.lv.length || s.lens || s.h !== "not" || s.pub || s.nw || s.sub || s.qtext;
 
 function scorePill(c) {
-  if (c.scorePct == null) return `<span class="sc-na">${c.saturation === "Hard to Define" ? "Not comparable" : "No score"}</span>`;
+  if (c.scorePct == null) return `<span class="sc-na">${missingScore(c)}</span>`;
   const p = c.scorePct;
-  const tone = p > 80 ? "hot" : p > 50 ? "amber" : p > 20 ? "sky" : "mint";
-  return `<span class="sc-inline ${tone}" title="Best known score: ${Math.round(p)}% (${Math.round(100 - p)}% headroom)">
+  const tone = scoreTone(p);
+  return `<span class="sc-inline ${tone}" title="Best known score: ${scoreText(p)} (${scoreText(100 - p)} headroom)">
     <span class="sc-bar"><i style="width:${p.toFixed(1)}%"></i></span>
-    <b>${Math.round(p)}%</b>
+    <b>${scoreText(p)}</b>
   </span>`;
 }
 

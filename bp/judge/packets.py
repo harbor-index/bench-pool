@@ -127,15 +127,45 @@ def drop_references(text: str) -> str:
     if not m or m.start() < len(text) * 0.3:
         return text
     tail = text[m.end():]
-    app = re.search(r"\n\s*(Appendix|Appendices|APPENDIX|Supplementary|[A-Z]\s+[A-Z][a-z]+ (Details|Results|Statement|Prompts?|Examples?))\b", tail)
-    if not app:
-        # PDF text: appendix headings are lines like "A. Benchmark Construction and Workplace Environments",
-        # followed later by a "B. ..." heading. Reference lines have commas, years or initials, so they do not match.
-        for cand in re.finditer(r"\n\s*A\.?\s+[A-Z][a-z]+(?: [A-Za-z&-]+){1,9}\s*\n", tail):
-            if re.search(r"\n\s*B\.?\s+[A-Z][a-z]+(?: [A-Za-z&-]+){0,9}\s*\n", tail[cand.end():]):
-                app = cand
-                break
+    app = re.search(r"(?m)^[ \t]*(?:Appendix|Appendices|APPENDIX|Supplementary|"
+                    r"[A-Z]\.?\s+(?:[A-Z][a-z]+ )?(?:Details|Methods|Protocol|Results|Statement|Prompts?|Examples?))\b", tail)
+    # A generic appendix A may precede the first recognized title.
+    for cand in re.finditer(r"(?m)^[ \t]*A\.? +[A-Z][a-z]+(?: [A-Za-z&-]+){1,9}[ \t]*$", tail):
+        if app and app.start() <= cand.start():
+            break
+        if re.search(r"\n\s*B\.?\s+[A-Z][a-z]+(?: [A-Za-z&-]+){0,9}\s*\n", tail[cand.end():]):
+            app = cand
+            break
     return text[:m.start()] + ("\n[reference list removed]\n" + tail[app.start():] if app else "\n[reference list removed]")
+
+
+_EVIDENCE = re.compile(
+    r"(?im)^[ \t#]*(?:table\s+[A-Z]?\d+|[^\n]{0,50}\b(?:methods?|methodology|evaluation|protocol|"
+    r"experimental setup|metrics?|scoring|results?|appendix|supplementary)\b[^\n]{0,65}$)"
+)
+
+
+def paper_excerpt(text: str, limit: int) -> str:
+    """Keep the introduction and evidence in document order, marking each gap."""
+    if len(text) <= limit:
+        return text
+    blocks = re.findall(r".{1,4000}(?:\n|\Z)|.{4000}", text, re.S)
+    anchors = {i for i, block in enumerate(blocks) if _EVIDENCE.search(block)}
+    nearby = {j for i in anchors for j in (i - 1, i + 1)}
+
+    def rank(i):
+        if i < 2 or i == len(blocks) - 1:
+            return 0
+        return 1 if i in anchors else 2 if i in nearby else 3
+
+    gap = "\n[passage omitted]\n"
+    selected = set()
+    for i in sorted(range(len(blocks)), key=rank):
+        cost = len(blocks[i]) + len(gap)
+        if cost <= limit:
+            selected.add(i)
+            limit -= cost
+    return "".join(("" if i == 0 or i - 1 in selected else gap) + blocks[i] for i in sorted(selected))
 
 
 def clean_readme(text: str, limit: int = README_LIMIT) -> str:
@@ -382,7 +412,7 @@ def build(bench: dict, cache: Cache | None = None) -> dict:
     notes: list[str] = []
     name = bench.get("name") or bench.get("key") or bench["id"]
     read: dict = {"paper": False, "paper_chars": 0, "readme": False, "readme_chars": 0, "pages": []}
-    parts: list[tuple[str, str, str]] = []                 # (kind, heading, text)
+    parts: list[tuple[str, str, str, str]] = []            # (kind, heading, text, url)
 
     paper_part = None
     arxiv = arxiv_of(bench)
@@ -392,7 +422,7 @@ def build(bench: dict, cache: Cache | None = None) -> dict:
             full = got["via"] != "arxiv abstract"
             paper_part = ("paper" if full else "abstract",
                           f"PAPER (arXiv {arxiv}, full text)" if full else f"PAPER ABSTRACT (arXiv {arxiv}; the full text could not be read)",
-                          got["text"])
+                          got["text"], got["url"])
             read["pages"].append(got["url"])
             read["via"] = got["via"]
     repo = repo_of(bench)
@@ -401,58 +431,62 @@ def build(bench: dict, cache: Cache | None = None) -> dict:
         got = cache.load(url, lambda: _repo(repo), README_DAYS, notes)
         if got:
             if got.get("text"):
-                parts.append(("readme", f"README (github.com/{repo})", got["text"][:README_LIMIT]))
+                parts.append(("readme", f"README (github.com/{repo})", got["text"][:README_LIMIT], url))
             if got.get("files"):
-                parts.append(("files", f"REPOSITORY FILES (top level of github.com/{repo})", " ".join(got["files"])))
+                parts.append(("files", f"REPOSITORY FILES (top level of github.com/{repo})", " ".join(got["files"]), url))
             read["pages"].append(url)
     dataset = hf_of(bench)
     if dataset:
         url = f"https://huggingface.co/datasets/{dataset}"
         got = cache.load(url, lambda: _hf_card(dataset), README_DAYS, notes)
         if got:
-            parts.append(("card", f"DATASET CARD (huggingface.co/datasets/{dataset})", got["text"][:CARD_LIMIT]))
+            parts.append(("card", f"DATASET CARD (huggingface.co/datasets/{dataset})", got["text"][:CARD_LIMIT], url))
             read["pages"].append(url)
     for url in page_links(bench):
         got = cache.load(url, lambda u=url: _page(u), README_DAYS, notes)
         if not got:
             continue
         if got.get("kind") == "pdf" and not paper_part:
-            paper_part = ("paper", f"PAPER ({url}, full text)", got["text"])
+            paper_part = ("paper", f"PAPER ({url}, full text)", got["text"], url)
             read["via"] = "pdf"
         else:
-            parts.append(("page", f"PAGE ({url})", got["text"][:PAGE_LIMIT]))
+            parts.append(("page", f"PAGE ({url})", got["text"][:PAGE_LIMIT], url))
         read["pages"].append(url)
 
     # Cap the total: the paper first, but README, card and pages keep a share when the paper is long.
     cut: list[str] = []
-    others = sum(len(t) for _, _, t in parts)
-    laid: list[tuple[str, str, str]] = []
+    others = sum(len(t) for _, _, t, _ in parts)
+    laid: list[tuple[str, str, str, str]] = []
     left = TOTAL_LIMIT
     if paper_part:
-        kind, heading, text = paper_part
-        take = min(len(text), TOTAL_LIMIT - min(others, OTHERS_RESERVED))
-        if take < len(text):
-            cut.append(f"paper cut at {take} of {len(text)} characters")
-            text = text[:take] + "\n[paper cut here for length]"
-        laid.append((kind, heading, text))
-        left -= take
+        kind, heading, text, url = paper_part
+        original = len(text)
+        text = paper_excerpt(text, TOTAL_LIMIT - min(others, OTHERS_RESERVED))
+        if len(text) < original:
+            cut.append(f"paper excerpts: {len(text)} of {original} characters")
+            heading = heading.replace("full text", "excerpts")
+        laid.append((kind, heading, text, url))
+        left -= len(text)
         if kind == "paper":
-            read.update(paper=True, paper_chars=take)
-    for kind, heading, text in parts:
+            read.update(paper=True, paper_chars=len(text))
+    for kind, heading, text, url in parts:
         if left <= 200:
             cut.append(f"{heading.split(' (')[0].lower()} left out for length")
             continue
         if len(text) > left:
             cut.append(f"{heading.split(' (')[0].lower()} cut at {left} of {len(text)} characters")
             text = text[:left] + "\n[cut here for length]"
-        laid.append((kind, heading, text))
+        laid.append((kind, heading, text, url))
         left -= len(text)
         if kind == "readme":
             read.update(readme=True, readme_chars=len(text))
     if cut:
         read["cut"] = cut
+    missing = [url for url, _ in sources(bench) if url not in read["pages"]]
+    if missing:
+        read["missing"] = missing
 
-    fetched = sum(len(t) for _, _, t in laid)
+    fetched = sum(len(t) for _, _, t, _ in laid)
     summary = re.sub(r"\s+", " ", bench.get("summary") or "").strip()
     readable = fetched >= FETCHED_MIN or len(summary) >= SUMMARY_MIN
     links = [l.get("url", "") for l in (bench.get("links") or []) if l.get("url")][:8]
@@ -461,12 +495,17 @@ def build(bench: dict, cache: Cache | None = None) -> dict:
         head.append("Links: " + " ; ".join(links))
     if summary:
         head.append("\n## DESCRIPTION (from the catalogue)\n" + summary)
-    text = "\n".join(head) + "".join(f"\n\n## {heading}\n{body}" for _, heading, body in laid)
-    chars = {"total": len(text)}
-    for kind, _, body in laid:
+    # Keep source boundaries outside the text so old packet digests remain stable.
+    text = "\n".join(head)
+    sections, chars = [], {}
+    for kind, heading, body, url in laid:
+        text += f"\n\n## {heading}\n"
+        sections.append((kind, url, len(text), len(text) + len(body)))
+        text += body
         chars[kind] = chars.get(kind, 0) + len(body)
+    chars["total"] = len(text)
     return {"id": bench["id"], "name": name, "text": text, "input": common.digest(text), "read": read,
-            "readable": readable, "chars": chars, "notes": notes}
+            "readable": readable, "chars": chars, "notes": notes, "sections": sections}
 
 
 def unreadable_row(packet: dict, backend: str, prompt_version: str) -> dict:

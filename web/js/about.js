@@ -48,10 +48,11 @@ export function renderAbout(app, q) {
         <dl class="defs">${LEVELS.map((lv) => `<div><dt>${levelChip(lv)}</dt><dd>${esc(LEVEL[lv][1])}.</dd></div>`).join("")}</dl>
       </section>
       <section class="panel sheen"><h2>Fact dictionary</h2>
+        <p>Saturation uses the highest verified task success rate on the full set for the same benchmark version. All sources count equally. One result from a standard agent and model pair is enough. Model-only benchmarks can use a standalone model. Older scores may understate what newer models can do.</p>
         <dl class="defs plain">
           <div><dt>Tasks</dt><dd>Public, partly public, not released, or not stated, with a direct link.</dd></div>
           <div><dt>Verifier</dt><dd>Tests, state check, exact match, model judge, expert rubric, or human.</dd></div>
-          <div><dt>Saturation</dt><dd class="keys">${[["No (<20)", "under 20%"], ["Somewhat (20-50)", "20–50%"], ["Almost (50-80)", "50–80%"], ["Yes (>80)", "above 80%"], ["Hard to Define", "not comparable"], ["Unknown", "no score yet"]].map(([k, t]) => `<span>${satMeter(k)}<em>${t}</em></span>`).join("")}</dd></div>
+          <div><dt>Saturation</dt><dd class="keys">${[["No (<20)", "under 20%"], ["Somewhat (20-50)", "20% to <50%"], ["Almost (50-80)", "50–80%"], ["Yes (>80)", "above 80%"], ["Hard to Define", "not comparable"], ["Unknown", "no score yet"]].map(([k, t]) => `<span>${satMeter(k)}<em>${t}</em></span>`).join("")}</dd></div>
           <div><dt>Harbor</dt><dd class="keys">${[["registry", "registry, Hub or merged"], ["adapter_working", "working or under review"], ["authors_harbor", "authors release Harbor format"], ["listed", "on Adapter List, not started"], ["none", "not yet"]].map(([k, t]) => `<span>${harborChip(k)}<em>${t}</em></span>`).join("")}</dd></div>
         </dl>
       </section>

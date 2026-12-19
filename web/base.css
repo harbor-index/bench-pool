@@ -491,7 +491,15 @@ body:has(dialog[open]) { overflow: hidden; }
 .reasons li::before { content: ""; position: absolute; left: 2px; top: .58em; width: 6px; height: 6px; border-radius: 2px; background: var(--sky); opacity: .75; }
 .prio.critical .reasons li::before { background: var(--lav); }
 
-.score-card { display: flex; align-items: center; gap: 18px; padding: 14px 16px; border-radius: var(--r-card); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hair); }
+.score-info { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.score-info details { margin-top: 8px; font-size: 13px; }
+.score-info summary { color: var(--lav-ink); font-weight: 580; cursor: pointer; }
+.score-info details[open] { max-height: 24rem; overflow: auto; scrollbar-width: thin; }
+.score-info details .score-result { padding-block: 10px; }
+.score-info .quiet-line { margin: 3px 0; }
+.score-info blockquote { margin: 4px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--tint); white-space: pre-wrap; }
+.score-note { color: var(--muted); font-size: 12px; font-weight: 600; }
+.score-card { display: flex; align-items: flex-start; gap: 18px; padding: 14px 16px; border-radius: var(--r-card); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hair); }
 .hgauge { position: relative; width: 112px; height: 68px; flex: none; }
 .hg-track { fill: none; stroke: var(--tint); stroke-width: 8; stroke-linecap: round; }
 .hg-fill { fill: none; stroke: var(--sky); stroke-width: 8; stroke-linecap: round; transition: stroke-dasharray .7s var(--ease); }
@@ -503,6 +511,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .hg-val b { display: block; font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--ink); }
 .hgauge.hot .hg-val b { color: var(--rose-ink); }
 .hg-val span { font-size: 11px; color: var(--muted); }
+@media(max-width: 600px) { .score-card { flex-direction: column; } }
 .score-meta { margin: 0; font-size: 14px; color: var(--ink-2); }
 
 .what p { margin: 0 0 8px; color: var(--ink); font-size: 14.5px; line-height: 1.55; }

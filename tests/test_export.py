@@ -6,6 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 from bp import common, export, priority
+from bp.judge import release
 
 STATE = Path(__file__).parent / "fixtures" / "state"
 TODAY = dt.date(2026, 12, 5)
@@ -24,6 +25,34 @@ class ExportCounts(unittest.TestCase):
             out = export.build(self.state, self.priorities, TODAY, state)
             f = out["meta.json"]["funnel"]
             self.assertEqual((f["candidates"], f["screened"]), (2, 1))
+
+    def test_release_rows_route_versions_and_keep_unmatched_readings_pending(self):
+        card = dict(model="Demo", vendor="Lab", url="https://example.org/model", published="2026-11-01")
+        self.state["model_cards"]["benchmarks"] = [
+            dict(name=name, radar_id=rid, cards=[card])
+            for rid, name in [("base", "SWE-bench"), ("other", "Unlisted benchmark")]
+        ]
+        self.state["task_scopes"] = {"bp-000001": {"name": "SWE-bench", "protocols": {
+            "SWE-bench": {"kind": "direct"},
+            "SWE-bench mini": {"kind": "variant"},
+            "SWE-bench Pro": {"kind": "shared_tasks", "target": "bp-000003"},
+        }}}
+        labels = ["SWE-bench Verified", "SWE-bench mini", "SWE-bench Pro (test)"]
+        cells = [dict(radar_id="base", label=label, value="42", header="Demo", table=1, row=i, column=2)
+                 for i, label in enumerate(labels, 2)]
+        report = dict(id="one", card=card, checked="2026-12-01", sha256="abc", cells=cells)
+        self.state["release_reports"] = [report, dict(report, id="two", last_error="timeout")]
+        results = [dict(radar_id=rid, model="Demo", label=label, value="42", quote=label + " 42", block="page-1")
+                   for rid, label in [("base", labels[0]), ("other", "Unlisted benchmark")]]
+        self.state["release_readings"] = [dict(report, results=results, prompt=release.VERSION, model="reader")]
+        leads, readings = priority.report_rows(self.state, TODAY)
+        self.assertEqual(leads["bp-000001"][0]["via"], "SWE-bench Verified")
+        self.assertEqual(leads["bp-000001"][1]["scope"], "variant")
+        self.assertEqual([r["label"] for r in leads["bp-000003"]], ["SWE-bench Pro (test)"])
+        self.assertEqual(readings["bp-000001"][0]["via"], "SWE-bench Verified")
+        out = export.build(self.state, self.priorities, TODAY, STATE)
+        self.assertNotIn("via", common.by_id(out["candidates.json"])["bp-000001"]["report_readings"][0])
+        self.assertEqual(out["meta.json"]["report_review"], dict(reports=2, tables=1, readings=1, pending=1))
 
     def test_possible_live_adapter_holds_suggestion_until_checked(self):
         bid = "bp-000006"

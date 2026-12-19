@@ -127,6 +127,8 @@ def stage_findings(record: dict, previous: dict | None) -> list[dict]:
                                f"{name} failed (exit code {s['exit']}){': ' + detail if detail else ''}; the other sources were used."))
         if name == "verify" and s.get("exit"):
             out.append(finding("warning", "verification_incomplete", "Independent review incomplete. Check the review log."))
+        if name == "review-scores" and s.get("exit"):
+            out.append(finding("warning", "scores_partial", "Some external scores are still pending review."))
         if name == "read-reports" and (s.get("exit") or (s.get("result") or {}).get("chart_warnings")):
             out.append(finding("warning", "read_partial", "Some release evidence was unavailable. Check the report reading log."))
         if name == "collect-reports" and (s.get("result") or {}).get("failed"):

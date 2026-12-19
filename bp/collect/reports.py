@@ -1,4 +1,4 @@
-"""Find reviewable cells in release tables. No score import or automatic promotion."""
+"""Match model columns in release tables for score review."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ import urllib.request
 
 from bp import common
 
-MAX_BYTES = 12_000_000
+MAX_BYTES = 16_000_000
 VALUE = re.compile(r"(?:100|\d{1,4})(?:\.\d+)?%?")
 # Only discard explicit inference settings, never model variants like mini or Pro.
 SETTING = re.compile(
@@ -38,12 +38,15 @@ class Tables(HTMLParser):
             self.depth += 1
             if self.depth == 1:
                 self.table = []
+                self.caption = ""
                 self.skip = 0
             else:
                 self.table = None
         if self.table is None:
             return
-        if tag == "tr":
+        if tag == "caption":
+            self.cell = []
+        elif tag == "tr":
             self.row = []
         elif tag in ("td", "th") and self.row is not None:
             # A merged cell can shift later model columns. Skip the entire affected
@@ -64,12 +67,16 @@ class Tables(HTMLParser):
         if tag == "table":
             self.depth = max(0, self.depth - 1)
             if self.table:
-                self.tables.append(self.table)
+                self.tables.append((self.caption, self.table))
             self.table = self.row = self.cell = None
         if self.table is None:
             return
-        if tag in ("td", "th") and self.cell is not None:
-            self.row.append(" ".join(" ".join(self.cell).split()))
+        if tag in ("td", "th", "caption") and self.cell is not None:
+            text = " ".join(" ".join(self.cell).split())
+            if tag == "caption":
+                self.caption = text
+            else:
+                self.row.append(text)
             self.cell = None
         if tag == "tr" and self.row is not None:
             self.table.append([] if self.skip else self.row)
@@ -84,7 +91,9 @@ def key(text):
 
 def own_header(header, model):
     clean = SETTING.sub("", header.strip())
-    for name in model.split(" / "):
+    variants = re.fullmatch(r"(.+?) \(([^()]+ / [^()]+)\)", model)
+    names = [f"{variants[1]} {tier}" for tier in variants[2].split(" / ")] if variants else model.split(" / ")
+    for name in names:
         name = name.split(" (open weights:")[0]
         if len(key(name)) >= 4 and (
             key(name) == key(header) or key(clean) in {key(name), key(name.replace("DeepSeek-", "DS-"))}
@@ -100,10 +109,11 @@ def extract(raw, card, names):
     parser.feed(raw.decode("utf8", "replace"))
     parser.close()
     hits = []
-    for ti, table in enumerate(parser.tables, 1):
+    for ti, (caption, table) in enumerate(parser.tables, 1):
         if len(table) < 2:
             continue
         header = next((r for r in table if r), [])
+        context = " ".join(filter(None, [caption, *header[:1]]))[:600]
         own = [j for j, h in enumerate(header) if j and own_header(h, card["model"])]
         for ri, row in enumerate(table, 1):
             if not row or len(row) != len(header) or len(row[0]) > 120:
@@ -125,6 +135,7 @@ def extract(raw, card, names):
                         radar_id=rid,
                         label=label,
                         header=header[j],
+                        context=context,
                         value=row[j],
                         table=ti,
                         row=ri,
@@ -205,13 +216,14 @@ def review_rows(entries, reports):
             }
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state-dir", type=Path, default=common.STATE)
     parser.add_argument("--limit", type=int, default=12)
-    parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--strict", action="store_true", help="retry unavailable reports and require all downloads")
+    parser.add_argument("--offline", action="store_true", help="reparse cached reports without fetching")
     parser.add_argument("--csv", type=Path, help="export the review queue from state without fetching")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     state = args.state_dir
     path = state / "release_reports.jsonl"
     entries = common.read_json(state / "model_cards.json", {}).get("benchmarks", [])
@@ -223,7 +235,7 @@ def main():
             return 1
         args.csv.parent.mkdir(parents=True, exist_ok=True)
         with args.csv.open("w", encoding="utf-8-sig", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=list(items[0]))
+            writer = csv.DictWriter(f, fieldnames=dict.fromkeys(k for item in items for k in item))
             writer.writeheader()
             for item in sorted(items, key=lambda r: (r["listed"], r["benchmark"], r["url"])):
                 writer.writerow(
@@ -245,36 +257,46 @@ def main():
     old = common.by_id(common.read_jsonl(path))
     for (url, model), card in cards.items():
         rid = hashlib.sha256((url + "\n" + model).encode()).hexdigest()
+        # Recency limits adoption signals, not previously reported results.
         try:
-            age = (today - dt.date.fromisoformat(card["published"])).days
+            if dt.date.fromisoformat(card["published"]) > today:
+                continue
         except ValueError:
             continue
-        if not 0 <= age <= 366:
-            continue
         prev = old.get(rid)
+        cached = args.offline
         if prev and prev["card"] == card:
             rows[rid] = prev
-            if not args.offline and not due(prev, today):
-                continue
-        queue.append((rid, card))
+            if not cached and not due(prev, today) and not (args.strict and prev.get("last_error")):
+                if prev.get("last_error") or all("context" in c for c in prev["cells"]):
+                    continue
+                cached = True
+        queue.append((rid, card, cached))
     queue.sort(key=lambda t: t[1]["published"], reverse=True)
     queue.sort(key=lambda t: rows.get(t[0], {}).get("retry", ""))
     batch = queue[: max(args.limit, 0)]
     failed = 0
-    for rid, card in batch:
+    for rid, card, cached in batch:
         record = dict(
             id=rid, card=card, checked=today.isoformat(), retry=(today + dt.timedelta(days=30)).isoformat()
         )
         try:
-            raw = read(card["url"], args.offline)
+            raw = read(card["url"], cached)
+            digest = hashlib.sha256(raw).hexdigest()
+            if cached and rid in rows:
+                record = rows[rid]
+                if record.get("sha256") != digest:
+                    raise ValueError("cache differs from the last report")
             status, hits = extract(raw, card, names)
-            record.update(status=status, cells=hits, sha256=hashlib.sha256(raw).hexdigest())
+            record.update(status=status, cells=hits, sha256=digest)
         except (OSError, ValueError, EOFError, http.client.HTTPException) as err:
             failed += 1
+            if cached:
+                continue
             record = rows.get(rid, dict(record, status="unavailable", cells=[]))
             record.update(last_error=type(err).__name__, retry=(today + dt.timedelta(days=3)).isoformat())
         rows[rid] = record
-        if not args.offline:
+        if not cached:
             time.sleep(0.5)
     common.write_jsonl(path, list(rows.values()))
     leads = list(review_rows(entries, rows.values()))
@@ -293,6 +315,8 @@ def main():
             )
         )
     )
+    if args.strict:
+        return int(bool(failed or len(queue) > len(batch)))
     return int(bool(batch) and failed == len(batch))
 
 

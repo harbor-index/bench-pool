@@ -20,8 +20,27 @@ def stamp(task: str, clean: dict, backend: str, model: str | None, version: str,
     if task == "screen":
         return {**clean, "judged_by": by, "judged_at": common.today().isoformat()}
     body = {k: v for k, v in clean.items() if k != "id"}
+    # Bind each result to a single source actually read, never a model-supplied URL.
+    sections = [(kind, url, schema.Text(packet["text"][start:end], literal=True))
+                for kind, url, start, end in packet.get("sections", [])]
+    for result in [body.get("best_reported"), *body.get("other_results", [])]:
+        if result:
+            urls = {url for kind, url, text in sections
+                    if kind == result.get("source") and text.has(result["quote"])}
+            result["url"] = next(iter(urls)) if len(urls) == 1 else None
     return {"id": packet["id"], "judged_at": common.today().isoformat(), "judged_by": by,
             "input": packet["input"], "read": packet["read"], **body}
+
+
+def lost_source(previous: dict | None, read: dict) -> str | None:
+    """A lost source deserves a retry, even if the remaining text supports an answer."""
+    if not previous or not schema.is_good_profile(previous):
+        return None
+    before = previous.get("read") or {}
+    for kind in ("paper", "readme"):
+        if before.get(kind) and not read.get(kind):
+            return kind
+    return next((url for url in read.get("missing", []) if url in before.get("pages", [])), None)
 
 
 def merge(task: str, state_dir: Path, rows: list[dict]) -> dict:
@@ -33,7 +52,10 @@ def merge(task: str, state_dir: Path, rows: list[dict]) -> dict:
         have = common.by_id(common.read_jsonl(path))
         kept = 0
         for row in rows:
-            new = common.keep_good(have.get(row["id"]), row, GOOD[task])
+            old = have.get(row["id"])
+            if task == "profile" and (lost := lost_source(old, row.get("read") or {})):
+                row = dict(row, include="unreadable", note=f"Missing previous source: {lost}")
+            new = common.keep_good(old, row, GOOD[task])
             kept += new is not row
             if new is row:
                 new = {k: v for k, v in row.items() if k != "note"}
