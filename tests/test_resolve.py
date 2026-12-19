@@ -157,6 +157,76 @@ class ParentRules(unittest.TestCase):
 
 
 class SameNameRecords(unittest.TestCase):
+    def test_short_name_requires_matching_sources_and_preserves_the_oldest_id(self):
+        paper = "https://arxiv.org/abs/2601.01010"
+        cs = [cand("lb-demo", "DEMO"), cand("r-1", "DEMO", origin="own"),
+              cand("r-2", "DEMO", origin="own", links=["https://arxiv.org/abs/2601.01011"])]
+        plain, ids, resolver = run(cs)
+        self.assertEqual(len(plain), 3)
+        names = ids["by_record"].copy()
+        found = {names[r]: [{"url": paper, "kind": "paper", "from": "radar catalog"}]
+                 for r in ("lb-demo", "r-1")}
+        for _ in range(2):
+            res = resolve.Resolver(cs, resolver.screen, ids, resolver.keys, resolver.families, found)
+            benches = res.run()
+            self.assertEqual(len(benches), 2)
+            self.assertEqual(ids["by_record"]["lb-demo"], min(found))
+            self.assertEqual(ids["by_record"]["r-1"], min(found))
+            self.assertEqual(ids["by_record"]["r-2"], names["r-2"])
+            self.assertEqual(ids["merged"], {max(found): min(found)})
+            self.assertEqual(ids["next"], 4)
+
+    def test_snapshot_reconciliation_is_idempotent_and_preserves_variants(self):
+        links = ["https://arxiv.org/abs/2601.01010", "https://github.com/team/demo"]
+        cs = [cand("lb-demo", "DEMO", links=links), cand("r-1", "DEMO", origin="own", links=links)]
+        plain, ids, _ = run(cs)
+        self.assertEqual(len(plain), 1)
+        base = resolve.Resolver.public(plain[0])
+        b2 = dict(base, id="bp-000002", rids=["r-1"])
+        base["rids"] = ["lb-demo"]
+        ids["by_record"]["r-1"] = b2["id"]
+        ids["next"] = 4
+        child = dict(base, id="bp-000003", name="DEMO Lite", parent=b2["id"], relation="subset", rids=["lb-lite"])
+        rows, redirects = resolve.reconcile([b2, base, child], [], ids)
+        self.assertEqual(redirects, {b2["id"]: base["id"]})
+        self.assertEqual(ids["by_record"]["r-1"], base["id"])
+        self.assertEqual(rows[1]["parent"], base["id"])
+        self.assertEqual(resolve.reconcile(rows, [], ids), (rows, {}))
+        others = [dict(b2, hf_dataset="a/one"), dict(base, hf_dataset="b/two")]
+        self.assertEqual(resolve.reconcile(others, [], ids), (others, {}))
+
+    def test_distinct_adapter_and_paper_keep_their_own_sources(self):
+        from bp import link
+
+        hub = "https://hub.harborframework.com/datasets/tasks/demo"
+        adapter = dict(name="Demo-Bench", link=hub, notes_links=["https://github.com/tasks/demo-bench"])
+        paper = cand("arxiv-2601-01010", "DemoBench", origin="radar",
+                     links=["https://arxiv.org/abs/2601.01010", "https://github.com/lab/firmbench"])
+        sheet = cand("al-demobench", "Demo-Bench", origin="adapter_list", links=[hub])
+        old, ids, _ = run([paper, sheet])
+        self.assertEqual(len(old), 1)
+        overlap = dict(adapter, notes_links=adapter["notes_links"] + ["https://arxiv.org/abs/2601.01010"])
+        self.assertEqual(len(resolve.reconcile([resolve.Resolver.public(old[0])], [overlap], ids)[0]), 1)
+        rows, _ = resolve.reconcile([resolve.Resolver.public(old[0])], [adapter], ids)
+        self.assertEqual(len(rows), 2)
+        self.assertNotIn(hub, {x["url"] for x in rows[0]["links"]})
+        self.assertEqual(rows[0]["repo"], "lab/firmbench")
+        self.assertEqual(rows[1]["repo"], "tasks/demo-bench")
+        self.assertEqual(link.Index(rows).match(adapter["name"], [hub]), (rows[1]["id"], "link"))
+        self.assertEqual(resolve.reconcile(rows, [adapter], ids), (rows, {}))
+        fresh, _, _ = run([paper, dict(sheet, _adapter=adapter)], ids=ids)
+        self.assertEqual({r["id"]: r["repo"] for r in rows}, {r["id"]: r["repo"] for r in fresh})
+
+        dataset = cand("hub-tasksdemo", "Demo Tasks", origin="harbor", links=[hub])
+        old, ids, _ = run([paper, sheet, dataset])
+        hub_id = ids["by_record"][dataset["rid"]]
+        rows, _ = resolve.reconcile([resolve.Resolver.public(g) for g in old], [adapter], ids)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(ids["by_record"][sheet["rid"]], hub_id)
+        self.assertEqual(link.Index(rows).match(adapter["name"], [hub]), (hub_id, "link"))
+        fresh, _, _ = run([paper, dict(sheet, _adapter=adapter), dataset], ids=ids)
+        self.assertEqual({r["id"]: r["repo"] for r in rows}, {r["id"]: r["repo"] for r in fresh})
+
     def test_two_papers_with_one_name_stay_apart(self):
         cs = [cand("arxiv-2610-18090", "AM-Bench: underspecification", origin="radar", authors=["A One"],
                    links=["https://arxiv.org/abs/2610.18090"], published="2026-10-13"),

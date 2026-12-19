@@ -1,4 +1,4 @@
-"""Mirror the team's Adapter List (a Google Sheet) and the live state of each pull request it names.
+"""Read the team's Adapter List and discover adapter pull requests on GitHub.
 
     python3 -m bp.collect.adapter                # sheets every run; pull requests when due
     python3 -m bp.collect.adapter --offline      # use the CSVs and PR cache on disk, no network
@@ -8,9 +8,8 @@ The sheet is READ-ONLY for us. It is only ever read with an HTTP GET of its publ
 (and of its public HTML view, to recover hyperlinks that the CSV shows only as display text).
 Nothing here can modify it.
 
-Sheets read: "Adapter list v2.0" and "Adapter List v1.0". The CSV `export?format=csv&gid=` and the
-`gviz/tq?tqx=out:csv&sheet=` forms gave byte-for-byte the same cells on 2026-12-05; the export form
-is used (it does not guess column types), with gviz by sheet name as the fallback.
+Read "Adapter list v2.0" and "Adapter List v1.0" via CSV export by gid to preserve
+column types. Fall back to gviz by sheet name.
 
 Columns are found by header name, never by position. A missing expected header stops the stage with a
 clear message and exit code 2. Columns that name people (reviewer, contributor/translator, Terminal
@@ -21,7 +20,9 @@ Pull requests: every github.com/<owner>/<repo>/pull/<n> URL in the "Harbor PR" c
 GitHub API. Cached in data/raw/adapter_list/prs.json; merged or closed ones are re-read at most weekly,
 open ones at most daily.
 
-Writes data/state/adapter.json.
+With a GitHub token, also follow additions to the three adapter trees, including
+PRs absent from the sheet. Store only public identifiers and review states in
+data/state/adapter_prs.jsonl. The sheet remains a separate snapshot in adapter.json.
 """
 from __future__ import annotations
 
@@ -33,7 +34,8 @@ import io
 import json
 import re
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
+from pathlib import Path
 from urllib.parse import unquote
 
 from bp import common
@@ -41,11 +43,11 @@ from bp.common import FetchError, say, warn
 
 SHEET_ID = "1mJbiASPm32DDNzEnV6eDGwpEf3FlMUe5dhkZmFjjSoo"
 BASE = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}"
-# (short label, sheet name, gid). gid found from the sheet's public HTML view on 2026-12-05.
+# (short label, sheet name, gid)
 SHEETS = [("v2.0", "Adapter list v2.0", "621022018"), ("v1.0", "Adapter List v1.0", "0")]
 RAW = common.RAW / "adapter_list"
 PRS = RAW / "prs.json"
-OUT = common.STATE / "adapter.json"
+ROOTS = {"harbor-framework/harbor": "adapters", "harbor-framework/adapters": "src", "harbor-index/adapters": "src"}
 
 # kept field -> accepted header names (compared after collapsing spaces, case-insensitive)
 HEADERS = {
@@ -188,6 +190,135 @@ def tidy_rows(label: str, text: str, links: dict[int, list[str]]) -> tuple[list[
 
 # ------------------------------------------------------------------ pull requests
 
+PULLS = """
+query($owner: String!, $repo: String!, $after: String) {
+  repository(owner: $owner, name: $repo) {
+    pullRequests(first: 100, after: $after, orderBy: {field: UPDATED_AT, direction: DESC}) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        id url state isDraft title body updatedAt mergedAt closedAt
+        files(first: 24) { pageInfo { hasNextPage endCursor } nodes { path changeType } }
+      }
+    }
+  }
+}
+"""
+
+
+MORE_FILES = """
+query($id: ID!, $after: String!) {
+  node(id: $id) {
+    ... on PullRequest {
+      files(first: 100, after: $after) { pageInfo { hasNextPage endCursor } nodes { path changeType } }
+    }
+  }
+}
+"""
+
+
+def query_github(query: str, **variables) -> dict:
+    endpoint = "https://api.github.com/graphql"
+    response = common.fetch_json(endpoint, headers={**common.github_headers(), "Content-Type": "application/json"},
+                                 data=json.dumps({"query": query, "variables": variables}).encode())
+    if response.get("errors"):
+        raise FetchError(endpoint, None, response["errors"][0]["message"])
+    return response["data"]
+
+
+def canonical(url: str) -> str:
+    return url.replace("github.com/laude-institute/harbor/", "github.com/harbor-framework/harbor/")
+
+
+def adapter_pr(repo: str, node: dict) -> dict | None:
+    """Identify a new adapter by files it adds, excluding routine fixes and shared tooling."""
+    title = node["title"].strip()
+    declared = re.match(r"(?i)^(?:\[[^]]+\]\s*)?adapter\s*:", title)
+    added = defaultdict(set)
+    for change in node["files"]["nodes"]:
+        parts = change["path"].split("/")
+        if len(parts) == 3 and parts[0] == ROOTS[repo] and change["changeType"] == "ADDED":
+            added[parts[1]].add(parts[2])
+    roots = [name for name, files in added.items()
+             if files & {"adapter.py", "run_adapter.py"}
+             or "README.md" in files and files & {"adapter_metadata.json", "pyproject.toml"}
+             or declared and ("README.md" in files or any(f.startswith("run_") for f in files))]
+    if len(roots) != 1:
+        return None
+    slug = roots[0]
+    if common.norm(slug) not in common.norm(title) and not re.search(r"(?i)\badapt(?:ing|er)?\b", title):
+        return None
+    row = {"url": node["url"], "slug": slug, "state": node["state"].lower(),
+           "draft": node["isDraft"], "updated_at": node["updatedAt"]}
+    if node["mergedAt"]:
+        row["merged_at"] = node["mergedAt"]
+    elif node.get("closedAt"):
+        row["closed_at"] = node["closedAt"]
+    if re.search(r"(?i)\bwip\b", title):
+        row["wip"] = True
+    if re.match(r"(?i)\[migrated to ", title):
+        row["migrated"] = True
+    papers = re.findall(r"arxiv(?:\.org/(?:abs|pdf)/|:\s*|\s+)(\d{4}\.\d{4,5})", node["body"], re.I)
+    if papers:
+        row["papers"] = sorted(set(papers))
+    # Keep public benchmark identifiers, never the PR body or contributor details.
+    pool_ids = re.findall(r"\bbp-\d{6}\b", node["body"])
+    if pool_ids:
+        row["pool_ids"] = sorted(set(pool_ids))
+    repos = {r.lower().rstrip(".").removesuffix(".git")
+             for r in re.findall(r"github\.com/([\w.-]+/[\w.-]+)", node["body"], re.I)
+             if common.norm(r.split("/")[-1].removesuffix(".git")) == common.norm(slug)}
+    if repos:
+        row["repos"] = sorted(repos)
+    refs = {canonical(f"https://github.com/{name}/pull/{number}") for name, number in
+            re.findall(r"([\w.-]+/[\w.-]+)(?:/pull/|#)(\d+)\b", node["body"])
+            if name in ROOTS or name == "laude-institute/harbor"}
+    refs.discard(row["url"])
+    if refs:
+        row["refs"] = sorted(refs)
+    return row
+
+
+def refresh_inventory(force: bool, state: Path = common.STATE) -> dict:
+    """Page by last activity. Advance each repository only after its scan completes."""
+    path = state / "adapter_prs.jsonl"
+    inventory = common.by_id(common.read_jsonl(path), "url")
+    fresh = {}
+    for repo in ROOTS:
+        prefix = f"https://github.com/{repo}/"
+        since = "" if force else max((r["updated_at"] for u, r in inventory.items() if u.startswith(prefix)), default="")
+        owner, name = repo.split("/")
+        variables = {"owner": owner, "repo": name}
+        updates = {}
+        try:
+            while True:
+                page = query_github(PULLS, **variables)["repository"]["pullRequests"]
+                for node in page["nodes"]:
+                    if node["updatedAt"] < since:
+                        continue
+                    files = node["files"]
+                    # The framework also has large PRs that only touch its runner or website.
+                    relevant = (name == "adapters" or "adapt" in node["title"].lower()
+                                or any(f["path"].startswith(ROOTS[repo] + "/") for f in files["nodes"]))
+                    while relevant and files["pageInfo"]["hasNextPage"]:
+                        files = query_github(MORE_FILES, id=node["id"], after=files["pageInfo"]["endCursor"])["node"]["files"]
+                        node["files"]["nodes"].extend(files["nodes"])
+                    updates[node["url"]] = adapter_pr(repo, node)
+                if not page["pageInfo"]["hasNextPage"] or page["nodes"][-1]["updatedAt"] < since:
+                    break
+                variables["after"] = page["pageInfo"]["endCursor"]
+        except FetchError as err:
+            warn(f"adapter: keeping previous {repo} pull requests: {err}")
+            continue
+        for url, pr in updates.items():
+            if pr:
+                inventory[url] = pr
+            else:
+                inventory.pop(url, None)
+        fresh.update({u: r for u, r in inventory.items() if u.startswith(prefix)})
+    common.write_jsonl(path, list(inventory.values()), key="url")
+    return fresh
+
+
 def pr_due(entry: dict | None, today: dt.date) -> bool:
     if not entry or not entry.get("checked"):
         return True
@@ -255,10 +386,11 @@ def deciding(states: list[tuple[str, dict]]) -> tuple[str, dict] | None:
     if not ok:
         return None
     for want in ("merged", "open"):
-        hits = [x for x in ok if x[1]["state"] == want]
+        hits = [x for x in ok if x[1]["state"] == want and (want == "merged" or not x[1].get("migrated"))]
         if hits:
-            return max(hits, key=lambda x: x[1].get("merged_at") or x[1].get("updated_at") or "")
-    return max(ok, key=lambda x: x[1].get("updated_at") or "")
+            return max(hits, key=lambda x: (not (x[1].get("draft") or x[1].get("wip")),
+                                           x[1].get("merged_at") or x[1].get("updated_at") or ""))
+    return max(ok, key=lambda x: (not x[1].get("migrated"), x[1].get("updated_at") or ""))
 
 
 def pr_label(url: str) -> str:
@@ -309,6 +441,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python3 -m bp.collect.adapter", description=__doc__.split("\n")[0])
     ap.add_argument("--offline", action="store_true", help="no network: CSVs and pull-request cache on disk")
     ap.add_argument("--refresh-prs", action="store_true", help="re-read every pull request now")
+    ap.add_argument("--state-dir", type=Path, default=common.STATE)
     args = ap.parse_args(argv)
     common.load_env()
 
@@ -334,16 +467,30 @@ def main(argv: list[str] | None = None) -> int:
 
     cache = common.read_json(PRS, {}) or {}
     urls = sorted({u for r in rows for u in r["prs"]})
-    pc = refresh_prs(urls, cache, args.refresh_prs, args.offline)
+    pending = []
+    inventory = {}
+    if not args.offline and "Authorization" in common.github_headers():
+        inventory = refresh_inventory(args.refresh_prs, args.state_dir)
+    for url in urls:
+        pr = inventory.get(canonical(url))
+        if pr and pr["updated_at"] >= (cache.get(url, {}).get("updated_at") or ""):
+            cache[url] = {**pr, "checked": common.today().isoformat()}
+        else:
+            pending.append(url)
+    pc = refresh_prs(pending, cache, args.refresh_prs, args.offline)
+    pc["cached"] += len(urls) - len(pending)
     common.write_json(PRS, cache)
     say(f"adapter: pull requests: {len(urls)} named, {pc['ok']} read, {pc['failed']} failed, {pc['cached']} from cache")
 
     for r in rows:
         states = [(u, cache.get(u, {})) for u in r["prs"]]
         d = deciding(states)
-        r["pr_state"] = ({k: d[1].get(k) for k in ("state", "draft", "merged_at", "updated_at", "title")} | {"url": d[0]}
+        if d:
+            r["pr"] = d[0]
+        fields = ("state", "draft", "merged_at", "updated_at", "closed_at", "wip", "migrated")
+        r["pr_state"] = ({k: d[1].get(k) for k in (*fields, "title")} | {"url": d[0]}
                          if d else None)
-        r["pr_states"] = [{"url": u, **{k: s.get(k) for k in ("state", "draft", "merged_at", "updated_at")}}
+        r["pr_states"] = [{"url": u, **{k: s.get(k) for k in fields}}
                           for u, s in states] if len(states) > 1 else []
         r["mismatch"] = mismatch(r["status"], r["prs"], cache)
         if r["mismatch"]:
@@ -361,14 +508,15 @@ def main(argv: list[str] | None = None) -> int:
         "mismatches": sum(bool(r["mismatch"]) for r in rows),
         "headers": headers_seen,
     }
-    old = common.read_json(OUT, None)
+    path = args.state_dir / "adapter.json"
+    old = common.read_json(path, None)
     out = {"as_of": common.today().isoformat(),
            "source": f"{BASE} (CSV export, read-only)",
            "summary": summary, "rows": rows}
     if old and old.get("rows") and len(rows) < 0.5 * len(old["rows"]):
         warn(f"adapter: only {len(rows)} rows against {len(old['rows'])} before; keeping the previous file")
     else:
-        common.write_json(OUT, out)
+        common.write_json(path, out)
     res = {"attempted": len(SHEETS), "ok": len(SHEETS) - failed_sheets, "failed": failed_sheets, "rows": len(rows),
            "prs": len(urls), "prs_read": pc["ok"], "prs_failed": pc["failed"], "mismatches": summary["mismatches"]}
     print(f"RESULT {json.dumps(res)}")

@@ -1,0 +1,42 @@
+{
+  "https://github.com/harbor-framework/harbor/pull/1274": {
+    "id": "bp-000376",
+    "why": "The title and description identify APEX-Agents despite the short folder name apex."
+  },
+  "https://github.com/harbor-framework/harbor/pull/1662": {
+    "id": "bp-000882",
+    "why": "The PR describes imlrz/DeepResearch-Bench-II with 132 cases. The sheet links the 100-case first version."
+  },
+  "https://github.com/harbor-framework/adapters/pull/51": {
+    "id": "bp-000882",
+    "why": "The new PR references harbor#1662 and the same 132-case DeepResearch-Bench-II release."
+  },
+  "https://github.com/harbor-index/adapters/pull/104": {
+    "id": "bp-003063",
+    "why": "The adapter links FudanCVL/RoboEscape revision 3dd8092, distinguishing two papers named RoboEscape."
+  },
+  "https://github.com/harbor-index/adapters/pull/82": {
+    "id": "bp-003151",
+    "why": "The PR and the closed harbor-framework/adapters#135 both use the same 62 upgrade-v2 tasks from Astronomer de-bench revision 5dcfc2b."
+  },
+  "https://github.com/harbor-framework/adapters/pull/78": {
+    "id": "bp-000301",
+    "why": "The source is JetBrains-Research/git-good-bench, including both Lite and Full."
+  },
+  "https://github.com/harbor-framework/adapters/pull/132": {
+    "id": "bp-003142",
+    "why": "The PR uses SamuelSchmidgall/AgentClinic and its extended 215-case MedQA split."
+  },
+  "https://github.com/harbor-framework/adapters/pull/155": {
+    "id": "bp-001846",
+    "why": "The PR uses FaroutYLq/AxionLimitBench revision 08e634d."
+  },
+  "https://github.com/harbor-framework/adapters/pull/164": {
+    "id": "bp-002527",
+    "why": "The 14-task DevRev release is Enterprise-Bench/l1-l2-bench on Harbor Hub, also linked by the sheet."
+  },
+  "https://github.com/harbor-index/adapters/pull/64": {
+    "id": "bp-002527",
+    "why": "This replaces harbor-framework/adapters#164 and uses devrev/enterprise-bench revision 6220f81."
+  }
+}

@@ -69,7 +69,7 @@ def month(text) -> str:
 def load(state: Path) -> dict:
     """Everything priority and export read, keyed for lookup. Absent files give empty values."""
     benchmarks = common.read_jsonl(state / "benchmarks.jsonl")
-    return {
+    st = {
         "benchmarks": benchmarks,
         "task_scopes": common.read_json(state.parent / "task-scopes.json", {}) or {},
         "by_id": common.by_id(benchmarks),
@@ -81,6 +81,9 @@ def load(state: Path) -> dict:
         "leaderboards": common.read_json(state / "leaderboards.json", {}) or {},
         "adapter": common.read_json(state / "adapter.json", {}) or {},
     }
+    from bp.link import apply_adapter_prs
+    apply_adapter_prs(st, state)
+    return st
 
 
 def top_of(bid: str, by_id: dict) -> str:

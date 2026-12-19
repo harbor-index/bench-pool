@@ -29,8 +29,7 @@ Family: a child (`parent` set) keeps its own status. Its parent's status is adde
 family evidence and to `family_status`; it is not the child's own answer. A `port` child (a third
 party's Harbor packaging) gives its parent `third_party_harbor`.
 
-Harbor task files (verified 2026-12-05 against harbor-framework/harbor examples/tasks/ and the
-registry dataset laude-institute/harbor-datasets datasets/aider_polyglot/*): a task is a directory with
+A Harbor task is a directory with
 `task.toml` (sections [task], [verifier], [agent], [environment]), `instruction.md`, `environment/`
 (a Dockerfile), `tests/` (test.sh) and usually `solution/` (solve.sh). The scan looks for such
 directories in the git tree of the benchmark's repository and in its Hugging Face dataset file list,
@@ -46,10 +45,11 @@ import re
 import sys
 import time
 import urllib.parse
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from bp import common
+from bp.collect import adapter as adapter_list
 from bp.common import FetchError, norm, say, warn
 
 PRECEDENCE = ["registry", "hub", "adapter_merged", "authors_harbor", "third_party_harbor",
@@ -239,11 +239,23 @@ class Index:
             return top.pop()
         return None
 
+    def hub_record(self, key: tuple[str, str]) -> str | None:
+        """When several records link a Hub ID, prefer its one explicit dataset record."""
+        linked = self.link.get(key, set())
+        if key[0] == "hub" and len(linked) > 1:
+            datasets = {bid for bid in linked if any(
+                isinstance(l, dict) and l.get("kind") == "data" and key in link_keys(l["url"])
+                for l in self.by_id[bid].get("links", []))}
+            if len(datasets) == 1:
+                return datasets.pop()
+        return None
+
     def by_links(self, urls: list[str], name: str) -> str | None:
         ids: set[str] = set()
         for u in urls:
             for k in link_keys(u):
-                ids |= self.link.get(k, set())
+                hub = self.hub_record(k)
+                ids |= {hub} if hub else self.link.get(k, set())
         return self._pick(ids, name) if ids else None
 
     def by_name(self, names: list[str]) -> str | None:
@@ -292,20 +304,19 @@ def row_status(row: dict) -> tuple[str, str]:
     """(status, note) for one Adapter List row. The live pull request outranks the sheet's words."""
     sheet = (row.get("status") or "").strip()
     states = row.get("pr_states") or ([{"url": row.get("pr"), **(row.get("pr_state") or {})}] if row.get("pr_state") else [])
-    merged = [s for s in states if s.get("state") == "merged"]
-    open_ = [s for s in states if s.get("state") == "open"]
-    closed = [s for s in states if s.get("state") == "closed"]
-    title = ((row.get("pr_state") or {}).get("title") or "")
-    if merged:
-        return "adapter_merged", f"pull request merged {(merged[0].get('merged_at') or '')[:10]}".strip()
-    if open_:
-        wip = any(s.get("draft") for s in open_) and not any(not s.get("draft") for s in open_)
-        wip = wip or bool(re.match(r"(?i)\s*\[\s*wip\s*\]", title))
+    chosen = adapter_list.deciding([(s.get("url"), s) for s in states])
+    current = chosen[1] if chosen else {}
+    if current.get("state") == "merged":
+        return "adapter_merged", f"pull request merged {(current.get('merged_at') or '')[:10]}".strip()
+    if current.get("state") == "closed" or current.get("migrated"):
+        # A separate Working claim can outlive a closed PR. A stale review or merge cannot.
+        reason = "was migrated" if current.get("migrated") else "was closed without merging"
+        status = "adapter_working" if sheet == "Working" else "listed"
+        return status, f"sheet says {sheet or 'nothing'}; its pull request {reason}"
+    if current.get("state") == "open":
+        title = current.get("title") or ""
+        wip = current.get("draft") or current.get("wip") or re.search(r"(?i)\bwip\b", title)
         return ("adapter_working", "pull request open, work in progress") if wip else ("adapter_review", "pull request open for review")
-    if closed:
-        if sheet in ("Merged", "Under Review", "Working"):
-            return "adapter_working", f"sheet says {sheet}; its pull request was closed without merging"
-        return "listed", f"sheet says {sheet or 'nothing'}; its pull request was closed without merging"
     if sheet == "Merged":
         return "adapter_merged", "sheet says Merged"
     if sheet == "Under Review":
@@ -313,6 +324,146 @@ def row_status(row: dict) -> tuple[str, str]:
     if sheet == "Working":
         return "adapter_working", "sheet says Working"
     return "listed", f"sheet says {sheet}" if sheet else "on the Adapter List"
+
+
+def pr_owners(idx: Index, inventory: dict, attached: dict) -> tuple[dict, set[str]]:
+    """Return benchmark links and the URLs supported only by an adapter folder match."""
+    sheet_slugs = defaultdict(set)
+    for url, bids in attached.items():
+        if url in inventory:
+            sheet_slugs[norm(inventory[url]["slug"])].update(bids)
+
+    pending = {}
+    for url, pr in inventory.items():
+        if url in attached:
+            continue
+        name = norm(pr["slug"])
+        version = norm(re.sub(r"[-_]v(?=\d)", "-", pr["slug"]))
+        # "apex" has been used for APEX-Agents as well as the unrelated Apex benchmark.
+        matches = sheet_slugs[name] | (idx.name.get(name) or idx.name.get(version, set()))
+        papers = {bid for p in pr.get("papers", []) for bid in idx.link.get(("arxiv", p), [])}
+        repos = {bid for r in pr.get("repos", []) for bid in idx.link.get(("repo", r), [])}
+        for bid in papers:
+            bench = idx.by_id[bid]
+            if name == norm((bench.get("repo") or "").split("/")[-1]) or name + "bench" in name_keys(bench):
+                matches.add(bid)
+        # A specific pool id, paper or repository can disambiguate a slug. Do not inherit
+        # a different paper just because a folder has the same name.
+        if pr.get("papers") and not papers and any(idx.by_id[bid].get("arxiv") for bid in matches):
+            continue
+        if papers and not matches & papers:
+            # The sheet's threedcodebench and the paper's 3DCodeBench share the same upstream.
+            upstream = {idx.by_id[bid]["repo"].lower() for bid in papers if idx.by_id[bid].get("repo")}
+            papers.update(bid for bid in matches if not idx.by_id[bid].get("arxiv")
+                          and (idx.by_id[bid].get("repo") or "").lower() in upstream)
+        # A repository can disambiguate candidates. It cannot identify a split on its
+        # own, and references to forks outside the catalogue carry no evidence.
+        for evidence in (pr.get("pool_ids"), papers, repos):
+            if evidence:
+                matches.intersection_update(evidence)
+        if len(matches) == 1 and (pr.get("pool_ids") or papers or repos):
+            attached[url] = matches
+        elif matches:
+            pending[url] = matches
+
+    # A migration may reference an open or closed predecessor. References to other
+    # adapters in the PR description (examples, dependencies) do not transfer ownership.
+    references = defaultdict(set)
+    for url, pr in inventory.items():
+        for ref in pr.get("refs", []):
+            if ref in inventory and norm(inventory[ref]["slug"]) == norm(pr["slug"]):
+                references[url].update(attached.get(ref, ()))
+                references[ref].update(attached.get(url, ()))
+    tentative = set()
+    for url, matches in pending.items():
+        targets = matches & references[url]
+        if len(targets) == 1:
+            attached[url] = targets
+        elif len(matches) == 1 and not references[url]:
+            tentative.add(url)
+            attached[url] = matches
+    return attached, tentative
+
+
+def apply_adapter_prs(st: dict, state_dir: Path) -> None:
+    """Project the same PR history into priority, the catalogue and the sheet view."""
+    inventory = common.by_id(common.read_jsonl(state_dir / "adapter_prs.jsonl"), "url")
+    idx = Index(st["benchmarks"])
+    corrections = {url: c["id"] for url, c in common.read_json(state_dir.parent / "adapter-links.json", {}).items()
+                   if c["id"] in idx.by_id}
+    rows = {(r["sheet"], r["row"]): r for r in st["adapter"].get("rows", [])}
+    sheets, attached, histories = defaultdict(list), defaultdict(set), defaultdict(dict)
+    for url, target in corrections.items():
+        attached[url].add(target)
+    # Resolve cached one-to-one sheet links by the same Hub ID rule as a fresh build.
+    for hs in st["harbor_status"].values():
+        ref = hs.get("adapter_row")
+        if not ref or hs.get("adapter_rows"):
+            continue
+        url = rows.get((ref["sheet"], ref["row"]), {}).get("link", "")
+        for key in link_keys(url):
+            target = st["harbor_status"].get(idx.hub_record(key))
+            if target and not target.get("adapter_row"):
+                target["adapter_row"], hs["adapter_row"] = ref, None
+    for bid, hs in st["harbor_status"].items():
+        for ref in hs.get("adapter_rows") or [hs.get("adapter_row")]:
+            if not ref or (ref["sheet"], ref["row"]) not in rows:
+                continue
+            row = rows[ref["sheet"], ref["row"]]
+            sheets[bid].append(row)
+            for raw in row.get("prs") or [row.get("pr")]:
+                if not raw:
+                    continue
+                url = adapter_list.canonical(raw)
+                if corrections.get(url, bid) != bid:
+                    target = idx.by_id[corrections[url]]["name"]
+                    row["mismatch"] = f"The listed {adapter_list.pr_label(url)} belongs to {target}."
+                    continue
+                attached[url].add(bid)
+            for record in row.get("pr_states") or [row.get("pr_state")]:
+                if record and record.get("state"):
+                    url = adapter_list.canonical(record.get("url") or row["pr"])
+                    owner = corrections.get(url, bid)
+                    histories[owner][url] = {**record, "url": url}
+                    if owner != bid:
+                        row.update(pr="", pr_state=None, pr_states=[])
+                        if hs["status"].startswith("adapter_"):
+                            hs["status"] = "adapter_working" if row["status"] == "Working" else "listed"
+                            hs["packaged_by"] = "team" if hs["status"] == "adapter_working" else None
+
+    owners, tentative = pr_owners(idx, inventory, attached)
+    for url, pr in inventory.items():
+        for bid in owners.get(url, ()):
+            old = histories[bid].get(url, {})
+            if pr["updated_at"] >= (old.get("updated_at") or ""):
+                histories[bid][url] = pr
+
+    for bid, history in histories.items():
+        hs = st["harbor_status"].setdefault(bid, {"id": bid, "status": "none"})
+        confirmed = [(url, pr) for url, pr in history.items() if url not in tentative]
+        primary, current = adapter_list.deciding(confirmed or list(history.items()))
+        fields = ("url", "state", "draft", "updated_at", "merged_at", "slug", "wip", "migrated")
+        ordered = sorted(history.values(), key=lambda p: (p["url"] == primary, p.get("updated_at") or ""), reverse=True)
+        prs = [{k: pr[k] for k in fields if k in pr} for pr in ordered]
+        for pr in prs:
+            if pr["url"] in tentative:
+                pr["unverified"] = True
+        hs["adapter_prs"] = prs
+        if not confirmed:
+            continue
+        if sheets[bid] or (current["state"] != "closed" and not current.get("migrated")):
+            working = any(r["status"] == "Working" for r in sheets[bid])
+            status, _ = row_status({"pr_state": current, "status": "Working" if working else ""})
+            if hs["status"].startswith("adapter_") or RANK[status] < RANK[hs["status"]]:
+                hs["status"] = status
+                hs["packaged_by"] = "team" if status.startswith("adapter_") else None
+        for row in sheets[bid]:
+            row.update(pr=primary, pr_state=prs[0], pr_states=prs if len(prs) > 1 else [])
+            row["mismatch"] = adapter_list.mismatch(row["status"], [primary], history)
+            named = [adapter_list.canonical(url) for url in row.get("prs", [])]
+            if (current["state"] == "open" and named
+                    and all(history.get(u, {}).get("state") == "closed" for u in named)):
+                row["mismatch"] = f"The listed PRs were closed. Work continues in {adapter_list.pr_label(primary)}."
 
 
 # ------------------------------------------------------------------ registry and Hub

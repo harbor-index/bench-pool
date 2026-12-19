@@ -24,7 +24,7 @@ Run as `python3 -m bp <stage>`; `python3 -m bp daily` runs them in this order.
 |---|---|---|---|---|
 | 1 | collect | `bp/collect/radar.py` | Benchmark Radar | `data/raw/radar/`, `data/state/model_cards.json`, `data/state/leaderboards.json` |
 | 1 | collect | `bp/collect/sources.py` | arXiv, Hugging Face, GitHub, lab blogs | `data/raw/sources/`, `data/sources/` |
-| 1 | collect | `bp/collect/adapter.py` | Adapter List sheet, GitHub pull requests | `data/raw/adapter_list/`, `data/state/adapter.json` |
+| 1 | collect | `bp/collect/adapter.py` | Adapter List sheet, GitHub pull requests | `data/raw/adapter_list/`, `data/state/adapter.json`, `data/state/adapter_prs.jsonl` |
 | 1 | collect | `bp/collect/harbor.py` | Harbor registry, Harbor Hub | `data/state/harbor.json` |
 | 2 | resolve | `bp/resolve.py` | everything collected, `data/state/screen.jsonl`, `data/ids.json`, `data/aliases.json` | `data/work/candidates.jsonl`, `data/state/benchmarks.jsonl` |
 | 3 | screen | `bp/judge/` task `screen` | new candidates | `data/state/screen.jsonl` |
@@ -42,7 +42,9 @@ Set the Actions variable `TRANSLATION_LIMIT` or use `bp daily --translation-limi
 up to N batches of 30 missing descriptions per run through the configured model, newest first.
 The default is 0. `--skip-model` also disables translation. Untranslated fields keep their English text.
 
-Resolve runs three times in a daily run: before screen (to find new candidates), after it (to admit the ones the screen called benchmarks), and after links (so the links found there are in `benchmarks.jsonl` before signals and profile read it; found links never change grouping or ids).
+The resolver runs before screening, after screening and again after link discovery.
+It uses paper and dataset links to distinguish benchmarks that share a name.
+Merged records keep the oldest ID and redirect the others.
 
 ## Rules for every stage
 
@@ -163,6 +165,25 @@ One line per benchmark that has been read. This is the only place a model's judg
 - `include: "unreadable"` means there was no paper, README or page to read. Such benchmarks are parked and tried again later; they are not shown as candidates and not counted as rejected.
 - `quotes` are verbatim from what was read, at most 200 characters each. A fact with no quote must be `not_stated`. The validator checks that each quote occurs in the text that was read.
 - Free-text fields are plain sentences without rule codes or internal field names.
+
+### `data/state/adapter_prs.jsonl`
+
+With a GitHub token, the adapter collector follows new adapter directories in
+`harbor-framework/harbor`, `harbor-framework/adapters` and `harbor-index/adapters`.
+It refreshes PRs by last activity, including closed and reopened work. Use
+`python3 -m bp.collect.adapter --refresh-prs` for a full inventory refresh.
+
+Priority and export overlay this history on the sheet snapshot. Checked URL corrections
+in `data/adapter-links.json` take precedence over sheet links. For an exact Harbor Hub
+dataset URL, the dataset record takes precedence over a paper linking it. Other matches use adapter
+folders, pool identifiers, papers, upstream repositories and references to PRs for the
+same adapter. Ambiguous matches stay unassigned. An otherwise unique folder match
+is marked `unverified` for review. Its PR stays visible and has no effect on Harbor status.
+Possible open or merged work is withheld from suggestions to avoid duplicate claims.
+The list retains its own status and
+priority. A merged PR takes precedence over active work. Migrated and closed PRs remain
+visible in the history. A Working claim can outlive a closed PR, while a stale Under
+Review claim alone falls back to listed. Sheet priority never sets pool stars.
 
 ### `data/state/adapter.json`
 

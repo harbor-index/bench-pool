@@ -2,6 +2,7 @@ import { englishProse } from "./locale.js";
 /* Benchmark dossier: used in the slide-over drawer, the split-view inspector, and full page (#/b/<id>).
    Features an animated semi-circular Headroom Gauge and full Attention KPI row on candidate dossiers. */
 import { D, details } from "./data.js";
+import { mismatchText, pullRequests } from "./adapters.js";
 import { reviewEditor, reviewHistory } from "./review-controls.js";
 import {
   esc, safeUrl, num, taskCount, short, date, plural, areaIcon, areaKey, levelChip, harborChip, PACKAGED, headroomGauge,
@@ -133,13 +134,15 @@ function scores(c) {
   return `<div class="score-card">${headroomGauge(p, c.saturation)}<div class="score-info">${meta}${lbs.length ? `<p class="quiet-line">Tracked by ${esc(lbs.join(", "))}</p>` : ""}</div></div>`;
 }
 
-function adapterRow(r) {
-  if (!r) return "";
+function adapterRow(r, prs) {
+  const direct = prs ? `<div class="arow">${pullRequests(prs)}</div>` : "";
+  if (!r) return direct;
   const row = D.rows.get(D.rowKey(r.sheet, r.row)) || r;
-  return `<div class="arow"><span class="muted">Adapter List ${esc(row.sheet)}, row ${row.row}</span>
+  return `${direct}<div class="arow"><span class="muted">Adapter List ${esc(row.sheet)}, row ${row.row}</span>
+    ${prs ? esc(row.name) : ""}
     <span class="st ${statusCls(row.status)}">${esc(statusWord(row.status))}</span>
-    ${prChip(row.pr_state, row.pr)}
-    ${row.mismatch ? `<p class="mm">${esc(row.mismatch)}</p>` : ""}</div>`;
+    ${row.pr_states ? pullRequests(row.pr_states) : prChip(row.pr_state, row.pr)}
+    ${row.mismatch ? `<p class="mm">${esc(mismatchText(row.mismatch))}</p>` : ""}</div>`;
 }
 
 function harbor(c) {
@@ -150,7 +153,7 @@ function harbor(c) {
   const q = (c.quotes || {}).harbor;
   return `<div class="hrow">${harborChip(s, "big", true)}</div>
     ${lines.length ? `<p class="line">${esc(lines.join(" "))}${src(q)}</p>` : ""}
-    ${c.adapter ? adapterRow(c.adapter) : s === "none" ? `<p class="quiet-line">Not on the Adapter List yet.</p>` : ""}`;
+    ${adapterRow(c.adapter, c.adapter_prs) || (s === "none" ? `<p class="quiet-line">Not on the Adapter List yet.</p>` : "")}`;
 }
 
 function childrenList(id) {
@@ -240,7 +243,7 @@ export function renderOther(b, det, full) {
     <section class="isec"><h3>Harbor status</h3>
       <div class="hrow">${harborChip(hs, "big", true)}</div>
       ${d.packaged_by && hs !== "none" ? `<p class="line">Packaged by ${esc(PACKAGED[d.packaged_by] || d.packaged_by)}.</p>` : ""}
-      ${row ? adapterRow(row) : ""}
+      ${adapterRow(row, d.adapter_prs)}
     </section>
     ${childrenList(b.id)}
     ${foot(b, full)}`;
