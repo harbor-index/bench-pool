@@ -44,7 +44,7 @@ def as_date(text) -> dt.date | None:
 
 def within(text, days: int, today: dt.date) -> bool:
     d = as_date(text)
-    return d is not None and 0 <= (today - d).days <= days
+    return d is not None and 0 <= (today - d).days < days
 
 
 def write(out: Path, name: str, obj, sizes: dict) -> None:
@@ -63,11 +63,10 @@ def state_of(b: dict, prof: dict | None) -> str:
     return {"yes": "candidate", "no": "excluded"}.get(prof.get("include"), "not_profiled")
 
 
-def reviewed_priorities(rows: dict, st: dict, history: dict) -> dict:
+def reviewed_priorities(rows: dict, states: dict, history: dict) -> dict:
     effective = {}
     for bid, row in rows.items():
-        bench = st["by_id"].get(bid)
-        if not bench or state_of(bench, st["profiles"].get(bid)) != "candidate" or row.get("level") not in LEVEL_RANK:
+        if states.get(bid) != "candidate" or row.get("level") not in LEVEL_RANK:
             continue
         events = history.get(bid)
         if events and events[-1]["mode"] == "manual" and events[-1]["to"] in LEVEL_RANK:
@@ -115,7 +114,8 @@ def family_row(bid: str, st: dict, children: dict) -> dict | None:
 
 def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> dict[str, object]:
     by_id, profiles, signals = st["by_id"], st["profiles"], st["signals"]
-    prow = reviewed_priorities(prow, st, common.read_json(state_dir.parent / "priority-reviews.json", {}))
+    states = {bid: state_of(b, profiles.get(bid)) for bid, b in by_id.items()}
+    prow = reviewed_priorities(prow, states, common.read_json(state_dir.parent / "priority-reviews.json", {}))
     ment = prio.mentions(st, today)
     # Report leads stay outside the priority calculation, including manual projections.
     leads = collections.defaultdict(list)
@@ -157,9 +157,9 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     # ---- candidates
     cands = []
     for b in top:
-        prof = profiles.get(b["id"])
-        if not prof or prof.get("include") != "yes" or not prio.was_read(prof):
+        if states[b["id"]] != "candidate":
             continue
+        prof = profiles[b["id"]]
         p = prow.get(b["id"]) or {}
         sig = signals.get(b["id"]) or {}
         m = ment.get(b["id"]) or {"cards": [], "boards": []}
@@ -217,7 +217,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                 ad["merged" if status == "Merged" else "in_progress" if status in IN_PROGRESS
                    else "to_be_taken" if status == "To be taken" else "other"] += 1
         areas.append({"area": a, "name": aname, "subs": subs, "benchmarks": len(mine),
-                      "candidates": sum(1 for i in ids if state_of(by_id[i], profiles.get(i)) == "candidate"),
+                      "candidates": sum(states[i] == "candidate" for i in ids),
                       "levels": {k: lv.get(k, 0) for k in prio.LEVELS}, "harbor": dict(sorted(hs.items())),
                       "adapters": {k: ad.get(k, 0) for k in ("merged", "in_progress", "to_be_taken", "other")},
                       "new_7": sum(1 for b in mine if within(b.get("first_seen"), 7, today)),
@@ -226,7 +226,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     unassigned = [b for b in top if b.get("area") not in common.AREAS]
     if unassigned:
         areas.append({"area": None, "name": "No area yet", "subs": [], "benchmarks": len(unassigned),
-                      "candidates": sum(1 for b in unassigned if state_of(b, profiles.get(b["id"])) == "candidate"),
+                      "candidates": sum(states[b["id"]] == "candidate" for b in unassigned),
                       "levels": {k: sum(1 for b in unassigned if (prow.get(b["id"]) or {}).get("level") == k) for k in prio.LEVELS},
                       "harbor": dict(sorted(collections.Counter((st["harbor_status"].get(b["id"]) or {}).get("status") or "none"
                                                                 for b in unassigned).items())),
@@ -294,7 +294,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     def new_item(b):
         prof = profiles.get(b["id"]) or {}
         return {"id": b["id"], "name": b.get("name"), "area": b.get("area"), "mode": b.get("mode"),
-                "published": b.get("published"), "first_seen": b.get("first_seen"), "state": state_of(b, profiles.get(b["id"])),
+                "published": b.get("published"), "first_seen": b.get("first_seen"), "state": states[b["id"]],
                 "level": (prow.get(b["id"]) or {}).get("level"), "highlight": prof.get("highlight") if prof.get("include") == "yes" else None}
     recent = sorted((b for b in top if within(b.get("first_seen"), 30, today)), key=lambda b: (b.get("first_seen") or "", b["id"]), reverse=True)
     new = {"today": today.isoformat(),
@@ -307,7 +307,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
         hs = (st["harbor_status"].get(b["id"]) or {}).get("status")
         p = prow.get(b["id"]) or {}
         return {"id": b["id"], "name": b.get("name"), "area": b.get("area"), "mode": b.get("mode"), "published": b.get("published"),
-                "state": state_of(b, profiles.get(b["id"])), **({"parent": b["parent"]} if b.get("parent") else {}),
+                "state": states[b["id"]], **({"parent": b["parent"]} if b.get("parent") else {}),
                 **({"level": p["level"]} if p else {}), **({"auto_level": p["auto_level"]} if "auto_level" in p else {}),
                 **({"first_seen": b["first_seen"]} if b.get("first_seen") else {}),
                 **({"harbor": hs} if hs and hs != "none" else {}),
@@ -335,7 +335,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     ids = common.read_json(state_dir.parent / "ids.json", {}) or {}
     work = state_dir.parent / "work" / "candidates.jsonl"
     screen = common.read_jsonl(state_dir / "screen.jsonl")
-    states = collections.Counter(state_of(b, profiles.get(b["id"])) for b in top)
+    counts = collections.Counter(states.values())
     judges = collections.Counter()
     for task, rows in (("screen", screen), ("profile", profiles.values())):
         for r in rows:
@@ -350,25 +350,30 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     runs = common.read_jsonl(state_dir / "runs.jsonl")
     last = runs[-1] if runs else None
     last_run = run_summary(last) if last else None
-    collected = len(common.read_jsonl(work)) if work.exists() else None
+    collected = screened = None
+    if work.exists():
+        current = {c["rid"] for c in common.read_jsonl(work)}
+        collected = len(current)
+        screened = len(current.intersection(r["id"] for r in screen))
     # Fresh checkouts omit work files. Reuse only a matching, successful resolution.
     if collected is None and last and str(last.get("ended"))[:10] == today.isoformat():
         resolved = next((s for s in reversed(last["stages"]) if s["stage"].startswith("resolve")), {})
         result = resolved.get("result") or {}
         if resolved.get("exit") == 0 and result.get("benchmarks") == len(st["benchmarks"]):
             collected = result.get("candidates")
+            screened = result.get("screened")
     uses_epoch = any(e.get("source") == "Epoch AI" for e in boards.get("benchmarks") or [])
     meta = {"generated_at": common.now(), "today": today.isoformat(),
             "funnel": {"records": len(ids.get("by_record") or {}) or None,
                        "candidates": collected,
-                       "screened": len(screen),
+                       "screened": screened,
                        "benchmarks": len(top),
-                       "children": len(st["benchmarks"]) - len(top),
-                       "profiled": len(top) - states["not_profiled"],
-                       "waiting": states["not_profiled"],
-                       "included": states["candidate"],
-                       "excluded": states["excluded"],
-                       "unreadable": states["unreadable"],
+                       "children": counts["child"],
+                       "profiled": len(top) - counts["not_profiled"],
+                       "included": counts["candidate"],
+                       "waiting": counts["not_profiled"],
+                       "excluded": counts["excluded"],
+                       "unreadable": counts["unreadable"],
                        "levels": {lv: sum(1 for r in prow.values() if r["level"] == lv) for lv in prio.LEVELS},
                        "done": sum(1 for r in prow.values() if r.get("done"))},
             "sources": sources, "last_run": last_run,

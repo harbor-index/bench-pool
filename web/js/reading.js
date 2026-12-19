@@ -1,4 +1,5 @@
-import { harborGroup, num } from "./util.js";
+import { matchesDomain } from "./data.js";
+import { harborGroup, matchesName, num, subKey } from "./util.js";
 
 export const stages = [
   ["candidate", "Candidates"],
@@ -7,11 +8,12 @@ export const stages = [
   ["excluded", "Excluded"],
 ];
 
-export function queueGroups(items, h, text) {
+export function queueGroups(items, h, text, sub) {
   const groups = { not_profiled: [], unreadable: [], excluded: [] };
   for (const b of items) {
     if (h !== "all" && harborGroup(b.harbor) !== h) continue;
-    if (text && !b.name.toLowerCase().includes(text.toLowerCase())) continue;
+    if (sub && subKey(b) !== sub) continue;
+    if (text && !matchesName(b.name, text) && !matchesDomain(b, text)) continue;
     groups[b.state]?.push(b);
   }
   return groups;

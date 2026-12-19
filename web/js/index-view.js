@@ -1,15 +1,10 @@
 import { queueGroups, stages, statusStrip } from "./reading.js";
 import { englishProse } from "./locale.js";
-/* Definitive Clean Index Explorer for Harbor Prism Finale:
-   - Tight, clutter-free left sidebar (Keyword + Domains + Priority + Harbor + Signals — NO messy Headroom radio list!)
-   - Supports optional URL lens filters (?lens=open|cards) surfaced cleanly as active removable pills in the header
-   - Inline visual Score Progress Bars in Rows view (Artificial Analysis style) + cursor-lit Cards view
-   - One-click CSV Export of current filtered slice + Pin-to-Compare buttons + collapsible sidebar + resizable dividers */
-import { D, candidatesIn, queueIn } from "./data.js";
+import { D, candidatesIn, matchesDomain, queueIn } from "./data.js";
 import { renderBench } from "./bench.js";
 import {
-  esc, num, plural, date, areaIcon, LEVELS, LEVEL, levelChip, HARBOR_FILTER, harborGroup, harborChip,
-  SAT_RANK, attention, attScore, modeWord, setQuery, parseHash, shortDate, AREA_SHORT, bindSheen,
+  esc, num, plural, date, areaIcon, areaKey, subKey, LEVEL, LEVELS, levelChip, HARBOR_FILTER, harborGroup, harborChip,
+  matchesName, attention, attScore, modeWord, setQuery, parseHash, shortDate, AREA_SHORT, bindSheen,
 } from "./util.js";
 
 const LENSES = {
@@ -26,10 +21,11 @@ const SORTS = {
   published: (a, b) => String(b.published || "").localeCompare(String(a.published || "")),
 };
 const COLS = [
-  ["level", "Level", ""], ["name", "Benchmark", ""], ["score", "Best score", "c-sc"], ["att", "Attention", "c-att r"],
+  ["level", "Priority", ""], ["name", "Benchmark", ""], ["score", "Best score", "c-sc"], ["att", "Attention", "c-att r"],
   ["harbor", "Harbor", "c-hb"], ["published", "Published", "c-dt r"],
 ];
 const QSTEP = 40;
+const CARD_STEP = 120;
 const wide = () => matchMedia("(min-width: 1101px)").matches;
 const phone = () => matchMedia("(max-width: 760px)").matches;
 
@@ -62,10 +58,10 @@ function passes(c, s, skip = "") {
   if (skip !== "h" && s.h !== "all" && c.hgroup !== s.h) return false;
   if (skip !== "pub" && s.pub && !c.tasksPublic) return false;
   if (skip !== "nw" && s.nw && !c.new) return false;
-  if (skip !== "sub" && s.sub && c.sub !== s.sub) return false;
-  if (skip !== "q" && s.qtext) {
+  if (skip !== "sub" && s.sub && subKey(c) !== s.sub) return false;
+  if (skip !== "q" && s.qtext && !matchesName(c.name, s.qtext) && !matchesDomain(c, s.qtext)) {
     const f = s.qtext.toLowerCase();
-    if (!`${c.name} ${c.highlight || ""} ${c.problem || ""} ${englishProse.get(c)?.highlight || ""} ${englishProse.get(c)?.problem || ""}`.toLowerCase().includes(f)) return false;
+    if (!`${c.highlight || ""} ${c.problem || ""} ${englishProse.get(c)?.highlight || ""} ${englishProse.get(c)?.problem || ""}`.toLowerCase().includes(f)) return false;
   }
   return true;
 }
@@ -81,18 +77,24 @@ function scorePill(c) {
   </span>`;
 }
 
-function downloadCsv(list, title) {
+export function indexCsv(list) {
   const escCsv = (v) => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
-  const head = ["id", "name", "area", "level", "best_score_pct", "saturation", "harbor", "model_cards", "stars", "citations", "published", "highlight"];
+  const head = ["id", "name", "area", "subdomain", "level", "best_score_pct", "saturation", "harbor", "model_cards", "stars", "citations", "published", "highlight",
+    "state", "priority_stars"];
   const lines = [head.join(",")];
   for (const c of list) {
     lines.push([
-      c.id, c.name, D.areaName.get(c.area == null ? "none" : String(c.area)) || "", c.level,
+      c.id, c.name, D.areaName.get(areaKey(c.area)) || "", c.sub, c.level,
       c.scorePct ?? "", c.saturation || "", c.harbor || "none",
       c.att.cards, c.att.stars, c.att.cites, c.published || "", c.highlight || "",
+      c.state || "candidate", LEVEL[c.level]?.[0],
     ].map(escCsv).join(","));
   }
-  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  return lines.join("\n");
+}
+
+function downloadCsv(list, title) {
+  const blob = new Blob([indexCsv(list)], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = `bench-pool-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`;
@@ -148,38 +150,41 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
   const all = candidatesIn(key);
   const queue = queueIn(key);
   let lastShown = [];
+  let cardLimit = CARD_STEP;
 
   function sidebar() {
     const reviewing = s.queue !== "candidate";
-    const source = reviewing ? queue.filter(b => b.state === s.queue) : all;
-    function matching(list, h) {
-      return queueGroups(list, h, s.qtext)[s.queue].length;
-    }
     const areaRow = (k, full, ico, subs) => {
-      const name = AREA_SHORT[k] || full;
-      const n = reviewing ? matching(queueIn(k), s.h) : candidatesIn(k).filter((c) => passes(c, s)).length;
+      const rows = reviewing
+        ? queueGroups(queueIn(k), s.h, s.qtext)[s.queue]
+        : candidatesIn(k).filter(c => passes(c, s, "sub"));
       const on = k === key;
-      return `<a class="sr${on ? " on" : ""}${!n && !on ? " zero" : ""}" href="#/area/${k}" title="${esc(full)}">${ico}<span class="sr-l">${esc(name)}</span><span class="sr-n">${n || "0"}</span></a>
-        ${!reviewing && on && subs && subs.length ? `<div class="subs">${subs.map((sub) => {
-          const m = all.filter((c) => c.sub === sub && passes(c, s, "sub")).length;
-          return `<button type="button" class="sr${s.sub === sub ? " on" : ""}" data-sub="${esc(sub)}"><span class="sr-l">${esc(sub)}</span><span class="sr-n">${m || ""}</span></button>`;
-        }).join("")}</div>` : ""}`;
+      const link = `<a class="sr${on ? " on" : ""}${!rows.length && !on ? " zero" : ""}" href="#/area/${k}" title="${esc(full)}">${ico}<span class="sr-l">${esc(AREA_SHORT[k] || full)}</span><span class="sr-n">${rows.length}</span></a>`;
+      if (!on || !subs) return link;
+      const counts = new Map();
+      for (const c of rows) counts.set(subKey(c), (counts.get(subKey(c)) || 0) + 1);
+      const visible = subs.filter(sub => counts.has(sub) || s.sub === sub);
+      if (!visible.length) return link;
+      return link + `<div class="subs">${visible.map(sub => {
+        const active = s.sub === sub;
+        return `<button type="button" class="sr${active ? " on" : ""}" aria-pressed="${active}" data-sub="${esc(sub)}"><span class="sr-l">${esc(sub)}</span><span class="sr-n">${counts.get(sub) || 0}</span></button>`;
+      }).join("")}</div>`;
     };
     const lvCounts = Object.fromEntries(LEVELS.map((lv) => [lv, all.filter((c) => c.level === lv && passes(c, s, "lv")).length]));
     sbGroups.innerHTML = `<nav class="sg" aria-label="Domains"><div class="sg-h">Domains</div>
-        ${areaRow("all", "All domains", areaIcon("all", 16))}
+        ${areaRow("all", "All domains", areaIcon("all", 16), [])}
         ${D.areas.filter((a) => a.area != null).map((a) => areaRow(String(a.area), a.name, areaIcon(a.area, 16), a.subs)).join("")}
         ${D.areaOf.has("none") ? areaRow("none", "No area yet", areaIcon(null, 16)) : ""}
       </nav>
       <div class="sg" ${reviewing ? "hidden" : ""}><div class="sg-h">Priority level</div>
-        <div class="lvpick">${LEVELS.map((lv) => `<button type="button" class="lvb ${lv}" data-lv="${lv}" aria-pressed="${s.lv.includes(lv)}" ${!lvCounts[lv] && !s.lv.includes(lv) ? "disabled" : ""}><i></i>${LEVEL[lv][0]}<b>${lvCounts[lv]}</b></button>`).join("")}</div>
+        <div class="lvpick">${LEVELS.map((lv) => `<button type="button" class="lvb ${lv}" data-lv="${lv}" aria-pressed="${s.lv.includes(lv)}" ${!lvCounts[lv] && !s.lv.includes(lv) ? "disabled" : ""}>${levelChip(lv, "plain")}<b>${lvCounts[lv]}</b></button>`).join("")}</div>
       </div>
       <div class="sg"><div class="sg-h">Harbor status</div>
-        <div class="radio">${HARBOR_FILTER.map(([k, label]) => `<button type="button" data-h="${k}" aria-pressed="${s.h === k}">${label}<b>${reviewing ? matching(source, k) : all.filter((c) => (k === "all" || c.hgroup === k) && passes(c, s, "h")).length}</b></button>`).join("")}</div>
+        <div class="radio">${HARBOR_FILTER.map(([k, label]) => `<button type="button" data-h="${k}" aria-pressed="${s.h === k}">${label}<b>${reviewing ? queueGroups(queue, k, s.qtext, s.sub)[s.queue].length : all.filter((c) => (k === "all" || c.hgroup === k) && passes(c, s, "h")).length}</b></button>`).join("")}</div>
       </div>
       <div class="sg" ${reviewing ? "hidden" : ""}><div class="sg-h">Signals</div>
         <label class="tog"><input type="checkbox" data-t="pub" ${s.pub ? "checked" : ""}><span>Tasks public</span><b>${all.filter((c) => c.tasksPublic && passes(c, s, "pub")).length}</b></label>
-        <label class="tog"><input type="checkbox" data-t="nw" ${s.nw ? "checked" : ""}><span>Published in 30 days</span><b>${all.filter((c) => c.new && passes(c, s, "nw")).length}</b></label>
+        <label class="tog" title="Published up to 30 days ago, using first seen if undated"><input type="checkbox" data-t="nw" ${s.nw ? "checked" : ""}><span>Age ≤ 30 days</span><b>${all.filter((c) => c.new && passes(c, s, "nw")).length}</b></label>
       </div>
       ${filtersOn(s) ? `<button type="button" class="clear" data-clear>Reset filters</button>` : ""}`;
   }
@@ -189,11 +194,11 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
     const cmp = SORTS[s.sort];
     shown.sort((a, b) => (s.dir === "desc" ? -1 : 1) * cmp(a, b));
     lastShown = shown;
-    const groups = queueGroups(queue, s.h, s.qtext);
+    const groups = queueGroups(queue, s.h, s.qtext, s.sub);
     const qList = groups[s.queue];
     const counts = { candidate: shown.length, ...Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length])) };
     $("reading").innerHTML = statusStrip(counts, s.queue);
-    $("layout-seg").hidden = $("csv-btn").hidden = Boolean(qList);
+    $("layout-seg").hidden = Boolean(qList);
     const hints = {
       not_profiled: "Awaiting a first review",
       unreadable: "Insufficient source material · Retried automatically",
@@ -205,12 +210,12 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
     const chips = [];
     if (s.qtext) chips.push(["q", `“${s.qtext}”`]);
     if (!qList && s.lens) chips.push(["lens", LENSES[s.lens][0]]);
-    if (!qList) s.lv.forEach((lv) => chips.push([`lv:${lv}`, LEVEL[lv][0]]));
+    if (!qList) s.lv.forEach((lv) => chips.push([`lv:${lv}`, lv]));
     if (!qList && s.h !== "not" && s.h !== "all") chips.push(["h", HARBOR_FILTER.find(([k]) => k === s.h)[1]]);
     if (!qList && s.pub) chips.push(["pub", "Tasks public"]);
     if (!qList && s.nw) chips.push(["nw", "Published in 30d"]);
-    if (!qList && s.sub) chips.push(["sub", s.sub]);
-    $("fchips").innerHTML = chips.map(([k, l]) => `<button type="button" class="fchip" data-x="${esc(k)}">${esc(l)}<span>×</span></button>`).join("");
+    if (s.sub) chips.push(["sub", s.sub]);
+    $("fchips").innerHTML = chips.map(([k, l]) => `<button type="button" class="fchip" data-x="${esc(k)}">${k.startsWith("lv:") ? levelChip(l, "plain") : esc(l)}<span>×</span></button>`).join("");
 
     let bodyHtml = "";
     if (qList) {
@@ -218,7 +223,11 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
     } else if (!shown.length) {
       bodyHtml = `<div class="none-here"><p>No candidates match these filters.</p><button type="button" class="tbtn" data-clear>Reset filters</button></div>`;
     } else if (s.layout === "cards") {
-      bodyHtml = `<div class="idx-cards">${shown.slice(0, 120).map((c) => {
+      if (s.sel) {
+        const position = shown.findIndex(c => c.id === s.sel) + 1;
+        cardLimit = Math.max(cardLimit, Math.ceil(position / CARD_STEP) * CARD_STEP);
+      }
+      bodyHtml = `<div class="idx-cards">${shown.slice(0, cardLimit).map((c) => {
         const cmpOn = isCompared(c.id);
         return `<article class="icard sheen${c.id === s.sel ? " sel" : ""}" data-id="${c.id}">
           <div class="ic-top">${levelChip(c.level, "sm")}${c.new ? `<span class="newtag">new</span>` : ""}${harborChip(c.harbor, "sm")}
@@ -229,6 +238,7 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
           <div class="ic-foot">${attention(c.att)}<span class="ic-area">${areaIcon(c.area, 12)}${esc(AREA_SHORT[c.area] || "")}</span></div>
         </article>`;
       }).join("")}</div>`;
+      if (shown.length > cardLimit) bodyHtml += `<button type="button" class="more" data-more-cards>Show ${Math.min(CARD_STEP, shown.length - cardLimit)} more</button>`;
     } else {
       const th = COLS.map(([k, label, cls]) => `<th class="${cls}"><button type="button" data-sort="${k}" class="${s.sort === k ? "on" : ""}">${label}${s.sort === k ? `<span>${s.dir === "asc" ? "↑" : "↓"}</span>` : ""}</button></th>`).join("") + `<th class="c-cmp" title="Compare"></th>`;
       const rows = shown.map((c) => {
@@ -266,11 +276,13 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
       split.classList.remove("has-sel");
       return;
     }
-    const cmpOn = isCompared(id);
+    const compare = D.cand.has(id)
+      ? `<button type="button" class="cmp-btn${isCompared(id) ? " on" : ""}" data-insp-cmp="${id}">${isCompared(id) ? "✓ Pinned to Compare" : "+ Compare"}</button>`
+      : '<span class="muted">Only reviewed candidates can be compared.</span>';
     const inner = document.createElement("div");
     inner.className = "insp-in";
     insp.innerHTML = `<div class="insp-top-bar">
-      <button type="button" class="cmp-btn${cmpOn ? " on" : ""}" data-insp-cmp="${id}">${cmpOn ? "✓ Pinned to Compare" : "+ Compare"}</button>
+      ${compare}
       <button type="button" class="ib insp-close" data-close aria-label="Close">×</button>
     </div>`;
     insp.appendChild(inner);
@@ -280,8 +292,15 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
   }
 
   function select(id, o = {}) {
-    if (id && phone() && !o.quiet) { location.hash = `#/b/${id}`; return; }
     s.sel = id;
+    if (id && phone() && !o.quiet) {
+      writeState(s);
+      history.replaceState({ indexScroll: cb.scrollTop }, "");
+      const indexHash = location.hash;
+      location.hash = `#/b/${id}`;
+      history.replaceState({ indexHash }, "");
+      return;
+    }
     cb.querySelectorAll(".sel").forEach((r) => r.classList.remove("sel"));
     const el = id && cb.querySelector(`[data-id="${id}"]`);
     if (el) { el.classList.add("sel"); if (o.scroll) el.scrollIntoView({ block: "nearest" }); }
@@ -289,15 +308,21 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
     if (!o.auto) writeState(s);
   }
 
-  function refresh() {
+  function refresh(initial = false) {
+    cardLimit = CARD_STEP;
     sidebar();
     const shown = list();
-    cb.scrollTop = 0;
-    if (!shown.some(b => b.id === s.sel)) select(wide() && shown.length ? shown[0].id : null, {quiet: true, auto: true});
-    writeState(s);
-    return shown;
+    const selected = cb.querySelector(".sel");
+    if (selected) {
+      if (initial) inspector(s.sel, true);
+      if (initial && history.state?.indexScroll != null) cb.scrollTop = history.state.indexScroll;
+      else selected.scrollIntoView({ block: "nearest" });
+    } else {
+      select(wide() && shown.length ? shown[0].id : null, { quiet: true, auto: true });
+      cb.scrollTop = 0;
+    }
+    if (!initial || (q.sel && !selected)) writeState(s);
   }
-
   $("reading").addEventListener("click", e => {
     const btn = e.target.closest("[data-stage]");
     if (!btn || s.queue === btn.dataset.stage) return;
@@ -307,11 +332,7 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
     $("reading").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
   });
 
-  sidebar();
-  const shown = list();
-  if (s.sel) select(s.sel, { quiet: true, scroll: true });
-  else if (wide() && shown.length) select(shown[0].id, { quiet: true, auto: true });
-  else inspector(null);
+  refresh(true);
 
   $("csv-btn").addEventListener("click", () => downloadCsv(lastShown, title));
   $("sb-q").addEventListener("input", (e) => { s.qtext = e.target.value.trim(); refresh(); });
@@ -349,6 +370,7 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
     if (cmp) { e.stopPropagation(); onCompare(cmp.dataset.cmp); list(); if (s.sel === cmp.dataset.cmp) inspector(s.sel, true); return; }
     const sort = e.target.closest("[data-sort]");
     if (sort) { const k = sort.dataset.sort; if (s.sort === k) s.dir = s.dir === "asc" ? "desc" : "asc"; else { s.sort = k; s.dir = "asc"; } list(); writeState(s); return; }
+    if (e.target.closest("[data-more-cards]")) { cardLimit += CARD_STEP; list(); return; }
     if (e.target.closest("[data-more]")) { s.qn += QSTEP; list(); writeState(s); return; }
     if (e.target.closest("[data-clear]")) { Object.assign(s, { lv: [], lens: "", h: "not", pub: false, nw: false, sub: "", qtext: "" }); $("sb-q").value = ""; refresh(); return; }
     if (e.target.closest("a")) return;

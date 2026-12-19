@@ -62,7 +62,8 @@ test("live priority changes agree with the daily export, including restore and s
   assert.ok(D.meta.snapshot_id);
   assert.equal(D.cand.get("bp-000017").scorePct, 35);
   assert.equal(D.cand.get("bp-000018").scorePct, null);
-  applyReviews(history);
+  assert.equal(applyReviews(history), true);
+  assert.equal(applyReviews(structuredClone(history)), false);
   writeFileSync(join(tmp, "priority-reviews.json"), JSON.stringify(history));
   build();
   compare();

@@ -21,7 +21,7 @@ Every day it
    how the tasks were made, the best reported score. Every fact carries a quote from the text;
    what the text does not say is recorded as "not stated";
 5. links it to the team's Adapter List and to Harbor (registry, Hub, authors' own Harbor release);
-6. gives it a level, Critical, High, Medium or Low, with the reasons in plain words.
+6. shows a priority of one to four stars and the reasons behind it.
 
 The first cut is loose: a benchmark is included when someone other than its authors would care
 about it. Weaknesses are judged later, when an adapter is considered.
@@ -30,19 +30,18 @@ about it. Weaknesses are judged later, when an adapter is considered.
 
 | Page | Shows |
 |---|---|
-| Overview | The top-priority candidates and the ten areas, ordered by what they hold |
+| Overview | The top-priority candidates and the research areas, ordered by what they hold |
 | Index | Every benchmark in an area, with filters, and its facts and reasons beside the list |
 | Adapters | Three separate things: the team's Adapter List as it is, what the pool suggests adapting next, and what is already in Harbor format |
-| New | What arrived this week |
+| New | What arrived in the past 7 or 30 days |
 | About | How the daily run works and where each field comes from |
 
 Ids such as `bp-000123` are permanent.
 
-On a rated benchmark, sign in with a GitHub account with repository write
-access to change its priority or restore the automatic level. Each save
-records the reviewer, time, old and new levels, and optional reason.
-The benchmark's review history is visible to everyone.
-See [Shared priority reviews](docs/design.md#shared-priority-reviews) for setup.
+Select a priority on each rated benchmark, then open **Review changes**.
+Click **Submit changes** and **Create issue** in the new GitHub tab.
+GitHub Actions applies changes from reviewers with write access and closes
+the issue. Refresh to see the [shared history](docs/design.md#shared-priority-reviews).
 
 ## Running it
 

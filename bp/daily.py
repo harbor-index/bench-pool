@@ -33,7 +33,7 @@ from . import common
 
 TAIL = 25
 STOPPING = {"resolve", "resolve2", "resolve3", "link", "priority", "rerank", "export"}
-MODEL = {"screen", "profile", "verify", "read-reports"}
+MODEL = {"screen", "profile", "verify", "read-reports", "translate"}
 
 
 def steps(args) -> list[tuple[str, list[str]]]:
@@ -62,6 +62,7 @@ def steps(args) -> list[tuple[str, list[str]]]:
         *verify,
         ("read-reports", ["bp.judge.release", "--apply", "--charts", "--limit", str(args.report_limit), *state]),
         ("export", ["bp.export", *state, *out]),
+        ("translate", ["bp.translate", "--limit", str(args.translation_limit), *out]),
         ("check", ["bp.check", *state]),
         ("health", ["bp.health", *state, *out]),
     ]
@@ -124,6 +125,7 @@ def main(argv=None) -> int:
     parser.add_argument("--profile-limit", type=int, default=0, help="profile limit, 0 processes all due")
     parser.add_argument("--verify-limit", type=int, default=0, help="extra model checks on cached evidence, off by default")
     parser.add_argument("--report-limit", type=int, default=2, help="AI report calls per run (0 disables)")
+    parser.add_argument("--translation-limit", type=int, default=0, help="Chinese translation batches per run (0 disables)")
     parser.add_argument("--skip-model", action="store_true", help="skip all model stages")
     parser.add_argument("--state-dir", type=Path, default=common.STATE)
     parser.add_argument("--out-dir", type=Path, default=common.WEB_DATA)
@@ -143,6 +145,8 @@ def main(argv=None) -> int:
     selected.add("health")
     if args.skip_model:
         selected -= MODEL
+    if args.translation_limit <= 0:
+        selected.discard("translate")
 
     if args.dry_run:
         for i, (label, cmd) in enumerate(plan, 1):
@@ -154,7 +158,9 @@ def main(argv=None) -> int:
     run_id = common.now().replace(":", "")
     logs = args.logs / run_id
     record = {"run": run_id, "started": common.now(), "partial": bool(args.start or args.only),
-              "options": {"from": args.start, "only": args.only, "skip_model": args.skip_model, "profile_limit": args.profile_limit, "report_limit": args.report_limit},
+              "options": {"from": args.start, "only": args.only, "skip_model": args.skip_model, "profile_limit": args.profile_limit,
+                          "report_limit": args.report_limit,
+                          "translation_limit": args.translation_limit},
               "stopped": None, "stages": []}
     record_path = logs / "run.json"
     for label, cmd in plan:
