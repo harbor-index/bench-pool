@@ -40,10 +40,14 @@ class Backfill(unittest.TestCase):
             command = invoke.call_args.args[0]
             self.assertIn(str(self.state), command)
             self.assertIn("--backfill", command)
+            self.assertNotIn("--finalize-backfill", command)
             self.assertEqual((self.work / "profile.txt").read_text(), "a\n")
             self.assertNotIn(str(common.DATA / "state"), command)
             self.assertIn(str(self.work), invoke.call_args.kwargs["env"]["BP_USAGE_FILE"])
             self.assertEqual(backfill.selection(self.work, self.ids, reviewed=True), [])
+            with self.assertRaisesRegex(SystemExit, "profiles pending"):
+                backfill.main(["profile", "--all", "--apply"])
+            self.assertIn("--finalize-backfill", invoke.call_args.args[0])
             self.profiles[0]["judged_by"]["prompt"] = "profile-4"
             common.write_jsonl(self.state / "profiles.jsonl", self.profiles)
             self.assertEqual(backfill.selection(self.work, None, reviewed=True), ["a"])

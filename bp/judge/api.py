@@ -70,21 +70,22 @@ def refusal(code: int, detail: str) -> bool:
     return False
 
 
-def record_usage(path, data, model):
-    """Log only provider counters. Reasoning and cached tokens are subsets of the totals."""
+def record_usage(path, data, model, **details):
+    """Log counters and request metadata without the prompt or reply."""
     usage = data.get("usage") or {}
     row = {
         "at": common.now(), "model": data.get("model") or model,
         "input": usage.get("prompt_tokens"), "output": usage.get("completion_tokens"),
         "cached": usage.get("prompt_cache_hit_tokens", (usage.get("prompt_tokens_details") or {}).get("cached_tokens")),
         "reasoning": (usage.get("completion_tokens_details") or {}).get("reasoning_tokens"),
+        **details,
     }
     with _usage_lock, open(path, "a", encoding="utf-8") as file:
         file.write(json.dumps(row) + "\n")
 
 
-def complete(system: str, user: str, timeout: int = 900, waits=None) -> str:
-    """The model's reply as text. Raises Refused, Unavailable or CallError."""
+def complete(system: str, user: str, timeout: int = 900, waits=None, *, max_tokens=None, details=None) -> str:
+    """Return the reply text and populate optional per-attempt diagnostics."""
     conf = configured()
     if not conf:
         raise Unavailable("OPENAI_BASE_URL, OPENAI_API_KEY and OPENAI_MODEL must all be set (in .env or the environment)")
@@ -93,11 +94,13 @@ def complete(system: str, user: str, timeout: int = 900, waits=None) -> str:
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     if os.environ.get("OPENAI_THINKING", "").strip().lower() in ("off", "false", "0", "no"):
         body["enable_thinking"] = False
-    if os.environ.get("OPENAI_MAX_TOKENS", "").strip().isdigit():
-        body["max_tokens"] = int(os.environ["OPENAI_MAX_TOKENS"])
+    configured_limit = os.environ.get("OPENAI_MAX_TOKENS", "").strip()
+    if configured_limit.isdigit():
+        body["max_tokens"] = int(configured_limit)
     waits = list(RETRY_WAITS if waits is None else waits)
     while True:
-        req = urllib.request.Request(base + "/chat/completions", data=json.dumps(body).encode(),
+        payload = {**body, "max_tokens": max_tokens} if max_tokens else body
+        req = urllib.request.Request(base + "/chat/completions", data=json.dumps(payload).encode(),
                                      headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
                                               "User-Agent": common.UA})
         try:
@@ -110,6 +113,9 @@ def complete(system: str, user: str, timeout: int = 900, waits=None) -> str:
                 continue
             if refusal(err.code, detail):
                 raise Refused(f"the endpoint refused the call ({err.code}): {detail}") from None
+            if max_tokens and err.code in (400, 422) and "max_tokens" in detail.lower():
+                max_tokens = None
+                continue
             if "model_not_found" in detail or "no available channel" in detail:
                 raise Unavailable(f"the endpoint has no model named {model!r} for this key: {detail}") from None
             if err.code in (429, 500, 502, 503, 504, 529) and waits:
@@ -123,9 +129,16 @@ def complete(system: str, user: str, timeout: int = 900, waits=None) -> str:
             raise CallError(f"endpoint not reachable: {err}") from None
         except ValueError as err:
             raise CallError(f"the endpoint's answer is not JSON: {err}") from None
-        if path := os.environ.get("BP_USAGE_FILE"):
-            record_usage(path, data, model)
         try:
-            return data["choices"][0]["message"]["content"] or ""
+            choice = data["choices"][0]
+            content = choice["message"]["content"] or ""
         except (KeyError, IndexError, TypeError):
-            raise CallError(f"the endpoint's answer has no message: {json.dumps(data)[:200]}") from None
+            raise CallError("the endpoint's answer has no message") from None
+        if details is None:
+            details = {}
+        details["finish_reason"] = choice.get("finish_reason")
+        details["max_tokens"] = payload.get("max_tokens")
+        if path := os.environ.get("BP_USAGE_FILE"):
+            record_usage(path, data, model, **details)
+        details["output"] = (data.get("usage") or {}).get("completion_tokens")
+        return content

@@ -58,10 +58,10 @@ rest runs without one and leaves new benchmarks as "not read yet".
 
 ### Refresh existing candidates
 
-Run **Actions → Benchmark Backfill → Run workflow** on `main` to migrate the
-catalogue to profile-4. Daily updates wait for this migration. The current site
-stays online until the new catalogue passes validation. If a run fails, fix the
-reported problem and run the same workflow again to reuse cached progress.
+Run **Actions → Benchmark Backfill → Run workflow** on `main` to resume the
+profile-4 migration. If no matching cache is available, the workflow stops
+before any model calls. Select **Start from scratch** only for a full rerun.
+The current site stays online until validation passes and daily updates resume.
 
 ## More
 

@@ -481,7 +481,6 @@
  "Someone has reviewed this benchmark. Refresh to see their change before saving.": "其他人已调整此 benchmark，请刷新查看最新记录后再保存。",
  "Another review was saved at the same time. Try saving again.": "其他人同时保存了调整，请重试。",
  "Review status": "研读状态",
- "Awaiting a first review": "等待首次研读",
  "Insufficient source material · Retried automatically": "资料不足，系统会自动重试",
  "Reviewed and left out · Select a row for the reason": "已研读但未入选，选择条目查看原因",
  "No benchmarks in this view.": "当前条件下没有条目。",
