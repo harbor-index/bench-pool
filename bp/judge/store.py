@@ -74,7 +74,7 @@ def parse_json(reply: str, want: type):
         opener, closer = ("[", "]") if want is list else ("{", "}")
         start, end = reply.find(opener), reply.rfind(closer)
         if start < 0 or end <= start:
-            raise ValueError(f"no JSON {'array' if want is list else 'object'} in the reply: {reply[:120]!r}") from None
+            raise ValueError(f"no JSON {'array' if want is list else 'object'} in the reply") from None
         value = json.loads(reply[start:end + 1])
     if want is list and isinstance(value, dict):
         value = value.get("results") if isinstance(value.get("results"), list) else [value]

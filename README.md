@@ -63,6 +63,10 @@ profile-4 migration. If no matching cache is available, the workflow stops
 before any model calls. Select **Start from scratch** only for a full rerun.
 The current site stays online until validation passes and daily updates resume.
 
+After migration, open **Actions → daily → Run workflow** on `main` and select
+**Refresh release reports and their scores only** to update existing readings
+with the latest reader. Leave the other inputs at their defaults.
+
 ## More
 
 - [docs/design.md](docs/design.md): the stages, the record shapes and the rules

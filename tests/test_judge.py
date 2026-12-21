@@ -461,9 +461,7 @@ class TestApi(Scratch):
         patcher = mock.patch.dict(os.environ, env)
         patcher.start()
         self.addCleanup(patcher.stop)
-        waits = mock.patch.object(api, "RETRY_WAITS", (0, 0, 0))
-        waits.start()
-        self.addCleanup(waits.stop)
+        self.enterContext(mock.patch("time.sleep"))
         self.seed_paper("2611.00001")
         self.seed_paper("2611.00002")
         self.write_benchmarks([self.bench("bp-000001", "2611.00001", "2026-11-02"), self.bench("bp-000002", "2611.00002", "2026-11-01")])
@@ -497,6 +495,15 @@ class TestApi(Scratch):
                                    packets.build(cached, self.cache)))
         common.write_jsonl(self.state / "profiles.jsonl", old)
         return self.main("run", "--task", "profile", "--backfill", "--finalize-backfill", "--workers", "1")
+
+    def test_backfill_finishes_other_profiles_before_the_last_retry(self):
+        a, b = "bp-000001", "bp-000002"
+        Fake.replies = [(200, chat("{")), (200, chat("{")), (200, chat(good_profile(b))), (200, chat(good_profile(a)))]
+        code, out = self.migrate()
+        self.assertEqual((code, self.result(out)["attempted"]), (0, 2))
+        prompts = [r["body"]["messages"][1]["content"] for r in Fake.seen]
+        self.assertEqual([p.splitlines()[0] for p in prompts], [f"Benchmark id: {i}" for i in (a, a, b, a)])
+        self.assertEqual(backfill.selection(self.tmp, None), [])
 
     def test_backfill_distinguishes_unreadable_from_failed_and_requeues_both(self):
         Fake.replies = [(200, chat({"include": "unreadable", "why_not": "Only a title."})), (200, chat("{"))]

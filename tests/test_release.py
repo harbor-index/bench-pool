@@ -26,7 +26,7 @@ class ReleaseRequests(unittest.TestCase):
         common.write_jsonl(self.state / "release_reports.jsonl", [report])
         entry = dict(radar_id="sample", name="SampleBench", cards=[CARD])
         common.write_json(self.state / "model_cards.json", dict(benchmarks=[entry]))
-        self.enterContext(patch.object(R.reports, "read", return_value=raw))
+        self.read_source = self.enterContext(patch.object(R.reports, "read", return_value=raw))
         self.enterContext(patch.object(R.api, "configured", return_value=("https://example.org", "test", "reader")))
         self.send = self.enterContext(patch("urllib.request.urlopen"))
         self.sleep = self.enterContext(patch("time.sleep"))
@@ -70,62 +70,192 @@ class ReleaseRequests(unittest.TestCase):
                 self.assertIn(f"HTTP {status}", self.warn.call_args.args[0])
                 self.assertNotIn("private", self.warn.call_args.args[0])
 
+    def test_old_reading_reused_and_rejections_auditable(self):
+        raw = self.read_source.return_value
+        sha = hashlib.sha256(raw).hexdigest()
+        inputs = ["release-2", sha, CARD, LABELS, False]
+        stamp = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
+        old = dict(id="abc", prompt="release-2", sha256=sha, input=stamp, card=CARD, results=[], rejected=2)
+        common.write_jsonl(self.path, [old])
+        self.assertEqual(R.main(self.args), 0)
+        self.send.assert_not_called()
+        self.read_source.assert_not_called()
+        self.assertEqual(common.read_jsonl(self.path), [old])
 
-def check(text, quote, block="block-2", **kw):
-    obj = dict(
-        radar_id="sample", model=CARD["model"], label="SampleBench-AA", value="1234", block=block, quote=quote
-    )
-    return R.supported({**obj, **kw}, {block: {"text": text}}, CARD, LABELS)
+        bad = candidate(value="9999")
+        self.send.return_value = self.reply(json.dumps({"results": [candidate(), bad]}))
+        self.assertEqual(R.main([*self.args, "--refresh"]), 0)
+        self.assertEqual(R.main(self.args), 0)
+        self.send.assert_called_once()
+        row, = common.read_jsonl(self.path)
+        self.assertEqual(row["prompt"], R.VERSION)
+        self.assertEqual(row["results"][0]["value"], "1234")
+        self.assertEqual(row["rejected"], 1)
+        failure, = row["rejections"]
+        self.assertEqual(failure["candidate"], bad)
+        self.assertIn("value absent", failure["reason"])
+        self.assertIn("1234", failure["quote"])
+
+    def test_failed_refresh_preserves_a_good_reading(self):
+        self.send.return_value = self.reply(json.dumps({"results": [candidate()]}))
+        self.assertEqual(R.main(self.args), 0)
+        saved = self.path.read_bytes()
+        self.send.side_effect = TimeoutError()
+        self.assertEqual(R.main([*self.args, "--refresh", "--charts"]), 1)
+        self.assertEqual(self.path.read_bytes(), saved)
+        self.send.side_effect = [self.reply(json.dumps({"results": [row]}))
+                                 for row in ({}, {"status": "reported"}, candidate(evidence=[]))]
+        self.assertEqual(R.main([*self.args, "--refresh", "--backfill"]), 1)
+        self.assertEqual(self.path.read_bytes(), saved)
+
+    def test_backfill_keeps_completed_reports_with_old_chart_warnings(self):
+        self.send.return_value = self.reply('{"results":[]}')
+        self.assertEqual(R.main(self.args), 0)
+        row, = common.read_jsonl(self.path)
+        row.update(checked="2020-01-01", notes=["chart-1 unavailable"])
+        common.write_jsonl(self.path, [row])
+        self.assertEqual(R.main([*self.args, "--backfill"]), 0)
+        self.send.assert_called_once()
+        self.assertEqual(common.read_jsonl(self.path), [row])
+        self.send.return_value = self.reply('{"results":[]}')
+        self.assertEqual(R.main(self.args), 0)
+        self.assertEqual(self.send.call_count, 2)
+
+    def test_upgrade_includes_no_material_and_resumes_after_a_failure(self):
+        report, = common.read_jsonl(self.state / "release_reports.jsonl")
+        reports = [dict(report, id=i) for i in ("a", "b", "c", "d", "new")]
+        common.write_jsonl(self.state / "release_reports.jsonl", reports)
+        old = [dict(r, prompt="release-2", results=[], status="no_material") for r in reports[:-1]]
+        common.write_jsonl(self.path, old)
+        args = ["--state-dir", str(self.state), "--offline", "--upgrade", "--apply"]
+        self.send.side_effect = [self.reply('{"results":[]}') for _ in range(3)] + [TimeoutError()] * 3
+        self.assertEqual(R.main(args), 1)
+        self.assertEqual(common.read_jsonl(self.path)[-1], old[-1])
+        self.send.side_effect = [self.reply(json.dumps({"results": [candidate()]}))]
+        self.assertEqual(R.main(args), 0)
+        self.assertEqual(R.main(args), 0)
+        self.assertEqual(self.send.call_count, 7)
+        rows = common.read_jsonl(self.path)
+        self.assertEqual([r["prompt"] for r in rows], [R.VERSION] * 4)
+        self.assertEqual(rows[-1]["results"][0]["value"], "1234")
+
+    def test_upgrade_checks_a_missing_download_before_asking_the_model(self):
+        report, = common.read_jsonl(self.state / "release_reports.jsonl")
+        common.write_jsonl(self.path, [dict(report, prompt="release-2", results=[])])
+        original = self.path.read_bytes()
+        self.read_source.return_value = b"new edition"
+        with patch.object(R.reports, "cache_path", return_value=self.state / "missing.gz"):
+            self.assertEqual(R.main(["--state-dir", str(self.state), "--apply", "--upgrade"]), 1)
+        self.read_source.assert_called_once_with(CARD["url"], offline=False)
+        self.send.assert_not_called()
+        self.assertEqual(self.path.read_bytes(), original)
+
+    def test_upgrade_recovers_stale_source_and_keeps_scores_if_text_is_missing(self):
+        report, = common.read_jsonl(self.state / "release_reports.jsonl")
+        old = dict(report, prompt="release-2", results=[candidate()])
+        common.write_jsonl(self.path, [old])
+        self.read_source.side_effect = [b"old edition", self.read_source.return_value]
+        with patch.object(R.reports, "cache_path", return_value=self.path), \
+                patch.object(R, "material", return_value=({}, [])) as material:
+            self.assertEqual(R.main(["--state-dir", str(self.state), "--apply", "--upgrade"]), 1)
+        self.assertEqual(self.read_source.call_args_list,
+                         [call(CARD["url"], offline=True), call(CARD["url"], offline=False)])
+        material.assert_called_once()
+        self.send.assert_not_called()
+        self.assertEqual(common.read_jsonl(self.path), [old])
+
+    def test_backfill_retains_budget_and_distinguishes_rejection_from_failure(self):
+        self.send.side_effect = [TimeoutError(), self.reply('{"results":[]}', "length"),
+                                 self.reply(json.dumps({"results": [candidate(status="uncertain")]}))]
+        with patch.dict("os.environ", OPENAI_MAX_TOKENS="500"):
+            self.assertEqual(R.main([*self.args, "--backfill"]), 0)
+        self.assertEqual([json.loads(c.args[0].data)["max_tokens"] for c in self.send.call_args_list],
+                         [500, 500, 1000])
+        row, = common.read_jsonl(self.path)
+        self.assertEqual(row["rejections"][0]["reason"], "uncertain")
+        self.assertEqual(row["results"], [])
+
+    def test_context_across_paragraphs(self):
+        raw = b"<p>Delta 2.0</p><p>SampleBench-AA</p><p>It achieves 63.7%.</p><p>Only 49 tasks ran.</p>"
+        self.read_source.return_value = raw
+        path = self.state / "release_reports.jsonl"
+        report, = common.read_jsonl(path)
+        common.write_jsonl(path, [dict(report, sha256=hashlib.sha256(raw).hexdigest())])
+        refs = ["block-1", "block-2", "block-3", "block-4"]
+        answer = candidate(value="63.7%", evidence=refs, reason="The reported rate covers a subset.")
+        self.send.return_value = self.reply(json.dumps({"results": [answer]}))
+        self.assertEqual(R.main(self.args), 0)
+        request = json.loads(self.send.call_args.args[0].data)
+        self.assertEqual(list(json.loads(request["messages"][1]["content"])["sources"]), refs)
+        item, = common.read_jsonl(self.path)[0]["results"]
+        self.assertEqual(item["block"], "block-3")
+        self.assertEqual(item["quote"], "Delta 2.0\nSampleBench-AA\nIt achieves 63.7%.\nOnly 49 tasks ran.")
+
+
+def candidate(**fields):
+    return {**dict(status="reported", model=CARD["model"], radar_id="sample", label="SampleBench-AA",
+                   evidence=["block-1"], value="1234", reason="The table names the released model."), **fields}
 
 
 class Evidence(unittest.TestCase):
-    def test_exact_quote_and_version(self):
-        quote = "SampleBench-AA (1234 Elo)"
-        text = "Delta 2.0 achieved " + quote
-        self.assertTrue(check(text, quote))
-        for change in (
-            dict(value="234"),
-            dict(value="1234%"),
-            dict(label="SampleBench"),
-            dict(model="Delta 2.0 mini"),
-            dict(radar_id="other"),
-        ):
-            self.assertIsNone(check(text, quote, **change))
-        self.assertIsNone(check(text, quote + "!"))
-        self.assertIsNone(check(quote, quote))
+    def test_numbers_preserve_sign_and_exclude_layout_attributes(self):
+        blocks = {"block-1": {"text": "<td colspan=2> −11.8 % </td>"}}
+        inputs = [candidate(value=n) for n in ("2", "11.8%", "-11.8%")]
+        rows, rejected = R.resolve_results(inputs, R.source_lines(blocks), blocks, CARD, LABELS)
+        self.assertEqual([row["value"] for row in rows], ["-11.8%"])
+        self.assertEqual(len(rejected), 2)
+        self.assertEqual(R.schema.score_numbers(rows[0]["quote"]), [-11.8])
 
-    def test_preserve_layout(self):
-        row = "SampleBench-AA      1234          1255"
-        page = "Metric              Delta         Delta\n                    2.0           1.0\n" + row
-        self.assertTrue(check(page, row, "page-5"))
-        self.assertIsNone(check(page, row, "page-5", value="1255"))
+    def test_source_references_and_reader_decisions(self):
+        blocks = {"block-1": {"text": "Delta 2.0 scored 1,234 points. The threshold was 95%."},
+                  "block-2": {"text": "Another model scored 9999."}}
+        inputs = [candidate(), candidate(), candidate(value="234"), candidate(value="1234%"),
+                  candidate(value="9999"), candidate(evidence=["block-3"]), candidate(radar_id="other"),
+                  candidate(model="Delta 2.0 mini"), candidate(value="95%", status="not_result"),
+                  candidate(status="uncertain", reason="Cannot identify the system.")]
+        accepted, rejected = R.resolve_results(inputs, R.source_lines(blocks), blocks, CARD, LABELS)
+        self.assertEqual([row["value"] for row in accepted], ["1234"])
+        self.assertEqual(len(rejected), len(inputs) - 1)
+        self.assertEqual(rejected[-1]["candidate"]["reason"], "Cannot identify the system.")
+        self.assertEqual(rejected[-2]["reason"], "not_result")
 
-    def test_split_model_columns(self):
-        lines = ["      Delta 2.0    Delta 2.0", "Metric", "         Pro         Lite"]
-        self.assertTrue(R.aligned_header(lines, 8, 4, "Delta 2.0 Pro"))
-        self.assertFalse(R.aligned_header(lines, 20, 4, "Delta 2.0 Pro"))
-        self.assertTrue(R.reports.own_header("Delta 2.0 Lite", "Delta 2.0 (Pro / Lite / Mini)"))
-        self.assertFalse(R.reports.own_header("Lite", "Delta 2.0 (Pro / Lite / Mini)"))
+    def test_separate_headers_row_and_footnote(self):
+        blocks = {"page-5": {"text": "Metric   Delta 2.0   Delta 1.0\nSampleBench-AA\n         12.3%       4.5%"},
+                  "page-6": {"text": "Single attempt per task."}}
+        refs = ["page-5:1", "page-5:2", "page-5:3", "page-6"]
+        answer = candidate(value="12.3%", evidence=refs, quote="Never trust generated quotations")
+        rows, rejected = R.resolve_results([answer], R.source_lines(blocks), blocks, CARD, LABELS)
+        self.assertEqual(rejected, [])
+        self.assertEqual(rows[0]["quote"], blocks["page-5"]["text"] + "\nSingle attempt per task.")
+        self.assertEqual(rows[0]["evidence"], refs)
 
-    def test_score_before_label(self):
-        text = "Delta 2.0 also scores 1234 on SampleBench-AA"
-        self.assertTrue(check(text, text))
-        comparison = "Delta 2.0 beats Delta 1.0 which scores 1234 on SampleBench-AA"
-        self.assertIsNone(check(comparison, comparison))
+    def test_chart_caption_and_explicit_vision(self):
+        html = b'<img alt="Performance chart" src="https://storage.googleapis.com/c.png">'
+        caption = "SampleBench-AA\nDelta 2.0 achieves 62.3% on the full set."
+        with patch.object(M, "image_bytes", return_value=b"\x89PNG\r\n\x1a\n"), \
+                patch.object(M, "ocr", return_value=caption):
+            for vision in (False, True):
+                blocks, _ = M.material(html, {"samplebench"}, charts=True, vision=vision)
+                lines = R.source_lines(blocks)
+                content = R.request_content(CARD, LABELS, blocks, lines)
+                if vision:
+                    self.assertTrue(content[-1]["image_url"]["url"].startswith("data:image/png;base64,"))
+                else:
+                    self.assertIsInstance(content, str)
+                answer = candidate(evidence=["chart-1:1", "chart-1:2"], value="62.3%")
+                rows, _ = R.resolve_results([answer], lines, blocks, CARD, LABELS)
+                self.assertEqual(rows[0]["quote"], caption)
+                self.assertIn("asset_sha256", rows[0])
 
-    def test_chart_coordinates(self):
-        text = M.chart_lines(
-            [
-                (0.5, 0.95, "SampleBench-AA"),
-                (0.7, 0.82, "1266"),
-                (0.3, 0.81, "1234"),
-                (0.3, 0.1, "Delta 2.0"),
-                (0.7, 0.1, "Delta 1.0"),
-            ]
-        )
-        self.assertTrue(check(text, M.clean(text), "chart-1"))
-        self.assertIsNone(check(text, M.clean(text), "chart-1", value="1266"))
-        self.assertNotIn("Aligned column", M.chart_lines([(0.5, 0.9, "1266"), (0.4, 0.1, "Delta 1.0")]))
+    def test_html_table_preserves_headers_and_spans(self):
+        html = b"""<table><caption>One attempt</caption><tr><th colspan="2">Models</th></tr>
+                   <tr><th>Delta 2.0</th><th>Delta 1.0</th></tr>
+                   <tr><td>1234</td><td></td></tr></table>"""
+        blocks, _ = M.material(html, {"samplebench"})
+        self.assertIn("One attempt", blocks["block-1"]["text"])
+        self.assertIn("colspan=2", blocks["block-2"]["text"])
+        self.assertIn("Delta 2.0", blocks["block-3"]["text"])
+        self.assertIn("<td> </td>", blocks["block-4"]["text"])
 
     def test_html_script_and_host_filter(self):
         raw = b"<script>SampleBench-AA (9999)</script><p>Delta 2.0 achieved SampleBench-AA (1234 Elo)</p>"
@@ -137,8 +267,8 @@ class Evidence(unittest.TestCase):
     def test_stale_not_published(self):
         entry = dict(radar_id="sample", name="SampleBench", cards=[CARD])
         report = dict(id="a", sha256="hash", card=CARD)
-        result = dict(quote="Their evaluator reported that Delta 2.0 scored 1234", radar_id="sample")
-        reading = dict(report, prompt=R.VERSION, results=[result], checked="2026-03-05", model="reader")
+        result = dict(attribution="external", quote="Their evaluator reported that Delta 2.0 scored 1234", radar_id="sample")
+        reading = dict(report, prompt="release-2", results=[result], checked="2026-03-05", model="reader")
 
         def export(r):
             return list(R.review_rows([entry], [r], [reading], dt.date(2026, 3, 6)))
@@ -165,38 +295,3 @@ class Evidence(unittest.TestCase):
                 Mock(stdout=b"c\f"),
             ]
             self.assertEqual(M.pdf_pages(b"%PDF-1.6"), ["a b ", "c "])
-
-    def test_centre_aligned_short_header(self):
-        self.assertTrue(R.aligned_header(["      N-3-Ultra  Other"], 9, 4, "Nemotron 3 Ultra"))
-        self.assertFalse(R.aligned_header(["      N-3-Ultra  Other"], 17, 4, "Nemotron 3 Ultra"))
-
-    def test_table_is_not_prose(self):
-        blocks, _ = M.material(
-            b"<table><tr><td>SampleBench-AA 1234 Delta 2.0</td></tr></table>", {"samplebench"}
-        )
-        self.assertFalse(blocks)
-
-    def test_named_subject_only(self):
-        text = "On SampleBench-AA, Delta 2.0 achieved 1234 points."
-        self.assertTrue(check(text, text))
-        wrong = "Delta 2.0 was compared. On SampleBench-AA, Delta 1.0 achieved 1234 points."
-        self.assertIsNone(check(wrong, wrong))
-
-    def test_tesseract_pairs_columns_by_position(self):
-        raw = b"level\tpage\n1\t1\t0\t0\t0\t0\t0\t0\t1000\t900\t-1\t\n"
-        for i, (x, y, text) in enumerate(
-            [(100, 70, "1234"), (500, 110, "5678"), (100, 820, "Delta"), (500, 820, "Omega")], 1
-        ):
-            raw += f"5\t1\t{i}\t1\t1\t1\t{x}\t{y}\t100\t20\t96\t{text}\n".encode()
-        with (
-            patch.object(M.shutil, "which", return_value="tesseract"),
-            patch.object(M.subprocess, "run", return_value=Mock(stdout=raw)),
-        ):
-            text = M.ocr(b"image")
-        self.assertIn("Aligned column: Delta = 1234", text)
-        self.assertNotIn("Delta = 5678", text)
-
-    def test_reported_score_attribution(self):
-        self.assertEqual(
-            R.attribution(dict(quote="In AA's independent testing, model scores 55.")), "external"
-        )

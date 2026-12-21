@@ -1,10 +1,14 @@
+import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from bp import backfill, common, priority
-from bp.judge import api, queue, release, scores
+from bp import backfill, common, export, priority, site_check
+from bp.judge import api, packets, queue, release, runner, scores
+from tests.test_external_scores import judgment
+from tests.test_judge import PAPER, good_profile
 
 
 class Backfill(unittest.TestCase):
@@ -96,6 +100,49 @@ class Backfill(unittest.TestCase):
         self.ids.write_text("")
         with self.assertRaises(SystemExit):
             backfill.selection(self.work, self.ids)
+
+    def test_offline_review_through_site_export(self):
+        bench = dict(id="a", name="ExampleBench", arxiv="2611.00001")
+        common.write_jsonl(self.state / "benchmarks.jsonl", [bench])
+        common.write_jsonl(self.state / "profiles.jsonl", self.profiles[:1])
+        cache = packets.Cache(self.work / "pages", offline=True)
+        cache.put("https://arxiv.org/html/2611.00001", dict(ok=True, text=PAPER, via="arxiv html"))
+        card = dict(model="Delta", url="https://example.org/report", published="2024-01-01")
+        entry = dict(name=bench["name"], radar_id="a", cards=[card])
+        raw = b"<p>Delta solved 84% of ExampleBench with Agent A using default tools.</p>"
+        report = dict(id="r", card=card, status="html", cells=[], sha256=hashlib.sha256(raw).hexdigest())
+        common.write_json(self.state / "model_cards.json", dict(benchmarks=[entry]))
+        common.write_jsonl(self.state / "release_reports.jsonl", [report])
+
+        def respond(system, request, **kwargs):
+            if system == release.SYSTEM:
+                result = dict(status="reported", radar_id="a", model="Delta", label=bench["name"],
+                              value="84%", evidence=["block-1"], reason="Named in the text.")
+                return json.dumps({"results": [result]})
+            if system == scores.SYSTEM:
+                return json.dumps({"results": [judgment(row) for row in json.loads(request)["rows"]]})
+            return json.dumps(good_profile("a"))
+
+        local = ["--state-dir", str(self.state)]
+        with (
+            patch.object(api, "complete", side_effect=respond) as send,
+            patch.object(api, "model_name", return_value="mock"),
+            patch.object(release.reports, "read", return_value=raw),
+        ):
+            _, code = runner.run_profile(self.state, cache, None, ["a"], False, backfill=True)
+            self.assertEqual(code, 0)
+            self.assertEqual(release.main([*local, "--offline", "--apply", "--backfill"]), 0)
+            with self.assertRaisesRegex(SystemExit, "score reviews pending"):
+                backfill.require_complete(self.work)
+            self.assertEqual(scores.main([*local, "--all", "--apply", "--backfill"]), 0)
+            self.assertEqual(send.call_count, 3)
+        backfill.require_complete(self.work)
+        out = self.work / "site"
+        self.assertEqual(priority.main(local), 0)
+        self.assertEqual(export.main([*local, "--out-dir", str(out)]), 0)
+        self.assertEqual(site_check.validate(out, self.state)["readings"], 1)
+        candidate, = common.read_json(out / "candidates.json")
+        self.assertEqual(candidate["score_pct"], 84)
 
     def test_usage_only_records_billed_counts(self):
         log = self.ids.parent / "usage.jsonl"

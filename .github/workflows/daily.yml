@@ -5,6 +5,10 @@ on:
     - cron: "30 6 * * *"        # 06:30 UTC, after Radar's snapshot for the day
   workflow_dispatch:
     inputs:
+      refresh_reports:
+        description: "Refresh release reports and their scores only"
+        type: boolean
+        default: false
       profile_limit:
         description: "Profile limit (0 reads all due)"
         type: number
@@ -78,15 +82,39 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr
 
       - uses: actions/cache@v4
+        if: ${{ !inputs.refresh_reports }}
         with:
           path: data/raw
           key: raw-${{ github.run_id }}
           restore-keys: raw-
 
+      - name: Restore original release documents
+        if: inputs.refresh_reports
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/work/backfill
+            data/raw/release-reports
+          key: backfill-${{ github.run_id }}
+          restore-keys: backfill-
+
       - name: Unit tests
         run: |
           python3 -m unittest discover -s tests
           node --test tests/*.test.mjs
+
+      - name: Restore an unfinished report refresh
+        if: inputs.refresh_reports
+        id: reports
+        uses: actions/cache/restore@v4
+        env:
+          PREFIX: report-refresh-${{ hashFiles('data/state/release*.jsonl', 'data/state/score_reviews.jsonl', 'data/state/model_cards.json') }}-
+        with:
+          path: |
+            data/state/release_readings.jsonl
+            data/state/score_reviews.jsonl
+          key: ${{ env.PREFIX }}${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ env.PREFIX }}
 
       - name: Pipeline
         id: pipeline
@@ -100,12 +128,25 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           S2_API_KEY: ${{ secrets.S2_API_KEY }}
+          REFRESH_REPORTS: ${{ inputs.refresh_reports }}
           REPORT_LIMIT: ${{ inputs.report_limit }}
           RESUME: ${{ inputs.resume }}
           PROFILE_LIMIT: ${{ inputs.profile_limit }}
           TRANSLATION_LIMIT: ${{ vars.TRANSLATION_LIMIT }}
           SKIP_MODEL: ${{ inputs.skip_model }}
         run: |
+          if [ "$REFRESH_REPORTS" = "true" ]; then
+            if [ "$SKIP_MODEL" = "true" ] || [ "${RESUME:-0}" -gt 0 ]; then
+              echo "::error::Release report refresh requires model calls and cannot resume profiling."
+              exit 1
+            fi
+            python3 -m bp.judge.release --upgrade --charts --backfill --time-limit 0 --apply
+            python3 -m bp.judge.scores --reports-only --all --backfill --workers 4 --apply
+            python3 -m bp priority
+            python3 -m bp export
+            echo "exported=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           export BP_PROFILE_DEADLINE=$(( $(date +%s) + 15600 ))
           args="--profile-limit ${PROFILE_LIMIT:-0} --report-limit ${REPORT_LIMIT:-2}"
           if [ "${RESUME:-0}" -gt 0 ]; then
@@ -113,6 +154,15 @@ jobs:
           fi
           if [ "$SKIP_MODEL" = "true" ]; then args="$args --skip-model"; fi
           python3 -m bp daily $args --translation-limit "${TRANSLATION_LIMIT:-0}"
+
+      - name: Save unfinished report reviews
+        if: inputs.refresh_reports && steps.pipeline.outcome == 'failure'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/state/release_readings.jsonl
+            data/state/score_reviews.jsonl
+          key: ${{ steps.reports.outputs.cache-primary-key }}
 
       - name: Validate site data
         id: snapshot

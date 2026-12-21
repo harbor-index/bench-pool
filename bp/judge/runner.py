@@ -13,6 +13,7 @@ from pathlib import Path
 
 from bp import common
 from bp.judge import api, packets, queue, schema, store
+from bp.judge.reader import Reader
 
 SCREEN_BATCH = 20
 
@@ -59,7 +60,7 @@ def refresh(state_dir: Path, cache: packets.Cache, limit: int = 40) -> None:
         common.say(f"profile: {done['stale']} profiled benchmarks had sources to read again; re-read {done['refreshed']}")
 
 
-def _exit(counts: Counter, stopped: str | None) -> int:
+def _exit(counts: Counter, stopped: bool) -> int:
     if stopped:
         return 3
     if counts["attempted"] and not (counts["ok"] + counts["fixed"] + counts["unreadable"]):
@@ -119,7 +120,7 @@ def run_screen(state_dir: Path, candidates: Path, limit: int | None, ids: list[s
         list(pool.map(one, chunks))
     if reason:
         common.warn(f"screen: stopped asking: {reason[0]}")
-    return counts, _exit(counts, reason[0] if reason else None)
+    return counts, _exit(counts, bool(reason))
 
 
 # ------------------------------------------------------------------ profile
@@ -133,43 +134,26 @@ def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: l
     due = queue.profile_due(state_dir, cache, version, ids, force, backfill=backfill)[: limit or None]
     path = state_dir / queue.STATE_FILE["profile"]
     previous = common.by_id(common.read_jsonl(path)) if due else {}
-    counts, stop, model = Counter(), threading.Event(), api.model_name()
-    reason: list[str] = []
-
+    counts, model = Counter(), api.model_name()
+    reader = Reader("profile", system, backfill=backfill, deadline=deadline, waits=waits)
+    stop = reader.stopped
     batch = []
     lock = threading.Lock()
+
+    saved = 0
+
+    def checkpoint():
+        nonlocal saved
+        if batch:
+            saved += store.merge("profile", state_dir, batch)["written"]
+            batch.clear()
+            reader.progress(saved, len(due))
 
     def save(row):
         with lock:
             batch.append(row)
             if len(batch) >= 30:
-                store.merge("profile", state_dir, batch)
-                batch.clear()
-
-    def ask(packet: dict) -> dict | None:
-        message = profile_message(packet)
-        budget = None
-        for attempt in range(1, 4):
-            details = {"benchmark": packet["id"], "attempt": attempt}
-            reply = api.complete(system, message, timeout=240, max_tokens=budget, details=details,
-                                 waits=waits if deadline == float("inf") else [10, 30])
-            try:
-                return store.parse_json(reply, dict)
-            except ValueError:
-                finish = details.get("finish_reason")
-                used = details.get("output")
-                issue = "invalid JSON" if reply.strip() else "empty reply"
-                note = f"{issue} (attempt {attempt}, finish_reason={finish}, output={used})"
-                if attempt == 3:
-                    raise ValueError(note) from None
-                if stop.is_set() or time.time() >= deadline:
-                    return None
-                common.warn(f"profile {packet['id']}: {note}, retrying")
-                base = details.get("max_tokens") or used
-                if finish == "length" and budget is None and base:
-                    budget = 2 * base
-                elif budget and details.get("max_tokens") != budget:
-                    budget = None
+                checkpoint()
 
     def one(item: tuple[dict, str]) -> tuple[str, dict | None] | None:
         bench, why_due = item
@@ -201,29 +185,29 @@ def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: l
         if time.time() >= deadline:
             counts.add("deferred")
             return
-        counts.add("attempted")
+        if not reader.retrying:
+            counts.add("attempted")
+        bid = bench["id"]
         try:
-            answer = ask(packet)
+            answer = reader.ask(f"profile {bid}", profile_message(packet), lambda r: store.parse_json(r, dict),
+                                benchmark=bid)
         except api.Unavailable as err:
             counts.add("refused" if isinstance(err, api.Refused) else "failed")
             counts.add("attempted", -1)
             counts.add("not_asked")
-            reason.append(str(err)[:200])
-            stop.set()
             return
-        except api.CallError as err:
+        except (api.CallError, ValueError) as err:
+            common.warn(f"profile {bid}: {err}")
+            if reader.defer(item, err):
+                return
             counts.add("failed")
-            common.warn(f"profile {bench['id']}: failed: {str(err)[:200]}")
-            return
-        except ValueError as err:
-            counts.add("failed")
-            common.warn(f"profile {bench['id']}: failed: {err}")
-            return bench["id"], None
-        if answer is None:
-            counts.add("deferred")
+            if isinstance(err, ValueError):
+                return bid, None
             return
         clean, problems = schema.validate_profile(answer, packet["text"], bench["id"])
         if clean is None:
+            if reader.defer(item):
+                return
             counts.add("rejected")
             common.say(f"profile {bench['id']}: rejected: {'; '.join(problems)}")
             return bench["id"], None
@@ -241,12 +225,11 @@ def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: l
 
     with ThreadPoolExecutor(max(1, workers)) as pool:
         counts["deferred"] = 0
-        pending = dict(result for result in pool.map(one, due) if result)
-    if batch:
-        store.merge("profile", state_dir, batch)
-    if reason:
-        common.warn(f"profile: stopped asking: {reason[0]}")
-    code = _exit(counts, reason[0] if reason else None)
+        pending = {}
+        for items in reader.passes(due):
+            pending.update(result for result in pool.map(one, items) if result)
+            checkpoint()
+    code = _exit(counts, stop.is_set())
     answered = counts["ok"] + counts["fixed"] + len(pending)
     if finalize_backfill and pending and answered == len(due):
         # Count completed reviews from earlier runners too, even if the last reply was malformed.
@@ -254,6 +237,9 @@ def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: l
         if any(queue.reviewed(row, version) for row in rows.values()):
             rows.update(pending)
             common.write_jsonl(path, [row for row in rows.values() if row is not None])
+            saved += counts["unreadable"]
             common.say(f"profile: {counts['unreadable']} unreadable, {len(pending) - counts['unreadable']} left for daily")
             code = 0
+    if saved < len(due) or pending:
+        reader.progress(saved, len(due))
     return counts, code

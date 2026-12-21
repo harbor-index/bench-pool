@@ -30,6 +30,9 @@ HOSTS = {
 CHART = re.compile(r"benchmark|chart|compar|evaluat|leaderboard|performance|accuracy", re.I)
 SPACE = re.compile(r"\s+")
 LIMIT = 18000
+IMAGE_LIMIT = 8_000_000
+IGNORED = {"script", "style", "noscript", "svg", "nav", "footer", "template"}
+PARAGRAPHS = {"div", "p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "br", "figure", "figcaption"}
 
 
 def clean(text):
@@ -42,7 +45,9 @@ class Article(HTMLParser):
         self.ignore = 0
         self.buf = []
         self.blocks = []
-        self.images = []
+        self.image_count = 0
+        self.parts = {}
+        self.table = 0
         self.table_depth = 0
         self.table_blocks = set()
 
@@ -50,34 +55,55 @@ class Article(HTMLParser):
         s = clean(" ".join(self.buf))
         if s:
             self.blocks.append(s)
+            block = {"text": s}
+            self.parts[f"block-{len(self.blocks)}"] = block
             if self.table_depth:
                 self.table_blocks.add(len(self.blocks))
+                block["table"] = self.table
         self.buf = []
 
     def handle_starttag(self, tag, attrs):
-        if tag in ("script", "style", "noscript", "svg", "nav", "footer", "template"):
+        if tag in IGNORED:
             self.ignore += 1
         if self.ignore:
             return
         if tag == "table":
             self.flush()
+            if not self.table_depth:
+                self.table += 1
             self.table_depth += 1
-        if tag in ("div", "p", "li", "tr", "h2", "h3", "br", "figure"):
+        if self.table_depth:
+            # Keep cell boundaries and spans, without inferring a model column.
+            if tag in ("tr", "caption"):
+                self.flush()
+            if tag in ("caption", "td", "th"):
+                spans = "".join(
+                    f" {k}={v}" for k, v in attrs if k in ("rowspan", "colspan") and v and v.isdecimal()
+                )
+                self.buf.append(f"<{tag}{spans}>")
+        elif tag in PARAGRAPHS:
             self.flush()
         if tag == "img":
             a = dict(attrs)
             url = a.get("src") or ""
             alt = a.get("alt") or ""
             if CHART.search(alt) and url:
-                self.images.append((url, alt))
+                self.image_count += 1
+                self.parts[f"chart-{self.image_count}"] = {"asset": url, "alt": alt[:180]}
 
     def handle_endtag(self, tag):
-        if tag in ("script", "style", "noscript", "svg", "nav", "footer", "template"):
+        if tag in IGNORED:
             self.ignore = max(0, self.ignore - 1)
-        if tag == "table" and not self.ignore:
-            self.flush()
-            self.table_depth = max(0, self.table_depth - 1)
-        if not self.ignore and tag in ("p", "div", "li", "tr", "figure"):
+        if self.ignore:
+            return
+        if self.table_depth:
+            if tag in ("caption", "td", "th"):
+                self.buf.append(f"</{tag}>")
+            if tag in ("tr", "caption", "table"):
+                self.flush()
+            if tag == "table":
+                self.table_depth -= 1
+        elif tag in PARAGRAPHS:
             self.flush()
 
     def handle_data(self, data):
@@ -90,60 +116,44 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def allowed_image(url):
+    try:
+        parsed = urllib.parse.urlsplit(url)
+        return parsed.scheme == "https" and parsed.netloc in HOSTS
+    except ValueError:
+        return False
+
+
 def image_bytes(url, offline):
-    parsed = urllib.parse.urlsplit(url)
-    if parsed.scheme != "https" or parsed.netloc not in HOSTS:
+    if not allowed_image(url):
         return None
     path = common.RAW / "release-images" / hashlib.sha256(url.encode()).hexdigest()
-    if path.exists():
-        return path.read_bytes()
-    if offline:
+    cached = path.is_file()
+    if cached:
+        with path.open("rb") as f:
+            data = f.read(IMAGE_LIMIT + 1)
+    elif offline:
         return None
-    req = urllib.request.Request(url, headers={"User-Agent": common.UA})
-    with urllib.request.build_opener(NoRedirect).open(req, timeout=12) as res:
-        data = res.read(8000001)
-    if len(data) > 8000000 or not data.startswith((b"\x89PNG", b"\xff\xd8", b"RIFF")):
+    else:
+        req = urllib.request.Request(url, headers={"User-Agent": common.UA})
+        with urllib.request.build_opener(NoRedirect).open(req, timeout=12) as res:
+            data = res.read(IMAGE_LIMIT + 1)
+    webp = data.startswith(b"RIFF") and data[8:12] == b"WEBP"
+    if len(data) > IMAGE_LIMIT or not (webp or data.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff"))):
         return None
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
+    if not cached:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
     return data
 
 
-def chart_lines(items):
-    """Match only isolated number/label pairs on the same vertical axis."""
-    lines = [text for x, y, text in items]
-    for x, y, value in items:
-        if not reports.VALUE.fullmatch(value):
-            continue
-        column = [text for xx, yy, text in items if abs(xx - x) < 0.025 and yy < y - 0.03]
-        if len(column) == 1 and re.search("[A-Za-z]", column[0]):
-            lines.append(f"Aligned column: {column[0]} = {value}")
-    return "\n".join(lines)
-
-
 def ocr(data):
-    items = []
+    """Return only recognized words. Spatial relationships require the image."""
     if shutil.which("tesseract"):
-        cmd = ["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "11", "tsv"]
-        raw = subprocess.run(cmd, input=data, capture_output=True, check=True, timeout=35).stdout.decode(
-            errors="replace"
-        )
-        groups = {}
-        width = height = None
-        for line in raw.splitlines()[1:]:
-            cols = line.split("\t", 11)
-            if len(cols) != 12:
-                continue
-            x, y, w, h = map(int, cols[6:10])
-            if cols[0] == "1":
-                width, height = max(1, w), max(1, h)
-            if cols[0] == "5" and width and height:
-                groups.setdefault(tuple(cols[1:5]), []).append((x, y, x + w, cols[-1]))
-        for row in groups.values():
-            items.append(
-                ((row[0][0] + row[-1][2]) / 2 / width, 1 - row[0][1] / height, " ".join(r[3] for r in row))
-            )
-    elif sys.platform == "darwin" and shutil.which("swift"):
+        cmd = ["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "11"]
+        raw = subprocess.run(cmd, input=data, capture_output=True, check=True, timeout=35).stdout
+        return raw.decode(errors="replace").strip()
+    if sys.platform == "darwin" and shutil.which("swift"):
         with tempfile.NamedTemporaryFile() as f:
             f.write(data)
             f.flush()
@@ -151,10 +161,8 @@ def ocr(data):
             raw = subprocess.run(cmd, capture_output=True, timeout=60, check=True).stdout.decode(
                 errors="replace"
             )
-            for line in raw.splitlines():
-                y, x, text = line.split(" ", 2)
-                items.append((float(x), float(y), text))
-    return chart_lines(items)
+            return "\n".join(line.split(" ", 2)[-1] for line in raw.splitlines())
+    return ""
 
 
 def pdf_pages(raw):
@@ -189,62 +197,81 @@ def pdf_pages(raw):
     ]
 
 
-def material(raw, names, charts=False, offline=True):
-    """Choose relevant passages and pages. Block IDs always refer to the unranked source."""
+def select(blocks, names):
+    """Spend a limited budget on matches and context, then restore source order."""
+    if len(blocks) <= 50 and sum(len(b["text"]) for b in blocks.values()) <= LIMIT:
+        return blocks
+
+    names = {reports.key(n) for n in names}
+
+    def named(text):
+        norm = reports.key(text)
+        return any(n and n in norm for n in names)
+
+    items = list(blocks.items())
+    hits = {i for i, (_, b) in enumerate(items) if named(b["text"])}
+    nearby = {j for i in hits for j in range(i - 2, i + 3)}
+    tables = {items[i][1].get("table") for i in hits}
+
+    def rank(i):
+        _, b = items[i]
+        header = "table" in b and b["table"] in tables and ("<th" in b["text"] or "<caption" in b["text"])
+        return "asset" in b, i in hits, header, i - 1 in hits or i + 1 in hits, i in nearby
+
+    chosen = {}
+    remaining = LIMIT
+    for i in sorted(range(len(items)), key=rank, reverse=True):
+        key, block = items[i]
+        text = block["text"]
+        size = min(remaining, 6500)
+        if len(text) > size:
+            # Leave room on both sides of a mention, even late in a long page.
+            start = 0
+            if i in hits:
+                step = max(1, size // 4)
+                for j in range(0, len(text), step):
+                    if named(text[j : j + 2 * step]):
+                        start = min(max(0, j - step), len(text) - size)
+                        break
+            block = {**block, "text": text[start : start + size], "line": text.count("\n", 0, start) + 1}
+        chosen[key] = block
+        remaining -= len(block["text"])
+        if remaining < 100 or len(chosen) >= 50:
+            break
+    return {key: chosen[key] for key in blocks if key in chosen}
+
+
+def material(raw, names, charts=False, offline=True, vision=False):
+    """Block IDs always refer to the unranked source. Vision attachments are opt-in."""
     blocks = {}
     notes = []
     if raw.startswith(b"%PDF"):
         for i, page in enumerate(pdf_pages(raw), 1):
             if page.strip():
-                blocks[f"page-{i}"] = {"text": page.replace("\u200b", "").strip("\n")[:6500]}
+                blocks[f"page-{i}"] = {"text": page.replace("\u200b", "").strip("\n")}
     else:
         html = Article()
         html.feed(raw.decode(errors="replace"))
         html.close()
         html.flush()
-        blocks = {
-            f"block-{i}": {"text": s[:2500]}
-            for i, s in enumerate(html.blocks, 1)
-            if i not in html.table_blocks and len(s) > 20
-        }
-        if charts:
-            eligible = [
-                (i, url, alt)
-                for i, (url, alt) in enumerate(html.images, 1)
-                if urllib.parse.urlsplit(url).netloc in HOSTS
-            ]
-            for i, url, alt in eligible[:3]:
+        remaining = 3 if charts else 0
+        for key, block in html.parts.items():
+            if "asset" in block:
+                url = block["asset"]
+                if not remaining or not allowed_image(url):
+                    continue
+                remaining -= 1
+                data = None
                 try:
                     data = image_bytes(url, offline)
-                    text = ocr(data) if data else ""
+                    text = ocr(data).strip() if data else ""
                 except (OSError, ValueError, http.client.HTTPException, subprocess.SubprocessError):
                     text = ""
-                if not text.strip():
-                    notes.append(f"chart-{i} unavailable")
+                if not data or not (text or vision):
+                    notes.append(f"{key} unavailable")
                     continue
-                blocks[f"chart-{i}"] = {
-                    "text": text[:3000],
-                    "alt": alt[:180],
-                    "asset": url,
-                    "asset_sha256": hashlib.sha256(data).hexdigest(),
-                }
-
-    def rank(k):
-        text = blocks[k]["text"]
-        norm = reports.key(text)
-        score = sum(1 for n in names if len(n) >= 4 and n in norm)
-        return (k.startswith("chart-"), score, bool(re.search(r"\d[.%]", text)), bool(CHART.search(text)))
-
-    chosen = {}
-    remaining = LIMIT
-    for k in sorted(blocks, key=rank, reverse=True):
-        block = blocks[k]
-        if not k.startswith("chart-") and (not rank(k)[1] or not re.search(r"\d", block["text"])):
-            continue
-        if len(block["text"]) > remaining:
-            continue
-        chosen[k] = block
-        remaining -= len(block["text"])
-        if remaining < 100 or len(chosen) >= 50:
-            break
-    return chosen, notes
+                block.update(text=text[:3000], asset_sha256=hashlib.sha256(data).hexdigest())
+                if vision:
+                    block["image"] = data
+            blocks[key] = block
+    return select(blocks, names), notes

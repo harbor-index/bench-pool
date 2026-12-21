@@ -288,9 +288,14 @@ def _subsets(value, problems: list[str]) -> list[dict]:
     return out
 
 
+def number_text(text):
+    plain = unicodedata.normalize("NFKC", text).replace("−", "-")
+    plain = re.sub(r"<(?:th|td)\b[^>]*>", " ", plain)
+    return re.sub(r"(?<=\d),(?=\d{3}\b)|(?<=\d)\s+(?=%)", "", plain)
+
+
 def score_numbers(quote):
-    plain = re.sub(r"(?<=\d),(?=\d{3})", "", unicodedata.normalize("NFKC", quote))
-    return [float(n) for n in re.findall(r"(?<![\d.])[+-]?(?:\d+(?:\.\d+)?|\.\d+)", plain)]
+    return [float(n) for n in re.findall(r"(?<![\d.])[+-]?(?:\d+(?:\.\d+)?|\.\d+)", number_text(quote))]
 
 
 def result_fields(row, problems):
