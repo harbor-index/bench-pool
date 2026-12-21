@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-19",
+ "as_of": "2026-12-21",
  "snapshots": [
   {
    "id": "llm_stats_2026-08-17",
@@ -50,12 +50,20 @@
    "score_rows": 177
   },
   {
+   "id": "mteb_2026-12-19",
+   "source": "MTEB",
+   "crawled": "2026-12-19",
+   "url": "https://github.com/embeddings-benchmark/mteb",
+   "benchmarks": 87,
+   "score_rows": null
+  },
+  {
    "id": "epoch",
    "source": "Epoch AI",
-   "crawled": "2026-12-19",
+   "crawled": "2026-12-21",
    "url": "https://epoch.ai/benchmarks",
    "benchmarks": 95,
-   "score_rows": 6040
+   "score_rows": 6059
   }
  ],
  "benchmarks": [
@@ -26088,7 +26096,7 @@
     "tool-use",
     "business"
    ],
-   "context": "Agentic SaaS workflows\nPrivate Dataset Intelligence Index Agentic Tool Use Instruction Following Business\nA benchmark measuring agentic task completion across simulated SaaS application environments, scoring the share of each task's objectives completed, with any task that triggers a guardrail violation scored zero.\nAutomationBench measures agentic task completion across simulated SaaS application environments. AutomationBench-AA scores each task as the share of its objectives the model completes, or zero if the model triggers any guardrail violation, and reports the mean across tasks.\nAutomationBench-AA runs a private set of 100 tasks across six business domains (Finance, HR, Marketing, Operations, Sales, and Support), using simulated environments for applications including Gmail, Google Sheets, Salesforce, Slack, Xero, and QuickBooks.\nAutomationBench-AA 1.0.6 → 1.5: now runs 100 private tasks three times each, instead of 657 tasks once, and no longer reports Tasks Completed.\nExisting AI benchmarks for software automation rarely combine cross-application coordination, autonomous API discovery, and policy adherence. Real business workflows demand all three: a single task may span a CRM, inbox, calendar,",
+   "context": "Agentic SaaS workflows\nPrivate Dataset Intelligence Index Agentic Tool Use Instruction Following Business\nA benchmark measuring agentic task completion across simulated SaaS application environments, scoring the share of each task's objectives completed, with any task that triggers a guardrail violation scored zero.\nAutomationBench measures agentic task completion across simulated SaaS application environments. AutomationBench-AA v1.5 scores each task as the share of its objectives the model completes, or zero if the model triggers any guardrail violation, and reports the mean across tasks.\nAutomationBench-AA v1.5 runs a private set of 100 tasks across six business domains (Finance, HR, Marketing, Operations, Sales, and Support), using simulated environments for applications including Gmail, Google Sheets, Salesforce, Slack, Xero, and QuickBooks.\nAutomationBench-AA v1.0.6 → v1.5: now runs 100 private tasks three times each, instead of 657 tasks once, and no longer reports Tasks Completed.\nExisting AI benchmarks for software automation rarely combine cross-application coordination, autonomous API discovery, and policy adherence. Real business workflows demand all three: a single task may span a CRM, inbox",
    "context_url": "https://artificialanalysis.ai/evaluations/automationbench-aa"
   },
   {
@@ -105834,6 +105842,39 @@
    ],
    "scores": [
     {
+     "model": "Muse-Glimmer-1.5-30B_xhigh",
+     "org": "Meta AI",
+     "score": 0.4,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
+     "model": "Muse-Glimmer-1.5-30B-GGUF_high",
+     "org": "Meta AI",
+     "score": 0.36,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
+     "model": "Muse-Glimmer-1.5-30B_high",
+     "org": "Meta AI",
+     "score": 0.35,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
      "model": "gpt-6.3-astra_max",
      "org": "OpenAI",
      "score": 0.85,
@@ -107847,7 +107888,7 @@
      "model_released": "2026-10-07"
     }
    ],
-   "models": 183,
+   "models": 186,
    "top": {
     "model": "gpt-6.3-astra_max",
     "org": "OpenAI",
@@ -117655,6 +117696,28 @@
    "description": "Exceptionally difficult research-level math problems.",
    "scores": [
     {
+     "model": "Muse-Glimmer-1.5-30B-GGUF_xhigh",
+     "org": "Meta AI",
+     "score": 0.43902439024390244,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
+     "model": "Muse-Glimmer-1.5-30B_xhigh",
+     "org": "Meta AI",
+     "score": 0.4878048780487805,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
      "model": "mistral-5-0-flash_max",
      "org": "Mistral AI,Nvidia",
      "score": 0.5609756097560976,
@@ -118722,7 +118785,7 @@
      "model_released": "2026-06-09"
     }
    ],
-   "models": 97,
+   "models": 99,
    "top": {
     "model": "gpt-6.3-astra_max",
     "org": "OpenAI",
@@ -118747,6 +118810,28 @@
    "description": "Expert-written math problems covering advanced undergrad through early career research.",
    "ceiling": 95.0,
    "scores": [
+    {
+     "model": "Muse-Glimmer-1.5-30B-GGUF_xhigh",
+     "org": "Meta AI",
+     "score": 0.6877192982456141,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
+     "model": "Muse-Glimmer-1.5-30B_xhigh",
+     "org": "Meta AI",
+     "score": 0.7473684210526316,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
     {
      "model": "mistral-5-0-flash_max",
      "org": "Mistral AI,Nvidia",
@@ -120299,7 +120384,7 @@
      "model_released": "2026-06-09"
     }
    ],
-   "models": 141,
+   "models": 143,
    "top": {
     "model": "claude-fable-5-2_max",
     "org": "Anthropic",
@@ -120643,6 +120728,17 @@
    "released": "2026-09-23",
    "description": "A test of spatial reasoning. Models are shown photos of IKEA furniture builds, some with deliberate assembly mistakes, and must say whether the build is correct and identify the mistaken step.",
    "scores": [
+    {
+     "model": "Muse-Glimmer-1.5-30B-GGUF_xhigh",
+     "org": "Meta AI",
+     "score": 0.325,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
     {
      "model": "deepseek-v4.1-flash-1017_max",
      "org": "DeepSeek",
@@ -121227,7 +121323,7 @@
      "model_released": "2026-03-05"
     }
    ],
-   "models": 53,
+   "models": 54,
    "top": {
     "model": "gpt-6.2-sol_max",
     "org": "OpenAI",
@@ -122062,6 +122158,28 @@
    ],
    "ceiling": 97.0,
    "scores": [
+    {
+     "model": "Muse-Glimmer-1.5-30B-GGUF_xhigh",
+     "org": "Meta AI",
+     "score": 0.8901515151515151,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
+     "model": "Muse-Glimmer-1.5-30B_xhigh",
+     "org": "Meta AI",
+     "score": 0.9027777777777778,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
     {
      "model": "mistral-5-0-flash_max",
      "org": "Mistral AI,Nvidia",
@@ -125999,7 +126117,7 @@
      "model_released": "2025-07-09"
     }
    ],
-   "models": 358,
+   "models": 360,
    "top": {
     "model": "gpt-6.2-astra_max",
     "org": "OpenAI",
@@ -135984,6 +136102,28 @@
    ],
    "scores": [
     {
+     "model": "gemini-4-hydrogen_xhigh",
+     "org": "Google DeepMind",
+     "score": 0.5888888888888889,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-11-12"
+    },
+    {
+     "model": "hy4-fp8-modal_high",
+     "org": "Tencent",
+     "score": 0.4666666666666667,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-11-04"
+    },
+    {
      "model": "gpt-6.2-sol_max",
      "org": "OpenAI",
      "score": 0.7,
@@ -136578,7 +136718,7 @@
      "model_released": "2026-06-09"
     }
    ],
-   "models": 54,
+   "models": 56,
    "top": {
     "model": "claude-fable-5-2_max",
     "org": "Anthropic",
@@ -139329,6 +139469,39 @@
    "description": "100 positions from a puzzle-oriented variant of a well-known game, the details of which are deliberately left undisclosed.",
    "scores": [
     {
+     "model": "Muse-Glimmer-1.5-30B-GGUF_high",
+     "org": "Meta AI",
+     "score": 0.16,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
+     "model": "Muse-Glimmer-1.5-30B_high",
+     "org": "Meta AI",
+     "score": 0.19,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
+     "model": "Muse-Glimmer-1.5-30B_xhigh",
+     "org": "Meta AI",
+     "score": 0.17,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
      "model": "mistral-5-0-flash_max",
      "org": "Mistral AI,Nvidia",
      "score": 0.37,
@@ -141133,7 +141306,7 @@
      "model_released": "2026-04-20"
     }
    ],
-   "models": 164,
+   "models": 167,
    "top": {
     "model": "gpt-6.3-astra_max",
     "org": "OpenAI",
@@ -142825,6 +142998,28 @@
    "released": "2024-12-19",
    "description": "45 competition-style math problems from OTIS, harder than MATH Level 5 but easier than FrontierMath.",
    "scores": [
+    {
+     "model": "Muse-Glimmer-1.5-30B-GGUF_xhigh",
+     "org": "Meta AI",
+     "score": 0.9916666666666667,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
+     "model": "Muse-Glimmer-1.5-30B_xhigh",
+     "org": "Meta AI",
+     "score": 0.9944444444444445,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
     {
      "model": "mistral-5-0-flash_max",
      "org": "Mistral AI,Nvidia",
@@ -146520,7 +146715,7 @@
      "model_released": "2025-07-09"
     }
    ],
-   "models": 336,
+   "models": 338,
    "top": {
     "model": "mistral-5-0-flash_max",
     "org": "Mistral AI,Nvidia",
@@ -151127,6 +151322,28 @@
    ],
    "scores": [
     {
+     "model": "Muse-Glimmer-1.5-30B-GGUF_xhigh",
+     "org": "Meta AI",
+     "score": 0.118,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
+     "model": "Muse-Glimmer-1.5-30B_xhigh",
+     "org": "Meta AI",
+     "score": 0.125,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
      "model": "mistral-5-0-flash_max",
      "org": "Mistral AI,Nvidia",
      "score": 0.296,
@@ -152447,7 +152664,7 @@
      "model_released": "2025-08-07"
     }
    ],
-   "models": 120,
+   "models": 122,
    "top": {
     "model": "claude-fable-5-2_max",
     "org": "Anthropic",

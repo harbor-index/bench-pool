@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-19",
+ "as_of": "2026-12-21",
  "registry": [
   {
    "name": "ade-bench",
@@ -779,6 +779,15 @@
    "tasks": 6,
    "description": "ALE RSI post-training benchmark tasks for evaluating agent capabilities in research-level post-training workflows",
    "published": "2026-07-20",
+   "links": []
+  },
+  {
+   "slug": "aletheia/plansetbench",
+   "title": "plansetbench",
+   "version": "2.0.0",
+   "tasks": 119,
+   "description": "Reconstruct editable CAD and a linked room matrix from architectural drawings, including conflicting revisions, distorted field copies and archival scans.",
+   "published": "2026-12-20",
    "links": []
   },
   {
@@ -1879,12 +1888,12 @@
    "links": []
   },
   {
-   "slug": "gstar-2026-team-project/realtime-games",
-   "title": "realtime-games",
-   "version": "79.0.2",
+   "slug": "gstar-2026-team-project/quick-game-bench",
+   "title": "quick-game-bench",
+   "version": "1.0.0",
    "tasks": 20,
    "description": "",
-   "published": "2026-12-18",
+   "published": "2026-12-21",
    "links": []
   },
   {
@@ -2119,6 +2128,15 @@
    "tasks": 111,
    "description": "111 hard SWE-rebench leaderboard tasks from the July 2026 snapshot across Go, Java, Python, Rust, and TypeScript",
    "published": "2026-11-16",
+   "links": []
+  },
+  {
+   "slug": "ibragim-badertdinov/swe-rebench-11-2026",
+   "title": "swe-rebench-11-2026",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 repository-level tasks from the November 2026 SWE-rebench leaderboard snapshot",
+   "published": "2026-12-21",
    "links": []
   },
   {
@@ -2556,10 +2574,10 @@
   {
    "slug": "llamaindex/BackOfficeBench",
    "title": "BackOfficeBench",
-   "version": "1.0.3",
+   "version": "2.0.1",
    "tasks": 20,
    "description": "BackOfficeBench: 20 simulated companies, 71 working days, graded on the company's system of record.",
-   "published": "2026-12-15",
+   "published": "2026-12-21",
    "links": []
   },
   {
@@ -2686,6 +2704,15 @@
    "tasks": 12,
    "description": "",
    "published": "2026-03-24",
+   "links": []
+  },
+  {
+   "slug": "minimax-ai/finance-last-exam",
+   "title": "finance-last-exam",
+   "version": "1.0.1",
+   "tasks": 10,
+   "description": "Finance Last Exam (FLE) v1.0 public tasks: 5 financial scenarios x 2 paired briefs (short/long) across PE & Fundamental Research, Strategy Consulting & CDD, Asset Management & Risk, and Insurance & Actuarial.",
+   "published": "2026-12-20",
    "links": []
   },
   {
@@ -4000,6 +4027,15 @@
    "links": []
   },
   {
+   "slug": "probe-555084/probe-dataset-557928",
+   "title": "probe-dataset-557928",
+   "version": "1.0.0",
+   "tasks": 0,
+   "description": "probe",
+   "published": "2026-12-20",
+   "links": []
+  },
+  {
    "slug": "punitarani/harvey-labs",
    "title": "harvey-labs",
    "version": "1.0.0",
@@ -4069,6 +4105,15 @@
    "tasks": 981,
    "description": "Senior care coordination benchmark: 981 graded tasks across short-horizon tool use, long-horizon workflows, and member replies.",
    "published": "2026-11-30",
+   "links": []
+  },
+  {
+   "slug": "rapidflare/rapidbench",
+   "title": "rapidbench",
+   "version": "1.0.0",
+   "tasks": 116,
+   "description": "Rapidbench v0.0.5: 116 technical product queries about NVIDIA's Physical AI ecosystem (Jetson, IGX and partner hardware) for evaluating AI agents. Each task has the query, a reference answer and the checks the answer is graded against.",
+   "published": "2026-12-21",
    "links": []
   },
   {
@@ -5275,6 +5320,15 @@
    "links": []
   },
   {
+   "slug": "validation-bench/validation-bench",
+   "title": "validation-bench",
+   "version": "1.1.0",
+   "tasks": 168,
+   "description": "Validation Bench v0.1: 168 merged pull requests from 36 open-source repositories, labelled with the 1,046 bugs they introduced, to measure how well AI code reviewers find them.",
+   "published": "2026-12-21",
+   "links": []
+  },
+  {
    "slug": "vals/financeagent",
    "title": "financeagent",
    "version": "1.0.0",
@@ -5533,10 +5587,10 @@
   {
    "slug": "zeredy879/syz-pulse-bench",
    "title": "syz-pulse-bench",
-   "version": "8.0.0",
-   "tasks": 65,
-   "description": "Syz Pulse Bench runtime snapshot c8c7d35811a02cff",
-   "published": "2026-12-18",
+   "version": "10.0.0",
+   "tasks": 92,
+   "description": "Syz Pulse Bench runtime snapshot 0599a49aa3f24823",
+   "published": "2026-12-20",
    "links": []
   }
  ]

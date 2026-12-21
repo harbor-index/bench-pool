@@ -16,7 +16,7 @@
 {"url":"https://github.com/harbor-framework/adapters/pull/118","slug":"shade-arena","state":"closed","draft":true,"updated_at":"2026-11-19T08:27:53Z","closed_at":"2026-11-19T08:27:53Z","wip":true}
 {"url":"https://github.com/harbor-framework/adapters/pull/120","slug":"scarfbench-compile","state":"open","draft":false,"updated_at":"2026-12-21T03:50:10Z","refs":["https://github.com/harbor-framework/harbor/pull/2017"]}
 {"url":"https://github.com/harbor-framework/adapters/pull/121","slug":"tracetrial-bench","state":"open","draft":false,"updated_at":"2026-12-21T06:57:53Z","papers":["2610.32285"],"repos":["tracelite-ai/tracetrial-bench"]}
-{"url":"https://github.com/harbor-framework/adapters/pull/122","slug":"auditing-sabotage-bench","state":"open","draft":false,"updated_at":"2026-12-21T08:48:24Z","papers":["2604.16286"],"repos":["ejcgan/auditing-sabotage-bench","invi-bhagyesh/auditing-sabotage-bench"]}
+{"url":"https://github.com/harbor-framework/adapters/pull/122","slug":"auditing-sabotage-bench","state":"open","draft":false,"updated_at":"2026-12-21T15:10:01Z","papers":["2604.16286"],"repos":["ejcgan/auditing-sabotage-bench","invi-bhagyesh/auditing-sabotage-bench"]}
 {"url":"https://github.com/harbor-framework/adapters/pull/124","slug":"contextbench","state":"open","draft":false,"updated_at":"2026-12-20T16:31:05Z","wip":true,"repos":["euniai/contextbench"],"refs":["https://github.com/harbor-framework/harbor/pull/3129"]}
 {"url":"https://github.com/harbor-framework/adapters/pull/125","slug":"swebench_promax","state":"open","draft":false,"updated_at":"2026-12-19T00:12:26Z","refs":["https://github.com/harbor-framework/adapters/pull/19"]}
 {"url":"https://github.com/harbor-framework/adapters/pull/127","slug":"deepsearchqa","state":"open","draft":false,"updated_at":"2026-12-19T06:12:52Z","papers":["2601.20975"]}
@@ -28,7 +28,7 @@
 {"url":"https://github.com/harbor-framework/adapters/pull/137","slug":"videogamebench","state":"open","draft":true,"updated_at":"2026-11-26T09:50:56Z","wip":true}
 {"url":"https://github.com/harbor-framework/adapters/pull/138","slug":"fm-bench","state":"open","draft":false,"updated_at":"2026-12-21T01:42:39Z","wip":true,"papers":["2608.18423"],"repos":["analogy-ai/fm-bench"]}
 {"url":"https://github.com/harbor-framework/adapters/pull/139","slug":"sregym","state":"open","draft":false,"updated_at":"2026-12-21T03:50:17Z","wip":true,"papers":["2605.07161"],"repos":["sregym/sregym"]}
-{"url":"https://github.com/harbor-framework/adapters/pull/14","slug":"itbench-aa","state":"open","draft":false,"updated_at":"2026-12-21T13:38:34Z","refs":["https://github.com/harbor-framework/harbor/pull/3403"]}
+{"url":"https://github.com/harbor-framework/adapters/pull/14","slug":"itbench-aa","state":"open","draft":false,"updated_at":"2026-12-21T14:55:06Z","refs":["https://github.com/harbor-framework/harbor/pull/3403"]}
 {"url":"https://github.com/harbor-framework/adapters/pull/140","slug":"or-bench","state":"open","draft":false,"updated_at":"2026-12-21T09:38:11Z","papers":["2405.20947"],"repos":["justincui03/or-bench","xbsleepy/or-bench"],"refs":["https://github.com/harbor-framework/harbor/pull/3712"]}
 {"url":"https://github.com/harbor-framework/adapters/pull/141","slug":"video2world","state":"open","draft":false,"updated_at":"2026-12-21T04:15:19Z","wip":true,"repos":["aetherlabsai/video2world"]}
 {"url":"https://github.com/harbor-framework/adapters/pull/142","slug":"humanevalpack","state":"open","draft":false,"updated_at":"2026-12-21T09:37:21Z","papers":["2308.07124"],"refs":["https://github.com/harbor-framework/harbor/pull/1720","https://github.com/harbor-framework/harbor/pull/355","https://github.com/harbor-index/adapters/pull/6"]}
@@ -52,7 +52,7 @@
 {"url":"https://github.com/harbor-framework/adapters/pull/163","slug":"mmlu","state":"open","draft":false,"updated_at":"2026-12-21T12:06:16Z"}
 {"url":"https://github.com/harbor-framework/adapters/pull/164","slug":"enterprisebench","state":"closed","draft":false,"updated_at":"2026-11-29T15:13:05Z","closed_at":"2026-11-29T15:13:05Z","repos":["devrev/enterprise-bench"],"refs":["https://github.com/harbor-index/adapters/pull/64"]}
 {"url":"https://github.com/harbor-framework/adapters/pull/166","slug":"omegause-officeval","state":"open","draft":false,"updated_at":"2026-12-21T10:28:57Z","repos":["baidu-frontier-research/omegause-officeval","jweihe/omegause-officeval"],"refs":["https://github.com/harbor-framework/adapters/pull/129"]}
-{"url":"https://github.com/harbor-framework/adapters/pull/167","slug":"spreadsheetbench-2","state":"open","draft":false,"updated_at":"2026-12-21T10:28:59Z","repos":["jweihe/spreadsheetbench-2","ruckbreasoning/spreadsheetbench-2"]}
+{"url":"https://github.com/harbor-framework/adapters/pull/167","slug":"spreadsheetbench-2","state":"open","draft":false,"updated_at":"2026-12-21T15:49:03Z","repos":["jweihe/spreadsheetbench-2","ruckbreasoning/spreadsheetbench-2"]}
 {"url":"https://github.com/harbor-framework/adapters/pull/168","slug":"decbench","state":"open","draft":true,"updated_at":"2026-12-21T12:06:39Z","wip":true,"repos":["noelo-lab/decbench"]}
 {"url":"https://github.com/harbor-framework/adapters/pull/169","slug":"fle","state":"open","draft":false,"updated_at":"2026-12-21T12:06:42Z","wip":true,"refs":["https://github.com/harbor-framework/harbor/pull/3104"]}
 {"url":"https://github.com/harbor-framework/adapters/pull/17","slug":"scicode-verified","state":"open","draft":false,"updated_at":"2026-12-18T17:40:37Z","refs":["https://github.com/harbor-framework/harbor/pull/3487"]}
@@ -365,7 +365,7 @@
 {"url":"https://github.com/harbor-index/adapters/pull/134","slug":"mmmu-pro","state":"open","draft":false,"updated_at":"2026-12-21T08:23:54Z","papers":["2409.02813"],"pool_ids":["bp-000198"]}
 {"url":"https://github.com/harbor-index/adapters/pull/135","slug":"mmstar","state":"open","draft":false,"updated_at":"2026-12-21T05:05:05Z","wip":true,"pool_ids":["bp-000145"]}
 {"url":"https://github.com/harbor-index/adapters/pull/138","slug":"arxivmath","state":"open","draft":false,"updated_at":"2026-12-21T12:06:46Z","wip":true,"papers":["2605.00674"],"pool_ids":["bp-002159"]}
-{"url":"https://github.com/harbor-index/adapters/pull/139","slug":"kor-bench","state":"open","draft":false,"updated_at":"2026-12-21T12:06:52Z","wip":true,"repos":["kor-bench/kor-bench"]}
+{"url":"https://github.com/harbor-index/adapters/pull/139","slug":"kor-bench","state":"open","draft":false,"updated_at":"2026-12-21T14:54:37Z","wip":true,"repos":["kor-bench/kor-bench"]}
 {"url":"https://github.com/harbor-index/adapters/pull/14","slug":"gamedevbench","state":"open","draft":false,"updated_at":"2026-12-21T09:46:46Z","repos":["waynchi/gamedevbench"]}
 {"url":"https://github.com/harbor-index/adapters/pull/15","slug":"rle-bench","state":"open","draft":true,"updated_at":"2026-12-19T08:24:52Z","wip":true,"repos":["rle-bench/rle-bench"]}
 {"url":"https://github.com/harbor-index/adapters/pull/16","slug":"frontier-finance","state":"open","draft":false,"updated_at":"2026-12-21T07:28:41Z","repos":["chaoqi31/frontier-finance","samaya-ai/frontier-finance"],"refs":["https://github.com/harbor-framework/harbor/pull/728"]}
@@ -443,7 +443,7 @@
 {"url":"https://github.com/harbor-index/adapters/pull/81","slug":"qf-bench","state":"closed","draft":false,"updated_at":"2026-12-21T00:23:31Z","closed_at":"2026-12-21T00:23:31Z"}
 {"url":"https://github.com/harbor-index/adapters/pull/82","slug":"de-bench-upgrade","state":"open","draft":false,"updated_at":"2026-12-18T01:09:29Z"}
 {"url":"https://github.com/harbor-index/adapters/pull/83","slug":"fukuyamabench","state":"open","draft":false,"updated_at":"2026-12-19T00:02:28Z","papers":["2607.12771"]}
-{"url":"https://github.com/harbor-index/adapters/pull/84","slug":"nmrarena","state":"open","draft":false,"updated_at":"2026-12-21T07:32:11Z","wip":true,"repos":["odanchem/nmrarena"]}
+{"url":"https://github.com/harbor-index/adapters/pull/84","slug":"nmrarena","state":"open","draft":false,"updated_at":"2026-12-21T16:02:10Z","repos":["odanchem/nmrarena"]}
 {"url":"https://github.com/harbor-index/adapters/pull/85","slug":"goldibench","state":"open","draft":true,"updated_at":"2026-12-19T07:13:43Z","wip":true,"repos":["uservan/goldibench"]}
 {"url":"https://github.com/harbor-index/adapters/pull/86","slug":"agentrobustbench","state":"open","draft":false,"updated_at":"2026-12-18T09:00:03Z","wip":true,"papers":["2605.11928"],"repos":["willchow66/agentrobustbench"]}
 {"url":"https://github.com/harbor-index/adapters/pull/87","slug":"swe-cc","state":"open","draft":false,"updated_at":"2026-12-19T15:40:42Z","wip":true,"papers":["2610.06193"]}
