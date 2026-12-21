@@ -180,6 +180,52 @@ def review_rows(entries, reports_state, readings, today):
             }
 
 
+def parse_results(reply):
+    try:
+        results = store.parse_json(reply, dict).get("results")
+    except json.JSONDecodeError as err:
+        raise ValueError(f"invalid JSON: {err}") from None
+    except ValueError:
+        raise ValueError("invalid JSON object" if reply.strip() else "empty reply") from None
+    if not isinstance(results, list):
+        raise ValueError("results is missing or not a list")
+    if len(results) > 12:
+        raise ValueError(f"expected at most 12 results, got {len(results)}")
+    return results
+
+
+def read_results(report, payload, deadline):
+    label = f"{report['id'][:8]} {report['card']['model']}"
+    for attempt, delay in enumerate((10, 30, 0), 1):
+        started = time.monotonic()
+        details = {"report": report["id"], "attempt": attempt}
+        try:
+            reply = api.complete(SYSTEM, payload, timeout=240, waits=[], details=details)
+            return parse_results(reply)
+        except api.Unavailable as err:
+            status = details.get("http_status")
+            if status:
+                reason = "access or quota refused" if isinstance(err, api.Refused) else "model unavailable"
+                reason += f" (HTTP {status})"
+            else:
+                reason = "model endpoint not configured"
+            common.warn(f"{label} attempt {attempt} after {time.monotonic() - started:.1f}s: {reason}")
+            raise
+        except (api.CallError, ValueError) as err:
+            status = details.get("http_status")
+            reason = f"HTTP {status}" if status else details.get("network_error", str(err))
+            if details.get("finish_reason"):
+                reason += f" (finish_reason={details['finish_reason']})"
+        now = time.monotonic()
+        note = f"attempt {attempt} after {now - started:.1f}s: {reason}"
+        retryable = status is None or status == 408 or status in api.RETRY_HTTP
+        if not retryable or not delay or now + delay >= deadline:
+            common.warn(f"{label} {note}")
+            raise api.CallError(note)
+        common.warn(f"{label} {note}, retrying in {delay}s")
+        time.sleep(delay)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state-dir", type=Path, default=common.STATE)
@@ -241,7 +287,8 @@ def main(argv=None):
                 args.charts,
                 args.offline or not args.apply,
             )
-        except (OSError, ValueError, EOFError, subprocess.SubprocessError):
+        except (OSError, ValueError, EOFError, subprocess.SubprocessError) as err:
+            common.warn(f"{rid[:8]} {card['model']}: could not read source: {type(err).__name__}: {err}")
             stats["missing"] += 1
             continue
         # Do not pay for a report if its prose cannot satisfy attribution checks.
@@ -282,15 +329,12 @@ def main(argv=None):
             continue
         try:
             payload = json.dumps(dict(card=card, benchmarks=labels, blocks=blocks), ensure_ascii=False)
-            raw_answer = api.complete(SYSTEM, payload, timeout=100, waits=[])
-            results = store.parse_json(raw_answer, dict).get("results")
-            if not isinstance(results, list) or len(results) > 12:
-                raise ValueError("invalid results")
+            results = read_results(report, payload, deadline)
         except api.Unavailable:
             stats["failed"] += 1
             code = 3
             break
-        except (ValueError, api.CallError):
+        except api.CallError as err:
             stats["failed"] += 1
             # Keep failures from monopolizing tomorrow's first two slots.
             if not previous or previous.get("input") != stamp or not previous.get("results"):
@@ -302,7 +346,7 @@ def main(argv=None):
                     prompt=VERSION,
                     model=api.model_name(),
                     checked=common.today().isoformat(),
-                    notes=["model request failed"],
+                    notes=[str(err)],
                     rejected=0,
                     results=[],
                     status="failed",

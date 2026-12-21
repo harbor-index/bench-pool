@@ -26,6 +26,7 @@ from urllib.parse import urlparse
 from bp import common
 
 RETRY_WAITS = (15, 45, 120, 300, 300)      # seconds; an overloaded endpoint is waited out, not skipped
+RETRY_HTTP = (429, 500, 502, 503, 504, 529)
 EFFORT = "medium"
 _usage_lock = threading.Lock()
 QUOTA_WORDS = re.compile(r"quota|credit|balance|billing|insufficient|payment|exceeded your|out of funds|recharge", re.I)
@@ -111,21 +112,28 @@ def complete(system: str, user: str, timeout: int = 900, waits=None, *, max_toke
             if err.code == 400 and "reasoning" in detail.lower() and "reasoning_effort" in body:
                 body.pop("reasoning_effort")            # this model takes no effort setting
                 continue
-            if refusal(err.code, detail):
-                raise Refused(f"the endpoint refused the call ({err.code}): {detail}") from None
             if max_tokens and err.code in (400, 422) and "max_tokens" in detail.lower():
                 max_tokens = None
                 continue
-            if "model_not_found" in detail or "no available channel" in detail:
-                raise Unavailable(f"the endpoint has no model named {model!r} for this key: {detail}") from None
-            if err.code in (429, 500, 502, 503, 504, 529) and waits:
+            refused = refusal(err.code, detail)
+            unavailable = "model_not_found" in detail or "no available channel" in detail
+            if not refused and not unavailable and err.code in RETRY_HTTP and waits:
                 time.sleep(waits.pop(0))
                 continue
+            if details is not None:
+                details["http_status"] = err.code
+            if refused:
+                raise Refused(f"the endpoint refused the call ({err.code}): {detail}") from None
+            if unavailable:
+                raise Unavailable(f"the endpoint has no model named {model!r} for this key: {detail}") from None
             raise CallError(f"endpoint answered {err.code}: {detail}") from None
         except (urllib.error.URLError, http.client.HTTPException, OSError) as err:     # includes timeouts, resets, SSL errors
             if waits:
                 time.sleep(waits.pop(0))
                 continue
+            if details is not None:
+                cause = getattr(err, "reason", None)
+                details["network_error"] = type(cause if isinstance(cause, Exception) else err).__name__
             raise CallError(f"endpoint not reachable: {err}") from None
         except ValueError as err:
             raise CallError(f"the endpoint's answer is not JSON: {err}") from None
