@@ -6,10 +6,8 @@
     OPENAI_MAX_TOKENS=24000        # optional: room for the reply, for models that reason at length
     OPENAI_THINKING=off            # optional: ask such a model to skip its long reasoning
 
-Ported from the first version's `scripts/llm.py`. Rate limits, overloads and network
-blips are waited out (`RETRY_WAITS`). A refusal for lack of credit or a rejected key
-(401; 402; 403 or 429 with quota wording) raises `Refused` at once, without retries: the
-stage then stops asking and exits with code 3.
+Callers that manage retries pass an empty wait list. A rejected key or exhausted
+quota raises `Refused` immediately so the stage can stop.
 """
 from __future__ import annotations
 
@@ -26,7 +24,7 @@ from urllib.parse import urlparse
 from bp import common
 
 RETRY_WAITS = (15, 45, 120, 300, 300)      # seconds; an overloaded endpoint is waited out, not skipped
-RETRY_HTTP = (429, 500, 502, 503, 504, 529)
+RETRY_HTTP = (408, 429, 500, 502, 503, 504, 529)
 EFFORT = "medium"
 _usage_lock = threading.Lock()
 QUOTA_WORDS = re.compile(r"quota|credit|balance|billing|insufficient|payment|exceeded your|out of funds|recharge", re.I)
@@ -42,6 +40,10 @@ class Refused(Unavailable):
 
 class CallError(Exception):
     """This one call failed; others may still work."""
+
+    def __init__(self, message, *, retryable=True):
+        super().__init__(message)
+        self.retryable = retryable
 
 
 def configured() -> tuple[str, str, str] | None:
@@ -85,7 +87,7 @@ def record_usage(path, data, model, **details):
         file.write(json.dumps(row) + "\n")
 
 
-def complete(system: str, user: str, timeout: int = 900, waits=None, *, max_tokens=None, details=None) -> str:
+def complete(system: str, user: str | list, timeout: int = 900, waits=None, *, max_tokens=None, details=None) -> str:
     """Return the reply text and populate optional per-attempt diagnostics."""
     conf = configured()
     if not conf:
@@ -126,7 +128,7 @@ def complete(system: str, user: str, timeout: int = 900, waits=None, *, max_toke
                 raise Refused(f"the endpoint refused the call ({err.code}): {detail}") from None
             if unavailable:
                 raise Unavailable(f"the endpoint has no model named {model!r} for this key: {detail}") from None
-            raise CallError(f"endpoint answered {err.code}: {detail}") from None
+            raise CallError(f"HTTP {err.code}", retryable=err.code in RETRY_HTTP) from None
         except (urllib.error.URLError, http.client.HTTPException, OSError) as err:     # includes timeouts, resets, SSL errors
             if waits:
                 time.sleep(waits.pop(0))
@@ -148,5 +150,6 @@ def complete(system: str, user: str, timeout: int = 900, waits=None, *, max_toke
         details["max_tokens"] = payload.get("max_tokens")
         if path := os.environ.get("BP_USAGE_FILE"):
             record_usage(path, data, model, **details)
-        details["output"] = (data.get("usage") or {}).get("completion_tokens")
+        usage = data.get("usage") or {}
+        details.update(input=usage.get("prompt_tokens"), output=usage.get("completion_tokens"))
         return content

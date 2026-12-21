@@ -89,12 +89,15 @@ def key(text):
     return re.sub(r"[^\w.+*]|_", "", unicodedata.normalize("NFKC", text).casefold())
 
 
-def own_header(header, model):
-    clean = SETTING.sub("", header.strip())
+def model_names(model):
     variants = re.fullmatch(r"(.+?) \(([^()]+ / [^()]+)\)", model)
     names = [f"{variants[1]} {tier}" for tier in variants[2].split(" / ")] if variants else model.split(" / ")
-    for name in names:
-        name = name.split(" (open weights:")[0]
+    return [name.split(" (open weights:")[0] for name in names]
+
+
+def own_header(header, model):
+    clean = SETTING.sub("", header.strip())
+    for name in model_names(model):
         if len(key(name)) >= 4 and (
             key(name) == key(header) or key(clean) in {key(name), key(name.replace("DeepSeek-", "DS-"))}
         ):

@@ -72,8 +72,7 @@ def require_complete(work):
     readings = common.by_id(st["release_readings"])
     for rid in report_ids(state, ids):
         report, row = reports[rid], readings.get(rid, {})
-        if (report.get("last_error") or row.get("status") == "failed" or row.get("prompt") != release.VERSION
-                or row.get("sha256") != report.get("sha256") or row.get("card") != report["card"]):
+        if not release.current_reading(report, row):
             raise SystemExit(f"Release report pending: {report['card']['url']}")
     mentions = {i: m for i, m in priority.mentions(st).items() if i in ids}
     if next(scores.batches(st, mentions, common.today()), None):
@@ -149,7 +148,7 @@ def main(argv=None):
         if not reports:
             common.say("No matching reports")
             return 0
-        return run("judge.release", *local, "--apply", "--charts", "--time-limit", 0,
+        return run("judge.release", *local, "--apply", "--backfill", "--charts", "--time-limit", 0,
                    "--limit", len(reports), "--ids", *reports)
     chosen = work / f"{stage}.txt"
     chosen.write_text("\n".join(ids) + "\n")
@@ -163,5 +162,5 @@ def main(argv=None):
     boards = common.read_json(state / "leaderboards.json")["benchmarks"]
     if any(b.get("top") and "scores" not in b for b in boards):
         parser.error("Refresh leaderboard rows with the sources stage before reviewing scores")
-    return run("judge.scores", *local, "--apply", "--all", "--ids-file", chosen,
+    return run("judge.scores", *local, "--apply", "--backfill", "--all", "--ids-file", chosen,
                "--workers", args.workers or 4)

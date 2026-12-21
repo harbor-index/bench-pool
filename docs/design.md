@@ -311,27 +311,21 @@ reports by default, using the existing model endpoint on public evidence. Set
 `--offline` restricts source fetching to the cache. It does not disable model calls
 when combined with `--apply`. A report ID prefix can be supplied with `--ids`.
 
-The input includes up to 18,000 characters from ranked HTML blocks, up to 200
-PDF pages scanned by pdftotext, and OCR from up to three eligible publication
-charts. Chart fetching accepts selected HTTPS asset hosts with no redirects.
-Linux uses Tesseract English, macOS can use Vision via Swift. Unreadable charts
-and unmatched results are inconclusive. The model only sees selected passages
-and Radar benchmark names for that report. Dynamic pages and image-only PDFs
-can still need manual inspection.
+The reader selects up to 18,000 characters from HTML or the first 200 PDF
+pages. It keeps nearby text, table headers and captions with benchmark matches.
+`--charts` adds OCR for up to three charts from approved hosts. `--vision`
+also sends the images to a vision-capable model.
 
-Store evidence separately in release_readings.jsonl with the source hash,
-reader, location, original labels and quote. Changed or unavailable reports
-invalidate displayed readings. OCR and text matches go to score review.
-The third-party flag detects explicit attribution phrases. Absence of the flag
-does not establish who performed the test. These matches have no effect on adoption,
-adapter status or priority.
+The model identifies the benchmark, model, value and attribution, citing numbered
+lines across the document. Python checks the supplied IDs and the printed number,
+then builds the quote from those lines. A value visible only in an image stays
+uncertain. The reader saves results and rejection reasons in
+`release_readings.jsonl`. Score review determines whether a result is comparable.
 
-The reader skips HTML table rows processed by the structured collector. A prose
-block must reference both a benchmark and a released model. Failed calls without
-prior results wait until the next day and missing charts retry after a week.
-The stage stops starting new reports after eight minutes. A call in progress
-may finish after that point. Poppler separators are checked against the physical
-page count before publishing PDF links.
+Unchanged readings remain reusable. To reread selected reports, use `--ids`
+with `--refresh`. A failed refresh preserves a usable reading. Daily runs retry
+failed reads after a day and missing charts after a week. By default the daily
+stage stops starting new reports after eight minutes.
 
 ### Publication checks
 
@@ -445,6 +439,19 @@ priority changes and checks for pending profiles, report readings and score revi
 The completion record, validated site data and updated catalogue go to `main` in
 one commit. Only then does the workflow deploy Pages. Subsequent updates use **daily**.
 
+### Refresh release reports
+
+After migration, select **Refresh release reports and their scores only** in
+the manual **daily** workflow. It uses the published catalogue, rereads older
+reports including those marked `no_material`, and skips current readings.
+The backfill cache supplies original documents when available. A replacement
+download must match the published source hash.
+
+Only pending scores extracted by the report reader go to score review.
+The workflow rebuilds priorities and site data after both stages succeed.
+If either stage fails, run the same option again. A separate cache preserves
+progress while the published report and score inputs match.
+
 ### Local commands
 
 Use `python3 -m bp backfill STAGE` to preview one stage. Add `--apply` to execute it.
@@ -465,11 +472,18 @@ For each model stage choose `--ids-file PATH` for a selection of benchmark IDs o
 `--all` for all eligible IDs. A release report can cover several benchmarks.
 Score review stays inside the selection. Profile and score review default to 10
 and 4 workers respectively. Override either with `--workers N`.
-Repeat the same stage to pick up unfinished work. Completed profiles and matching
-score reviews are reused. Each response writes provider token counts to the stage's
-`.usage.jsonl` file. Profile entries also record the benchmark ID, attempt and
-finish reason. Empty replies and invalid JSON get up to two retries. Only a
-reported length limit can raise the output budget, once per benchmark.
+
+Profile, report and score review use a 240-second request timeout and at most
+three attempts. Backfill reserves the last attempt for a single pass over
+unfinished work. A partial score batch saves valid rows and requests only the
+missing or invalid ones. An explicit `unknown` is a completed judgment.
+Only a reported length limit can raise the output budget, once. A rejected
+key or exhausted quota stops the stage.
+
+Progress logs show completed and remaining items, elapsed time and token counts.
+Each response adds usage and attempt details to the stage's `.usage.jsonl`.
+Repeating a stage reuses completed profiles, unchanged readings and matching score
+reviews. Pending release reports or external scores block the full export.
 
 After a complete `profile --all` pass, an explicit `unreadable` answer keeps
 the reason and awaits new sources or the regular retry. Unusable replies leave

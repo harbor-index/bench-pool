@@ -269,7 +269,7 @@ def mentions(st: dict, today: dt.date | None = None, *, include_scores=True) -> 
             for item in items:
                 value = str(item["value"])
                 row = {k: item[k] for k in ("label", "model", "url", "header", "table", "row", "column", "block",
-                                            "quote", "context", "attribution", "via", "scope") if k in item}
+                                            "quote", "context", "attribution", "via", "scope", "evidence") if k in item}
                 if value.endswith("%"):
                     row.update(unit="percent", scale=100)
                 got["scores"].append({**row, "model": item.get("header") or item["model"],

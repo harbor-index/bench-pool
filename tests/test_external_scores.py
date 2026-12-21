@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from bp import common, priority, scoring
 from bp.judge import queue, release, scores
+from bp.judge.reader import Reader
 from tests.test_scoring import result
 
 TODAY = dt.date(2026, 12, 1)
@@ -44,6 +45,31 @@ def judgment(row):
 
 
 class ExternalScores(unittest.TestCase):
+    def test_report_footnote_reaches_review_and_limits_the_score(self):
+        st = fixture()
+        item, = st["release_readings"][0]["results"]
+        item.update(evidence=["page-2:1", "page-3:2"], quote="Delta 5 solved 84%.\nOnly 50 tasks were tested.")
+
+        def respond(system, request, **kwargs):
+            rows = json.loads(request)["rows"]
+            source = next(row for row in rows if row["score"] == 84)
+            self.assertEqual(source["quote"], item["quote"])
+            self.assertEqual(source["evidence"], item["evidence"])
+            return json.dumps({"results": [
+                dict(judgment(row), scope="subset", reason="Only 50 of 100 tasks were tested.")
+                if row == source else judgment(row) for row in rows
+            ]})
+
+        with patch.object(scores.api, "complete", respond):
+            for batch in scores.batches(st, priority.mentions(st, TODAY), TODAY):
+                for key, fields in scores.review(batch, Reader("scores", scores.SYSTEM)).items():
+                    st["score_reviews"][key] = dict(fields=fields)
+        after, = priority.compute(st, TODAY)
+        self.assertEqual(after["score_pct"], 83)
+        partial = next(row for row in after["score_evidence"] if row["score"] == 84)
+        self.assertEqual(partial["excluded"], "subset")
+        self.assertIn("50 of 100", partial["reason"])
+
     def test_report_uses_card_alias_but_not_another_editions_score(self):
         st = fixture()
         st["model_cards"]["benchmarks"][0].update(name="Official Demo Suite", aliases=["Demo"])
@@ -140,6 +166,73 @@ class ExternalScores(unittest.TestCase):
             skip = None
             self.assertEqual(scores.main(args), 0)
             self.assertEqual(len(common.read_jsonl(Path(tmp) / "score_reviews.jsonl")), 23)
+
+    def test_backfill_retries_only_incomplete_answers_and_reuses_successes(self):
+        st = fixture()
+        calls = []
+
+        def respond(system, request, **kwargs):
+            rows = json.loads(request)["rows"]
+            calls.append([r["score"] for r in rows])
+            kwargs["details"].update(input=200, output=50)
+            if len(calls) == 1:
+                return json.dumps([dict(judgment(r), setting="unknown") if r["score"] != 80
+                                   else dict(id=r["id"], score=80, reason="incomplete")
+                                   for r in rows if r["score"] != 83])
+            self.assertEqual(len(common.read_jsonl(path)), 3)
+            return json.dumps([judgment(r) for r in rows])
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(priority, "load", return_value=st), \
+                patch.object(common, "today", return_value=TODAY), patch.object(common, "say") as log, \
+                patch.object(scores.api, "complete", respond), patch.object(scores.api, "model_name", return_value="mock"):
+            path = Path(tmp) / "score_reviews.jsonl"
+            args = ["--state-dir", tmp, "--apply", "--all", "--backfill"]
+            self.assertEqual(scores.main(args), 0)
+            self.assertEqual(len(common.read_jsonl(path)), 5)
+            self.assertIn("5/5 completed, 0 remaining", str(log.call_args_list))
+            self.assertIn("tokens in=400 out=100", str(log.call_args_list))
+            self.assertEqual(scores.main(args), 0)
+        self.assertEqual(len(calls), 2)
+        self.assertCountEqual(calls[1], [80, 83])
+
+    def test_score_backfill_bounds_network_retries_and_stops_on_refusal(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(priority, "load", return_value=fixture()), \
+                patch.object(common, "today", return_value=TODAY), patch("time.sleep"), \
+                patch.object(scores.api, "complete") as call, patch.object(scores.api, "model_name", return_value="mock"):
+            args = ["--state-dir", tmp, "--apply", "--all", "--backfill"]
+            call.side_effect = scores.api.CallError("timeout")
+            self.assertEqual(scores.main(args), 1)
+            self.assertEqual([c.kwargs["timeout"] for c in call.call_args_list], [240] * 3)
+            self.assertEqual([c.kwargs["waits"] for c in call.call_args_list], [[], [], []])
+            self.assertFalse((Path(tmp) / "score_reviews.jsonl").exists())
+            call.reset_mock()
+            call.side_effect = scores.api.CallError("HTTP 400", retryable=False)
+            self.assertEqual(scores.main(args), 1)
+            call.assert_called_once()
+            call.reset_mock()
+            call.side_effect = scores.api.Refused("quota")
+            self.assertEqual(scores.main(args), 3)
+            call.assert_called_once()
+
+    def test_report_refresh_leaves_card_board_and_table_scores_alone(self):
+        st = fixture()
+        asked = []
+
+        def respond(system, request, **kwargs):
+            rows = json.loads(request)["rows"]
+            asked.append([r["score"] for r in rows])
+            return json.dumps([judgment(r) for r in rows])
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(priority, "load", return_value=st), \
+                patch.object(common, "today", return_value=TODAY), patch.object(scores.api, "complete", respond), \
+                patch.object(scores.api, "model_name", return_value="mock"):
+            args = ["--state-dir", tmp, "--apply", "--reports-only", "--all", "--backfill"]
+            self.assertEqual(scores.main(args), 0)
+            self.assertEqual(scores.main(args), 0)
+            st["release_readings"][0]["results"][0]["quote"] += " Evaluated on all tasks."
+            self.assertEqual(scores.main(args), 0)
+        self.assertEqual(asked, [[84], [84]])
+        self.assertEqual(len(st["score_reviews"]), 2)
 
     def test_missing_protocol_is_distinct_from_pending_review(self):
         row = dict(score=73, model="M", source="leaderboard", url="https://example.org")
