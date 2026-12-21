@@ -1,11 +1,74 @@
 import datetime as dt
+import hashlib
+import io
+import json
+import tempfile
 import unittest
-from unittest.mock import patch, Mock
+import urllib.error
+from pathlib import Path
+from unittest.mock import call, patch, Mock
+from bp import common
 from bp.judge import release as R
 from bp.judge import release_material as M
 
 CARD = {"model": "Delta 2.0", "url": "https://example.org/report", "published": "2026-03-04"}
 LABELS = {"sample": ["SampleBench"]}
+
+
+class ReleaseRequests(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(patch.dict("os.environ", BP_USAGE_FILE=""))
+        self.state = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.path = self.state / "release_readings.jsonl"
+        self.args = ["--state-dir", str(self.state), "--apply", "--offline", "--ids", "abc"]
+        raw = b"<p>Delta 2.0 achieved SampleBench-AA (1234 Elo)</p>"
+        report = dict(id="abc", card=CARD, sha256=hashlib.sha256(raw).hexdigest(), status="html")
+        common.write_jsonl(self.state / "release_reports.jsonl", [report])
+        entry = dict(radar_id="sample", name="SampleBench", cards=[CARD])
+        common.write_json(self.state / "model_cards.json", dict(benchmarks=[entry]))
+        self.enterContext(patch.object(R.reports, "read", return_value=raw))
+        self.enterContext(patch.object(R.api, "configured", return_value=("https://example.org", "test", "reader")))
+        self.send = self.enterContext(patch("urllib.request.urlopen"))
+        self.sleep = self.enterContext(patch("time.sleep"))
+        self.warn = self.enterContext(patch.object(common, "warn"))
+
+    def reply(self, text, finish="stop"):
+        data = {"choices": [{"message": {"content": text}, "finish_reason": finish}]}
+        return io.BytesIO(json.dumps(data).encode())
+
+    def test_retry_then_reuse_success(self):
+        self.send.side_effect = [TimeoutError(), self.reply("private output", "length"), self.reply('{"results":[]}')]
+        self.assertEqual(R.main(self.args), 0)
+        self.assertEqual(R.main(self.args), 0)
+        self.assertEqual([c.kwargs["timeout"] for c in self.send.call_args_list], [240] * 3)
+        self.assertEqual(self.sleep.call_args_list, [call(10), call(30)])
+        warnings = str(self.warn.call_args_list)
+        self.assertIn("abc Delta 2.0 attempt 1", warnings)
+        self.assertIn("TimeoutError", warnings)
+        self.assertIn("finish_reason=length", warnings)
+        self.assertNotIn("private output", warnings)
+        self.assertEqual(common.read_jsonl(self.path)[0]["notes"], [])
+
+    def test_exhausted_report_is_retried_on_resume(self):
+        self.send.side_effect = [self.reply(""), self.reply("{"), self.reply('{"results":null}')]
+        self.assertEqual(R.main(self.args), 1)
+        row, = common.read_jsonl(self.path)
+        self.assertEqual(row["status"], "failed")
+        self.assertIn("attempt 3", row["notes"][0])
+        self.assertIn("not a list", row["notes"][0])
+        self.send.side_effect = [self.reply('{"results":[]}')]
+        self.assertEqual(R.main(self.args), 0)
+        self.assertNotIn("status", common.read_jsonl(self.path)[0])
+
+    def test_http_failures(self):
+        for status, code, attempts in [(408, 1, 3), (429, 1, 3), (503, 1, 3), (400, 1, 1), (401, 3, 1)]:
+            with self.subTest(status=status):
+                self.send.reset_mock()
+                self.send.side_effect = urllib.error.HTTPError(CARD["url"], status, "", {}, io.BytesIO(b"private"))
+                self.assertEqual(R.main(self.args), code)
+                self.assertEqual(self.send.call_count, attempts)
+                self.assertIn(f"HTTP {status}", self.warn.call_args.args[0])
+                self.assertNotIn("private", self.warn.call_args.args[0])
 
 
 def check(text, quote, block="block-2", **kw):
