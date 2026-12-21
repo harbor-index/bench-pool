@@ -207,12 +207,13 @@ def due_reports(queue, entries, rows, args):
         version = previous.get("prompt")
         same = version in READABLE and previous.get("input") == fingerprint(version)
         failed = previous.get("status") == "failed"
+        retry_failed = failed and (args.backfill or args.ids)
         needs_image = args.vision and not previous.get("vision")
         if args.upgrade:
             if not current_reading(report, previous) or (same and version == VERSION):
                 continue
-        elif same and not (args.refresh or needs_image or (args.ids and failed)):
-            if not previous.get("notes") or (
+        elif same and not (args.refresh or needs_image or retry_failed):
+            if args.backfill or not previous.get("notes") or (
                 common.today() - dt.date.fromisoformat(previous["checked"])
             ).days < (1 if failed else 7):
                 continue

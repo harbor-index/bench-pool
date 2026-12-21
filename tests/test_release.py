@@ -108,6 +108,19 @@ class ReleaseRequests(unittest.TestCase):
         self.assertEqual(R.main([*self.args, "--refresh", "--backfill"]), 1)
         self.assertEqual(self.path.read_bytes(), saved)
 
+    def test_backfill_keeps_completed_reports_with_old_chart_warnings(self):
+        self.send.return_value = self.reply('{"results":[]}')
+        self.assertEqual(R.main(self.args), 0)
+        row, = common.read_jsonl(self.path)
+        row.update(checked="2020-01-01", notes=["chart-1 unavailable"])
+        common.write_jsonl(self.path, [row])
+        self.assertEqual(R.main([*self.args, "--backfill"]), 0)
+        self.send.assert_called_once()
+        self.assertEqual(common.read_jsonl(self.path), [row])
+        self.send.return_value = self.reply('{"results":[]}')
+        self.assertEqual(R.main(self.args), 0)
+        self.assertEqual(self.send.call_count, 2)
+
     def test_upgrade_includes_no_material_and_resumes_after_a_failure(self):
         report, = common.read_jsonl(self.state / "release_reports.jsonl")
         reports = [dict(report, id=i) for i in ("a", "b", "c", "d", "new")]

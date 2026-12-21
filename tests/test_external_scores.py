@@ -40,11 +40,70 @@ def fixture():
 
 
 def judgment(row):
-    return dict(result(row["score"]), reason="Reviewed the target and protocol.", id=row["id"],
+    return dict(id=row["id"], metric="Joint pass", measure="task_success", unit="percent", scale=100,
+                primary=True, scope="overall", direction="higher_is_better", agent="Agent A",
+                protocol="default tools", reason="Reviewed the target and protocol.",
                 setting="nonstandard" if row["model"] == "tuned" else "standard_agent")
 
 
 class ExternalScores(unittest.TestCase):
+    def test_existing_review_key_survives_response_format_change(self):
+        st = fixture()
+        key = "18fe7e852d0ba58f"  # Model card row in the original score review format.
+        st["score_reviews"][key] = dict(fields={"reason": "Full evaluation."})
+        mentions = priority.mentions(st, TODAY)
+        (_, pending), = scores.batches(st, mentions, TODAY)
+        self.assertCountEqual([r["score"] for r in pending.values()], [98, 80, 83, 84])
+        scores.apply_reviews(st, mentions)
+        card = next(r for r in mentions["demo"]["scores"] if r["score"] == 81)
+        self.assertEqual((card["review_id"], card["reason"]), (key, "Full evaluation."))
+        st["profiles"]["demo"]["tasks_count"] += 1
+        (_, pending), = scores.batches(st, priority.mentions(st, TODAY), TODAY)
+        self.assertEqual(len(pending), 5)
+
+    def test_short_ids_bind_reordered_answers_without_copying_scores(self):
+        raw = 0.601851851851852
+        rows = {"first": dict(model="A", score=raw), "second": dict(model="B", score=raw)}
+
+        def respond(system, request, **kwargs):
+            self.assertNotIn("Copy id and numeric score", system)
+            a, b = json.loads(request)["rows"]
+            self.assertEqual([a["id"], b["id"]], ["A", "B"])
+            self.assertEqual(a["score"], raw)
+            return json.dumps({"results": [dict(judgment(b), scope="subset"),
+                                           dict(judgment(a), score="0.60185")]})
+
+        with patch.object(scores.api, "complete", respond):
+            saved = scores.review(({"id": "demo"}, rows), Reader("scores", scores.SYSTEM))
+        self.assertEqual(saved["second"]["scope"], "subset")
+        self.assertEqual(saved["first"]["scope"], "overall")
+        self.assertEqual({**rows["first"], **saved["first"]}["score"], raw)
+
+    def test_duplicate_and_invalid_answers_are_diagnosed_per_row(self):
+        rows = {k: dict(model=k, score=50) for k in "abcdef"}
+        answers = [judgment(dict(id=ref, model="Example")) for ref in "ABCDE"]
+        answers[1]["reason"] = " "
+        answers[2]["primary"] = "true"
+        answers[3]["scope"] = "unclear"
+        answers.extend([dict(answers[0], scope="variant"), {"id": "unmatched"}])
+        reader = Reader("scores", scores.SYSTEM, backfill=True)
+        with patch.object(scores.api, "complete", return_value=json.dumps(answers)), patch.object(common, "warn") as warn:
+            saved = scores.review(({"id": "demo"}, rows), reader)
+        self.assertEqual(list(saved), ["e"])
+        self.assertEqual(list(reader.deferred[0][1]), list("abcdf"))
+        for reason in ("duplicate ID", "missing reason", "boolean primary", "invalid scope", "missing answer", "unknown ID"):
+            self.assertIn(reason, str(warn.call_args_list))
+
+    def test_misnumbered_batch_cannot_shift_judgments_to_other_rows(self):
+        rows = {k: dict(model=k, score=50) for k in "abc"}
+        answers = [judgment(dict(id=i, model="Example")) for i in range(len(rows))]
+        reader = Reader("scores", scores.SYSTEM, backfill=True)
+        with patch.object(scores.api, "complete", return_value=json.dumps(answers)), patch.object(common, "warn"):
+            self.assertEqual(scores.review(({"id": "demo"}, rows), reader), {})
+        self.assertEqual(reader.deferred[0][1], rows)
+        with self.assertRaisesRegex(ValueError, "row IDs"):
+            scores.parse_answers(json.dumps({"answers": answers}))
+
     def test_report_footnote_reaches_review_and_limits_the_score(self):
         st = fixture()
         item, = st["release_readings"][0]["results"]
@@ -126,7 +185,6 @@ class ExternalScores(unittest.TestCase):
     def test_unsubstantiated_values_stay_out(self):
         raw = dict(score=82, model="M", source="leaderboard", url="https://example.org")
         answer = judgment(dict(raw, id="1"))
-        self.assertIsNone(scores.decision(raw, dict(answer, score=92)))
         for row, verdict in [(dict(raw, quote="M reached 8.2% on the full set"), answer),
                              (dict(raw, primary=False), answer),
                              (raw, dict(answer, unit="count", denominator=100, scale=100)),
@@ -177,7 +235,7 @@ class ExternalScores(unittest.TestCase):
             kwargs["details"].update(input=200, output=50)
             if len(calls) == 1:
                 return json.dumps([dict(judgment(r), setting="unknown") if r["score"] != 80
-                                   else dict(id=r["id"], score=80, reason="incomplete")
+                                   else dict(id=r["id"], reason="incomplete")
                                    for r in rows if r["score"] != 83])
             self.assertEqual(len(common.read_jsonl(path)), 3)
             return json.dumps([judgment(r) for r in rows])
@@ -191,6 +249,8 @@ class ExternalScores(unittest.TestCase):
             self.assertEqual(len(common.read_jsonl(path)), 5)
             self.assertIn("5/5 completed, 0 remaining", str(log.call_args_list))
             self.assertIn("tokens in=400 out=100", str(log.call_args_list))
+            stats = json.loads(log.call_args.args[0].removeprefix("RESULT "))
+            self.assertEqual(stats, dict(attempted=1, ok=1, failed=0, reviewed=5, remaining=0))
             self.assertEqual(scores.main(args), 0)
         self.assertEqual(len(calls), 2)
         self.assertCountEqual(calls[1], [80, 83])

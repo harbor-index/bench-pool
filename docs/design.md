@@ -405,8 +405,10 @@ different versions and subsets cannot establish the full benchmark score.
 
 `review-scores` checks up to 10 batches per daily run, each with at most 16 results
 for one benchmark. Set `--score-limit 0` to disable it. The reader sees the original
-rows and the target evaluation. Each decision in `score_reviews.jsonl` applies only
-while the source row, target and prompt still match. Missing evidence stays unresolved.
+rows and the target evaluation. It returns a judgment for each short row ID in the
+batch. The source supplies the score at its original precision. A saved decision in
+`score_reviews.jsonl` depends on the source row, target and review criteria, independent
+of batch order or response format. Missing evidence stays unresolved.
 Leaderboard rows are reviewed individually, including those below the raw leader.
 Rows share the board's evaluation notes. For sparse listings the collector checks the
 board's evaluation page and caches the relevant text for 30 days. Generic units such as
@@ -476,7 +478,9 @@ and 4 workers respectively. Override either with `--workers N`.
 Profile, report and score review use a 240-second request timeout and at most
 three attempts. Backfill reserves the last attempt for a single pass over
 unfinished work. A partial score batch saves valid rows and requests only the
-missing or invalid ones. An explicit `unknown` is a completed judgment.
+missing, duplicated or invalid answers. Logs identify each affected row and the
+reason. An explicit `unknown` is a completed judgment. A resumed backfill keeps
+completed reports with chart warnings. Daily runs can revisit them after seven days.
 Only a reported length limit can raise the output budget, once. A rejected
 key or exhausted quota stops the stage.
 
