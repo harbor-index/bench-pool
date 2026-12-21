@@ -200,7 +200,7 @@ export function renderFinaleIndex(app, key, q, { onCompare, isCompared }) {
     $("reading").innerHTML = statusStrip(counts, s.queue);
     $("layout-seg").hidden = Boolean(qList);
     const hints = {
-      not_profiled: "Awaiting a first review",
+      not_profiled: "Awaiting review",
       unreadable: "Insufficient source material · Retried automatically",
       excluded: "Reviewed and left out · Select a row for the reason",
     };

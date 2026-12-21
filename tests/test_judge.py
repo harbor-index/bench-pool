@@ -26,7 +26,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from bp import common
+from bp import backfill, common, export, priority
 from bp.judge import __main__ as cli
 from bp.judge import api, local, packets, queue, schema, store
 
@@ -467,6 +467,71 @@ class TestApi(Scratch):
         self.seed_paper("2611.00001")
         self.seed_paper("2611.00002")
         self.write_benchmarks([self.bench("bp-000001", "2611.00001", "2026-11-02"), self.bench("bp-000002", "2611.00002", "2026-11-01")])
+
+    def test_profile_retries_bad_json_and_only_increases_budget_after_length(self):
+        log = self.tmp / "profile.usage.jsonl"
+        bad, short = chat("private malformed reply"), chat("")
+        bad["choices"][0]["finish_reason"] = "stop"
+        short["choices"][0]["finish_reason"] = "length"
+        short["usage"] = {"completion_tokens": 500, "completion_tokens_details": {"reasoning_tokens": 480}}
+        Fake.replies = [(200, bad), (200, short), (200, chat(good_profile()))]
+        with mock.patch.dict(os.environ, {"BP_USAGE_FILE": str(log), "OPENAI_MAX_TOKENS": "500"}):
+            code, out = self.main("run", "--task", "profile", "--limit", "1")
+        self.assertEqual((code, self.result(out)["ok"]), (0, 1))
+        requests = [r["body"] for r in Fake.seen]
+        self.assertEqual([r["max_tokens"] for r in requests], [500, 500, 1000])
+        self.assertTrue(all(r["messages"] == requests[0]["messages"] for r in requests))
+        rows = common.read_jsonl(log)
+        self.assertEqual([r["attempt"] for r in rows], [1, 2, 3])
+        self.assertEqual([rows[1][k] for k in ("benchmark", "finish_reason", "output", "reasoning")],
+                         ["bp-000001", "length", 500, 480])
+        self.assertNotIn("private malformed reply", log.read_text())
+
+    def migrate(self, *, resumed=False):
+        old = [dict(id=bid, judged_by={"prompt": "profile-3"}, include="yes", read={"paper": True})
+               for bid in ("bp-000001", "bp-000002")]
+        if resumed:
+            cached = self.bench("cached", "2611.00001")
+            self.write_benchmarks([*queue.benchmarks(self.state), cached])
+            old.append(store.stamp("profile", good_profile("cached"), "api", "fake", queue.prompt("profile")[0],
+                                   packets.build(cached, self.cache)))
+        common.write_jsonl(self.state / "profiles.jsonl", old)
+        return self.main("run", "--task", "profile", "--backfill", "--finalize-backfill", "--workers", "1")
+
+    def test_backfill_distinguishes_unreadable_from_failed_and_requeues_both(self):
+        Fake.replies = [(200, chat({"include": "unreadable", "why_not": "Only a title."})), (200, chat("{"))]
+        code, out = self.migrate(resumed=True)
+        self.assertEqual((code, self.result(out)["failed"], len(Fake.seen)), (0, 1, 4))
+        self.assertEqual(backfill.selection(self.tmp, None), [])
+        st = priority.load(self.state)
+        self.assertEqual([r["id"] for r in priority.compute(st, common.today())], ["cached"])
+        row = st["profiles"]["bp-000001"]
+        self.assertEqual((export.state_of({}, row), row["why_not"]), ("unreadable", "Only a title."))
+        self.assertEqual(export.state_of({}, st["profiles"].get("bp-000002")), "not_profiled")
+        version, _ = queue.prompt("profile")
+        daily = queue.profile_due(self.state, self.cache, version)
+        self.assertEqual([(b["id"], reason) for b, reason in daily], [("bp-000002", "new")])
+        later = common.today() + dt.timedelta(days=queue.RETRY_UNREADABLE_DAYS + 1)
+        self.assertEqual(queue.profile_reason(st["by_id"]["bp-000001"], row, version, self.cache, later), "retry")
+
+    def test_resumed_pass_with_only_bad_replies_leaves_them_for_daily(self):
+        Fake.replies = [(200, chat("{"))]
+        code, _ = self.migrate(resumed=True)
+        self.assertEqual((code, len(Fake.seen)), (0, 6))
+        self.assertEqual(backfill.selection(self.tmp, None), [])
+        self.assertEqual(backfill.selection(self.tmp, None, reviewed=True), ["cached"])
+
+    def test_endpoint_failure_does_not_retire_profiles(self):
+        Fake.replies = [(200, chat(""))] * 3 + [(503, {})]
+        self.migrate(resumed=True)
+        self.assertEqual(backfill.selection(self.tmp, None), ["bp-000001", "bp-000002"])
+
+    def test_failed_pass_keeps_previous_profiles(self):
+        for response, expected in [((401, {}), 3), ((200, chat("")), 1)]:
+            Fake.replies = [(200, chat(""))] * 3 + [response]
+            code, _ = self.migrate()
+            self.assertEqual(code, expected)
+            self.assertEqual(backfill.selection(self.tmp, None), ["bp-000001", "bp-000002"])
 
     def test_backfill_calls_once_for_score_and_domain_and_resumes(self):
         bid = "bp-000002"

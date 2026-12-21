@@ -112,8 +112,12 @@ def profile_reason(bench: dict, row: dict | None, version: str, cache: packets.C
 
 
 def needs_backfill(row):
+    return reviewed(row, "profile-3")
+
+
+def reviewed(row, version):
     return (common.has_profile_source(row) and row.get("include") == "yes"
-            and row.get("judged_by", {}).get("prompt") == "profile-3")
+            and row.get("judged_by", {}).get("prompt") == version)
 
 
 def profile_due(state_dir: Path, cache: packets.Cache, version: str, ids: list[str] | None = None,

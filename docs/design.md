@@ -183,7 +183,7 @@ One line per benchmark that has been read. This is the only place a model's judg
  "quotes": {"tasks_count": "all 100 tasks", "highlight": "...", "tasks": "...", "verifier": "...", "origin": "..."}}
 ```
 
-- `include: "unreadable"` means there was no paper, README or page to read. Such benchmarks are parked and tried again later; they are not shown as candidates and not counted as rejected.
+- `include: "unreadable"` means the available sources did not provide enough material to decide. These benchmarks await another review and count toward neither candidates nor rejections.
 - `quotes` are verbatim from what was read, at most 200 characters each. A fact with no quote must be `not_stated`. The validator checks that each quote occurs in the text that was read.
 - Free-text fields are plain sentences without rule codes or internal field names.
 
@@ -437,7 +437,8 @@ qualify. The client also identifies historical scores awaiting interpretation.
 The manual **Benchmark Backfill** workflow and **daily** share a concurrency group.
 The daily publisher waits for `data/bootstrap/profile-4.json`. The backfill saves
 review progress in the Actions cache and continues on another runner after 270
-minutes. A retry reuses the latest matching cache while it is available.
+minutes. By default, a run requires a matching cache. Select **Start from
+scratch** to begin a new review of all eligible candidates.
 
 Before publication the workflow refreshes adapter links, reads the latest manual
 priority changes and checks for pending profiles, report readings and score reviews.
@@ -466,8 +467,15 @@ Score review stays inside the selection. Profile and score review default to 10
 and 4 workers respectively. Override either with `--workers N`.
 Repeat the same stage to pick up unfinished work. Completed profiles and matching
 score reviews are reused. Each response writes provider token counts to the stage's
-`.usage.jsonl` file. Cached input and reasoning output are included in their
-respective totals. Missing usage is reported separately.
+`.usage.jsonl` file. Profile entries also record the benchmark ID, attempt and
+finish reason. Empty replies and invalid JSON get up to two retries. Only a
+reported length limit can raise the output budget, once per benchmark.
+
+After a complete `profile --all` pass, an explicit `unreadable` answer keeps
+the reason and awaits new sources or the regular retry. Unusable replies leave
+the benchmark awaiting review in the index and due for daily processing. Neither
+group contributes to priorities, saturation or adapter suggestions. Interrupted
+requests, endpoint failures and missing sources leave the migration pending.
 
 Long papers retain the opening and prioritize evaluation methods, result tables
 and appendices within the text budget. Losing a previously available paper,

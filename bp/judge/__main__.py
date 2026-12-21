@@ -42,11 +42,15 @@ def _args(argv):
         if name == "run":
             p.add_argument("--backend", choices=("api",), default="api")
             p.add_argument("--workers", type=int, default=None)
+            p.add_argument("--finalize-backfill", action="store_true",
+                           help="retire unresolved profiles after a complete pass in the backfill workspace")
         if name == "export":
             p.add_argument("--batch", type=int, default=None, help="items per batch file (default: screen 20, profile 8)")
     args = ap.parse_args(argv)
     if getattr(args, "backfill", False) and args.task != "profile":
         ap.error("--backfill requires --task profile")
+    if getattr(args, "finalize_backfill", False) and (not args.backfill or args.state_dir.resolve() == common.STATE.resolve()):
+        ap.error("--finalize-backfill requires --backfill and a separate state directory")
     return args
 
 
@@ -93,7 +97,7 @@ def main(argv=None) -> int:
             if args.backfill and (args.ids_file or args.ids is not None) and not ids:
                 raise SystemExit("Empty backfill selection")
             counts, code = runner.run_profile(args.state_dir, cache, args.limit, ids, args.force, args.workers or 3,
-                                              backfill=args.backfill)
+                                              backfill=args.backfill, finalize_backfill=args.finalize_backfill)
     elif args.command == "export":
         counts, code = local.export(args.task, args.state_dir, args.work_dir, cache, args.candidates,
                                     args.limit, args.batch, ids, args.force)

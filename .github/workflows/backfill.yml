@@ -2,6 +2,11 @@ name: Benchmark Backfill
 
 on:
   workflow_dispatch:
+    inputs:
+      start_fresh:
+        description: Start from scratch and re-evaluate all eligible benchmarks
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -54,6 +59,7 @@ jobs:
           key: raw-${{ github.run_id }}
           restore-keys: raw-
       - name: Restore review progress
+        if: ${{ !inputs.start_fresh }}
         uses: actions/cache/restore@v4
         with:
           path: |
@@ -61,7 +67,16 @@ jobs:
             data/raw/release-reports
           key: ${{ env.KEY }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ${{ env.KEY }}-
-          fail-on-cache-miss: ${{ github.actor == 'github-actions[bot]' }}
+          fail-on-cache-miss: true
+
+      - name: Prepare review state
+        run: |
+          if [ "${{ inputs.start_fresh }}" = true ]; then
+            python3 -m bp backfill prepare --apply
+          elif [ ! -s "$WORK/state/benchmarks.jsonl" ] || [ ! -s "$WORK/state/profiles.jsonl" ]; then
+            echo "::error::The restored cache is missing benchmark or profile data. Cannot resume."
+            exit 1
+          fi
 
       - name: Review candidates
         id: review
@@ -74,9 +89,6 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
-          if [ ! -d "$WORK/state" ]; then
-            python3 -m bp backfill prepare --apply
-          fi
           status=0
           timeout 270m bash -e <<'REVIEW' || status=$?
           if [ ! -f "$WORK/sources.ready" ]; then

@@ -41,8 +41,7 @@ def selection(work, ids_file, *, reviewed=False):
         roots = ids
     if reviewed:
         version, _ = queue.prompt("profile")
-        eligible = [i for i in roots if common.has_profile_source(profiles.get(i))
-                    and profiles[i]["include"] == "yes" and profiles[i]["judged_by"]["prompt"] == version]
+        eligible = [i for i in roots if queue.reviewed(profiles.get(i), version)]
     else:
         eligible = [i for i in roots if queue.needs_backfill(profiles.get(i))]
     ranks = {r["id"]: priority.LEVELS.index(r["level"]) for r in common.read_jsonl(state / "priority.jsonl")}
@@ -155,8 +154,9 @@ def main(argv=None):
     chosen = work / f"{stage}.txt"
     chosen.write_text("\n".join(ids) + "\n")
     if stage == "profile":
+        finalize = ["--finalize-backfill"] if args.all else []
         code = run("judge", "run", *local, "--task", "profile", "--backfill",
-                   "--ids-file", chosen, "--workers", args.workers or 10)
+                   "--ids-file", chosen, "--workers", args.workers or 10, *finalize)
         if not code and args.all and (pending := selection(work, None)):
             raise SystemExit(f"{len(pending)} profiles pending: {', '.join(pending[:10])}")
         return code
