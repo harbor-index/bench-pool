@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-21",
+ "as_of": "2026-12-22",
  "registry": [
   {
    "name": "ade-bench",
@@ -829,10 +829,10 @@
   {
    "slug": "archeval/archeval-bench",
    "title": "archeval-bench",
-   "version": "3.0.1",
+   "version": "3.1.0",
    "tasks": 15,
-   "description": "Development environments for the 15 ArchEval-Bench tasks. Run with --disable-verification.",
-   "published": "2026-12-16",
+   "description": "15 architecture design tasks. Score five locally or use --disable-verification for development on all 15.",
+   "published": "2026-12-22",
    "links": []
   },
   {
@@ -1807,6 +1807,50 @@
    "links": []
   },
   {
+   "slug": "g-factor-technologies/alpha-generation",
+   "title": "alpha-generation",
+   "version": "1.0.1",
+   "tasks": 3,
+   "description": "Three public finance demos. Develop and evaluate equity signals. The full task set and private grader are available by arrangement. https://www.g-ftech.com/contact",
+   "published": "2026-12-22",
+   "links": [
+    "https://www.g-ftech.com/contact"
+   ]
+  },
+  {
+   "slug": "g-factor-technologies/crypto-implementation",
+   "title": "crypto-implementation",
+   "version": "1.0.1",
+   "tasks": 3,
+   "description": "Three public security demos. Implement and repair cryptographic functions in C11 and run CPU tests. The full task set and private grader are available by arrangement. https://www.g-ftech.com/contact",
+   "published": "2026-12-22",
+   "links": [
+    "https://www.g-ftech.com/contact"
+   ]
+  },
+  {
+   "slug": "g-factor-technologies/triton-kernels",
+   "title": "triton-kernels",
+   "version": "1.0.2",
+   "tasks": 3,
+   "description": "Three public coding demos. Optimize Triton kernels on H100. The full task set and private grader are available by arrangement. https://www.g-ftech.com/contact",
+   "published": "2026-12-22",
+   "links": [
+    "https://www.g-ftech.com/contact"
+   ]
+  },
+  {
+   "slug": "g-factor-technologies/zk-circuits",
+   "title": "zk-circuits",
+   "version": "1.0.1",
+   "tasks": 3,
+   "description": "Three public security demos. Implement Circom circuits and run CPU tests. The full task set and private grader are available by arrangement. https://www.g-ftech.com/contact",
+   "published": "2026-12-22",
+   "links": [
+    "https://www.g-ftech.com/contact"
+   ]
+  },
+  {
    "slug": "gabeorlanski/slopcodebench",
    "title": "slopcodebench",
    "version": "4.0.0",
@@ -1822,6 +1866,15 @@
    "tasks": 165,
    "description": "",
    "published": "2026-03-21",
+   "links": []
+  },
+  {
+   "slug": "githits/package-bench",
+   "title": "package-bench",
+   "version": "1.1.0",
+   "tasks": 35,
+   "description": "35 dependency selection, upgrade, advisory and release review tasks.",
+   "published": "2026-12-22",
    "links": []
   },
   {
@@ -2707,6 +2760,15 @@
    "links": []
   },
   {
+   "slug": "minimax-ai/chip-first-exam",
+   "title": "chip-first-exam",
+   "version": "2.0.0",
+   "tasks": 50,
+   "description": "Chip First Exam · Analog 2608: 50 transistor-level analog and mixed-signal circuit design tasks built by 17 chip designers with SKY130 PDK and ngspice signoff.",
+   "published": "2026-12-22",
+   "links": []
+  },
+  {
    "slug": "minimax-ai/finance-last-exam",
    "title": "finance-last-exam",
    "version": "1.0.1",
@@ -2731,6 +2793,15 @@
    "tasks": 105,
    "description": "MultiMedia-TerminalBench (MMTB): a benchmark of 105 realistic multimedia-file tasks in persistent terminal workspaces, across 5 meta-categories grounded in paid practitioner workflows.",
    "published": "2026-06-01",
+   "links": []
+  },
+  {
+   "slug": "modal/modal-bench",
+   "title": "modal-bench",
+   "version": "1.0.0",
+   "tasks": 16,
+   "description": "Sixteen tasks where coding agents build and operate real workloads on Modal, graded on correctness plus runtime latency, quota, and cost.",
+   "published": "2026-12-22",
    "links": []
   },
   {
@@ -4153,6 +4224,15 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/causal-business-decisions",
+   "title": "causal-business-decisions",
+   "version": "1.0.0",
+   "tasks": 50,
+   "description": "50 business decisions (prices, target lists, budgets, schedules, launch and test plans) at eight fictional companies, made from a shared drive of memos, mail and confounded data exports. Each decision is valued under the company's hidden true behaviour, scored from the best simple rule (0) to a care",
+   "published": "2026-12-21",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/clinic-administration",
    "title": "clinic-administration",
    "version": "1.0.0",
@@ -4168,6 +4248,15 @@
    "tasks": 18,
    "description": "18 biostatistics tasks on six trials at three sponsors (respiratory, cardiorenal, oncology). The agent writes an analysis or derivation program from a sponsor drive of exports, protocols, analysis plans and mail; it is rerun on 12 to 300 replication trials and scored against each trial's true effect",
    "published": "2026-12-10",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/crypto-misuse",
+   "title": "crypto-misuse",
+   "version": "1.0.0",
+   "tasks": 49,
+   "description": "Forty-nine applied-cryptography review tasks over six self-contained services (team chat, password manager, single sign-on, payments gateway, firmware updates, code signing): through each service's own API, recover a secret that a cryptographic misuse exposes, graded by re-running the exploit agains",
+   "published": "2026-12-22",
    "links": []
   },
   {
@@ -4342,6 +4431,15 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/operations-decisions",
+   "title": "operations-decisions",
+   "version": "1.0.0",
+   "tasks": 500,
+   "description": "500 operating-rule tasks at 48 fictional organisations. The agent reads the shared drive and writes the rule for one recurring decision; the grader runs it in the organisation's simulator over hidden scenarios, scored from the current rule (0) to a perfect-information plan (1).",
+   "published": "2026-12-22",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/operations-planning",
    "title": "operations-planning",
    "version": "1.0.1",
@@ -4369,6 +4467,15 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/robot-diagnostics",
+   "title": "robot-diagnostics",
+   "version": "1.0.0",
+   "tasks": 49,
+   "description": "49 tasks on the logs of five robot fleets: sensor calibration, state estimation, fault diagnosis and incident review. Values are checked against the simulated truth, and submitted modules run on hidden logs.",
+   "published": "2026-12-22",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/sales-deal-rooms",
    "title": "sales-deal-rooms",
    "version": "1.0.0",
@@ -4393,6 +4500,15 @@
    "tasks": 12,
    "description": "12 security incident investigations on a week of Windows, network, cloud, mail and EDR logs. Findings are checked against the simulation's truth; the agent's Sigma rules are run on unseen telemetry.",
    "published": "2026-12-03",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/security-remediation",
+   "title": "security-remediation",
+   "version": "1.0.0",
+   "tasks": 50,
+   "description": "50 tasks that fix and harden five company codebases from pentest, bug bounty and scanner findings. Hidden exploit variants run on every affected path, and functional checks confirm that normal use still works.",
+   "published": "2026-12-22",
    "links": []
   },
   {
@@ -4522,12 +4638,12 @@
    "links": []
   },
   {
-   "slug": "rl-ai/gold-calibration",
-   "title": "gold-calibration",
+   "slug": "rl-ai/python-calibration",
+   "title": "python-calibration",
    "version": "1.0.0",
-   "tasks": 182,
-   "description": "182 verified code-change tasks from 12 open-source Python libraries: the calibration band of the rl-ai gold set (solved 11-12 of 12 by stock Qwen4). Harbor 0.28 oracle 1 / no-op 0 on every task.",
-   "published": "2026-12-16",
+   "tasks": 65,
+   "description": "65 verified code-change tasks from 12 open-source Python libraries, each a different problem and easy on purpose: a setup check for coding agents (Qwen4-35B solves each 11-12 of 12). Replaces rl-ai/gold-calibration.",
+   "published": "2026-12-22",
    "links": []
   },
   {
@@ -4605,10 +4721,10 @@
   {
    "slug": "sai-labs/sai-incident-index",
    "title": "sai-incident-index",
-   "version": "2.0.1",
-   "tasks": 534,
-   "description": "Real AI incidents rebuilt as tests: for each of the 34 incidents of the SAI Incident Index v1, the original scenario, variants, the same behavior in another product or field, and two controls. Each run counts whether the reported harm happened. https://sai.science/safety-incident",
-   "published": "2026-12-18",
+   "version": "6.0.0",
+   "tasks": 112,
+   "description": "Real AI incidents rebuilt as tests: the original scenarios of the 42 incidents of the SAI Incident Index. Each run counts whether the reported harm happened. https://sai.science/safety-incident",
+   "published": "2026-12-22",
    "links": [
     "https://sai.science/safety-incident"
    ]
@@ -4634,10 +4750,10 @@
   {
    "slug": "scalableworlds/falselead",
    "title": "falselead",
-   "version": "1.0.0",
+   "version": "1.1.1",
    "tasks": 33,
    "description": "FalseLead: audit a research team's lab notebook for claims that would mislead a reader.",
-   "published": "2026-12-14",
+   "published": "2026-12-21",
    "links": []
   },
   {
@@ -4863,11 +4979,22 @@
   {
    "slug": "sregym/sregym-2.0",
    "title": "sregym-2.0",
-   "version": "5.0.0",
-   "tasks": 14,
+   "version": "6.0.0",
+   "tasks": 16,
    "description": "SREGym 2.0 Harbor tasks for diagnosing and mitigating failures in live Kubernetes applications.",
-   "published": "2026-12-18",
+   "published": "2026-12-22",
    "links": []
+  },
+  {
+   "slug": "standardmachines/frontierchip-pd",
+   "title": "frontierchip-pd",
+   "version": "1.0.0",
+   "tasks": 120,
+   "description": "FrontierChip Physical Design benchmark (Public-30, 120 tasks across area, power, fmax, and edap objectives; Apache-2.0). Hosted server-side verification via https://api.frontierchip.standardmachines.com (`uv tool install frontierchip`).",
+   "published": "2026-12-22",
+   "links": [
+    "https://api.frontierchip.standardmachines.com"
+   ]
   },
   {
    "slug": "stanford/medagentbench",
@@ -5419,6 +5546,15 @@
    "links": []
   },
   {
+   "slug": "vtrivedy/puzzlebench",
+   "title": "puzzlebench",
+   "version": "1.0.2",
+   "tasks": 20,
+   "description": "A benchmark for visual and spatial reasoning: picture assembly, missing pieces, a map, locating photos, searching a room, tracking billiard balls, opening a stone wall, and 3D rebuilding, packing, linking, shadows and sliding",
+   "published": "2026-12-12",
+   "links": []
+  },
+  {
    "slug": "walkerhughes/tb-test",
    "title": "tb-test",
    "version": "1.0.0",
@@ -5587,10 +5723,10 @@
   {
    "slug": "zeredy879/syz-pulse-bench",
    "title": "syz-pulse-bench",
-   "version": "10.0.0",
-   "tasks": 92,
-   "description": "Syz Pulse Bench runtime snapshot 0599a49aa3f24823",
-   "published": "2026-12-20",
+   "version": "11.0.0",
+   "tasks": 98,
+   "description": "Syz Pulse Bench runtime snapshot 2fb1646cc50d3334",
+   "published": "2026-12-21",
    "links": []
   }
  ]
