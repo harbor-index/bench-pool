@@ -133,6 +133,10 @@ def stage_findings(record: dict, previous: dict | None) -> list[dict]:
             out.append(finding("warning", "read_partial", "Some release evidence was unavailable. Check the report reading log."))
         if name == "collect-reports" and (s.get("result") or {}).get("failed"):
             out.append(finding("warning", "report_partial", "Some model reports were unavailable. See release_reports.jsonl."))
+        if name == "collect-boards" and not s.get("exit") and (s.get("result") or {}).get("failed"):
+            out.append(finding("warning", "boards_partial", "Some leaderboard pages were unavailable. Previous results were kept."))
+        if name == "collect-reports" and (s.get("result") or {}).get("feed_errors"):
+            out.append(finding("warning", "feed_partial", "Some first-party release sources were unavailable."))
         if name == "collect-sources":
             for key, stat in site_export.run_summary({"stages":[s]})["connectors"].items():
                 if stat["state"] != "ok":
@@ -245,6 +249,17 @@ def summary_markdown(record: dict, findings: list[dict]) -> str:
         r = s.get("result") or {}
         lines.append(f"| {s.get('stage')} | {'skipped' if s.get('skipped') else s.get('exit')} | {s.get('seconds', '')} | "
                      f"{r.get('attempted', '')} | {r.get('ok', '')} | {r.get('failed', '')} |")
+    for name, label in (("profile", "Profiles"), ("read-reports", "Reports"), ("review-scores", "Score rows")):
+        result = (stage(record, name) or {}).get("result") or {}
+        if "queued" not in result:
+            continue
+        if name == "review-scores":
+            detail = f'{result["reviewed"]} reviewed, {result["waiting"]} outside the budget, {result["incomplete"]} incomplete'
+        elif name == "profile":
+            detail = f'{result["selected"]} selected, {result["waiting"]} outside the budget'
+        else:
+            detail = f'{result["waiting"]} still pending'
+        lines.append(f"\n{label} queued at start: {result['queued']} ({detail}).")
     return "\n".join(lines) + "\n"
 
 

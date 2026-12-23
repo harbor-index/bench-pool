@@ -13,7 +13,7 @@ import subprocess
 import time
 from pathlib import Path
 from bp import common
-from bp.collect import reports
+from bp.collect import announcements, reports
 from bp.judge import api, schema, store
 from bp.judge.reader import Reader
 from bp.judge.release_material import material
@@ -243,7 +243,7 @@ def main(argv=None):
     state = args.state_dir
     path = state / "release_readings.jsonl"
     rows = common.by_id(common.read_jsonl(path))
-    entries = common.read_json(state / "model_cards.json", {}).get("benchmarks", [])
+    entries = announcements.entries(state, common.read_json(state / "model_cards.json", {}).get("benchmarks", []))
     queue = common.read_jsonl(state / "release_reports.jsonl")
     # Prefer new reports over partial reads awaiting another chart attempt.
     queue.sort(key=lambda r: r["card"]["published"], reverse=True)
@@ -254,8 +254,8 @@ def main(argv=None):
     reader = Reader("reports", SYSTEM, backfill=args.backfill, deadline=deadline)
     due = list(due_reports(queue, entries, rows, args))
     limit = args.limit if args.limit is not None else (len(due) if args.upgrade else 2)
-    if args.upgrade:
-        common.say(f"{len(due)} release reports to upgrade")
+    stats["queued"] = len(due)
+    common.say(f"reports: {len(due)} due, up to {min(limit, len(due))} selected")
 
     def read_one(item):
         report, labels, stamp = item
@@ -334,6 +334,7 @@ def main(argv=None):
                 break
             if args.apply:
                 reader.progress(stats["ok"] + stats["no_material"], len(due))
+    stats["waiting"] = len(due) - stats["ok"] - stats["no_material"]
     common.say("RESULT " + json.dumps(stats))
     if reader.stopped.is_set():
         return 3

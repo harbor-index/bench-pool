@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       refresh_reports:
-        description: "Refresh release reports and their scores only"
+        description: "Upgrade older report reviews (unchanged documents only, no daily limit)"
         type: boolean
         default: false
       profile_limit:
@@ -21,6 +21,10 @@ on:
         description: "AI release reports per run (0 disables)"
         type: number
         default: 2
+      score_limit:
+        description: "Score review batches per run (0 disables)"
+        type: number
+        default: 10
       skip_model:
         description: "Skip all model stages"
         type: boolean
@@ -103,7 +107,7 @@ jobs:
           python3 -m unittest discover -s tests
           node --test tests/*.test.mjs
 
-      - name: Restore an unfinished report refresh
+      - name: Restore unfinished report upgrades
         if: inputs.refresh_reports
         id: reports
         uses: actions/cache/restore@v4
@@ -129,6 +133,7 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           S2_API_KEY: ${{ secrets.S2_API_KEY }}
           REFRESH_REPORTS: ${{ inputs.refresh_reports }}
+          SCORE_LIMIT: ${{ inputs.score_limit }}
           REPORT_LIMIT: ${{ inputs.report_limit }}
           RESUME: ${{ inputs.resume }}
           PROFILE_LIMIT: ${{ inputs.profile_limit }}
@@ -136,7 +141,7 @@ jobs:
         run: |
           if [ "$REFRESH_REPORTS" = "true" ]; then
             if [ "$SKIP_MODEL" = "true" ] || [ "${RESUME:-0}" -gt 0 ]; then
-              echo "::error::Release report refresh requires model calls and cannot resume profiling."
+              echo "::error::Upgrading report reviews requires model calls and cannot resume profiling."
               exit 1
             fi
             python3 -m bp.judge.release --upgrade --charts --backfill --time-limit 0 --apply
@@ -149,14 +154,14 @@ jobs:
             exit 0
           fi
           export BP_PROFILE_DEADLINE=$(( $(date +%s) + 15600 ))
-          args="--profile-limit ${PROFILE_LIMIT:-0} --report-limit ${REPORT_LIMIT:-2}"
+          args="--profile-limit ${PROFILE_LIMIT:-0} --report-limit ${REPORT_LIMIT:-2} --score-limit ${SCORE_LIMIT:-10}"
           if [ "${RESUME:-0}" -gt 0 ]; then
             args="--from profile --profile-limit 0 --report-limit 0 --score-limit 0"
           fi
           if [ "$SKIP_MODEL" = "true" ]; then args="$args --skip-model"; fi
           python3 -m bp daily $args
 
-      - name: Save unfinished report reviews
+      - name: Save unfinished report upgrades
         if: inputs.refresh_reports && steps.pipeline.outcome == 'failure'
         uses: actions/cache/save@v4
         with:

@@ -21,6 +21,7 @@ import json
 from pathlib import Path
 from zlib import crc32
 
+from .collect import boards as direct_boards
 from . import common
 from . import plan
 from .judge import queue, scores
@@ -179,7 +180,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     leads, readings = prio.report_rows(st, today)
     reports = st["release_reports"]
     # Pending includes current readings with no matching benchmark in the index.
-    active = list(ai_rows(st["model_cards"].get("benchmarks", []), reports, st["release_readings"], today))
+    active = list(ai_rows(st.get("report_entries", st["model_cards"].get("benchmarks", [])), reports, st["release_readings"], today))
 
     def excerpts(rows):
         return [{k: v for k, v in row.items() if k not in ("via", "scope")} for row in rows]
@@ -433,7 +434,11 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
             j = r.get("judged_by") or {}
             judges[(task, j.get("backend"), j.get("model"), j.get("prompt"))] += 1
     boards = st["leaderboards"]
-    sources = {"model_cards": st["model_cards"].get("as_of"), "leaderboards": boards.get("as_of"),
+    announcements = common.read_json(state_dir / "announcements.json", {})
+    feeds = {label: {"checked": f["checked"], "errors": len(f["errors"])}
+             for label, f in announcements.get("feeds", {}).items()}
+    sources = {"direct": direct_boards.summary(st.get("direct", {})), "announcements": feeds,
+               "model_cards": st["model_cards"].get("as_of"), "leaderboards": boards.get("as_of"),
                "leaderboard_snapshots": {s.get("source"): s.get("crawled") for s in boards.get("snapshots") or []},
                "adapter_list": st["adapter"].get("as_of"),
                "harbor": (common.read_json(state_dir / "harbor.json", {}) or {}).get("as_of"),

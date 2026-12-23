@@ -23,14 +23,15 @@ Run as `python3 -m bp <stage>`; `python3 -m bp daily` runs them in this order.
 | # | Stage | Module | Reads | Writes |
 |---|---|---|---|---|
 | 1 | collect | `bp/collect/radar.py` | Benchmark Radar | `data/raw/radar/`, `data/state/model_cards.json`, `data/state/leaderboards.json` |
-| 1 | collect reports | `bp/collect/reports.py` | model cards and release reports | `data/state/release_reports.jsonl` |
 | 1 | collect | `bp/collect/sources.py` | arXiv, Hugging Face, GitHub, lab blogs | `data/raw/sources/`, `data/sources/` |
 | 1 | collect | `bp/collect/adapter.py` | Adapter List sheet, GitHub pull requests | `data/raw/adapter_list/`, `data/state/adapter.json`, `data/state/adapter_prs.jsonl` |
 | 1 | collect | `bp/collect/harbor.py` | Harbor registry, Harbor Hub | `data/state/harbor.json` |
+| 1 | collect boards | `bp/collect/boards.py` | Artificial Analysis, Harbor Hub | `data/state/boards.json` |
 | 2 | resolve | `bp/resolve.py` | everything collected, `data/state/screen.jsonl`, `data/ids.json`, `data/aliases.json` | `data/work/candidates.jsonl`, `data/state/benchmarks.jsonl` |
 | 3 | screen | `bp/judge/` task `screen` | new candidates | `data/state/screen.jsonl` |
 | 3 | links | `bp/links.py` | benchmarks with no paper, repository or dataset; Radar catalogue, adapter, harbor, harbor_status, their project pages, arXiv search. Benchmarks with a paper but no repository or dataset: the Hugging Face paper page and the paper's own links | `data/state/found_links.jsonl` |
 | 4 | signals | `bp/signals.py` | GitHub, Semantic Scholar, Hugging Face | `data/state/signals.jsonl` |
+| 4 | collect reports | `bp/collect/reports.py`, `bp/collect/announcements.py` | model cards and publisher feeds | `data/state/release_reports.jsonl`, `data/state/announcements.json` |
 | 5 | profile | `bp/judge/` task `profile` | paper and README of each benchmark | `data/state/profiles.jsonl` |
 | 6 | link | `bp/link.py` | benchmarks, adapter, harbor, profiles | `data/state/harbor_status.jsonl` |
 | 7 | read reports | `bp/judge/release.py` | release report text and charts | `data/state/release_readings.jsonl` |
@@ -280,12 +281,31 @@ reference fields only. Missing information is neutral. Manual overrides remain s
   do not qualify as direct vendor evidence. Conflicting task or grader evidence blocks automatic
   promotion. Status determines the action. Existing packages and assignments are not suggested again.
 
+### Independent sources
+
+`collect-boards` visits up to 20 Artificial Analysis evaluation pages, 20 active
+Harbor Hub datasets and 20 other Hub datasets per run, oldest check first.
+It reads the labeled leading result and methodology from Artificial Analysis.
+A linked project homepage or repository can supply more material if its name
+matches the evaluation and the link is unambiguous.
+For each Hub board it reads the ranking metric and all displayed entries. Trials
+can include repeated attempts. A failed fetch updates the attempt date and keeps
+the last successful result. Observation dates are separate from result dates.
+
+`python3 -m bp.collect.reports --discover` checks OpenAI, Anthropic and Google
+DeepMind releases for tables with a matching first-party model column. Benchmark
+labels identify candidates for review. A discovered report contributes evidence
+without adding a model card mention. A registered report takes precedence when
+both sources link to it.
+
 ### Frontier release tables
 
-After Radar, `python3 -m bp.collect.reports` checks up to 12 due reports per run.
+`python3 -m bp.collect.reports` checks up to 12 due reports per run.
 Registered past releases remain eligible evidence even after the one-year window for
-adoption. Tables keep captions and metric headers. Successful checks refresh after 30 days,
-failed fetches retry after three. Raw pages stay under data/raw. Use `--offline` to reparse
+adoption. Tables keep captions and metric headers. The report queue checks discovered
+articles weekly and registered reports every 30 days. It uses the copy downloaded at
+discovery, retries failed fetches after three days and passes changed documents to
+the reader. Raw pages stay under data/raw. Use `--offline` to reparse
 cached documents. Export review rows without fetching with
 `python3 -m bp.collect.reports --csv data/work/release-review.csv`.
 
@@ -458,11 +478,12 @@ priority changes and checks for pending profiles, report readings and score revi
 The completion record, validated site data and updated catalogue go to `main` in
 one commit. Only then does the workflow deploy Pages. Subsequent updates use **daily**.
 
-### Refresh release reports
+### Upgrade older report reviews
 
-After migration, select **Refresh release reports and their scores only** in
-the manual **daily** workflow. It uses the published catalogue, rereads older
-reports including those marked `no_material`, and skips current readings.
+Normal **daily** runs handle new and changed reports under the report budget.
+Select **Upgrade older report reviews** only to reprocess unchanged documents
+with the latest reader. This mode ignores the daily report limit and includes
+older readings marked `no_material`. It skips documents whose content changed.
 The backfill cache supplies original documents when available. A replacement
 download must match the published source hash.
 

@@ -223,6 +223,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state-dir", type=Path, default=common.STATE)
     parser.add_argument("--limit", type=int, default=12)
+    parser.add_argument("--discover", action="store_true", help="also discover first-party release announcements")
     parser.add_argument("--strict", action="store_true", help="retry unavailable reports and require all downloads")
     parser.add_argument("--offline", action="store_true", help="reparse cached reports without fetching")
     parser.add_argument("--csv", type=Path, help="export the review queue from state without fetching")
@@ -230,6 +231,13 @@ def main(argv=None):
     state = args.state_dir
     path = state / "release_reports.jsonl"
     entries = common.read_json(state / "model_cards.json", {}).get("benchmarks", [])
+    from bp.collect import announcements
+    today = common.today()
+    discovered = {}
+    if args.discover and not (args.offline or args.csv):
+        discovered = announcements.discover(entries, state, today)
+    articles = announcements.unregistered(state, entries)
+    entries = announcements.entries(state, entries, articles)
     if args.csv:
         import csv
 
@@ -254,7 +262,6 @@ def main(argv=None):
     if not cards:
         common.say('RESULT {"attempted":0,"ok":0,"failed":1}')
         return 1
-    today = common.today()
     rows = {}
     queue = []
     old = common.by_id(common.read_jsonl(path))
@@ -267,24 +274,27 @@ def main(argv=None):
         except ValueError:
             continue
         prev = old.get(rid)
+        article = articles.get(url, {})
+        downloaded = article.get("checked", "") > (prev or {}).get("checked", "") and cache_path(url).is_file()
         cached = args.offline
         if prev and prev["card"] == card:
             rows[rid] = prev
-            if not cached and not due(prev, today) and not (args.strict and prev.get("last_error")):
+            if not cached and not downloaded and not due(prev, today) and not (args.strict and prev.get("last_error")):
                 if prev.get("last_error") or all("context" in c for c in prev["cells"]):
                     continue
                 cached = True
-        queue.append((rid, card, cached))
+        queue.append((rid, card, cached, downloaded))
     queue.sort(key=lambda t: t[1]["published"], reverse=True)
     queue.sort(key=lambda t: rows.get(t[0], {}).get("retry", ""))
     batch = queue[: max(args.limit, 0)]
     failed = 0
-    for rid, card, cached in batch:
+    for rid, card, cached, downloaded in batch:
+        days = 7 if card["url"] in articles else 30
         record = dict(
-            id=rid, card=card, checked=today.isoformat(), retry=(today + dt.timedelta(days=30)).isoformat()
+            id=rid, card=card, checked=today.isoformat(), retry=(today + dt.timedelta(days=days)).isoformat()
         )
         try:
-            raw = read(card["url"], cached)
+            raw = read(card["url"], cached or downloaded)
             digest = hashlib.sha256(raw).hexdigest()
             if cached and rid in rows:
                 record = rows[rid]
@@ -299,7 +309,7 @@ def main(argv=None):
             record = rows.get(rid, dict(record, status="unavailable", cells=[]))
             record.update(last_error=type(err).__name__, retry=(today + dt.timedelta(days=3)).isoformat())
         rows[rid] = record
-        if not cached:
+        if not cached and not downloaded:
             time.sleep(0.5)
     common.write_jsonl(path, list(rows.values()))
     leads = list(review_rows(entries, rows.values()))
@@ -312,6 +322,7 @@ def main(argv=None):
                 ok=len(batch) - failed,
                 failed=failed,
                 pending=len(queue) - len(batch),
+                feed_errors=sum(len(feed["errors"]) for feed in discovered.get("feeds", {}).values()),
                 reports=len(rows),
                 with_cells=sum(bool(r["cells"]) for r in rows.values()),
                 cells=sum(len(r["cells"]) for r in rows.values()),

@@ -59,14 +59,20 @@ rest runs without one and leaves new benchmarks as "not read yet".
 
 ### Refresh existing candidates
 
-Run **Actions → Benchmark Backfill → Run workflow** on `main` to resume the
-profile-4 migration. If no matching cache is available, the workflow stops
-before any model calls. Select **Start from scratch** only for a full rerun.
-The current site stays online until validation passes and daily updates resume.
+Use `python3 -m bp plan --json` to list pending profiles, release reports and
+external results. This reads local files without contacting sources or models.
+A missing local page does not invalidate a saved review.
 
-After migration, open **Actions → daily → Run workflow** on `main` and select
-**Refresh release reports and their scores only** to update existing readings
-with the latest reader. Leave the other inputs at their defaults.
+**Actions → daily** picks up new and changed evidence. The default schedule
+reserves up to three edition reviews and three evidence checks per run. A positive
+profile budget replaces those limits with a single cap on pending profiles.
+Reports and score batches have independent budgets. A score batch covers up
+to 16 rows for one benchmark. Leave **Upgrade older report reviews** unchecked
+for new or changed documents. The upgrade option revisits unchanged documents
+with the latest reader and can process many reports in one run.
+
+Use [Benchmark Backfill](docs/design.md#benchmark-backfill) for the profile
+migration. Daily updates reuse the existing state.
 
 ## More
 

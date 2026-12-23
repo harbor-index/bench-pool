@@ -211,12 +211,18 @@ def select(blocks, names):
     items = list(blocks.items())
     hits = {i for i, (_, b) in enumerate(items) if named(b["text"])}
     nearby = {j for i in hits for j in range(i - 2, i + 3)}
-    tables = {items[i][1].get("table") for i in hits}
+    tables = {items[i][1]["table"] for i in hits if "table" in items[i][1]}
+    headings = {}
+    for i, (_, b) in enumerate(items):
+        if b.get("table") in tables and not b["text"].startswith("<caption"):
+            headings.setdefault(b["table"], i)
 
     def rank(i):
         _, b = items[i]
-        header = "table" in b and b["table"] in tables and ("<th" in b["text"] or "<caption" in b["text"])
-        return "asset" in b, i in hits, header, i - 1 in hits or i + 1 in hits, i in nearby
+        # A row label can also be a <th>. A column heading identifies the model.
+        heading = i in headings.values() or (b.get("table") in tables and b["text"].startswith("<caption"))
+        value = "table" not in b or "<td" in b["text"]
+        return heading, "asset" in b, i in hits, value and i in hits, i - 1 in hits or i + 1 in hits, i in nearby
 
     chosen = {}
     remaining = LIMIT

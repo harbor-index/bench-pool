@@ -7,6 +7,7 @@ from pathlib import Path
 from string import ascii_uppercase
 
 from bp import common
+from bp.collect import boards
 from bp.judge import api, queue, schema, store
 from bp.judge.reader import Reader
 
@@ -116,11 +117,15 @@ def groups(st, mentions):
 
 
 def apply_reviews(st, mentions):
+    checked = {entry["url"]: page.get("success") for page in st.get("direct", {}).get("pages", {}).values()
+               for entry in page.get("data", []) if isinstance(entry, dict)}
     for _, rows in groups(st, mentions):
         for key, row in rows.items():
             review = st.get("score_reviews", {}).get(key)
             if review:
                 row.update(review["fields"], review_id=key)
+            if date := checked.get(row.get("context_url")):
+                row["observed"] = date
 
 
 def decision(row, answer):
@@ -153,10 +158,12 @@ def decision(row, answer):
 
 
 def batches(st, mentions, today):
+    direct = {entry["url"] for entry in boards.entries(st.get("direct", {}))}
     for target, rows in groups(st, mentions):
         pending = [(key, row) for key, row in rows.items()
                    if key not in st["score_reviews"] and (row.get("date") or "") <= today.isoformat()]
         pending.sort(key=lambda pair: pair[1].get("date") or "", reverse=True)
+        pending.sort(key=lambda pair: pair[1].get("context_url") not in direct)
         for start in range(0, len(pending), BATCH):
             yield target, dict(pending[start:start + BATCH])
 
