@@ -116,6 +116,65 @@ class RowStatus(unittest.TestCase):
 
 
 class AdapterHistory(unittest.TestCase):
+    def test_newer_sheet_without_a_pr_can_replace_a_stale_claim(self):
+        rows = [row("Example", "Under Review", sheet="v1.0"), row("Example", "Working")]
+        status = {"status": "adapter_review", "adapter_rows": [{"sheet": r["sheet"], "row": 2} for r in rows]}
+        st = {"adapter": {"rows": rows}, "benchmarks": [bench("x", "Example")], "harbor_status": {"x": status}}
+        with patch.object(link.common, "read_jsonl", return_value=[]):
+            link.apply_adapter_prs(st, link.common.STATE)
+        self.assertEqual(status["status"], "adapter_working")
+        self.assertNotIn("adapter_prs", status)
+
+    def test_explicit_exclusion_blocks_only_the_conflicting_dataset(self):
+        idx = link.Index([bench("a", "Example"), bench("b", "Example Pro")])
+        prs = {"wrong": {"slug": "example", "pool_ids": ["a"]}, "right": {"slug": "example-pro", "pool_ids": ["b"]}}
+        owners, pending = link.pr_owners(idx, prs, {}, exclusions={"wrong": "a", "right": "a"})
+        self.assertEqual(owners, {"right": {"b"}})
+        self.assertFalse(pending)
+
+    def test_migration_chain_keeps_the_exact_version(self):
+        idx = link.Index([bench("root", "Example"), bench("v2", "Example v2", "root")])
+        prs = {
+            "old": {"slug": "example-v2"},
+            "middle": {"slug": "example_v2", "refs": ["old"]},
+            "new": {"slug": "example-v2", "refs": ["middle"]},
+            "unrelated": {"slug": "example", "refs": ["new"]},
+        }
+        owners, tentative = link.pr_owners(idx, prs, {"old": {"v2"}})
+        self.assertEqual(owners["new"], {"v2"})
+        self.assertEqual(tentative, {"unrelated"})
+
+    def test_short_name_needs_a_consistent_id(self):
+        idx = link.Index([bench("x", "Example benchmark", repo="dev/example"),
+                          bench("y", "Example Pro", repo="dev/pro")])
+        prs = {
+            "short": {"slug": "example", "pool_ids": ["x"]},
+            "conflict": {"slug": "example", "pool_ids": ["x"], "repos": ["dev/pro"]},
+            "ambiguous": {"slug": "example", "pool_ids": ["x", "y"]},
+        }
+        self.assertEqual(link.pr_owners(idx, prs, {}), ({"short": {"x"}}, set()))
+
+    def test_one_current_row_per_version_keeps_the_original_sheet(self):
+        older = row("Example", "Under Review", sheet="v1.0", prs=[PR], states={PR: {"state": "closed"}})
+        newer = row("Example", "Working")
+        other = row("Example Lite", "To be taken", n=3)
+        st = {"adapter": {"rows": [older, newer, other]},
+              "benchmarks": [bench("x", "Example"), bench("lite", "Example Lite", "x")],
+              "harbor_status": {
+                  "x": {"status": "listed", "adapter_rows": [{"sheet": r["sheet"], "row": 2} for r in (older, newer)]},
+                  "lite": {"status": "listed", "adapter_row": {"sheet": "v2.0", "row": 3}}}}
+        pr = {"url": PR2, "slug": "example", "state": "open", "updated_at": "2026-12-01"}
+        with patch.object(link.common, "read_jsonl", return_value=[pr]), patch.object(
+                link.common, "read_json", return_value={PR2: {"id": "x", "scope": "Public subset"}}):
+            link.apply_adapter_prs(st, link.common.STATE)
+        self.assertTrue(older["superseded"])
+        self.assertEqual(older["prs"], [PR])
+        self.assertIsNone(older["mismatch"])
+        self.assertEqual(st["harbor_status"]["x"]["adapter_row"]["sheet"], "v2.0")
+        self.assertEqual(newer["pr_state"]["scope"], "Public subset")
+        self.assertNotIn("superseded", other)
+        self.assertIsNone(other["pr_state"])
+
     def test_new_adapter_files_only(self):
         repo = "harbor-index/adapters"
         node = {"url": f"https://github.com/{repo}/pull/1", "state": "OPEN", "isDraft": False,
@@ -268,6 +327,11 @@ class Mismatch(unittest.TestCase):
 
 
 class Columns(unittest.TestCase):
+    def test_header_without_rows_is_not_a_complete_sheet(self):
+        header = ",".join(names[0] for names in adapter.HEADERS.values())
+        with self.assertRaisesRegex(adapter.SheetError, "no benchmark rows"):
+            adapter.tidy_rows("v1.0", header, {})
+
     def test_by_header_name_and_missing(self):
         header = ["Harbor PR", "Name", "Benchmark Link", "Benchmark Domain", "Benchmark Description", "Priority",
                   "Saturated", "Agentic", "Include for paper", "Harbor Status", "Harbor Reviewer"]

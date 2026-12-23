@@ -326,7 +326,7 @@ def row_status(row: dict) -> tuple[str, str]:
     return "listed", f"sheet says {sheet}" if sheet else "on the Adapter List"
 
 
-def pr_owners(idx: Index, inventory: dict, attached: dict) -> tuple[dict, set[str]]:
+def pr_owners(idx: Index, inventory: dict, attached: dict, *, exclusions=None) -> tuple[dict, set[str]]:
     """Return benchmark links and the URLs supported only by an adapter folder match."""
     sheet_slugs = defaultdict(set)
     for url, bids in attached.items():
@@ -339,7 +339,6 @@ def pr_owners(idx: Index, inventory: dict, attached: dict) -> tuple[dict, set[st
             continue
         name = norm(pr["slug"])
         version = norm(re.sub(r"[-_]v(?=\d)", "-", pr["slug"]))
-        # "apex" has been used for APEX-Agents as well as the unrelated Apex benchmark.
         matches = sheet_slugs[name] | (idx.name.get(name) or idx.name.get(version, set()))
         papers = {bid for p in pr.get("papers", []) for bid in idx.link.get(("arxiv", p), [])}
         repos = {bid for r in pr.get("repos", []) for bid in idx.link.get(("repo", r), [])}
@@ -347,12 +346,14 @@ def pr_owners(idx: Index, inventory: dict, attached: dict) -> tuple[dict, set[st
             bench = idx.by_id[bid]
             if name == norm((bench.get("repo") or "").split("/")[-1]) or name + "bench" in name_keys(bench):
                 matches.add(bid)
-        # A specific pool id, paper or repository can disambiguate a slug. Do not inherit
-        # a different paper just because a folder has the same name.
+        # An explicit pool ID also works when the adapter has a shorter name.
+        # Conflicting papers, repositories or names still rule the link out.
+        if not matches and len(pr.get("pool_ids", [])) == 1 and pr["pool_ids"][0] in idx.by_id:
+            matches.add(pr["pool_ids"][0])
         if pr.get("papers") and not papers and any(idx.by_id[bid].get("arxiv") for bid in matches):
             continue
         if papers and not matches & papers:
-            # The sheet's threedcodebench and the paper's 3DCodeBench share the same upstream.
+            # A sheet alias without a paper may still identify the same upstream.
             upstream = {idx.by_id[bid]["repo"].lower() for bid in papers if idx.by_id[bid].get("repo")}
             papers.update(bid for bid in matches if not idx.by_id[bid].get("arxiv")
                           and (idx.by_id[bid].get("repo") or "").lower() in upstream)
@@ -361,25 +362,40 @@ def pr_owners(idx: Index, inventory: dict, attached: dict) -> tuple[dict, set[st
         for evidence in (pr.get("pool_ids"), papers, repos):
             if evidence:
                 matches.intersection_update(evidence)
+        if exclusions and url in exclusions:
+            matches.discard(exclusions[url])
         if len(matches) == 1 and (pr.get("pool_ids") or papers or repos):
             attached[url] = matches
         elif matches:
             pending[url] = matches
 
-    # A migration may reference an open or closed predecessor. References to other
-    # adapters in the PR description (examples, dependencies) do not transfer ownership.
+    # Only follow references within the same adapter. A PR can also cite examples
+    # or dependencies, and a migration may cross more than one repository.
     references = defaultdict(set)
+    eligible = pending.keys() | attached.keys()
     for url, pr in inventory.items():
         for ref in pr.get("refs", []):
-            if ref in inventory and norm(inventory[ref]["slug"]) == norm(pr["slug"]):
-                references[url].update(attached.get(ref, ()))
-                references[ref].update(attached.get(url, ()))
+            if url in eligible and ref in eligible and ref in inventory and norm(inventory[ref]["slug"]) == norm(pr["slug"]):
+                references[url].add(ref)
+                references[ref].add(url)
+    unseen = set(pending) & references.keys()
+    while unseen:
+        group, todo = set(), {unseen.pop()}
+        while todo:
+            item = todo.pop()
+            group.add(item)
+            todo.update(references[item] - group)
+        unseen -= group
+        targets = set().union(*(attached.get(u, ()) for u in group))
+        if not targets:
+            continue
+        for u in group & pending.keys():
+            matches = pending.pop(u) & targets
+            if len(matches) == 1:
+                attached[u] = matches
     tentative = set()
     for url, matches in pending.items():
-        targets = matches & references[url]
-        if len(targets) == 1:
-            attached[url] = targets
-        elif len(matches) == 1 and not references[url]:
+        if len(matches) == 1:
             tentative.add(url)
             attached[url] = matches
     return attached, tentative
@@ -389,12 +405,17 @@ def apply_adapter_prs(st: dict, state_dir: Path) -> None:
     """Project the same PR history into priority, the catalogue and the sheet view."""
     inventory = common.by_id(common.read_jsonl(state_dir / "adapter_prs.jsonl"), "url")
     idx = Index(st["benchmarks"])
-    corrections = {url: c["id"] for url, c in common.read_json(state_dir.parent / "adapter-links.json", {}).items()
-                   if c["id"] in idx.by_id}
+    corrections = common.read_json(state_dir.parent / "adapter-links.json", {})
     rows = {(r["sheet"], r["row"]): r for r in st["adapter"].get("rows", [])}
     sheets, attached, histories = defaultdict(list), defaultdict(set), defaultdict(dict)
-    for url, target in corrections.items():
-        attached[url].add(target)
+    exclusions = {}
+    for url, entry in corrections.items():
+        if "exclude" in entry:
+            exclusions[url] = entry["exclude"]
+            continue
+        targets = {entry["id"], *entry.get("also", [])} & idx.by_id.keys()
+        if targets:
+            attached[url] = targets
     # Resolve cached one-to-one sheet links by the same Hub ID rule as a fresh build.
     for hs in st["harbor_status"].values():
         ref = hs.get("adapter_row")
@@ -415,23 +436,37 @@ def apply_adapter_prs(st: dict, state_dir: Path) -> None:
                 if not raw:
                     continue
                 url = adapter_list.canonical(raw)
-                if corrections.get(url, bid) != bid:
-                    target = idx.by_id[corrections[url]]["name"]
+                if url in corrections and url in attached and bid not in attached[url]:
+                    target = idx.by_id[min(attached[url])]["name"]
                     row["mismatch"] = f"The listed {adapter_list.pr_label(url)} belongs to {target}."
+                    row["wrong_pr"] = url
                     continue
                 attached[url].add(bid)
             for record in row.get("pr_states") or [row.get("pr_state")]:
                 if record and record.get("state"):
                     url = adapter_list.canonical(record.get("url") or row["pr"])
-                    owner = corrections.get(url, bid)
-                    histories[owner][url] = {**record, "url": url}
-                    if owner != bid:
+                    for owner in attached.get(url, {bid}):
+                        histories[owner][url] = {**record, "url": url}
+                    if row.get("wrong_pr") == url:
                         row.update(pr="", pr_state=None, pr_states=[])
                         if hs["status"].startswith("adapter_"):
                             hs["status"] = "adapter_working" if row["status"] == "Working" else "listed"
                             hs["packaged_by"] = "team" if hs["status"] == "adapter_working" else None
 
-    owners, tentative = pr_owners(idx, inventory, attached)
+    for bid, group in sheets.items():
+        # The newer sheet describes current ownership. Retain both rows and their PRs.
+        group.sort(key=lambda r: (r["sheet"], bool(r.get("prs")), r["row"]), reverse=True)
+        first = group[0]
+        hs = st["harbor_status"][bid]
+        hs["adapter_row"] = {"sheet": first["sheet"], "row": first["row"]}
+        if len(group) > 1 and bid not in histories and hs["status"] in ("listed", "adapter_review", "adapter_working"):
+            hs["status"], _ = row_status(first)
+            hs["packaged_by"] = "team" if hs["status"].startswith("adapter_") else None
+        for old in group[1:]:
+            old["superseded"] = True
+            old["mismatch"] = None
+
+    owners, tentative = pr_owners(idx, inventory, attached, exclusions=exclusions)
     for url, pr in inventory.items():
         for bid in owners.get(url, ()):
             old = histories[bid].get(url, {})
@@ -442,28 +477,29 @@ def apply_adapter_prs(st: dict, state_dir: Path) -> None:
         hs = st["harbor_status"].setdefault(bid, {"id": bid, "status": "none"})
         confirmed = [(url, pr) for url, pr in history.items() if url not in tentative]
         primary, current = adapter_list.deciding(confirmed or list(history.items()))
-        fields = ("url", "state", "draft", "updated_at", "merged_at", "slug", "wip", "migrated")
-        ordered = sorted(history.values(), key=lambda p: (p["url"] == primary, p.get("updated_at") or ""), reverse=True)
+        fields = ("url", "state", "draft", "updated_at", "merged_at", "closed_at", "slug", "wip", "migrated")
+        ordered = sorted(history.values(), key=lambda p: (
+            p["url"] == primary, p["url"] not in tentative, p.get("updated_at") or "", p["url"]), reverse=True)
         prs = [{k: pr[k] for k in fields if k in pr} for pr in ordered]
         for pr in prs:
+            scope = corrections.get(pr["url"], {}).get("scope")
+            if scope:
+                pr["scope"] = scope
             if pr["url"] in tentative:
                 pr["unverified"] = True
         hs["adapter_prs"] = prs
         if not confirmed:
             continue
         if sheets[bid] or (current["state"] != "closed" and not current.get("migrated")):
-            working = any(r["status"] == "Working" for r in sheets[bid])
+            working = sheets[bid] and sheets[bid][0]["status"] == "Working"
             status, _ = row_status({"pr_state": current, "status": "Working" if working else ""})
             if hs["status"].startswith("adapter_") or RANK[status] < RANK[hs["status"]]:
                 hs["status"] = status
                 hs["packaged_by"] = "team" if status.startswith("adapter_") else None
         for row in sheets[bid]:
             row.update(pr=primary, pr_state=prs[0], pr_states=prs if len(prs) > 1 else [])
-            row["mismatch"] = adapter_list.mismatch(row["status"], [primary], history)
-            named = [adapter_list.canonical(url) for url in row.get("prs", [])]
-            if (current["state"] == "open" and named
-                    and all(history.get(u, {}).get("state") == "closed" for u in named)):
-                row["mismatch"] = f"The listed PRs were closed. Work continues in {adapter_list.pr_label(primary)}."
+            if not row.get("superseded") and not row.get("wrong_pr"):
+                row["mismatch"] = adapter_list.mismatch(row["status"], [primary], history)
 
 
 # ------------------------------------------------------------------ registry and Hub

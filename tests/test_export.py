@@ -54,6 +54,12 @@ class ExportCounts(unittest.TestCase):
         self.assertNotIn("via", common.by_id(out["candidates.json"])["bp-000001"]["report_readings"][0])
         self.assertEqual(out["meta.json"]["report_review"], dict(reports=2, tables=1, readings=1, pending=1))
 
+    def test_adapter_progress_distinguishes_sheet_and_pull_request(self):
+        self.assertEqual(export.adapter_stage({"status": "Working", "pr_state": {"state": "open"}}), "Under Review")
+        self.assertEqual(export.adapter_stage({"status": "Under Review", "pr_state": {"state": "closed"}}), "Closed")
+        self.assertEqual(export.adapter_stage({"status": "Working", "pr_state": {"state": "closed"}}), "Working")
+        self.assertEqual(export.adapter_stage({"status": "Working", "pr_state": {"state": "merged"}}), "Merged")
+
     def test_possible_live_adapter_holds_suggestion_until_checked(self):
         bid = "bp-000006"
         pr = {"url": "https://github.com/harbor-index/adapters/pull/1", "unverified": True}

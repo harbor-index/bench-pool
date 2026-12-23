@@ -185,6 +185,8 @@ def tidy_rows(label: str, text: str, links: dict[int, list[str]]) -> tuple[list[
             "include": raw["include"], "status": raw["status"],
             "pr": prs[0] if prs else "", "prs": prs, "pr_other_links": other, "notes_links": notes_links,
         })
+    if not rows:
+        raise SheetError(f"sheet {label}: no benchmark rows")
     return rows, [grid[0][j] for j in sorted(set(col.values()))]
 
 
@@ -402,9 +404,11 @@ def mismatch(status: str, prs: list[str], states: dict[str, dict]) -> str | None
     """One plain sentence when the sheet's status and its pull requests disagree, else None."""
     known = [(u, states[u]) for u in prs if states.get(u, {}).get("state")]
     merged = [(u, s) for u, s in known if s["state"] == "merged"]
-    open_ = [(u, s) for u, s in known if s["state"] == "open"]
+    open_ = [(u, s) for u, s in known if s["state"] == "open" and not s.get("migrated")]
     closed = [(u, s) for u, s in known if s["state"] == "closed"]
     st = status.strip()
+    if known and not (open_ or merged or closed):
+        return None
     if st == "Merged":
         if not prs:
             return "The sheet says Merged but lists no pull request."
@@ -461,8 +465,9 @@ def main(argv: list[str] | None = None) -> int:
         headers_seen[label] = kept
         rows += got
         say(f"adapter: sheet {name}: {len(got)} rows")
-    if not rows:
-        print(f"RESULT {json.dumps({'attempted': len(SHEETS), 'ok': 0, 'failed': len(SHEETS)})}")
+    if failed_sheets:
+        warn("adapter: incomplete Adapter List, keeping the last complete file")
+        print(f"RESULT {json.dumps({'attempted': len(SHEETS), 'ok': len(headers_seen), 'failed': failed_sheets})}")
         return 1
 
     cache = common.read_json(PRS, {}) or {}
@@ -494,7 +499,7 @@ def main(argv: list[str] | None = None) -> int:
                           for u, s in states] if len(states) > 1 else []
         r["mismatch"] = mismatch(r["status"], r["prs"], cache)
         if r["mismatch"]:
-            say(f"adapter: mismatch {r['sheet']} row {r['row']} {r['name']}: {r['mismatch']}")
+            say(f"adapter: sheet PR only, {r['sheet']} row {r['row']} {r['name']}: {r['mismatch']}")
 
     by_sheet_status: dict[str, Counter] = {}
     for r in rows:
