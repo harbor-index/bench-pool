@@ -250,6 +250,14 @@ class AreaGap(unittest.TestCase):
 
 
 class Matching(unittest.TestCase):
+    def test_equal_external_rows_share_a_review_but_distinct_settings_stay(self):
+        b = bench()
+        a = dict(model="M", score=75, protocol="single")
+        entry = dict(name=b["name"], cards=[], scores=[a, dict(a), dict(a, protocol="multiple")])
+        st = dict(benchmarks=[b], by_id={b["id"]: b}, model_cards={"benchmarks": [entry]}, leaderboards={})
+        scores = P.mentions(st, TODAY)[b["id"]]["scores"]
+        self.assertEqual([s["protocol"] for s in scores], ["single", "multiple"])
+
     def test_ambiguous_name_does_not_fall_through_to_another_edition(self):
         benches = [dict(id="a", name="Demo"), dict(id="b", name="Demo"), dict(id="c", name="Demo Pro")]
         entry = dict(name="Demo", aliases=["Demo Pro"], cards=[dict(model="M", published="2026-10-01")],

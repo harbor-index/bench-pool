@@ -122,7 +122,7 @@ def main(argv=None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="list the steps and stop")
     parser.add_argument("--from", dest="start", metavar="STAGE", help="start at this stage")
     parser.add_argument("--only", metavar="STAGE", help="run only this stage (and health)")
-    parser.add_argument("--profile-limit", type=int, default=0, help="profile limit, 0 processes all due")
+    parser.add_argument("--profile-limit", type=int, default=0, help="profile budget, 0 uses the daily schedule")
     parser.add_argument("--verify-limit", type=int, default=0, help="extra model checks on cached evidence, off by default")
     parser.add_argument("--report-limit", type=int, default=2, help="AI report calls per run (0 disables)")
     parser.add_argument("--score-limit", type=int, default=10, help="external score review batches per run (0 disables)")

@@ -25,10 +25,11 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 from pathlib import Path
 
 from . import common, scoring, taxonomy
-from .collect.reports import review_rows as table_rows
+from .collect.reports import key as result_key, review_rows as table_rows
 from .judge.release import review_rows as ai_rows
 from .judge import scores as external
 from .judge.verify import fingerprint
@@ -188,7 +189,7 @@ def was_read(profile: dict | None) -> bool:
 
 
 def mentions(st: dict, today: dt.date | None = None, *, include_scores=True) -> dict[str, dict]:
-    """Per top-level id: the model cards, leaderboard entries and scores that name it or one of its family."""
+    """Group mentions by family and route matching source rows to individual editions."""
     index = name_index(st["benchmarks"])
     out: dict[str, dict] = {}
     today = today or common.today()
@@ -261,6 +262,12 @@ def mentions(st: dict, today: dt.date | None = None, *, include_scores=True) -> 
                                   "label": entry["name"], "source": "leaderboard", "via": via, "board": entry["source"],
                                   "date": row.get("date") or row.get("reported_at")})
 
+    for b in st["benchmarks"]:
+        if b.get("parent") and b.get("relation") == "version":
+            root = top_of(b["id"], st["by_id"])
+            family = out.setdefault(root, {"cards": [], "boards": [], "scores": []})
+            family.setdefault("editions", {})[b["name"]] = b["id"]
+
     if not include_scores:
         return out
     for reports in report_rows(st, today):
@@ -276,17 +283,62 @@ def mentions(st: dict, today: dt.date | None = None, *, include_scores=True) -> 
                                       "score": float(value.rstrip("%")), "date": item["published"],
                                       "source": "release report"})
 
-    for root, info in out.items():
+    for root, info in list(out.items()):
+        name = st["by_id"][root]["name"]
         for row in info["scores"]:
             for field in ("instrument", "version", "label"):
                 child = index.get(common.norm(str(row.get(field) or "")))
+                if field == "version" and child and st["by_id"][child].get("relation") == "version":
+                    continue  # Match release numbers without discarding decimal points.
                 if child and child != root and (field == "instrument" or top_of(child, st["by_id"]) == root):
                     row["via"] = st["by_id"][child]["name"]
                     break
+            if title := match_edition(row.get("version"), name, info.get("editions", ())):
+                if row.get("via") and row["via"] != title:
+                    row["scope"] = "variant"
+                else:
+                    row["via"] = title
+        for kind, title, item in edition_items(st, root, info):
+            child = info.get("editions", {}).get(title) or index.get(common.norm(title))
+            if not child or child == root or top_of(child, st["by_id"]) != root:
+                continue
+            # Version-specific rows can locate material before a separate assessment exists.
+            confirmed = st.get("profiles", {}).get(child, {}).get("edition")
+            if confirmed or (kind == "scores" and title in info.get("editions", {})):
+                direct = out.setdefault(child, {"cards": [], "boards": [], "scores": []})
+                direct[kind].append({**item, "via": None})
+    for info in out.values():
+        # Identical source rows share a review key. Keep distinct settings and sources.
+        info["scores"] = list({json.dumps(r, sort_keys=True): r for r in info["scores"]}.values())
     return out
 
 
 # ------------------------------------------------------------------ scores
+
+def edition_items(st, root, info):
+    """Route the original source row, never the parent's score decision."""
+    for kind in ("scores", "cards", "boards"):
+        for item in info[kind]:
+            if item.get("via"):
+                yield kind, item["via"], item
+    if not info.get("editions"):
+        return
+    profile = st.get("profiles", {}).get(root)
+    if not profile:
+        return
+    for result in (profile.get("best_reported"), *profile.get("other_results", [])):
+        if not result or not result.get("quote") or not result.get("url"):
+            continue
+        title = match_edition(result.get("version"), st["by_id"][root]["name"], info["editions"])
+        if title:
+            fields = ("model", "score", "metric", "unit", "version", "source", "url", "quote")
+            yield "scores", title, {k: result[k] for k in fields if k in result}
+    for target, rows in external.groups(st, {root: info}):
+        for key, row in rows.items():
+            fields = st["score_reviews"].get(key, {}).get("fields", {})
+            if title := match_edition(fields.get("version"), target["name"], info["editions"]):
+                yield "scores", title, row
+
 
 def bucket(pct: float | None, any_score: bool) -> str:
     if pct is None:
@@ -369,6 +421,21 @@ def days_ago(date: dt.date, today: dt.date) -> str:
     return "today" if n <= 0 else ("1 day ago" if n == 1 else f"{n} days ago")
 
 
+def match_edition(version, parent, editions):
+    """Resolve an explicit label or a unique release number within this family."""
+    if not version or not editions:
+        return None
+    version = str(version).strip()
+    label = result_key(version)
+    matches = [t for t in editions if result_key(t) in (label, result_key(parent) + label)]
+    if not matches:
+        tags = re.findall(r"\bv(?:ersion\s*)?(\d+(?:\.\d+)*)\b", version, re.I)
+        number = tags[0] if len(tags) == 1 else version
+        matches = [t for t in editions if (m := re.search(r"(?:^|[ _-])v?(\d+(?:\.\d+)*)$", t, re.I))
+                   and m[1] == number]
+    return matches[0] if len(matches) == 1 else None
+
+
 def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, status: str | None,
            gaps: tuple[dict, set], today: dt.date) -> dict:
     """The priority row for one benchmark. Pure: everything it needs is passed in."""
@@ -434,7 +501,22 @@ def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, stat
             scores.append({**result, "source": result.get("source") or "profile",
                            "date": bench.get("published") if result.get("source") == "paper" else result.get("date"),
                            "audit": review.get("score") if result is profile.get("best_reported") else None})
-    best, evidence = scoring.select(scores + ment["scores"], profile.get("tasks_count"), today=today)
+    results = scores + ment["scores"]
+    if editions := ment.get("editions"):
+        own = (profile.get("edition") or {}).get("name")
+        titles = set(editions) | {f"{bench['name']} base split"}
+        if own:
+            titles.add(own)
+        results = [dict(r) for r in results]
+        for row in results:
+            if row.get("via"):
+                continue
+            title = match_edition(row.get("version"), bench["name"], titles)
+            if title in editions:
+                row["via"] = title
+            elif not title:
+                row["version_unclear"] = True
+    best, evidence = scoring.select(results, profile.get("tasks_count"), today=today)
     pct = best["pct"] if best else None
     saturation = bucket(pct, bool(evidence))
     # ready
@@ -520,6 +602,8 @@ def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, stat
     row = {"id": bench["id"], "level": level, "reasons": reasons, "saturation": saturation, "best": best, "score_pct": pct,
            "score_evidence": evidence, "verification": review or None, "adapter_eligible": actionable,
            "direct_vendors": sorted(vendors), "direct_boards": sorted(boards), "new": is_new}
+    if gap := scoring.follow_up(evidence, best):
+        row["follow_up"] = gap
     if scope:
         row["task_scope"] = {k: v for k, v in scope.items() if k not in ("reports", "protocols")}
         row["task_scope"]["reports"] = [
@@ -528,6 +612,20 @@ def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, stat
     if done:
         row["done"] = True
     return row
+
+
+def edition_rows(st, ment, today):
+    """An edition has its own release, results, priority and links, outside the index totals."""
+    gaps = area_gaps(st)
+    rows = {}
+    for b in st["benchmarks"]:
+        bid = b["id"]
+        profile = st["profiles"].get(bid) or {}
+        if not b.get("parent") or not profile.get("edition") or profile.get("include") != "yes" or not was_read(profile):
+            continue
+        status = st["harbor_status"].get(bid, {}).get("status")
+        rows[bid] = decide(b, profile, st["signals"].get(bid), ment.get(bid), status, gaps, today)
+    return rows
 
 
 def compute(st: dict, today: dt.date) -> list[dict]:

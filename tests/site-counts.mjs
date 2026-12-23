@@ -38,6 +38,19 @@ test("exported totals agree with the Index, review queue and arrival charts", as
   ).length]);
 
   const f = D.meta.funnel;
+  const scoreReview = D.meta.score_review;
+  if (scoreReview) {
+    assert.equal(scoreReview.queued, Object.values(scoreReview.items).reduce((sum, item) => sum + item.rows, 0));
+    assert.equal(scoreReview.follow_up, D.candidates.filter(c => c.follow_up).length);
+    assert.ok(scoreReview.reread <= scoreReview.follow_up);
+    for (const id of Object.keys(scoreReview.items)) assert.ok(D.byId.has(id));
+    for (const item of D.meta.edition_review) {
+      const child = D.byId.get(item.id);
+      assert.equal(item.name, child.name);
+      assert.equal(item.family, D.byId.get(child.parent).name);
+    }
+    assert.equal(D.meta.report_review.queued, D.meta.report_review.items.length);
+  }
   assert.equal(f.included, D.candidates.length);
   assert.equal(f.benchmarks, f.included + f.waiting + f.unreadable + f.excluded);
   assert.equal(D.index.length, f.benchmarks + f.children);

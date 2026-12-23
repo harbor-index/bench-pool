@@ -250,7 +250,8 @@ class ExternalScores(unittest.TestCase):
             self.assertIn("5/5 completed, 0 remaining", str(log.call_args_list))
             self.assertIn("tokens in=400 out=100", str(log.call_args_list))
             stats = json.loads(log.call_args.args[0].removeprefix("RESULT "))
-            self.assertEqual(stats, dict(attempted=1, ok=1, failed=0, reviewed=5, remaining=0))
+            self.assertEqual(stats, dict(attempted=1, ok=1, failed=0, reviewed=5, queued=5, selected=5,
+                                         remaining=0, waiting=0, incomplete=0))
             self.assertEqual(scores.main(args), 0)
         self.assertEqual(len(calls), 2)
         self.assertCountEqual(calls[1], [80, 83])

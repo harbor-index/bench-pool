@@ -85,6 +85,39 @@ Write plain sentences that a reader who has not seen these instructions can foll
 
 Leave a quote out (or null) when the fact is not stated.
 
+## Releases and comparison
+
+Read the methods and table notes before settling on a lower score. When a higher number is
+reported for the same outcome, check its run conditions and coverage. Keep it in other_results
+with a concrete reason if it is not comparable. A repeated run count is not a task denominator.
+
+Use the latest release information from the authors for task availability. A dated release or
+a working download in the repository can supersede an earlier plan in the paper. Identify exactly
+which tracks are public. If only part is released, use partial and describe each track in subsets.
+Keep evaluation tasks separate from repeated trials, training data and subtasks. Copy the task count
+and its label in their original order, even when the source is a short table cell. If a project
+has tracks with different units, record their sizes separately and leave the total empty.
+Use the named evaluation release for its task count. A development branch may already contain
+more tasks. Keep those separate, and distinguish a package build number from an evaluation edition.
+
+If the sources identify a distinct edition, return edition with name, kind, change, source and quote.
+Use patch for corrections that preserve the tasks, grading and protocol, revision for a changed test
+set or scoring protocol, track for a separately scored task or setting, and subset for a selection
+from the same test. Explain the difference in one sentence. Quote up to 300 characters from a
+paper, readme, page or card that identifies the requested edition and describes its tasks,
+scoring or protocol. A leaderboard description counts as a page. Shared documents may cover
+multiple releases. Report only the tasks, release status and scores tied to the requested
+edition. Return null for edition when the only evidence is a version number, score,
+catalogue relationship or description of the whole family.
+For each score, give the release name in `version`. Use "<benchmark> base split" only
+when the source explicitly identifies the original evaluation. Leave the version null
+when the table gives only a family name or a generic test split.
+
+If a previous evaluation is supplied, use it only for comparison after reading the new material.
+Set same_evaluation to true only when the same release, tasks, splits, primary metric, grading,
+allowed tools and attempt budget still apply. A change of wording alone is fine. Return false
+for a material difference or any uncertainty. Never cite a prior summary as evidence.
+
 ## The record
 
 One JSON object per benchmark, with exactly these fields (the values here are an illustration of the shape, not of any real benchmark):
@@ -92,6 +125,8 @@ One JSON object per benchmark, with exactly these fields (the values here are an
     {
       "id": "the benchmark's id, copied exactly",
       "include": "yes",
+      "same_evaluation": false,
+      "edition": null,
       "area": 7,
       "sub": "Finance & Economics",
       "highlight": "Tasks are real month-end close files from accounting firms, checked by practising accountants.",

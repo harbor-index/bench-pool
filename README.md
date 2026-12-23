@@ -35,7 +35,7 @@ about it. Weaknesses are judged later, when an adapter is considered.
 | Index | Every benchmark in an area, with filters, and its facts and reasons beside the list |
 | Adapters | Three separate things: the team's Adapter List as it is, what the pool suggests adapting next, and what is already in Harbor format |
 | New | What arrived in the past 7 or 30 days |
-| About | How the daily run works and where each field comes from |
+| About | Source dates, pending reviews and how the daily run works |
 
 Ids such as `bp-000123` are permanent.
 
@@ -48,6 +48,7 @@ the issue. Refresh to see the [shared history](docs/design.md#shared-priority-re
 
 Python 3.10 or later, standard library only.
 
+    python3 -m bp plan               # pending work and reused score reviews, offline
     python3 -m bp daily              # the whole run
     python3 -m bp daily --dry-run    # list the steps
     python3 -m bp check              # cases with known answers

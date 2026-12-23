@@ -187,7 +187,9 @@ def parse_results(reply):
     return results
 
 
-def due_reports(queue, entries, rows, args):
+def due_reports(queue, entries, rows, args=None):
+    if args is None:
+        args = argparse.Namespace(ids=[], charts=True, vision=False, backfill=False, upgrade=False, refresh=False)
     for report in queue:
         rid = report["id"]
         if args.ids and not any(rid.startswith(i) for i in args.ids):

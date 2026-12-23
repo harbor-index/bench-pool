@@ -24,6 +24,7 @@ STAGES = {
     "export": ("bp.export", "the files the site reads, in web/data/v2/"),
     "check": ("bp.check", "test the state against the check set"),
     "health": ("bp.health", "findings about a run; exit 1 on an error"),
+    "plan": ("bp.plan", "inspect pending work from local state without downloading or calling a model"),
     "daily": ("bp.daily", "run every stage in order, then health"),
     "backfill": ("bp.backfill", "review existing candidates in a separate local workspace"),
 }

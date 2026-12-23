@@ -1272,7 +1272,7 @@ def run_papers(benches: list[dict], out_path: Path, limit: int, order: list[str]
     today = common.today().isoformat()
     cutoff = (common.today() - dt.timedelta(days=PAPER_RECHECK_DAYS)).isoformat()
     rows = common.by_id(common.read_jsonl(out_path))
-    top = [b for b in benches if not b.get("parent")]
+    top = [b for b in benches if not b.get("parent") or b.get("relation") in ("version", "subset")]
     by_arxiv = defaultdict(set)
     for b in top:
         a = bench_arxiv(b, rows.get(b["id"]))
@@ -1404,7 +1404,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.order:
             order = [l.strip() for l in args.order.read_text().splitlines() if l.strip()]
         else:
-            keys = attention([b for b in benches if not b.get("parent")], state)
+            keys = attention(benches, state)
             order = sorted(keys, key=keys.get)
         return run_papers(benches, out_path, paper_limit, order, PaperReader(), args.quiet,
                           key(args.only) if args.only else None, args.paper_redo)

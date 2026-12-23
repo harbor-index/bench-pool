@@ -84,3 +84,29 @@ test("review groups partition the filtered queue and each counter opens its own 
   const html = statusStrip({candidate: 1, not_profiled: 2, unreadable: 3, excluded: 4}, "excluded");
   assert.match(html, /data-stage="excluded" aria-pressed="true"><span>Excluded<\/span><b>4<\/b>/);
 });
+
+test("a higher unverified result stays separate from the score and its review queue", () => {
+  D.areaName = new Map();
+  D.children = new Map();
+  D.meta = { score_review: { items: { a: { rows: 2 } } } };
+  const best = { source: "leaderboard", board: "Harbor Hub", score: 71, unit: "percent", pct: 71,
+    model: "Example", date: "2026-11-01", observed: "2026-12-01", trials: 210, denominator: 70 };
+  const follow_up = { model: "Second model", pct: 85, url: "https://example.org/row", reason: "incomplete evidence" };
+  const html = renderCandidate({ id: "a", level: "medium", name: "Demo", best, scorePct: 71, follow_up }, true);
+  assert.match(html, /71%.*Submitted.*Checked.*210 trials.*70 tasks/s);
+  assert.match(html, /2 results pending review.*Higher result to check.*85%.*Second model/s);
+  D.meta = {};
+});
+
+test("a family page displays a named edition without inheriting its score", () => {
+  D.areaName = new Map();
+  D.children = new Map([["parent", [{ id: "trial", name: "Trial 2" }]]]);
+  const children = [{ id: "trial", name: "Trial 2", tasks_count: 60, level: "high",
+    tasks: "public", edition: { kind: "revision" }, score_pct: 84 }];
+  const parent = { id: "parent", name: "Trial", level: "medium", children };
+  D.cand = new Map([["parent", parent]]);
+  const html = renderCandidate(parent, true);
+  assert.match(html, /href="#\/b\/trial".*Trial 2.*Revised evaluation.*60 tasks.*84%/s);
+  assert.match(html, /No score extracted/);
+  assert.equal(parent.scorePct, undefined);
+});

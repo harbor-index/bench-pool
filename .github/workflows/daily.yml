@@ -10,7 +10,7 @@ on:
         type: boolean
         default: false
       profile_limit:
-        description: "Profile limit (0 reads all due)"
+        description: "Profile budget (0 uses daily limits)"
         type: number
         default: 0
       resume:

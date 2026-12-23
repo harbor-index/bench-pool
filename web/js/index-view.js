@@ -8,6 +8,7 @@ import {
 
 const LENSES = {
   open: ["Wide headroom (<20%)", (c) => c.scorePct != null && c.scorePct < 20],
+  followup: ["Higher result to check", (c) => !!c.follow_up],
   cards: ["On frontier model cards", (c) => (c.att.cards || 0) > 0],
 };
 
@@ -72,7 +73,7 @@ function scorePill(c) {
   const tone = scoreTone(p);
   return `<span class="sc-inline ${tone}" title="Best known score: ${scoreText(p)} (${scoreText(100 - p)} headroom)">
     <span class="sc-bar"><i style="width:${p.toFixed(1)}%"></i></span>
-    <b>${scoreText(p)}</b>
+    <b>${scoreText(p)}</b>${c.follow_up ? `<span class="score-flag" title="A higher result needs review" aria-label="A higher result needs review">•</span>` : ""}
   </span>`;
 }
 

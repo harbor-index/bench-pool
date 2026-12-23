@@ -15,6 +15,10 @@ def result(score=89, **changes):
 
 
 class Evidence(unittest.TestCase):
+    def test_a_record_without_a_model_cannot_be_queued_for_review(self):
+        self.assertEqual(scoring.assess(result(measure=None, model=""), None)[1], "incomplete evidence")
+        self.assertEqual(scoring.assess(result(measure=None), None)[1], "unreviewed")
+
     def test_native_units_and_partial_results(self):
         rows = [
             result(0.989, metric="FSER", unit="fraction", scale=1, measure="error", direction="lower_is_better"),
