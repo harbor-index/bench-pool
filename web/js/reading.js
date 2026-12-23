@@ -13,7 +13,7 @@ export function queueGroups(items, h, text, sub) {
   for (const b of items) {
     if (h !== "all" && harborGroup(b.harbor) !== h) continue;
     if (sub && subKey(b) !== sub) continue;
-    if (text && !matchesName(b.name, text) && !matchesDomain(b, text)) continue;
+    if (text && text.toLowerCase() !== b.id && !matchesName(b.name, text) && !matchesDomain(b, text)) continue;
     groups[b.state]?.push(b);
   }
   return groups;

@@ -19,10 +19,12 @@ class SiteCheck(unittest.TestCase):
         self.prio = dict(self.row, adapter_eligible=True)
         self.save()
 
-    def save(self):
+    def save(self, evidence=None):
         root = self.directory
         common.write_jsonl(self.state / "priority.jsonl", [self.prio])
         files = {name: [] for name in export.FILES}
+        if evidence is not None:
+            files[self.row["detail_file"]] = evidence
         files["index.json"] = [{"id": "demo", "state": "candidate"}]
         files["candidates.json"] = [self.row]
         files["adapter.json"] = {"suggested": [self.row]}
@@ -48,6 +50,16 @@ class SiteCheck(unittest.TestCase):
         (self.directory / "details.json").write_text("[1]")
         with self.assertRaisesRegex(ValueError, "Snapshot mismatch"):
             site_check.validate(self.directory, self.state)
+
+    def test_referenced_results_match_the_saved_priority(self):
+        self.row["detail_file"] = export.EVIDENCE_FILES[0]
+        self.prio.update(best=None, score_evidence=[])
+        self.save({"demo": {"best": None, "score_evidence": []}})
+        self.assertEqual(site_check.validate(self.directory, self.state)["candidates"], 1)
+        for details in ({}, {"demo": {"best": None, "score_evidence": [{"score": 42}]}}):
+            self.save(details)
+            with self.assertRaisesRegex(ValueError, "Candidate evidence mismatch"):
+                site_check.validate(self.directory, self.state)
 
     def test_semantic_checks(self):
         for bad, reason in [

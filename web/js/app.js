@@ -1,5 +1,4 @@
 import { reviews } from "./reviews.js";
-import { chinese, localizePage, translateTree } from "./locale.js";
 import { D, applyReviews, load, matchesDomain } from "./data.js";
 import { bindReviews } from "./review-controls.js";
 import { renderFinaleHome } from "./home.js";
@@ -10,7 +9,7 @@ import { renderNew } from "./fresh.js";
 import { renderAbout } from "./about.js";
 import {
   esc, num, scoreText, missingScore, taskCount, short, date, parseHash, setQuery, areaIcon, AREA_SHORT, subKey, levelChip, harborChip,
-  TASKS, ORACLE, TRAJ, VERIFIER, STATE, reduced, plural, modeWord, normalizeName,
+  TASKS, ORACLE, TRAJ, VERIFIER, STATE, reduced, plural, modeWord, normalizeName, fillList,
 } from "./util.js";
 
 const app = document.getElementById("app");
@@ -77,15 +76,15 @@ function openCompareModal() {
     ["Model cards", (c) => {
       const n = c.att.cards || 0;
       const win = maxCards > 0 && n === maxCards;
-      return n ? `<span class="${win ? "cmp-win" : ""}"><b>${n}</b> frontier ${n === 1 ? "card" : "cards"}</span>` : `<span class="muted">0</span>`;
+      return n ? `<span class="${win ? "cmp-win" : ""}"><b>${n}</b> <span>${n === 1 ? "frontier card" : "frontier cards"}</span></span>` : `<span class="muted">0</span>`;
     }],
     ["Stars / Cites", (c) => `${c.att.stars ? `★ ${short(c.att.stars)}` : "—"} · ${c.att.cites ? `❝ ${short(c.att.cites)}` : "—"}`],
     ["Tasks", (c) => {
       const t = (c.release || {}).tasks;
-      return `<span class="${t === "public" ? "cmp-win" : ""}">${(TASKS[t] || TASKS.not_stated)[0]}${taskCount(c) ? ` · ${taskCount(c)}` : ""}</span>`;
+      return `<span class="${t === "public" ? "cmp-win" : ""}"><span>${(TASKS[t] || TASKS.not_stated)[0]}</span>${taskCount(c) ? ` · <span>${taskCount(c)}</span>` : ""}</span>`;
     }],
-    ["Verifier", (c) => ((c.release || {}).verifier || []).map((v) => VERIFIER[v] || v).join(", ") || "Not stated"],
-    ["Oracle / Traj.", (c) => `${(ORACLE[(c.release || {}).oracle] || ORACLE.not_stated)[0]} / ${(TRAJ[(c.release || {}).trajectories] || TRAJ.not_stated)[0]}`],
+    ["Verifier", (c) => esc((c.release?.verifier || []).map(v => VERIFIER[v] || v).join(", ")) || "Not stated"],
+    ["Oracle / Traj.", (c) => `<span>${(ORACLE[c.release?.oracle] || ORACLE.not_stated)[0]}</span> / <span>${(TRAJ[c.release?.trajectories] || TRAJ.not_stated)[0]}</span>`],
     ["Published", (c) => c.published ? date(c.published) : "—"],
     ["Highlight", (c) => esc(c.highlight || c.problem || "—")],
   ];
@@ -135,7 +134,7 @@ function moveTabPill(tab) {
   const nav = document.getElementById("tabs"), pill = document.getElementById("tab-pill");
   const active = nav.querySelector(`[data-tab="${tab}"]`);
   nav.querySelectorAll("[data-tab]").forEach((a) => a.classList.toggle("on", a === active));
-  if (!active || !pill) return;
+  if (!active) { pill.style.opacity = "0"; return; }
   const nr = nav.getBoundingClientRect(), ar = active.getBoundingClientRect();
   pill.style.width = `${ar.width}px`;
   pill.style.transform = `translateX(${ar.left - nr.left - 3}px)`;
@@ -155,7 +154,7 @@ function searchPool(text, limit = 9) {
   const out = [];
   for (const x of SEARCH) {
     let s = 0;
-    if (x.n === q || x.c === qc) s = 100;
+    if (x.b.id === text.trim().toLowerCase() || x.n === q || x.c === qc) s = 100;
     else if (x.c.startsWith(qc)) s = 80;
     else if ((" " + x.n).includes(" " + q)) s = 60;
     else if (x.c.includes(qc)) s = 40;
@@ -178,11 +177,11 @@ function setupInlineSearch() {
   const hits = document.getElementById("hits");
   const narrow = matchMedia("(max-width: 520px)");
   const placeholder = input.placeholder;
-  const fitSearch = () => { input.placeholder = narrow.matches ? (chinese ? "搜索…" : "Search…") : placeholder; };
+  const fitSearch = () => { input.placeholder = narrow.matches ? "Search…" : placeholder; };
   fitSearch();
   narrow.addEventListener("change", fitSearch);
   let cur = 0;
-  const close = () => { hits.hidden = true; };
+  const close = () => { hits.hidden = true; input.setAttribute("aria-expanded", "false"); };
   const draw = () => {
     const val = input.value.trim();
     if (!val) { close(); return; }
@@ -195,15 +194,18 @@ function setupInlineSearch() {
         </button>`).join("") + (r.total > r.hits.length ? `<a class="hit all" href="#/search?q=${encodeURIComponent(val)}">All ${num(r.total)} results →</a>` : "")
       : `<p class="hit none">No benchmarks matched “${esc(val)}”.</p>`;
     hits.hidden = false;
+    input.setAttribute("aria-expanded", "true");
   };
   input.addEventListener("input", draw);
   input.addEventListener("click", () => { if (input.value.trim()) draw(); });
   input.addEventListener("keydown", (e) => {
-    const items = [...hits.querySelectorAll(".hit[data-inspect], a.hit")];
+    if (hits.hidden && (e.key === "ArrowDown" || e.key === "ArrowUp")) draw();
+    const items = hits.hidden ? [] : [...hits.querySelectorAll(".hit[data-inspect], a.hit")];
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault(); if (!items.length) return;
       cur = (cur + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
       items.forEach((el, i) => el.classList.toggle("on", i === cur));
+      items[cur].scrollIntoView({ block: "nearest" });
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (items[cur]) items[cur].click();
@@ -223,6 +225,13 @@ function setupInlineSearch() {
   });
 }
 
+function searchRow(b) {
+  return `<tr data-inspect="${b.id}">
+    <td class="c-nm"><button type="button" class="nm-t">${esc(b.name)}</button><small class="mono muted">${esc(b.id)}</small></td><td>${stateBadge(b)}</td>
+    <td class="c-md"><span class="hit-a">${areaIcon(b.area, 13)}${esc(AREA_SHORT[b.area] || "No area yet")}</span>${b.sub ? `<div class="muted">${esc(b.sub)}</div>` : ""}</td>
+    <td class="c-hb">${harborChip(b.harbor)}</td><td class="c-md muted">${modeWord(b.mode)}</td></tr>`;
+}
+
 function renderSearchPage(q) {
   const text = q.q || "";
   const r = text ? searchPool(text, D.index.length) : { total: 0, hits: [] };
@@ -231,12 +240,10 @@ function renderSearchPage(q) {
       <h1><span class="h-a">${text ? `${plural(r.total, "benchmark")} matching “${esc(text)}”.` : "Search bench-pool."}</span>
       <span class="h-b">Covers all ${num(D.index.length)} benchmarks, versions and subsets including those not read yet.</span></h1>
     </header>
-    <div class="panel results">${r.hits.length ? `<table class="tbl res"><thead><tr><th>Benchmark</th><th>State</th><th class="c-md">Area</th><th class="c-hb">Harbor</th><th class="c-md">Mode</th></tr></thead><tbody>${r.hits.map((b) => `<tr data-inspect="${b.id}">
-      <td class="c-nm"><span class="nm-t">${esc(b.name)}</span></td><td>${stateBadge(b)}</td>
-      <td class="c-md"><span class="hit-a">${areaIcon(b.area, 13)}${esc(AREA_SHORT[b.area] || "No area yet")}</span>${b.sub ? `<div class="muted">${esc(b.sub)}</div>` : ""}</td>
-      <td class="c-hb">${harborChip(b.harbor)}</td><td class="c-md muted">${modeWord(b.mode)}</td></tr>`).join("")}</tbody></table>`
+    <div class="panel results">${r.hits.length ? `<table class="tbl res"><thead><tr><th>Benchmark</th><th>State</th><th class="c-md">Area</th><th class="c-hb">Harbor</th><th class="c-md">Mode</th></tr></thead><tbody></tbody></table>`
       : `<div class="none-here"><p>No benchmarks matched “${esc(text)}”.</p></div>`}</div>
   </div>`;
+  if (r.hits.length) fillList(app.querySelector(".res tbody"), r.hits, searchRow, 100);
   app.querySelector(".results").addEventListener("click", (e) => {
     const tr = e.target.closest("tr[data-inspect]");
     if (tr) openDrawer(tr.dataset.inspect);
@@ -262,7 +269,7 @@ function renderPage(id) {
 function route({ refresh = false } = {}) {
   const { parts, q } = parseHash();
   const [p0, p1] = parts;
-  const tab = !p0 ? "home" : (p0 === "area" || p0 === "b") ? "index" : p0;
+  const tab = !p0 ? "home" : (p0 === "area" || p0 === "b" || p0 === "search") ? "index" : p0;
   document.body.dataset.page = tab;
 
   const draw = () => {
@@ -294,36 +301,22 @@ document.getElementById("theme").addEventListener("click", () => {
 });
 
 async function boot() {
-  const language = document.getElementById("language");
-  const alternate = new URL(location.href);
-  alternate.searchParams.set("lang", chinese ? "en" : "zh");
-  const syncLanguageLink = () => { alternate.hash = location.hash; language.href = alternate.href; };
-  syncLanguageLink();
-  window.addEventListener("hashchange", syncLanguageLink);
-  language.addEventListener("click", syncLanguageLink);
-  if (chinese) {
-    language.textContent = "English";
-    language.lang = "en";
-    document.documentElement.lang = "zh-CN";
-    const labels = { home: "总览", index: "索引", adapters: "适配进度", new: "新增", about: "关于" };
-    for (const tab of document.querySelectorAll("[data-tab]")) tab.textContent = labels[tab.dataset.tab];
-    document.getElementById("q").placeholder = "查找 benchmark 或领域…";
-    document.getElementById("q").setAttribute("aria-label", "按名称或领域查找 benchmark");
-  }
+  new ResizeObserver(([entry]) => {
+    document.body.style.setProperty("--barh", entry.target.offsetHeight + "px");
+  }).observe(document.getElementById("nav-wrap"));
   const historyReady = reviews.load();
   try {
     await load(() => {
-      document.getElementById("pool").innerHTML = `<i class="live-dot"></i><b>${num(D.meta.funnel.included)}</b> ${chinese ? "个候选 benchmark" : "candidates"}`;
+      document.getElementById("pool").innerHTML = `<i class="live-dot"></i><b>${num(D.meta.funnel.included)}</b> candidates`;
       if (parseHash().parts[0] === "about") {
         route();
-        if (chinese) translateTree(app);
       }
     });
   } catch (e) {
-    app.innerHTML = `<div class="page"><div class="empty"><p>Data could not be loaded.</p></div></div>`;
+    app.innerHTML = `<div class="page"><div class="empty"><p>Could not load the data.</p><button type="button" class="tbtn">Try again</button></div></div>`;
+    app.querySelector("button").onclick = () => location.reload();
     return;
   }
-  localizePage(D.index);
   setupInlineSearch();
   window.addEventListener("hashchange", route);
   const waiting = reviews.history === undefined;

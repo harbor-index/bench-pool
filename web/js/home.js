@@ -10,7 +10,6 @@ const DOMAIN_HUE = {
 };
 const weight = (c) => c.critical * 100 + c.high * 10 + c.medium + c.low * 0.1;
 
-// Four distinct, non-confusing colors for the 4 adapter stages
 const PULSE_STAGES = [
   ["To be taken", "To be taken", "taken"],
   ["Working", "Working", "working"],
@@ -119,12 +118,14 @@ export function renderFinaleHome(app, openDrawer, onCompare, isCompared) {
   }).sort((x, y) => weight(y.counts) - weight(x.counts));
 
   const A = D.adapter;
-  const stageCounts = PULSE_STAGES.map(([st, label, cls]) => [label, A.rows.filter((r) => (r.status || "") === st).length, cls]);
+  const stageCounts = PULSE_STAGES.map(([st, label, cls]) => [label, D.currentAdapters.filter(r => (r.current ?? r.status) === st).length, cls]);
+
+  const otherStages = D.currentAdapters.length - stageCounts.reduce((sum, [, count]) => sum + count, 0);
 
   const renderPick = (c) => {
     if (!c) return "";
     const cmpOn = isCompared(c.id);
-    const quote = (c.quotes || {}).highlight || (c.quotes || {}).tasks || "";
+    const quote = c.spotlight_quote || c.quotes?.highlight || c.quotes?.tasks || "";
     return `<div class="beam-in">
       <div class="bm-top">
         <span class="bm-k"><i class="live-dot"></i>Priority Spotlight · ${pickIdx + 1} / ${picks.length}</span>
@@ -141,7 +142,7 @@ export function renderFinaleHome(app, openDrawer, onCompare, isCompared) {
         ${scoreRing(c.scorePct)}
       </div>
       <p class="bm-hl">${esc(c.highlight || c.problem || "")}</p>
-      <ul class="bm-reasons"${c.manual_review ? ' translate="no"' : ""}>${priorityReasons(c).slice(0, 3).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+      <ul class="bm-reasons">${priorityReasons(c).slice(0, 3).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
       ${quote ? `<blockquote class="bm-quote">“${esc(quote.slice(0, 128))}${quote.length > 128 ? "…" : ""}”</blockquote>` : ""}
       <div class="bm-foot">
         ${attention(c.att)}
@@ -171,13 +172,13 @@ export function renderFinaleHome(app, openDrawer, onCompare, isCompared) {
     </section>
 
     <section class="lens-strip" aria-label="Quick Index lenses">
-      <span class="lens-lbl">Quick lenses</span>
-      <a class="lens-pill" href="#/area/all?lv=critical">${levelChip("critical", "plain")} <b>${lc.critical}</b></a>
-      <a class="lens-pill" href="#/area/all?lv=high">${levelChip("high", "plain")} <b>${lc.high}</b></a>
-      <a class="lens-pill" href="#/area/all?lens=open"><i class="ldot mint"></i>Wide headroom &lt;20% <b>${wideOpen}</b></a>
-      <a class="lens-pill" href="#/area/all?lens=cards"><i class="ldot sky"></i>Frontier model cards <b>${onCards}</b></a>
-      <a class="lens-pill" href="#/area/all?pub=1"><i class="ldot indigo"></i>Public tasks ready <b>${pubCount}</b></a>
-      <a class="lens-pill" href="#/area/all?nw=1" title="Published up to 30 days ago, using first seen if undated"><i class="ldot teal"></i>Age ≤ 30 days <b>${fresh30}</b></a>
+      <span class="lens-lbl">Not in Harbor yet</span>
+      <a class="lens-pill" href="#/area/all?lv=critical">${levelChip("critical", "plain")} <b>${num(lc.critical)}</b></a>
+      <a class="lens-pill" href="#/area/all?lv=high">${levelChip("high", "plain")} <b>${num(lc.high)}</b></a>
+      <a class="lens-pill" href="#/area/all?lens=open"><i class="ldot mint"></i>Wide headroom &lt;20% <b>${num(wideOpen)}</b></a>
+      <a class="lens-pill" href="#/area/all?lens=cards"><i class="ldot sky"></i>Frontier model cards <b>${num(onCards)}</b></a>
+      <a class="lens-pill" href="#/area/all?pub=1"><i class="ldot indigo"></i>Some or all tasks public <b>${num(pubCount)}</b></a>
+      <a class="lens-pill" href="#/area/all?nw=1" title="Published up to 30 days ago, using first seen if undated"><i class="ldot teal"></i>Age ≤ 30 days <b>${num(fresh30)}</b></a>
     </section>
 
     <section class="dom-sec">
@@ -211,7 +212,7 @@ export function renderFinaleHome(app, openDrawer, onCompare, isCompared) {
               ${levelChip(c.level, "sm")}
               <span class="dc-nm">${esc(c.name)}</span>
               ${c.new ? `<span class="newtag">new</span>` : ""}
-              ${feat && priorityReasons(c).length ? `<em class="dc-why"${c.manual_review ? ' translate="no"' : ""}>${esc(priorityReasons(c)[0])}</em>` : ""}
+              ${feat && priorityReasons(c).length ? `<em class="dc-why">${esc(priorityReasons(c)[0])}</em>` : ""}
               ${c.scorePct != null ? `<span class="dc-sc${c.scorePct > 80 ? " hot" : ""}">${scoreText(c.scorePct)}</span>` : ""}
             </button>
           </li>`).join("")}</ol>
@@ -227,15 +228,16 @@ export function renderFinaleHome(app, openDrawer, onCompare, isCompared) {
       <div class="panel spot-glow pulse-card">
         <div class="p-h">
           <h2>Adapter hand-off</h2>
-          <span class="p-n">${num(A.counts.rows)} sheet rows</span>
+          <span class="p-n">${num(D.currentAdapters.length)} entries · ${num(A.counts.rows)} sheet rows</span>
           <a class="p-more" href="#/adapters">Open Adapters →</a>
         </div>
-        <div class="p-bar">${stageCounts.map(([label, n, cls]) => `<a class="p-seg ${cls}" style="flex:${Math.max(n, 14)}" href="#/adapters" title="${label}: ${n}"><span>${n}</span></a>`).join("")}</div>
-        <div class="p-legend">${stageCounts.map(([label, n, cls]) => `<span><i class="${cls}"></i>${label} <b>${n}</b></span>`).join("")}</div>
+        <div class="p-bar">${stageCounts.map(([label, n, cls]) => `<a class="p-seg ${cls}" style="flex:${Math.max(n, 14)}" href="#/adapters?stage=${cls}" title="${label}: ${n}"><span>${n}</span></a>`).join("")}</div>
+        <div class="p-legend">${stageCounts.map(([label, n, cls]) => `<span><i class="${cls}"></i>${label} <b>${n}</b></span>`).join("")}
+          ${otherStages ? `<span>Other statuses <b>${num(otherStages)}</b></span>` : ""}</div>
         <div class="p-chips">
           <a class="p-chip lav" href="#/adapters?v=suggest"><b>${A.suggested.length}</b> suggested next</a>
           <a class="p-chip mint" href="#/adapters?v=format"><b>${(A.harbor_format || []).length}</b> in Harbor format</a>
-          <a class="p-chip rose" href="#/adapters"><b>${A.mismatches.length}</b> PR mismatches</a>
+          <a class="p-chip rose" href="#/adapters?check=1"><b>${A.mismatches.length}</b> to check</a>
         </div>
       </div>
       <div class="panel spot-glow wave-card" id="wave-slot"></div>

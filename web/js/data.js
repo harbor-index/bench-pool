@@ -1,5 +1,4 @@
 /* Loads exported v2 JSON data once and derives lookups shared across Observatory views. */
-import { loadLabels, loadProse, localizeRecords, registerDomains } from "./locale.js";
 import { areaKey, harborGroup, attScore, LEVELS, matchesName } from "./util.js";
 
 const BASE = "./data/v2/";
@@ -14,19 +13,17 @@ const publishedReviews = new Map();
 const levelRank = (level) => LEVELS.includes(level) ? LEVELS.indexOf(level) : LEVELS.length;
 
 export async function load(onSummary) {
-  const [meta] = await Promise.all([get("meta.json"), loadLabels()]);
+  const meta = await get("meta.json");
   const file = name => get(name, meta.integrity?.[name]);
   const summary = file("adapter.json").then(adapter => {
     Object.assign(D, { meta, adapter });
     onSummary?.();
   });
   const [candidates, areas, fresh, index] = await Promise.all([
-    file("candidates.json"), file("areas.json"), file("new.json"), file("index.json"), summary, loadProse(),
+    file("candidates.json"), file("areas.json"), file("new.json"), file("index.json"), summary,
   ]);
   const { adapter } = D;
-  registerDomains(areas);
-  for (const records of [candidates, areas, adapter, fresh, index]) localizeRecords(records);
-  detailsP = null;
+  detailFiles.clear();
   Object.assign(D, { candidates, areas, fresh, index });
 
   D.byId = new Map(index.map((b) => [b.id, b]));
@@ -74,8 +71,15 @@ export async function load(onSummary) {
     list.sort((a, b) => attScore(b.att) - attScore(a.att) || String(b.published || "").localeCompare(String(a.published || "")));
   }
 
-  D.rowKey = (sheet, row) => `${sheet}#${row}`;
-  D.rows = new Map(adapter.rows.map((r) => [D.rowKey(r.sheet, r.row), r]));
+  D.currentAdapters = adapter.rows.filter(r => !r.superseded);
+  D.adapterRows = new Map();
+  for (const row of adapter.rows) {
+    if (!row.benchmark) continue;
+    if (!D.adapterRows.has(row.benchmark)) D.adapterRows.set(row.benchmark, []);
+    const rows = D.adapterRows.get(row.benchmark);
+    if (row.superseded) rows.push(row);
+    else rows.unshift(row);
+  }
   return D;
 }
 
@@ -122,16 +126,22 @@ export function applyReviews(history) {
   return true;
 }
 
-let detailsP = null;
-export function details() {
-  if (!detailsP) detailsP = get("details.json", D.meta.integrity?.["details.json"]).then(localizeRecords).catch((e) => { detailsP = null; throw e; });
-  return detailsP;
+const detailFiles = new Map();
+export function details(name = "details.json") {
+  if (!detailFiles.has(name)) {
+    const request = get(name, D.meta.integrity?.[name]).catch(e => {
+      detailFiles.delete(name);
+      throw e;
+    });
+    detailFiles.set(name, request);
+  }
+  return detailFiles.get(name);
 }
 
 export function matchesDomain(b, query) {
   if (b?.area == null) return false;
   const a = D.areaOf.get(areaKey(b.area));
-  return [a?.name, a?.name_zh, b.sub, a?.subs_zh?.[b.sub]].some(label => label && matchesName(label, query));
+  return [a?.name, b.sub].some(label => label && matchesName(label, query));
 }
 
 export function candidatesIn(key) {

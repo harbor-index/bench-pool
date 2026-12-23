@@ -7,7 +7,7 @@ Prints one line per case: PASS, FAIL (expected, got) or SKIP (the state it needs
     python3 -m bp check --stage resolve
     python3 -m bp check --state-dir tests/fixtures/state
 
-Exit 1 when any case fails.
+Exit 1 when any case fails or the full check set has no passing case.
 """
 from __future__ import annotations
 
@@ -182,7 +182,7 @@ def main(argv=None) -> int:
             failed_cases.append(case["id"])
             common.say(f"FAIL {label}: {detail}")
     common.say("RESULT " + json.dumps({**counts, "failed_cases": failed_cases}))
-    return 1 if counts["failed"] else 0
+    return 1 if counts["failed"] or (not args.stage and not counts["ok"]) else 0
 
 
 if __name__ == "__main__":

@@ -38,13 +38,8 @@ Run as `python3 -m bp <stage>`; `python3 -m bp daily` runs them in this order.
 | 7 | priority | `bp/priority.py` | all state | `data/state/priority.jsonl` |
 | 7 | optional verification and rerank | `bp/judge/verify.py`, `bp/priority.py` | selected profiles and source packets | `data/state/verification.jsonl`, `data/state/priority.jsonl` |
 | 8 | export | `bp/export.py` | all state | `web/data/v2/` |
-| 8 | translate (optional) | `bp/translate.py` | exported candidates and existing translations | `web/zh-data.json` |
 | 9 | check | `bp/check.py` | `tests/checkset.json` and current state | check results |
 | 9 | health | `bp/health.py` | this run's record, previous export | `data/state/runs.jsonl`, exit code |
-
-Set the Actions variable `TRANSLATION_LIMIT` or use `bp daily --translation-limit N` to translate
-up to N batches of 30 missing descriptions per run through the configured model, newest first.
-The default is 0. `--skip-model` also disables translation. Untranslated fields keep their English text.
 
 The resolver runs before screening, after screening and again after link discovery.
 It uses paper and dataset links to distinguish benchmarks that share a name.
@@ -330,7 +325,7 @@ stage stops starting new reports after eight minutes.
 ### Publication checks
 
 Run `python3 -m bp.site_check` on a freshly exported site. Before saving and again
-after rebasing, the daily workflow verifies all six payload hashes and sizes,
+after rebasing, the daily workflow verifies the hashes and sizes of all payloads,
 IDs, level totals, adapter eligibility, current report evidence and the snapshot
 identifier. A mismatch prevents publication. A failed state push also blocks Pages.
 Report leads remain distinct from the user-reviewed priority history. The About
@@ -370,7 +365,11 @@ the matching data. Health stamps the same export with the run that produced it.
 
 ## Health
 
-The run fails loudly, with a plain sentence for each finding, when: any model stage answered none of what it attempted; a count that should only grow fell by more than 2% (benchmarks, profiles, signals); a source returned nothing for three days in a row; the check set fails; the export is missing or smaller than half of yesterday's.
+Publication requires a completed export and a check set with at least one pass and
+no failures. A missing export file, a file below half its previous size or a drop of
+more than 2% in benchmarks, profiles or signals also blocks publication. A model
+stage with no answers or a source silent for three runs marks the run as failed.
+The site can still use the last good data from those sources.
 
 ## Check set
 

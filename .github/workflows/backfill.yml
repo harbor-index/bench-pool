@@ -138,7 +138,7 @@ jobs:
             cp "$WORK/state/$file" "data/state/$file"
             git add -- "data/state/$file"
           done
-          cp "$WORK/site/"{adapter,areas,candidates,details,index,meta,new}.json web/data/v2/
+          cp "$WORK/site/"{adapter,areas,candidates,details,index,meta,new,evidence-*}.json web/data/v2/
           python3 -m bp.site_check > data/bootstrap/profile-4.json
           node --test tests/site-counts.mjs
           git add -- data/ids.json data/bootstrap/profile-4.json web/data/v2

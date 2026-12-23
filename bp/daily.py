@@ -33,7 +33,7 @@ from . import common
 
 TAIL = 25
 STOPPING = {"resolve", "resolve2", "resolve3", "link", "priority", "rerank", "export"}
-MODEL = {"screen", "profile", "verify", "read-reports", "review-scores", "translate"}
+MODEL = {"screen", "profile", "verify", "read-reports", "review-scores"}
 
 
 def steps(args) -> list[tuple[str, list[str]]]:
@@ -63,7 +63,6 @@ def steps(args) -> list[tuple[str, list[str]]]:
         ("priority", ["bp.priority", *state]),
         *verify,
         ("export", ["bp.export", *state, *out]),
-        ("translate", ["bp.translate", "--limit", str(args.translation_limit), *out]),
         ("check", ["bp.check", *state]),
         ("health", ["bp.health", *state, *out]),
     ]
@@ -127,7 +126,6 @@ def main(argv=None) -> int:
     parser.add_argument("--verify-limit", type=int, default=0, help="extra model checks on cached evidence, off by default")
     parser.add_argument("--report-limit", type=int, default=2, help="AI report calls per run (0 disables)")
     parser.add_argument("--score-limit", type=int, default=10, help="external score review batches per run (0 disables)")
-    parser.add_argument("--translation-limit", type=int, default=0, help="Chinese translation batches per run (0 disables)")
     parser.add_argument("--skip-model", action="store_true", help="skip all model stages")
     parser.add_argument("--state-dir", type=Path, default=common.STATE)
     parser.add_argument("--out-dir", type=Path, default=common.WEB_DATA)
@@ -147,8 +145,6 @@ def main(argv=None) -> int:
     selected.add("health")
     if args.skip_model:
         selected -= MODEL
-    if args.translation_limit <= 0:
-        selected.discard("translate")
     if args.score_limit <= 0:
         selected.discard("review-scores")
 
@@ -163,8 +159,7 @@ def main(argv=None) -> int:
     logs = args.logs / run_id
     record = {"run": run_id, "started": common.now(), "partial": bool(args.start or args.only),
               "options": {"from": args.start, "only": args.only, "skip_model": args.skip_model, "profile_limit": args.profile_limit,
-                          "report_limit": args.report_limit, "score_limit": args.score_limit,
-                          "translation_limit": args.translation_limit},
+                          "report_limit": args.report_limit, "score_limit": args.score_limit},
               "stopped": None, "stages": []}
     record_path = logs / "run.json"
     for label, cmd in plan:
@@ -193,15 +188,15 @@ def main(argv=None) -> int:
         if label == "profile" and code == 0 and not args.profile_limit and (row["result"] or {}).get("deferred") and os.environ.get("GITHUB_OUTPUT"):
             with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
                 fh.write("resume=true\n")
-        if label == "export" and code == 0 and os.environ.get("GITHUB_OUTPUT"):
-            with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
-                fh.write("exported=true\n")
 
     record["ended"] = common.now()
     record["model"] = model_totals(record["stages"])
     common.write_json(record_path, record)
     health_cmd = dict(plan)["health"] + ["--record", str(record_path)]
     row = run_stage("health", health_cmd, logs / "health.log")
+    if (row["result"] or {}).get("publishable") and os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+            fh.write("exported=true\n")
     common.say(f"==== health: exit {row['exit']}")
     ran = [s for s in record["stages"] if not s.get("skipped")]
     result = {"attempted": len(ran), "ok": sum(1 for s in ran if s["exit"] == 0), "failed": sum(1 for s in ran if s["exit"] != 0),

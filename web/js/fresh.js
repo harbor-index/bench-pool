@@ -1,12 +1,12 @@
 /* New arrivals: interactive 30-day bar chart (hover tooltip + click a day to filter),
    candidate digest grouped by level with direct drawer inspection, and unread breakdown by area. */
 import { D } from "./data.js";
-import { esc, num, scoreText, plural, date, areaIcon, LEVELS, levelChip, priorityReasons, attention, attScore, modeWord, setQuery, harborChip, bindSheen } from "./util.js";
+import { esc, num, scoreText, plural, date, areaIcon, LEVELS, levelChip, priorityReasons, attention, attScore, modeWord, setQuery, harborChip, bindSheen, fillList } from "./util.js";
 
-function buildDaySeries() {
+function buildDaySeries(range) {
   const end = new Date(D.fresh.today || D.today);
   const out = [];
-  for (let i = 29; i >= 0; i--) {
+  for (let i = range - 1; i >= 0; i--) {
     const d = new Date(end); d.setUTCDate(d.getUTCDate() - i);
     const k = d.toISOString().slice(0, 10);
     out.push([k, D.fresh.by_day[k] || 0]);
@@ -14,14 +14,25 @@ function buildDaySeries() {
   return out;
 }
 
+function digestItem(c) {
+  return `<li><div class="dg-top">
+    <button type="button" class="dg-n" data-inspect="${c.id}">${esc(c.name)}</button>
+    <span class="area" title="${esc(c.sub || "")}">${areaIcon(c.area, 13)}${esc(D.areaName.get(c.area == null ? "none" : String(c.area)) || "")}</span>
+    ${c.scorePct != null ? `<span class="ac-sc">${scoreText(c.scorePct)}</span>` : ""}
+    ${c.hgroup !== "not" ? harborChip(c.harbor, "sm") : ""}</div>
+    <p class="dg-h">${esc(c.highlight || "")}</p>
+    <p class="dg-r">${priorityReasons(c).slice(0, 2).map((r) => `<span>${esc(r)}</span>`).join("")}</p></li>`;
+}
+
 export function renderNew(app, q, openDrawer) {
   const range = q.range === "30" ? 30 : 7;
-  const series = buildDaySeries();
+  const series = buildDaySeries(range);
   const pickDay = series.some(([day]) => day === q.day) ? q.day : "";
-  let items = range === 7 && !pickDay ? D.fresh.last_7 : D.fresh.last_30;
+  let items = D.fresh[`last_${range}`];
   if (pickDay) items = items.filter((x) => String(x.first_seen || "").slice(0, 10) === pickDay);
 
   const cands = items.filter((x) => x.state === "candidate").map((x) => D.cand.get(x.id)).filter(Boolean);
+  const groups = new Map(LEVELS.map(lv => [lv, cands.filter(c => c.level === lv)]));
   const pending = items.filter((x) => x.state === "not_profiled");
   const unreadable = items.filter((x) => x.state === "unreadable").length;
   const excluded = items.filter((x) => x.state === "excluded").length;
@@ -44,7 +55,7 @@ export function renderNew(app, q, openDrawer) {
   const bars = series.map(([k, n], i) => {
     const h = n ? Math.max(4, (n / max) * (H - 28)) : 2;
     const sel = pickDay === k;
-    const recent = pickDay ? sel : i >= series.length - range;
+    const recent = !pickDay || sel;
     return `<g class="dbar ${recent ? "on" : ""}${sel ? " sel" : ""}" data-day="${k}" data-n="${n}" tabindex="0" role="button" aria-label="${date(k)}: ${n} arrived">
       <rect class="dbar-hit" x="${i * bw}" y="0" width="${bw}" height="${H - 18}" fill="transparent"/>
       <rect class="dbar-fill" x="${i * bw + 1.4}" y="${H - 18 - h}" width="${bw - 2.8}" height="${h}" rx="3"/>
@@ -54,7 +65,7 @@ export function renderNew(app, q, openDrawer) {
   app.innerHTML = `<div class="page">
     <header class="hero sm">
       <div class="aurora" aria-hidden="true"></div>
-      <div class="hero-ctl"><div class="seg" id="range">${[["7", "7 days"], ["30", "30 days"]].map(([k, l]) => `<button type="button" data-range="${k}" aria-pressed="${!pickDay && String(range) === k}">${l}</button>`).join("")}</div></div>
+      <div class="hero-ctl"><div class="seg" id="range">${[["7", "7 days"], ["30", "30 days"]].map(([k, l]) => `<button type="button" data-range="${k}" aria-pressed="${String(range) === k}">${l}</button>`).join("")}</div></div>
       <h1><span class="h-a">${plural(items.length, "benchmark")} arrived ${span}. ${plural(cands.length, "is a candidate", "are candidates")}.</span>
       <span class="h-b">“Arrived” means first seen by bench-pool. Select a bar to see a single day.</span></h1>
       ${pickDay ? `<div class="fchips" style="margin-top:12px"><button type="button" class="fchip" id="clear-day">Day: ${esc(date(pickDay))}<span>×</span></button></div>` : ""}
@@ -62,15 +73,9 @@ export function renderNew(app, q, openDrawer) {
     <div class="newgrid">
       <div>
         ${cands.length ? LEVELS.map((lv) => {
-          const l = cands.filter((c) => c.level === lv);
+          const l = groups.get(lv);
           return l.length ? `<section class="lvgroup"><h2>${lv ? levelChip(lv) : "Unrated"}<span class="muted">${l.length}</span></h2>
-            <ul class="digest">${l.map((c) => `<li class="sheen"><div class="dg-top">
-              <button type="button" class="dg-n" data-inspect="${c.id}">${esc(c.name)}</button>
-              <span class="area" title="${esc(c.sub || "")}">${areaIcon(c.area, 13)}${esc(D.areaName.get(c.area == null ? "none" : String(c.area)) || "")}</span>
-              ${c.scorePct != null ? `<span class="ac-sc">${scoreText(c.scorePct)}</span>` : ""}
-              ${c.hgroup !== "not" ? harborChip(c.harbor, "sm") : ""}</div>
-              <p class="dg-h">${esc(c.highlight || "")}</p>
-              <p class="dg-r"${c.manual_review ? ' translate="no"' : ""}>${priorityReasons(c).slice(0, 2).map((r) => `<span>${esc(r)}</span>`).join("")}</p></li>`).join("")}</ul></section>` : "";
+            <ul class="digest" data-level="${lv}"></ul></section>` : "";
         }).join("") : `<p class="quiet-line">No candidates yet.</p>`}
 
         <section class="rest">
@@ -83,7 +88,7 @@ export function renderNew(app, q, openDrawer) {
       </div>
       <aside class="panel daysp sheen">
         <div class="p-h"><h2>Arrivals per day</h2><span class="p-n" id="day-hover">${chartCount}</span></div>
-        <svg class="days" id="days-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Arrivals per day over 30 days">
+        <svg class="days" id="days-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Arrivals per day over ${range} days">
           ${bars}
           <text x="0" y="${H - 3}">${date(series[0][0], false)}</text>
           <text x="${W}" y="${H - 3}" text-anchor="end">${date(series[series.length - 1][0], false)}</text>
@@ -93,6 +98,9 @@ export function renderNew(app, q, openDrawer) {
     </div>
   </div>`;
 
+  for (const list of app.querySelectorAll(".digest")) {
+    fillList(list, groups.get(list.dataset.level), digestItem, 20);
+  }
   const dayHover = app.querySelector("#day-hover");
   const svg = app.querySelector("#days-svg");
   svg.addEventListener("pointermove", (e) => {

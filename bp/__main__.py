@@ -22,7 +22,6 @@ STAGES = {
     "link": ("bp.link", "where each benchmark stands with Harbor"),
     "priority": ("bp.priority", "levels and plain reasons, no model call"),
     "export": ("bp.export", "the files the site reads, in web/data/v2/"),
-    "translate": ("bp.translate", "fill missing Chinese candidate descriptions"),
     "check": ("bp.check", "test the state against the check set"),
     "health": ("bp.health", "findings about a run; exit 1 on an error"),
     "daily": ("bp.daily", "run every stage in order, then health"),

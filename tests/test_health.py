@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from bp import health as H  # noqa: E402
+from bp import check, health as H  # noqa: E402
 
 
 def st(name, exit=0, **result):
@@ -132,6 +132,15 @@ class Export(unittest.TestCase):
         self.assertEqual(codes(found, "error"), ["export_shrank"])
         self.assertIn("less than half of the 2,500 bytes", found[0]["text"])
 
+    def test_arrivals_can_age_out_of_the_window(self):
+        self.assertEqual(H.export_findings(self.out, {"files": {"new.json": 5000}}), [])
+
+    def test_candidate_size_includes_on_demand_evidence(self):
+        (self.out / "evidence-00.json").write_text("x" * 4000)
+        self.assertEqual(H.export_findings(self.out, {"files": {"candidates.json": 5000}}), [])
+        old = {"files": {"candidates.json": 1000, "evidence-00.json": 10000}}
+        self.assertEqual(codes(H.export_findings(self.out, old)), ["export_shrank"])
+
 
 class Stages(unittest.TestCase):
     def test_counter_dropped_to_zero_is_a_warning(self):
@@ -163,6 +172,7 @@ class Main(unittest.TestCase):
             (self.state / f"{name}.jsonl").write_text('{"id":"a"}\n' * 10)
         for name in H.EXPORT_FILES:
             (self.out / name).write_text("x" * 100)
+        (self.out / "meta.json").write_text(json.dumps({"padding": "x" * 100}))
         (self.state / "runs.jsonl").write_text(json.dumps(run("2026-12-04T063000Z", counts={"benchmarks": 10, "profiles": 10, "signals": 10})) + "\n")
         self.meta = base / "prev_meta.json"
         self.meta.write_text(json.dumps({"files": {"candidates.json": 120}}))
@@ -199,10 +209,32 @@ class Main(unittest.TestCase):
     def test_meta_points_to_current_completed_export(self):
         meta = self.out / "meta.json"
         meta.write_text(json.dumps({"snapshot_id":"abc","last_run":{"run":"previous"},"padding":"x"*100}))
-        self.call(run("current",[st("export",candidates=10)]))
+        self.call(run("current", [st("export", candidates=10), st("check")]))
         result = json.loads(meta.read_text())
         self.assertEqual(result["last_run"]["run"],"current")
         self.assertEqual(result["snapshot_id"],"abc")
+
+    def test_partial_reads_can_publish_but_a_truncated_index_cannot(self):
+        steps = [st("collect-sources", exit=1), st("export", candidates=10), st("check")]
+        _, output = self.call(run("today", steps))
+        self.assertTrue(json.loads(output.split("RESULT ")[-1])["publishable"])
+        (self.state / "benchmarks.jsonl").write_text('{"id":"a"}\n')
+        _, output = self.call(run("tomorrow", steps))
+        self.assertFalse(json.loads(output.split("RESULT ")[-1])["publishable"])
+
+    def test_publishing_requires_a_successful_check(self):
+        for check in ([], [st("check", exit=1, failed=1)], [dict(stage="check", exit=2, result=None)],
+                      [st("check", attempted=0, ok=0)]):
+            with self.subTest(check=check):
+                code, output = self.call(run("today", [st("export"), *check]))
+                self.assertEqual(code, 1)
+                self.assertFalse(json.loads(output.split("RESULT ")[-1])["publishable"])
+
+    def test_standalone_check_requires_a_passing_case(self):
+        cases = self.state / "cases.json"
+        cases.write_text('{"cases":[]}')
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(check.main(["--state-dir", str(self.state), "--checkset", str(cases)]), 1)
 
     def test_refused_run_fails(self):
         rec = run("2026-12-05T063000Z", [st("screen", exit=3, attempted=80, ok=0, refused=80)])

@@ -61,7 +61,18 @@ test("exported totals agree with the Index, review queue and arrival charts", as
   assert.equal(queue.length, f.waiting + f.unreadable + f.excluded);
   assert.equal(queue.filter(b => b.state === "not_profiled").length, f.waiting);
 
-  const app = { querySelector: () => ({ addEventListener() {} }) };
+  assert.equal(D.adapter.counts.rows, D.adapter.rows.length);
+  assert.equal(D.adapter.mismatches.length, D.currentAdapters.filter(r => r.mismatch).length);
+  assert.equal(D.currentAdapters.length, D.adapter.rows.filter(row => !row.superseded).length);
+  for (const row of D.currentAdapters) {
+    if (!row.benchmark) continue;
+    assert.ok(D.byId.has(row.benchmark));
+    if (row.parent) assert.equal(D.byId.get(row.benchmark).parent, row.parent);
+    if (row.current !== undefined) assert.equal(D.adapterRows.get(row.benchmark)[0], row);
+  }
+  assert.equal(new Set(D.adapter.harbor_format.map(r => r.id)).size, D.adapter.harbor_format.length);
+
+  const app = { querySelectorAll: () => [], querySelector: () => ({ addEventListener() {} }) };
   for (const range of ["7", "30"]) {
     renderNew(app, { range });
     const bars = [...app.innerHTML.matchAll(/class="dbar on" data-day="[^"]+" data-n="(\d+)"/g)];

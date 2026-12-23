@@ -1,13 +1,12 @@
-import { englishProse } from "./locale.js";
 /* Benchmark dossier: used in the slide-over drawer, the split-view inspector, and full page (#/b/<id>).
    Features an animated semi-circular Headroom Gauge and full Attention KPI row on candidate dossiers. */
 import { D, details } from "./data.js";
-import { mismatchText, pullRequests } from "./adapters.js";
+import { pullRequests } from "./adapters.js";
 import { reviewEditor, reviewHistory } from "./review-controls.js";
 import {
   esc, safeUrl, scoreText, missingScore, num, taskCount, short, date, plural, areaIcon, areaKey, subKey, levelChip, harborChip, PACKAGED, headroomGauge,
   modeWord, MODE, TASKS, TRAJ, ORACLE, VERIFIER, ORIGIN, PURPOSE, HFORMAT, LINK_KIND, RELATION, RELATION_TAG, glyph,
-  statusWord, statusCls, prChip, STATE, plainText,
+  statusWord, statusCls, STATE, plainText,
 } from "./util.js";
 
 const FG = {
@@ -19,14 +18,6 @@ const FG = {
   origin: '<path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
 };
 const fIcon = (k) => `<svg class="fi" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FG[k]}</svg>`;
-
-function rowByBench(id) {
-  if (!D._rowByBench) {
-    D._rowByBench = new Map();
-    for (const r of D.adapter.rows) if (r.benchmark && !D._rowByBench.has(r.benchmark)) D._rowByBench.set(r.benchmark, r);
-  }
-  return D._rowByBench.get(id);
-}
 
 function linkButtons(links) {
   const seen = new Set(), first = [], rest = [];
@@ -97,7 +88,7 @@ function released(c) {
   const r = c.release || {}, q = c.quotes || {};
   const t = TASKS[r.tasks] || TASKS.not_stated;
   const count = taskCount(c);
-  const tv = `${t[0]}${count ? ` <span class="fsub">· ${count}</span>` : ""}${r.tasks_url ? ` <a class="fl-a" href="${esc(safeUrl(r.tasks_url))}" target="_blank" rel="noopener">get ↗</a>` : ""}`;
+  const tv = `${t[0]}${count ? ` <span class="fsub">· ${count}</span>` : ""}${r.tasks_url ? ` <a class="fl-a" href="${esc(safeUrl(r.tasks_url))}" target="_blank" rel="noopener">View tasks ↗</a>` : ""}`;
   const tr = TRAJ[r.trajectories] || TRAJ.not_stated;
   const or = ORACLE[r.oracle] || ORACLE.not_stated;
   const ver = (r.verifier || []).map((v) => VERIFIER[v] || v);
@@ -158,38 +149,57 @@ function scoreRow(r, full) {
   </div>`;
 }
 
-function scores(c) {
-  const records = c.score_evidence || [];
+const SCORE_PAGE = 30;
+const scoreRows = (records, start) => records.slice(start, start + SCORE_PAGE).map(r => scoreRow(r, true)).join("");
+
+const rankedScores = c => (c.score_evidence || []).slice().sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1));
+
+function scores(c, records = rankedScores(c)) {
   const lbs = (c.signals || {}).leaderboards || [];
   let meta = c.scorePct != null && c.best ? scoreRow(c.best, false)
     : `<p class="score-meta">${records.length ? "No comparable overall score" : "No score extracted"}</p>`;
   if (records.length) {
-    const ranked = records.slice().sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1));
-    meta += `<details><summary><span>Reported results</span> (${num(records.length)})</summary>${ranked.map(r => scoreRow(r, true)).join("")}</details>`;
+    const more = records.length > SCORE_PAGE ? '<button type="button" class="more" data-more-scores>Show more results</button>' : "";
+    meta += `<details><summary><span>Reported results</span> (${num(records.length)})</summary>${scoreRows(records, 0)}${more}</details>`;
   }
   return `<div class="score-card">${headroomGauge(c.scorePct, missingScore(c))}<div class="score-info">${meta}${lbs.length ? `<p class="quiet-line">Tracked by ${esc(lbs.join(", "))}</p>` : ""}</div></div>`;
 }
 
-function adapterRow(r, prs) {
-  const direct = prs ? `<div class="arow">${pullRequests(prs)}</div>` : "";
-  if (!r) return direct;
-  const row = D.rows.get(D.rowKey(r.sheet, r.row)) || r;
-  return `${direct}<div class="arow"><span class="muted">Adapter List ${esc(row.sheet)}, row ${row.row}</span>
-    ${prs ? esc(row.name) : ""}
-    <span class="st ${statusCls(row.status)}">${esc(statusWord(row.status))}</span>
-    ${row.pr_states ? pullRequests(row.pr_states) : prChip(row.pr_state, row.pr)}
-    ${row.mismatch ? `<p class="mm">${esc(mismatchText(row.mismatch))}</p>` : ""}</div>`;
+function adapterHistory(id, prs) {
+  const rows = D.adapterRows?.get(id) || [];
+  const primary = rows[0];
+  const history = primary?.pr_states || prs;
+  const source = D.byId?.get(id)?.harbor_url;
+  const hub = source ? `<a class="fl-a" href="${esc(safeUrl(source))}" target="_blank" rel="noopener">Harbor Hub ↗</a>` : "";
+  const records = rows.map(row => {
+    const listed = row.listed_prs || (row.pr && !row.pr_states ? [row.pr] : []);
+    const links = listed.map(url => `<a href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${esc(url.replace("https://github.com/", "").replace("/pull/", "#"))}</a>`);
+    return `<div class="sheet-entry"><span class="muted">Adapter List ${esc(row.sheet)}, row ${row.row}</span>
+      <span class="st ${statusCls(row.status)}">${esc(statusWord(row.status))}</span>
+      ${links.join(" · ")}
+      ${row.mismatch ? `<p class="mm">${esc(row.mismatch)}</p>` : ""}</div>`;
+  }).join("");
+  if (!records && !history?.length) return hub;
+  return `${hub}<div class="arow">${history?.length ? pullRequests(history) : ""}${records}</div>`;
+}
+
+function relatedWork(c) {
+  const related = c.related_adapters;
+  if (!related?.length) return "";
+  const links = related.map(id => `<a href="#/b/${id}">${esc(D.byId.get(id).name)}</a>`);
+  return `<p class="quiet-line"><span>Other entries sharing a paper, repository or dataset</span> · ${links.join(" · ")}</p>`;
 }
 
 function harbor(c) {
   const s = c.harbor || "none";
   const lines = [];
-  if (c.packaged_by && s !== "none") lines.push(`Packaged by ${PACKAGED[c.packaged_by] || c.packaged_by}.`);
+  if (c.packaged_by && c.packaged_by !== c.harbor_format && s !== "none") lines.push(`Packaged by ${PACKAGED[c.packaged_by] || c.packaged_by}.`);
   if (c.harbor_format && c.harbor_format !== "not_stated" && c.harbor_format !== "no") lines.push(`${HFORMAT[c.harbor_format]}.`);
   const q = (c.quotes || {}).harbor;
   return `<div class="hrow">${harborChip(s, "big", true)}</div>
-    ${lines.length ? `<p class="line">${esc(lines.join(" "))}${src(q)}</p>` : ""}
-    ${adapterRow(c.adapter, c.adapter_prs) || (s === "none" ? `<p class="quiet-line">Not on the Adapter List yet.</p>` : "")}`;
+    ${lines.length ? `<p class="line">${lines.map(text => `<span>${esc(text)}</span>`).join(" ")}${src(q)}</p>` : ""}
+    ${adapterHistory(c.id, c.adapter_prs) || (s === "none" && !D.children?.has(c.id) ? `<p class="quiet-line">Not on the Adapter List yet.</p>` : "")}
+    ${relatedWork(c)}`;
 }
 
 function childrenList(id) {
@@ -223,7 +233,7 @@ function foot(b, full) {
   return `<footer class="ifoot"><span>${bits.join(" · ")}</span>${full ? "" : `<a class="open" href="#/b/${b.id}">Open full page ↗</a>`}</footer>`;
 }
 
-export function renderCandidate(c, full) {
+export function renderCandidate(c, full, records = rankedScores(c)) {
   const isNew = c.new ? `<span class="newtag" title="Published up to 30 days ago, using first seen if undated">new</span>` : "";
   const manual = c.manual_review;
   return `${head(c, { lede: c.highlight, tags: levelChip(c.level) }, isNew)}
@@ -231,7 +241,7 @@ export function renderCandidate(c, full) {
     ${attentionStrip(c.att)}
     <section class="isec prio ${c.level || "medium"}">
       <div class="prio-top"><h3>${manual ? "Manual priority" : "Priority rationale"}</h3>${levelChip(c.level, "big")}</div>
-      ${manual?.reason ? `<p class="review-reason" translate="no">${esc(manual.reason)}</p>` : ""}
+      ${manual?.reason ? `<p class="review-reason">${esc(manual.reason)}</p>` : ""}
       ${c.done ? `<p class="prio-note">Already in Harbor, kept here for reference.</p>` : ""}
       ${manual ? `<div class="review-auto"><span>Automatic priority</span> ${levelChip(c.auto_level, "sm")}</div>` : ""}
       <ul class="reasons">${(c.reasons || []).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
@@ -242,16 +252,15 @@ export function renderCandidate(c, full) {
       ${reviewEditor(c)}
       ${reviewHistory(c.id)}
     </section>
-    <section class="isec"><h3>Best recorded score &amp; headroom</h3>${scores(c)}</section>
+    ${childrenList(c.id)}
+    <section class="isec"><h3>Best recorded score &amp; headroom</h3>${scores(c, records)}</section>
     <section class="isec what"><h3>What it measures</h3>
-      ${englishProse.has(c) ? `<details class="src"><summary>查看英文原文</summary>${["highlight", "problem", "design"].filter(k => englishProse.get(c)[k]).map(k => `<p lang="en">${esc(englishProse.get(c)[k])}</p>`).join("")}</details>` : ""}
       ${c.problem ? `<p><span class="k">Problem</span>${esc(c.problem)}</p>` : ""}
       ${c.design ? `<p><span class="k">Scoring</span>${esc(c.design)}</p>` : ""}
       ${(c.quotes || {}).highlight ? src(c.quotes.highlight) : ""}
     </section>
     <section class="isec"><h3>What is released</h3>${released(c)}</section>
     <section class="isec"><h3>Harbor status</h3>${harbor(c)}</section>
-    ${childrenList(c.id)}
     ${foot(c, full)}`;
 }
 
@@ -271,9 +280,8 @@ export function renderOther(b, det, full) {
   } else if (b.state === "unreadable") {
     note = `<p class="state-note">${esc(d.why_not || "The available material was insufficient for review.")}</p>`;
   } else if (b.state === "excluded") {
-    note = `<p class="state-note">Left out at the first read${d.read_at ? ` (${date(d.read_at)})` : ""}: ${esc(d.why_not || "no reason recorded")}</p>`;
+    note = `<p class="state-note"><span>Left out at the first read</span>${d.read_at ? ` (<span>${date(d.read_at)}</span>)` : ""} · <span>${esc(d.why_not || "no reason recorded")}</span></p>`;
   }
-  const row = rowByBench(b.id);
   const hs = b.harbor || "none";
   return `${head(b, { tags: stateTag })}
     ${note}
@@ -284,22 +292,54 @@ export function renderOther(b, det, full) {
     <section class="isec"><h3>Harbor status</h3>
       <div class="hrow">${harborChip(hs, "big", true)}</div>
       ${d.packaged_by && hs !== "none" ? `<p class="line">Packaged by ${esc(PACKAGED[d.packaged_by] || d.packaged_by)}.</p>` : ""}
-      ${adapterRow(row, d.adapter_prs)}
+      ${adapterHistory(b.id, d.adapter_prs)}
     </section>
     ${childrenList(b.id)}
     ${foot(b, full)}`;
 }
 
+function bindScorePages(el, ranked) {
+  const more = el.querySelector("[data-more-scores]");
+  if (!more) return;
+  let start = SCORE_PAGE;
+  more.onclick = () => {
+    more.insertAdjacentHTML("beforebegin", scoreRows(ranked, start));
+    start += SCORE_PAGE;
+    if (start >= ranked.length) more.remove();
+  };
+}
+
 export function renderBench(el, id, full) {
   el.dataset.id = id;
   const c = D.cand.get(id);
-  if (c) { el.innerHTML = renderCandidate(c, full); return true; }
+  if (c) {
+    const show = () => {
+      const ranked = rankedScores(c);
+      el.innerHTML = renderCandidate(c, full, ranked);
+      bindScorePages(el, ranked);
+    };
+    if (!c.detail_file || c.score_evidence) show();
+    else {
+      el.innerHTML = `${head(c, { lede: c.highlight, tags: levelChip(c.level) })}<p class="muted" role="status">Loading evidence…</p>`;
+      details(c.detail_file).then(all => {
+        Object.assign(c, all[id]);
+        if (el.dataset.id === id) show();
+      }, () => {
+        if (el.dataset.id !== id) return;
+        el.querySelector('[role="status"]').innerHTML = '<span>Could not load the evidence.</span> <button type="button" class="more">Try again</button>';
+        el.querySelector("button.more").onclick = () => renderBench(el, id, full);
+      });
+    }
+    return true;
+  }
   const b = D.byId.get(id);
   if (!b) { el.innerHTML = `<div class="empty"><p>No benchmark with the id <span class="mono">${esc(id)}</span>.</p><p><a href="#/">Back to Observatory</a></p></div>`; return false; }
   el.innerHTML = renderOther(b, undefined, full);
   details().then((all) => {
     if (el.dataset.id !== id) return;
-    el.innerHTML = renderOther(b, all[id] || {}, full);
+    const detail = all[id] || {};
+    el.innerHTML = renderOther(b, detail, full);
+    if (detail.assessment) bindScorePages(el, rankedScores(detail.assessment));
   }).catch(() => {
     if (el.dataset.id === id) el.innerHTML = renderOther(b, {}, full);
   });

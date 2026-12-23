@@ -1,14 +1,13 @@
 /* Adapter List, GitHub activity and candidates for adaptation. */
 import { D, matchesDomain } from "./data.js";
-import { flowChart } from "./flow.js";
-import { chinese } from "./locale.js";
+import { bindFlowKeys, flowChart } from "./flow.js";
 import {
   esc, num, date, safeUrl, areaIcon, areaKey, subKey, AREA_SHORT, scoreText, levelChip, priorityReasons, STAGES, SIDE, statusWord, statusCls, prChip, setQuery, countUp, bindSheen, matchesName,
 } from "./util.js";
 
 const STAGE_KEYS = {
   taken: "To be taken", working: "Working", review: "Under Review", merged: "Merged",
-  notadapt: "Not adaptable right now", fmt: "Already harbor format, analysis only", hub: "Add to hub", blank: "",
+  notadapt: "Not adaptable right now", fmt: "Already harbor format, analysis only", hub: "Add to hub", blank: "", closed: "Closed",
 };
 const KEY_OF = Object.fromEntries(Object.entries(STAGE_KEYS).map(([k, v]) => [v, k]));
 const PRIO = ["Critical / ASAP", "High", "Medium", "Low", ""];
@@ -22,42 +21,51 @@ const BY = {
 };
 const areaOf = (x) => `<span class="area" title="${esc(subKey(x))}">${areaIcon(x.area, 13)}${esc(AREA_SHORT[x.area] || "No area yet")}</span>`;
 
-export function mismatchText(message) {
-  if (!chinese) return message;
-  const labels = { "Under Review": "待审核", "To be taken": "待认领", "Not adaptable right now": "暂不可适配", Working: "开发中", Merged: "已合并" };
-  return message
-    .replace(/^The listed pull request (.+) belongs to (.+)\.$/, "表内 PR $1 实际对应 $2。")
-    .replace(/^The listed PRs were closed\. Work continues in pull request (.+)\.$/, "表内 PR 已关闭，当前开发见 $1。")
-    .replace(/^The sheet says (.+) but pull request /, (_, stage) => `表内为${labels[stage]}，`)
-    .replace(/ was closed without merging on (.+)\.$/, " 于 $1 关闭，未合并。")
-    .replace(/ was merged on (.+)\.$/, " 已于 $1 合并。")
-    .replace(/ is (?:still )?open(?: as a draft)?\.$/, " 仍处于开放状态。");
+function prRef(url, compact = false) {
+  const label = url.replace("https://github.com/", "").replace("/pull/", "#");
+  return compact ? label.replace("harbor-framework/harbor#", "harbor#")
+    .replace("harbor-framework/adapters#", "adapters#").replace("harbor-index/adapters#", "index#") : label;
 }
 
 export function pullRequests(prs, compact = false) {
   const [main, ...more] = prs;
   const entry = (pr) => {
-    const label = pr.url.replace("https://github.com/", "").replace("/pull/", "#");
-    const ref = compact ? label.slice(label.lastIndexOf("#")) : label;
-    const stage = pr.migrated ? (chinese ? "已迁移" : "Moved")
-      : pr.state === "open" && (pr.draft || pr.wip) ? (chinese ? "开发中" : "WIP") : "";
-    const pending = pr.unverified ? (chinese ? "仅目录匹配，待核实" : "Folder match only, unverified") : "";
-    return `<span title="${esc(label)}">${prChip(pr.state, pr.url)}
-      <small class="muted">${[esc(ref), stage, pending].filter(Boolean).join(" · ")}</small></span>`;
+    const label = prRef(pr.url);
+    const ref = compact ? prRef(pr.url, true) : label;
+    const stage = pr.migrated ? "Moved"
+      : pr.state === "open" && (pr.draft || pr.wip) ? "WIP" : "";
+    const pending = pr.unverified ? "Folder match only, unverified" : "";
+    const state = pr.migrated ? "" : pr.state;
+    return `<span class="pr-entry">${prChip(state, pr.url)}
+      <a href="${esc(safeUrl(pr.url))}" title="${esc(label)}" target="_blank" rel="noopener">${esc(ref)}</a>
+      ${[stage, pending, pr.scope].filter(Boolean).map(text => `<small class="muted">${esc(text)}</small>`).join("")}</span>`;
   };
   if (!more.length) return entry(main);
   const caption = compact ? `+${more.length} PR`
-    : chinese ? `另有 ${more.length} 个关联 PR` : `${more.length} related PR${more.length === 1 ? "" : "s"}`;
+    : `${more.length} related PR${more.length === 1 ? "" : "s"}`;
   return `${entry(main)}<details><summary class="muted">${caption}</summary>
     ${more.map(pr => `<div>${entry(pr)}</div>`).join("")}</details>`;
+}
+
+export function matchesAdapter(row, query) {
+  if (!query) return true;
+  const ref = query.trim().toLowerCase().replace("https://github.com/", "").replace("/pull/", "#");
+  if (/#\d+$/.test(ref)) {
+    const urls = [...(row.pr_states || []).map(p => p.url), ...(row.listed_prs || [])];
+    return urls.some(url => ref.startsWith("#") ? prRef(url).endsWith(ref) : [prRef(url), prRef(url, true)].includes(ref));
+  }
+  const exact = D.byId.get(row.benchmark);
+  const root = D.byId.get(row.parent);
+  return [row.name, row.domain, exact?.name, root?.name, row.benchmark].some(name => name && matchesName(name, query))
+    || matchesDomain(exact, query) || matchesDomain(root, query);
 }
 
 export function renderAdapters(app, q, openDrawer) {
   const A = D.adapter;
   const s = {
     v: VIEWS.includes(q.v) ? q.v : "list",
-    sheet: ["v2.0", "v1.0"].includes(q.sheet) ? q.sheet : "",
-    stage: STAGE_KEYS[q.stage] !== undefined ? q.stage : "",
+    sheet: ["all", "v2.0", "v1.0"].includes(q.sheet) ? q.sheet : "", check: q.check === "1",
+    stage: Object.hasOwn(STAGE_KEYS, q.stage) ? q.stage : "",
     find: q.find || "", sort: q.sort || "", dir: q.dir || "asc",
     slv: ["critical", "high"].includes(q.slv) ? q.slv : "",
     sarea: D.areaOf.has(q.sarea) ? q.sarea : "all",
@@ -66,9 +74,9 @@ export function renderAdapters(app, q, openDrawer) {
   const fmt = A.harbor_format || [];
   const asOf = A.as_of ? date(A.as_of) : "an unknown date";
   const tabs = [
-    ["list", A.counts.rows, "Adapter List", "The team's sheet, synced with GitHub PRs"],
+    ["list", D.currentAdapters.length, "Adapter List", `${num(A.counts.rows)} sheet rows`],
     ["suggest", A.suggested.length, "Suggested to adapt", "Unlisted candidates with three or four priority stars"],
-    ["format", fmt.length, "Already in Harbor format", "Released that way; ready without an adapter"],
+    ["format", fmt.length, "Already in Harbor format", "Hub, registry and published sources"],
   ];
 
   app.innerHTML = `<div class="page wide">
@@ -97,6 +105,7 @@ export function renderAdapters(app, q, openDrawer) {
   });
 
   function draw() {
+    view.onclick = null;
     view.className = "vin";
     void view.offsetWidth;
     view.classList.add("go");
@@ -105,91 +114,118 @@ export function renderAdapters(app, q, openDrawer) {
   }
 
   function drawList() {
-    const source = chinese
-      ? `清单来自团队表格（${asOf}）。点击流程图筛选行，展开关联 PR 查看迁移和并行开发记录。`
-      : `Team sheet from ${asOf}. Select a stage to filter rows. Expand related PRs to see previous and parallel work.`;
+    const source = `Updated ${asOf}. Current progress groups duplicate rows by version and uses verified PRs where available. Choose a sheet to see its original labels.`;
+    const sheets = [["", "Current"], ["all", "All rows"], ["v2.0", "v2.0"], ["v1.0", "v1.0"]];
     view.innerHTML = `<p class="vnote">${esc(source)}</p>
+      <div class="adapter-tools">
+        <div class="seg sm" id="sheet">${sheets.map(([k, l]) => `<button type="button" data-sheet="${k}" aria-pressed="${s.sheet === k}">${l}</button>`).join("")}</div>
+        <button type="button" class="ofb" id="check" aria-pressed="${s.check}">Needs review</button>
+        <label class="search"><input id="tfind" type="search" placeholder="Benchmark, domain or PR…" value="${esc(s.find)}" aria-label="Find a benchmark, domain or PR"></label>
+      </div>
       <section class="panel flowp sheen"><div class="flowwrap" id="flow"></div><div class="offflow" id="off"></div></section>
       <div class="adgrid">
         <section class="panel tablep" aria-label="Adapter List rows">
-          <div class="p-h"><h2>Rows</h2><span class="p-n" id="tcount"></span>
-            <div class="p-ctl">
-              <div class="seg sm" id="sheet">${[["", "Both"], ["v2.0", "v2.0"], ["v1.0", "v1.0"]].map(([k, l]) => `<button type="button" data-sheet="${k}" aria-pressed="${s.sheet === k}">${l}</button>`).join("")}</div>
-              <label class="search sm"><input id="tfind" type="search" placeholder="Benchmark or domain…" value="${esc(s.find)}" aria-label="Find a benchmark by name or domain"></label>
-            </div>
-          </div>
-          <div class="fchips" id="tchips"></div>
+          <div class="p-h"><h2 id="heading"></h2><span class="p-n" id="tcount"></span><div class="fchips" id="tchips"></div></div>
           <div class="tscroll" id="table"></div>
         </section>
-        <div class="sidecol">
-          <section class="panel sheen" aria-label="Sheet and GitHub disagree">
-            <div class="p-h"><h2>Sheet &amp; GitHub disagree</h2><span class="st-tag amber">${A.mismatches.length}</span></div>
-            <p class="p-s">Rows whose status on the sheet differs from their pull request.</p>
-            <ul class="mms">${A.mismatches.map((m) => `<li><b>${esc(m.name)}</b><span class="muted"> · ${esc(m.sheet)} row ${m.row}</span><p>${esc(mismatchText(m.mismatch))}</p></li>`).join("") || `<li class="none">The sheet and GitHub agree on every row.</li>`}</ul>
-          </section>
-        </div>
+        <section class="panel sheen ad-checks">
+          <div class="p-h"><h2>Needs review</h2><span class="st-tag amber" id="checks"></span></div>
+          <ul class="mms" id="issues"></ul>
+        </section>
       </div>`;
-    const flowEl = view.querySelector("#flow"), offEl = view.querySelector("#off"), tableEl = view.querySelector("#table");
-    const rowsFor = (sheet) => A.rows.filter((r) => !sheet || r.sheet === sheet);
-    const count = (rows, status) => rows.filter((r) => (r.status || "") === status).length;
-
-    function drawFlow() {
-      const rows = rowsFor(s.sheet);
-      const spine = STAGES.map(([st, label]) => ({ id: KEY_OF[st], label, count: count(rows, st), cls: statusCls(st) }));
-      flowEl.innerHTML = flowChart(spine, [], { sel: s.stage, label: "Adapter List stages", width: 920, nodeW: 174 });
-      const off = SIDE.map(([st, label]) => ({ id: KEY_OF[st], label, n: count(rows, st), cls: st === "Not adaptable right now" ? "off" : "quiet" })).filter((x) => x.n);
-      offEl.innerHTML = off.length ? `<span class="of-l">Other statuses on the sheet:</span>${off.map((x) => `<button type="button" class="ofb ${x.cls}" data-node="${x.id}" aria-pressed="${s.stage === x.id}"><b>${num(x.n)}</b>${esc(x.label)}</button>`).join("")}` : "";
+    const el = id => view.querySelector("#" + id);
+    const stage = r => s.sheet ? r.status || "" : r.current ?? r.status ?? "";
+    function drawFlow(rows) {
+      const count = st => rows.filter(r => stage(r) === st).length;
+      const spine = STAGES.map(([st, label]) => ({ id: KEY_OF[st], label, count: count(st), cls: statusCls(st) }));
+      el("flow").innerHTML = flowChart(spine, [], { sel: s.stage, label: "Adapter List stages", width: 920, nodeW: 174 });
+      const off = SIDE.map(([st, label]) => ({ id: KEY_OF[st], label, n: count(st), cls: statusCls(st) })).filter(x => x.n);
+      el("off").hidden = !off.length;
+      el("off").innerHTML = off.map(x => `<button type="button" class="ofb ${x.cls}" data-node="${x.id}" aria-pressed="${s.stage === x.id}"><b>${num(x.n)}</b>${esc(x.label)}</button>`).join("");
     }
 
+    function drawChecks(rows) {
+      const issues = rows.filter(r => r.mismatch);
+      el("checks").textContent = num(issues.length);
+      el("issues").innerHTML = issues.map(r => `<li>
+        ${r.benchmark ? `<button class="linkish nm-t" data-inspect="${r.benchmark}">${esc(r.name)}</button>` : esc(r.name)}
+        <span class="muted">${r.sheet} · #${r.row}</span><p>${esc(r.mismatch)}</p>
+        ${r.wrong_pr ? prChip(null, r.wrong_pr) : ""}</li>`).join("") || `<li>No conflicts in this selection.</li>`;
+    }
+
+    function pool(r) {
+      if (!r.benchmark) return `<span class="muted">Not linked yet</span>`;
+      const badge = r.level ? levelChip(r.level, "sm") : "<span>View</span>";
+      return `<button type="button" class="poollink" data-inspect="${r.benchmark}">${badge}${r.parent && r.level ? "<small>Parent rating</small>" : ""}</button>`;
+    }
+    function renderRow(r) {
+      const name = r.benchmark ? `<button type="button" class="nm-t linkish" data-inspect="${r.benchmark}">${esc(r.name)}</button>` : `<span class="nm-t">${esc(r.name)}</span>`;
+      const sourceLink = r.link ? `<a href="${esc(safeUrl(r.link))}" aria-label="Open source" target="_blank" rel="noopener">↗</a>` : "";
+      const note = !s.sheet && stage(r) !== (r.status || "") ? ` · <span>${esc(statusWord(r.status))}</span>` : "";
+      const hub = D.byId.get(r.benchmark)?.harbor_url;
+      return `<tr>
+        <td class="c-nm"><div class="nm">${name}${sourceLink}</div>
+          <small class="muted">${r.sheet} · #${r.row}${note}</small>
+          ${r.superseded ? '<small class="muted">Earlier entry</small>' : ""}
+          ${r.mismatch ? `<span class="warnmark" title="${esc(r.mismatch)}">Needs review</span>` : ""}</td>
+        <td class="c-st"><span class="st ${statusCls(stage(r))}">${esc(statusWord(stage(r)))}</span>
+          ${hub ? `<a class="hub-link" href="${esc(safeUrl(hub))}" target="_blank" rel="noopener">Harbor Hub ↗</a>` : ""}</td>
+        ${s.sheet ? `<td class="c-pr">${PRIO_WORD[r.priority || ""] || "—"}</td><td class="c-sa muted">${esc(SATW[r.saturated] || r.saturated || "—")}</td>` : ""}
+        <td class="c-pl">${r.pr_states?.length ? pullRequests(r.pr_states, true) : prChip(r.pr_state, r.pr) || "—"}</td>
+        <td class="c-po">${pool(r)}</td></tr>`;
+    }
     function drawTable() {
-      let rows = rowsFor(s.sheet);
-      if (s.stage) rows = rows.filter((r) => (r.status || "") === STAGE_KEYS[s.stage]);
-      if (s.find) rows = rows.filter(r => matchesName(r.name, s.find) || matchesDomain(D.byId.get(r.benchmark), s.find));
-      const order = [...STAGES, ...SIDE].map((x) => x[0]);
+      const all = s.sheet ? A.rows : D.currentAdapters;
+      let rows = all.filter(r => (!s.sheet || s.sheet === "all" || r.sheet === s.sheet)
+        && (!s.check || r.mismatch) && matchesAdapter(r, s.find));
+      drawFlow(rows);
+      if (s.stage) rows = rows.filter(r => stage(r) === STAGE_KEYS[s.stage]);
+      const order = [...STAGES, ...SIDE].map(x => x[0]);
       const cmp = {
-        name: (a, b) => String(a.name).localeCompare(String(b.name)),
-        status: (a, b) => order.indexOf(a.status || "") - order.indexOf(b.status || ""),
+        name: (a, b) => a.name.localeCompare(b.name),
+        status: (a, b) => order.indexOf(stage(a)) - order.indexOf(stage(b)),
         priority: (a, b) => PRIO.indexOf(a.priority || "") - PRIO.indexOf(b.priority || ""),
       }[s.sort];
-      if (cmp) rows = [...rows].sort((a, b) => (s.dir === "desc" ? -1 : 1) * cmp(a, b));
-      view.querySelector("#tcount").textContent = num(rows.length);
-      view.querySelector("#tchips").innerHTML = s.stage ? `<button type="button" class="fchip" data-x="stage">${esc(statusWord(STAGE_KEYS[s.stage]))}<span>×</span></button>` : "";
-      const th = (k, l, cls = "") => k ? `<th class="${cls}"><button type="button" data-sort="${k}" class="${s.sort === k ? "on" : ""}">${l}${s.sort === k ? `<span>${s.dir === "asc" ? "↑" : "↓"}</span>` : ""}</button></th>` : `<th class="${cls}">${l}</th>`;
-      const pool = (id) => {
-        if (!id) return `<span class="faint">—</span>`;
-        const c = D.cand.get(id);
-        return `<button type="button" class="poollink" data-inspect="${id}">${c ? levelChip(c.level, "sm") : `<span class="faint">view</span>`}</button>`;
-      };
-      tableEl.innerHTML = rows.length ? `<table class="tbl adt"><thead><tr>${th("", "Sheet", "c-sh")}${th("name", "Benchmark")}${th("status", "Status")}${th("priority", "Team priority", "c-pr")}${th("", "Saturated", "c-sa")}${th("", "Pull request", "c-pl")}${th("", "Pool level", "c-po")}</tr></thead>
-        <tbody>${rows.map((r) => `<tr>
-          <td class="c-sh muted">${esc(r.sheet)}</td>
-          <td class="c-nm"><div class="nm">${r.link ? `<a class="nm-t" href="${esc(safeUrl(r.link))}" target="_blank" rel="noopener">${esc(r.name)}</a>` : `<span class="nm-t">${esc(r.name)}</span>`}${r.mismatch ? `<span class="warnmark" title="${esc(mismatchText(r.mismatch))}">≠ disagree</span>` : ""}</div></td>
-          <td><span class="st ${statusCls(r.status)}">${esc(statusWord(r.status))}</span></td>
-          <td class="c-pr">${PRIO_WORD[r.priority || ""] ? `<span class="prio-w">${PRIO_WORD[r.priority]}</span>` : ""}</td>
-          <td class="c-sa muted">${esc(SATW[r.saturated || ""] ?? r.saturated)}</td>
-          <td class="c-pl">${r.pr_states ? pullRequests(r.pr_states, true) : prChip(r.pr_state, r.pr)}</td>
-          <td class="c-po">${pool(r.benchmark)}</td></tr>`).join("")}</tbody></table>` : `<div class="none-here"><p>No rows match.</p></div>`;
+      if (cmp) rows.sort((a, b) => (s.dir === "desc" ? -1 : 1) * cmp(a, b));
+      el("heading").textContent = s.sheet ? "Sheet rows" : "Current progress";
+      el("tcount").textContent = num(rows.length);
+      el("tchips").innerHTML = s.stage ? `<button type="button" class="fchip" data-x="stage">${esc(statusWord(STAGE_KEYS[s.stage]))}<span>×</span></button>` : "";
+      const th = (key, text) => `<th><button type="button" data-sort="${key}">${text}${s.sort === key ? (s.dir === "asc" ? " ↑" : " ↓") : ""}</button></th>`;
+      el("table").innerHTML = rows.length ? `<table class="tbl adt"><thead><tr>
+        ${th("name", "Benchmark")}${th("status", s.sheet ? "Sheet status" : "Status")}
+        ${s.sheet ? th("priority", "Team priority") + "<th>Saturated</th>" : ""}<th>Pull request</th><th>Pool level</th>
+      </tr></thead><tbody>${rows.map(renderRow).join("")}</tbody></table>` : `<div class="none-here"><p>No rows match.</p></div>`;
+      el("table").scrollTop = 0;
+      drawChecks(rows);
     }
 
-    drawFlow(); drawTable();
-    const pick = (e) => {
-      const g = e.target.closest("[data-node]"); if (!g) return;
-      s.stage = s.stage === g.dataset.node ? "" : g.dataset.node;
-      drawFlow(); drawTable(); save();
-    };
-    flowEl.addEventListener("click", pick);
-    offEl.addEventListener("click", pick);
-    view.querySelector("#sheet").addEventListener("click", (e) => { const b = e.target.closest("[data-sheet]"); if (!b) return; s.sheet = b.dataset.sheet; view.querySelectorAll("#sheet button").forEach((x) => x.setAttribute("aria-pressed", x === b)); drawFlow(); drawTable(); save(); });
-    view.querySelector("#tfind").addEventListener("input", (e) => { s.find = e.target.value.trim(); drawTable(); save(); });
-    view.querySelector("#tchips").addEventListener("click", (e) => { if (e.target.closest("[data-x]")) { s.stage = ""; drawFlow(); drawTable(); save(); } });
-    tableEl.addEventListener("click", (e) => {
-      const ins = e.target.closest("[data-inspect]");
-      if (ins) { openDrawer(ins.dataset.inspect); return; }
-      const b = e.target.closest("[data-sort]"); if (!b) return;
-      const k = b.dataset.sort;
-      if (s.sort === k) s.dir = s.dir === "asc" ? "desc" : "asc"; else { s.sort = k; s.dir = "asc"; }
-      drawTable(); save();
-    });
+    function update() { drawTable(); save(); }
+    view.onclick = handleList;
+    bindFlowKeys(el("flow"), handleList);
+    function handleList(e) {
+      const btn = e.target.closest("button,[data-node]");
+      if (!btn) return;
+      const { inspect, node, sheet, sort, x } = btn.dataset;
+      if (inspect) return openDrawer(inspect);
+      if (node) s.stage = s.stage === node ? "" : node;
+      else if (x) s.stage = "";
+      else if (sheet != null) {
+        s.sheet = sheet;
+        s.stage = "";
+        if (!sheet && s.sort === "priority") s.sort = "";
+        el("sheet").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === btn));
+      } else if (btn.id === "check") {
+        s.check = !s.check;
+        btn.setAttribute("aria-pressed", s.check);
+      } else if (sort) {
+        s.dir = s.sort === sort && s.dir === "asc" ? "desc" : "asc";
+        s.sort = sort;
+      } else return;
+      update();
+      if (node) el("flow").querySelectorAll(`[data-node="${node}"]`).forEach(b => { if (b.getClientRects().length) b.focus(); });
+    }
+    el("tfind").addEventListener("input", e => { s.find = e.target.value.trim(); update(); });
+    drawTable();
   }
 
   function drawSuggest() {

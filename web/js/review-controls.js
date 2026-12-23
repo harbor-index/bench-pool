@@ -1,9 +1,8 @@
 import { D } from "./data.js";
 import { clearApplied, draftKey, drafts, hasConflict, issueLinks, persist, records, restoreDrafts, reviews, stage, target } from "./reviews.js";
-import { chinese } from "./locale.js";
 import { LEVELS, esc, levelChip, levelLabel } from "./util.js";
 
-const time = new Intl.DateTimeFormat(chinese ? "zh-CN" : "en-GB", { dateStyle: "medium", timeStyle: "long", timeZone: "UTC" });
+const time = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "long", timeZone: "UTC" });
 
 export function reviewHistory(id) {
   if (reviews.history === undefined) return `<p class="quiet-line" data-loading-review="${esc(id)}">Loading review history…</p>`;
@@ -13,8 +12,8 @@ export function reviewHistory(id) {
       : entries[i - 1]?.mode === "manual" ? "Updated manual priority" : "Set manual priority";
     const issue = event.issue ? ` · <a href="https://github.com/harbor-index/bench-pool/issues/${esc(event.issue)}" target="_blank" rel="noopener">#${esc(event.issue)} ↗</a>` : "";
     return `<li><div><strong>${action}</strong> · ${levelChip(event.from, "sm")} → ${levelChip(event.to, "sm")}</div>
-      <div class="review-meta"><span translate="no">${esc(event.actor)}</span> · <time datetime="${esc(event.at)}">${time.format(new Date(event.at))}</time>${issue}</div>
-      ${event.reason ? `<p class="review-reason" translate="no">${esc(event.reason)}</p>` : ""}</li>`;
+      <div class="review-meta"><span>${esc(event.actor)}</span> · <time datetime="${esc(event.at)}">${time.format(new Date(event.at))}</time>${issue}</div>
+      ${event.reason ? `<p class="review-reason">${esc(event.reason)}</p>` : ""}</li>`;
   }).reverse().join("");
   return `<details class="review-history"><summary><span>Review history</span>${reviews.history ? ` (${entries.length})` : ""}</summary>
     ${items ? `<ol>${items}</ol>` : `<p class="quiet-line">${reviews.history ? "No reviews yet." : "Review history is unavailable."}</p>`}
@@ -57,7 +56,7 @@ function drawBatch() {
     const conflict = hasConflict(change, c);
     if (!conflict) ready.push(change);
     return `<div class="review-row">
-      <strong translate="no">${esc(c?.name ?? change.id)}</strong>
+      <strong>${esc(c?.name ?? change.id)}</strong>
       <div class="review-transition">${transition(change)}</div>
       <button type="button" class="cmp-clear" data-undo="${esc(change.id)}">Undo</button>
       ${conflict ? '<span class="review-conflict">Skipped. The published priority or its history changed.</span>' : ""}
