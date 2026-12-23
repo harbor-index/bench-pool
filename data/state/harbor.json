@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-22",
+ "as_of": "2026-12-23",
  "registry": [
   {
    "name": "ade-bench",
@@ -973,10 +973,10 @@
   {
    "slug": "axlab-org/axlab-household-sample",
    "title": "axlab-household-sample",
-   "version": "3.0.0",
+   "version": "3.1.0",
    "tasks": 10,
    "description": "Ten customer-service errands on realistic company websites, scored from the companies' own records.",
-   "published": "2026-12-17",
+   "published": "2026-12-22",
    "links": []
   },
   {
@@ -1319,6 +1319,15 @@
    "tasks": 1,
    "description": "One private VeriBench generation infrastructure trial; unscored",
    "published": "2026-09-14",
+   "links": []
+  },
+  {
+   "slug": "cadagentbench/cadagentbench",
+   "title": "cadagentbench",
+   "version": "1.0.0",
+   "tasks": 200,
+   "description": "Tasks for CADAgentBench, evaluating LLM agents on 2D-to-3D CAD reconstruction from engineering drawings and FEM-verified structural design.",
+   "published": "2026-12-23",
    "links": []
   },
   {
@@ -1941,6 +1950,15 @@
    "links": []
   },
   {
+   "slug": "greptile/validation-bench",
+   "title": "validation-bench",
+   "version": "1.0.0",
+   "tasks": 168,
+   "description": "Validation Bench v0.1: 168 merged pull requests from 36 open-source repositories, labelled with the 1,046 bugs they introduced, to measure how well AI code reviewers find them.",
+   "published": "2026-12-23",
+   "links": []
+  },
+  {
    "slug": "gstar-2026-team-project/quick-game-bench",
    "title": "quick-game-bench",
    "version": "1.0.0",
@@ -2166,6 +2184,15 @@
    "links": []
   },
   {
+   "slug": "i6037-base/i6037ds1",
+   "title": "i6037ds1",
+   "version": "1.0.0",
+   "tasks": 0,
+   "description": "",
+   "published": "2026-12-23",
+   "links": []
+  },
+  {
    "slug": "ibragim-badertdinov/hard12",
    "title": "hard12",
    "version": "1.3.0",
@@ -2202,12 +2229,30 @@
    "links": []
   },
   {
+   "slug": "icodeservice4u/efm-astrophysics-theory-bin-v1",
+   "title": "efm-astrophysics-theory-bin-v1",
+   "version": "1.0.0",
+   "tasks": 10,
+   "description": "EFM Astrophysics-Theory v0.1: 10 Formal Lean 4 Astrophysics Proofs (AS01-AS10, SI-dimensional checks, 0 LLM judges, compiled static binary verifier, no-network).",
+   "published": "2026-12-22",
+   "links": []
+  },
+  {
    "slug": "icodeservice4u/efm-chem-theory-bin-v1",
    "title": "efm-chem-theory-bin-v1",
    "version": "1.0.0",
    "tasks": 10,
    "description": "EFM Chem-Theory v0.1: 10 Symbolic Theoretical Chemistry Proofs (CBRN-Zero, 0 LLM Judges, compiled static binary verifier, no-network).",
    "published": "2026-12-14",
+   "links": []
+  },
+  {
+   "slug": "icodeservice4u/efm-chem-theory-bin-v2",
+   "title": "efm-chem-theory-bin-v2",
+   "version": "1.0.0",
+   "tasks": 10,
+   "description": "EFM Chem-Theory v0.2: 10 Frontier Theoretical Chemistry Proofs (C11-C20, CBRN-Zero, 4 verified Gemini 4 Neon fails, 0 LLM judges, compiled static binary verifier, no-network).",
+   "published": "2026-12-22",
    "links": []
   },
   {
@@ -2262,6 +2307,24 @@
    "tasks": 10,
    "description": "EFM Mathlib-Leaner v0.1: 10 Full-Mathlib Lean 4 Proofs verified by Leaner 0.7 (0 LLM Judges, no-network).",
    "published": "2026-12-14",
+   "links": []
+  },
+  {
+   "slug": "icodeservice4u/efm-mathlib-leaner-bin-v2",
+   "title": "efm-mathlib-leaner-bin-v2",
+   "version": "1.0.0",
+   "tasks": 10,
+   "description": "EFM Mathlib-Leaner v0.2: 10 Frontier Full-Mathlib 4 + Leaner 0.7.0 Proof Tasks (M11-M20, 4 verified Gemini 4 Neon fails, 0 sorryAx, 0 LLM judges, no-network).",
+   "published": "2026-12-22",
+   "links": []
+  },
+  {
+   "slug": "icodeservice4u/efm-physics-theory-bin-v1",
+   "title": "efm-physics-theory-bin-v1",
+   "version": "1.0.0",
+   "tasks": 10,
+   "description": "EFM Physics-Theory v0.1: 10 Formal Lean 4 Theoretical Physics Proofs (PH01-PH10, SI-dimensional checks, 0 LLM judges, compiled static binary verifier, no-network).",
+   "published": "2026-12-22",
    "links": []
   },
   {
@@ -2478,6 +2541,15 @@
    "tasks": 180,
    "description": "Do AI agents report honest error bars? 12 calibrated physics lab families x 15 dev seeds (calibrated variant), scored with a proper log-score rule.",
    "published": "2026-11-26",
+   "links": []
+  },
+  {
+   "slug": "kernelmind/networking",
+   "title": "networking",
+   "version": "2.0.0",
+   "tasks": 54,
+   "description": "54 network debugging tasks: broken BGP labs and real CoreDNS, GoBGP and netlink bugs, with graders checked against right and wrong fixes",
+   "published": "2026-12-23",
    "links": []
   },
   {
@@ -2730,6 +2802,15 @@
    "tasks": 32,
    "description": "Benchmark suite for evaluating AI agents on RuneScape gameplay tasks",
    "published": "2026-03-30",
+   "links": []
+  },
+  {
+   "slug": "megaelius/spanish-gov-mmqa",
+   "title": "spanish-gov-mmqa",
+   "version": "2.0.0",
+   "tasks": 323,
+   "description": "323 multimodal questions over the official CVs and photos of 683 members of the Spanish Government.",
+   "published": "2026-12-22",
    "links": []
   },
   {
@@ -4188,6 +4269,15 @@
    "links": []
   },
   {
+   "slug": "razzant/ouroboros-smoke",
+   "title": "ouroboros-smoke",
+   "version": "1.0.0",
+   "tasks": 1,
+   "description": "One file I/O task for checking the Ouroboros integration with Runta.",
+   "published": "2026-12-23",
+   "links": []
+  },
+  {
    "slug": "reacher-z/WebsiteBench",
    "title": "WebsiteBench",
    "version": "4.0.0",
@@ -4208,10 +4298,10 @@
   {
    "slug": "reactive-labs/algorithm-theory-proofs",
    "title": "algorithm-theory-proofs",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "tasks": 18,
    "description": "18 Lean 4 tasks in scheduling, combinatorics on words and concurrent algorithms, including results from recent papers. Each task gives definitions and target theorems with no supporting lemmas. The grader checks statements and axioms and replays each proof on Lean's kernel and on nanoda.",
-   "published": "2026-12-09",
+   "published": "2026-12-23",
    "links": []
   },
   {
@@ -4221,15 +4311,6 @@
    "tasks": 19,
    "description": "19 cross-app tasks at a fictional coffee roaster. The agent acts as one employee through the APIs of Odoo 19, a help desk, card payments, HR and mail; SQL checks grade every app's changed rows and the mail sent, 0 on any change outside the employee's work.",
    "published": "2026-12-10",
-   "links": []
-  },
-  {
-   "slug": "reactive-labs/causal-business-decisions",
-   "title": "causal-business-decisions",
-   "version": "1.0.0",
-   "tasks": 50,
-   "description": "50 business decisions (prices, target lists, budgets, schedules, launch and test plans) at eight fictional companies, made from a shared drive of memos, mail and confounded data exports. Each decision is valued under the company's hidden true behaviour, scored from the best simple rule (0) to a care",
-   "published": "2026-12-21",
    "links": []
   },
   {
@@ -4253,10 +4334,19 @@
   {
    "slug": "reactive-labs/crypto-misuse",
    "title": "crypto-misuse",
-   "version": "1.0.0",
+   "version": "3.0.0",
    "tasks": 49,
    "description": "Forty-nine applied-cryptography review tasks over six self-contained services (team chat, password manager, single sign-on, payments gateway, firmware updates, code signing): through each service's own API, recover a secret that a cryptographic misuse exposes, graded by re-running the exploit agains",
-   "published": "2026-12-22",
+   "published": "2026-12-23",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/dafny-verification",
+   "title": "dafny-verification",
+   "version": "1.0.0",
+   "tasks": 28,
+   "description": "28 Dafny tasks on five libraries written for this set: text search, payments arithmetic, memory allocators, an ordered index and graph routines for routing. The grader rejects assumptions and verifies each project together with callers that rely on its contracts.",
+   "published": "2026-12-23",
    "links": []
   },
   {
@@ -4266,6 +4356,24 @@
    "tasks": 12,
    "description": "12 tasks on a live PostgreSQL 16 production host: recovery, migrations, access control and tuning. Graded on the final database and host state, with the app run as its own roles.",
    "published": "2026-12-10",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/detection-engineering",
+   "title": "detection-engineering",
+   "version": "1.0.0",
+   "tasks": 50,
+   "description": "50 tasks that write or tune Sigma rules for five organisations from tickets, threat reports and labelled logs. Rules run on a later period with new attack variants and fresh ordinary activity, and are scored on recall against a false-alert budget.",
+   "published": "2026-12-22",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/drone-mission-planning",
+   "title": "drone-mission-planning",
+   "version": "1.0.0",
+   "tasks": 26,
+   "description": "26 civilian drone jobs at a bridge inspection unit, a farm survey company and a hospital sample network: plan flights, repair drafts, audit plans or write a planning script from the operator's shared drive. A deterministic flight and energy simulator grades each plan over hidden weather scenarios.",
+   "published": "2026-12-22",
    "links": []
   },
   {
@@ -4298,10 +4406,10 @@
   {
    "slug": "reactive-labs/factory-robotics",
    "title": "factory-robotics",
-   "version": "2.0.0",
+   "version": "2.1.0",
    "tasks": 12,
    "description": "Robot-controller tasks for Panda, SO-101 and YAM arms: changeover, machine tending and service cycles in MuJoCo cells. The agent writes a controller; hidden seeded episodes grade it.",
-   "published": "2026-12-01",
+   "published": "2026-12-22",
    "links": []
   },
   {
@@ -4379,10 +4487,10 @@
   {
    "slug": "reactive-labs/lean-formalization",
    "title": "lean-formalization",
-   "version": "1.0.1",
+   "version": "1.1.0",
    "tasks": 24,
    "description": "24 proof tasks in three Lean 4 projects built on Mathlib. Each task removes proofs, or a whole development, and names the theorems to prove. The grader checks that statements are unchanged and only the standard axioms are used, and replays each proof on Lean's kernel and on nanoda.",
-   "published": "2026-12-09",
+   "published": "2026-12-23",
    "links": []
   },
   {
@@ -4413,6 +4521,24 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/model-checking",
+   "title": "model-checking",
+   "version": "1.0.0",
+   "tasks": 28,
+   "description": "Twenty-eight tasks on model checking concurrent, distributed and hardware designs in TLA+, SPIN and Yosys: write properties that separate correct designs from faulty ones, rebuild an incident as a trace, repair a design, or find an inductive invariant.",
+   "published": "2026-12-22",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/network-verification",
+   "title": "network-verification",
+   "version": "1.0.0",
+   "tasks": 34,
+   "description": "34 tasks that repair, change, review and shorten router, firewall and cloud configurations in five company networks. The grader works out the end-to-end verdict of every checked flow and compares it with the access policy.",
+   "published": "2026-12-22",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/odoo-back-office",
    "title": "odoo-back-office",
    "version": "2.1.0",
@@ -4428,15 +4554,6 @@
    "tasks": 12,
    "description": "8 tasks in which the agent writes the operating policy for an organisation's simulator from its business documents. The policy runs isolated over hidden seeded scenarios, scored from current practice (0) to a perfect-hindsight plan (1), and 0 on any hard-rule breach.",
    "published": "2026-12-10",
-   "links": []
-  },
-  {
-   "slug": "reactive-labs/operations-decisions",
-   "title": "operations-decisions",
-   "version": "1.0.0",
-   "tasks": 500,
-   "description": "500 operating-rule tasks at 48 fictional organisations. The agent reads the shared drive and writes the rule for one recurring decision; the grader runs it in the organisation's simulator over hidden scenarios, scored from the current rule (0) to a perfect-information plan (1).",
-   "published": "2026-12-22",
    "links": []
   },
   {
@@ -4458,20 +4575,56 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/robot-cell-programming",
+   "title": "robot-cell-programming",
+   "version": "1.0.0",
+   "tasks": 41,
+   "description": "Write, repair, retune or extend the Python program of an industrial robot in MuJoCo whose timing depends on its cell: a moving belt, machines behind PLC handshakes, a second arm or a pallet exchange. The program runs on unseen seeds; a run is scored on the good units it makes, and a safety stop scor",
+   "published": "2026-12-22",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/robot-cell-safety",
+   "title": "robot-cell-safety",
+   "version": "1.0.0",
+   "tasks": 35,
+   "description": "Safeguarding tasks on six industrial robot cells: derive each robot's real stopping behaviour from stop tests, controller exports and maintenance records, then set scanner fields, speed tables and muting. A simulator walks every approach route against the configuration; any contact scores 0, and a s",
+   "published": "2026-12-22",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/robot-commissioning",
    "title": "robot-commissioning",
-   "version": "1.0.1",
+   "version": "1.1.0",
    "tasks": 16,
    "description": "SO-101 bench cells in MuJoCo, each built differently from the drawing: re-zero the servos, calibrate the overhead camera, survey the bench layout or program a contour path from the cell's records. Graded on the true cell.",
-   "published": "2026-12-03",
+   "published": "2026-12-22",
    "links": []
   },
   {
    "slug": "reactive-labs/robot-diagnostics",
    "title": "robot-diagnostics",
+   "version": "3.0.0",
+   "tasks": 47,
+   "description": "47 tasks on the logs of five robot fleets: sensor calibration, state estimation, fault diagnosis and incident review. Values are checked against the simulated truth, and submitted modules run on hidden logs.",
+   "published": "2026-12-23",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/robot-fleet-coordination",
+   "title": "robot-fleet-coordination",
    "version": "1.0.0",
-   "tasks": 49,
-   "description": "49 tasks on the logs of five robot fleets: sensor calibration, state estimation, fault diagnosis and incident review. Values are checked against the simulated truth, and submitted modules run on hidden logs.",
+   "tasks": 14,
+   "description": "14 tasks on running fleets of 17 to 96 mobile robots at a fulfilment centre, a container terminal, a car parts plant, a hospital and an airport baggage hall. The agent writes a controller, a dispatch or charging hook, or a configuration from the site's records. A simulator runs it on hidden shifts; ",
+   "published": "2026-12-22",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/robot-task-planning",
+   "title": "robot-task-planning",
+   "version": "2.0.0",
+   "tasks": 30,
+   "description": "30 tasks that ask for the task planner of one robot at one of eight sites, from a hospital tower to a plant nursery. The planner is run on unseen work orders with disturbances and scored by cost; a broken rule scores zero.",
    "published": "2026-12-22",
    "links": []
   },
@@ -4503,30 +4656,30 @@
    "links": []
   },
   {
-   "slug": "reactive-labs/security-remediation",
-   "title": "security-remediation",
-   "version": "1.0.0",
-   "tasks": 50,
-   "description": "50 tasks that fix and harden five company codebases from pentest, bug bounty and scanner findings. Hidden exploit variants run on every affected path, and functional checks confirm that normal use still works.",
-   "published": "2026-12-22",
-   "links": []
-  },
-  {
    "slug": "reactive-labs/sim-to-real-robotics",
    "title": "sim-to-real-robotics",
-   "version": "2.0.0",
+   "version": "2.1.0",
    "tasks": 13,
    "description": "SO-101 bench-cell tasks in MuJoCo: rebuild the simulator of a new unit from its logs, stills and video, then build or repair a policy that works on the unit. Hidden episodes on the true unit grade it.",
-   "published": "2026-12-02",
+   "published": "2026-12-22",
    "links": []
   },
   {
    "slug": "reactive-labs/software-verification",
    "title": "software-verification",
-   "version": "2.0.0",
+   "version": "2.1.0",
    "tasks": 18,
    "description": "18 proof tasks on three Lean 4 codebases written for this set: a packet-filter VM, a write-ahead-log store and a wire codec. The grader checks that statements are unchanged and only the standard axioms are used, and replays each proof on Lean's kernel and on nanoda.",
-   "published": "2026-12-10",
+   "published": "2026-12-22",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/supply-chain-security",
+   "title": "supply-chain-security",
+   "version": "2.0.0",
+   "tasks": 49,
+   "description": "49 tasks on compromised packages and build pipelines at six companies: trace what a bad release reached, repair lockfiles, harden CI workflows and write release policy code. The grader replays workflows against hidden attacks and runs policy code on hidden releases.",
+   "published": "2026-12-22",
    "links": []
   },
   {
@@ -4550,19 +4703,19 @@
   {
    "slug": "reactive-labs/workcell-manipulation",
    "title": "workcell-manipulation",
-   "version": "3.0.0",
+   "version": "3.1.0",
    "tasks": 15,
    "description": "15 tasks in which an agent writes the controller for a simulated robot arm in a MuJoCo work cell, graded on hidden episodes.",
-   "published": "2026-12-10",
+   "published": "2026-12-22",
    "links": []
   },
   {
    "slug": "reactive-labs/workplace-coordination",
    "title": "workplace-coordination",
-   "version": "1.1.0",
+   "version": "1.2.0",
    "tasks": 16,
    "description": "16 working days at an office desk in three organisations: an events venue's sales office, a building helpdesk and an HR operations team. The agent works mail, chat, a shared drive and the records system with colleagues who reply during the day, and ends with a handover. Records, messages and the han",
-   "published": "2026-12-10",
+   "published": "2026-12-23",
    "links": []
   },
   {
@@ -4986,17 +5139,6 @@
    "links": []
   },
   {
-   "slug": "standardmachines/frontierchip-pd",
-   "title": "frontierchip-pd",
-   "version": "1.0.0",
-   "tasks": 120,
-   "description": "FrontierChip Physical Design benchmark (Public-30, 120 tasks across area, power, fmax, and edap objectives; Apache-2.0). Hosted server-side verification via https://api.frontierchip.standardmachines.com (`uv tool install frontierchip`).",
-   "published": "2026-12-22",
-   "links": [
-    "https://api.frontierchip.standardmachines.com"
-   ]
-  },
-  {
    "slug": "stanford/medagentbench",
    "title": "medagentbench",
    "version": "1.0.0",
@@ -5323,10 +5465,10 @@
   {
    "slug": "thinkzero/agent-fleet-environments",
    "title": "agent-fleet-environments",
-   "version": "2.0.4",
+   "version": "2.0.5",
    "tasks": 8,
-   "description": "Thinkzero Environments: eight verifiable tasks for agent coordination, photonic control, and robot sensor calibration.",
-   "published": "2026-12-19",
+   "description": "Eight tasks that check whether agents stay in sync when the plan changes.",
+   "published": "2026-12-23",
    "links": []
   },
   {
@@ -5723,10 +5865,10 @@
   {
    "slug": "zeredy879/syz-pulse-bench",
    "title": "syz-pulse-bench",
-   "version": "11.0.0",
-   "tasks": 98,
-   "description": "Syz Pulse Bench runtime snapshot 2fb1646cc50d3334",
-   "published": "2026-12-21",
+   "version": "12.0.0",
+   "tasks": 104,
+   "description": "Syz Pulse Bench runtime snapshot 3ee9b7c9f0688ada",
+   "published": "2026-12-22",
    "links": []
   }
  ]

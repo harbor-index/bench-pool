@@ -1,7 +1,7 @@
 {
- "as_of": "2026-12-22",
+ "as_of": "2026-12-23",
  "source": "Benchmark Radar (CC BY-NC-SA 4.0)",
- "cards_total": 121,
+ "cards_total": 120,
  "benchmarks": [
   {
    "name": "100Q-Hard (internal)",
@@ -303,7 +303,7 @@
     {
      "model": "Kimi K3",
      "vendor": "Moonshot AI",
-     "published": "2026-06-13",
+     "published": "2026-07-27",
      "url": "https://huggingface.co/moonshotai/Kimi-K3",
      "kind": "model_card"
     },
@@ -361,7 +361,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-06-13",
+     "date": "2026-07-27",
      "url": "https://huggingface.co/moonshotai/Kimi-K3",
      "document_type": "model_card",
      "from_card": true,
@@ -369,7 +369,7 @@
      "metric": "accuracy",
      "protocol": "reasoning=max",
      "instrument": "aa_lcr",
-     "reported_at": "2026-06-13"
+     "reported_at": "2026-07-27"
     }
    ],
    "metric": {
@@ -1518,6 +1518,18 @@
    }
   },
   {
+   "name": "AICrypto",
+   "radar_id": "aicrypto",
+   "released": "2025-07-13",
+   "aliases": [
+    "AICrypto"
+   ],
+   "domain": "security",
+   "url": "https://arxiv.org/abs/2507.09580",
+   "cards": [],
+   "scores": []
+  },
+  {
    "name": "Aider Polyglot",
    "radar_id": "aider_polyglot",
    "released": "2024-12-21",
@@ -1758,18 +1770,18 @@
      "kind": "release_post"
     },
     {
-     "model": "Gemma 4 (31B)",
-     "vendor": "Google",
-     "published": "2026-03-11",
-     "url": "https://huggingface.co/google/gemma-4-31B-it",
-     "kind": "model_card"
-    },
-    {
      "model": "Qwen3.6-Plus (+ Preview)",
      "vendor": "Qwen",
      "published": "2026-04-01",
      "url": "https://www.alibabacloud.com/blog/qwen3-6-plus-towards-real-world-agents_603005",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemma 4 (31B)",
+     "vendor": "Google",
+     "published": "2026-04-02",
+     "url": "https://huggingface.co/google/gemma-4-31B-it",
+     "kind": "model_card"
     },
     {
      "model": "GLM-5.1",
@@ -2206,7 +2218,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-03-11",
+     "date": "2026-04-02",
      "url": "https://huggingface.co/google/gemma-4-31B-it",
      "document_type": "model_card",
      "from_card": true,
@@ -2214,7 +2226,7 @@
      "metric": "pass@1",
      "protocol": "no tools",
      "instrument": "aime_2026",
-     "reported_at": "2026-03-11"
+     "reported_at": "2026-04-02"
     },
     {
      "model": "GLM-5.1",
@@ -2505,18 +2517,18 @@
      "kind": "model_card"
     },
     {
-     "model": "Kimi K3",
-     "vendor": "Moonshot AI",
-     "published": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "kind": "model_card"
-    },
-    {
      "model": "DeepSeek-V4",
      "vendor": "DeepSeek",
      "published": "2026-06-25",
      "url": "https://arxiv.org/abs/2606.19348",
      "kind": "technical_report"
+    },
+    {
+     "model": "Kimi K3",
+     "vendor": "Moonshot AI",
+     "published": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "kind": "model_card"
     },
     {
      "model": "Grok 4.6",
@@ -2569,23 +2581,6 @@
      "reported_at": "2026-04-22"
     },
     {
-     "model": "Kimi K3",
-     "org": "Moonshot AI",
-     "score": 41.0,
-     "scale": 100,
-     "unit": "percent",
-     "direction": "higher_is_better",
-     "date": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "document_type": "model_card",
-     "from_card": true,
-     "source_id": "moonshot_kimi_k3_model_card",
-     "metric": "accuracy",
-     "protocol": "reasoning=max",
-     "instrument": "apex_agents",
-     "reported_at": "2026-06-13"
-    },
-    {
      "model": "DeepSeek-V4-Flash",
      "org": "DeepSeek",
      "score": 33.0,
@@ -2601,6 +2596,23 @@
      "protocol": "think max, pass@1",
      "instrument": "apex_agents",
      "reported_at": "2026-06-25"
+    },
+    {
+     "model": "Kimi K3",
+     "org": "Moonshot AI",
+     "score": 41.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "moonshot_kimi_k3_model_card",
+     "metric": "accuracy",
+     "protocol": "reasoning=max",
+     "instrument": "apex_agents",
+     "reported_at": "2026-07-27"
     },
     {
      "model": "Hy4 preview",
@@ -2711,15 +2723,7 @@
    ],
    "domain": "reasoning",
    "url": "https://arxiv.org/abs/1803.05457",
-   "cards": [
-    {
-     "model": "Llama-3.2-1B and SmolLM-1.7B-Instruct",
-     "vendor": "Aleph Alpha Research",
-     "published": "2026-07-30",
-     "url": "https://arxiv.org/abs/2607.28801",
-     "kind": "technical_report"
-    }
-   ],
+   "cards": [],
    "scores": [
     {
      "model": "Llama-3.2-1B",
@@ -2730,8 +2734,8 @@
      "direction": "higher_is_better",
      "date": "2026-07-30",
      "url": "https://arxiv.org/abs/2607.28801",
-     "document_type": "technical_report",
-     "from_card": true,
+     "document_type": "evaluation_paper",
+     "from_card": false,
      "source_id": "benchmarks_are_not_monolithic_results",
      "metric": "accuracy",
      "protocol": "Easy + Challenge test splits, loglikelihood, Aleph Alpha Eval-Framework",
@@ -2748,8 +2752,8 @@
      "direction": "higher_is_better",
      "date": "2026-07-30",
      "url": "https://arxiv.org/abs/2607.28801",
-     "document_type": "technical_report",
-     "from_card": true,
+     "document_type": "evaluation_paper",
+     "from_card": false,
      "source_id": "benchmarks_are_not_monolithic_results",
      "metric": "accuracy",
      "protocol": "Easy + Challenge test splits, loglikelihood, Aleph Alpha Eval-Framework",
@@ -4098,13 +4102,6 @@
      "kind": "release_post"
     },
     {
-     "model": "Kimi K3",
-     "vendor": "Moonshot AI",
-     "published": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "kind": "model_card"
-    },
-    {
      "model": "Claude Sonnet 5",
      "vendor": "Anthropic",
      "published": "2026-06-30",
@@ -4117,6 +4114,13 @@
      "published": "2026-07-24",
      "url": "https://www.anthropic.com/news/claude-opus-5",
      "kind": "system_card"
+    },
+    {
+     "model": "Kimi K3",
+     "vendor": "Moonshot AI",
+     "published": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "kind": "model_card"
     },
     {
      "model": "Qwen3.8-Max (open weights: Qwen3.8-2.4T-A95B)",
@@ -4282,23 +4286,6 @@
    ],
    "scores": [
     {
-     "model": "Kimi K3",
-     "org": "Moonshot AI",
-     "score": 30.8,
-     "scale": 100,
-     "unit": "percent",
-     "direction": "higher_is_better",
-     "date": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "document_type": "model_card",
-     "from_card": true,
-     "source_id": "moonshot_kimi_k3_model_card",
-     "metric": "success",
-     "protocol": "reasoning=max",
-     "instrument": "automationbench",
-     "reported_at": "2026-06-13"
-    },
-    {
      "model": "Claude Opus 5",
      "org": "Anthropic",
      "score": 26.0,
@@ -4314,6 +4301,23 @@
      "protocol": "max effort, private held-out eval set",
      "instrument": "automationbench_private",
      "reported_at": "2026-07-24"
+    },
+    {
+     "model": "Kimi K3",
+     "org": "Moonshot AI",
+     "score": 30.8,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "moonshot_kimi_k3_model_card",
+     "metric": "success",
+     "protocol": "reasoning=max",
+     "instrument": "automationbench",
+     "reported_at": "2026-07-27"
     },
     {
      "model": "DeepSeek-V4-Pro-0813",
@@ -5528,7 +5532,7 @@
     {
      "model": "Gemma 4 (31B)",
      "vendor": "Google",
-     "published": "2026-03-11",
+     "published": "2026-04-02",
      "url": "https://huggingface.co/google/gemma-4-31B-it",
      "kind": "model_card"
     }
@@ -5541,7 +5545,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-03-11",
+     "date": "2026-04-02",
      "url": "https://huggingface.co/google/gemma-4-31B-it",
      "document_type": "model_card",
      "from_card": true,
@@ -5549,7 +5553,7 @@
      "metric": "accuracy",
      "protocol": "as reported",
      "instrument": "bigbench_extra_hard",
-     "reported_at": "2026-03-11"
+     "reported_at": "2026-04-02"
     }
    ],
    "metric": {
@@ -6440,13 +6444,6 @@
      "kind": "release_post"
     },
     {
-     "model": "Kimi K3",
-     "vendor": "Moonshot AI",
-     "published": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "kind": "model_card"
-    },
-    {
      "model": "DeepSeek-V4",
      "vendor": "DeepSeek",
      "published": "2026-06-25",
@@ -6480,6 +6477,13 @@
      "published": "2026-07-15",
      "url": "https://thinkingmachines.ai/news/introducing-inkling/",
      "kind": "release_post"
+    },
+    {
+     "model": "Kimi K3",
+     "vendor": "Moonshot AI",
+     "published": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "kind": "model_card"
     },
     {
      "model": "Inkling-Small",
@@ -6652,23 +6656,6 @@
      "reported_at": "2026-04-22"
     },
     {
-     "model": "Kimi K3",
-     "org": "Moonshot AI",
-     "score": 91.2,
-     "scale": 100,
-     "unit": "percent",
-     "direction": "higher_is_better",
-     "date": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "document_type": "model_card",
-     "from_card": true,
-     "source_id": "moonshot_kimi_k3_model_card",
-     "metric": "accuracy",
-     "protocol": "reasoning=max",
-     "instrument": "browsecomp",
-     "reported_at": "2026-06-13"
-    },
-    {
      "model": "DeepSeek-V4-Flash",
      "org": "DeepSeek",
      "score": 73.2,
@@ -6684,6 +6671,23 @@
      "protocol": "think max, pass@1",
      "instrument": "browsecomp",
      "reported_at": "2026-06-25"
+    },
+    {
+     "model": "Kimi K3",
+     "org": "Moonshot AI",
+     "score": 91.2,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "moonshot_kimi_k3_model_card",
+     "metric": "accuracy",
+     "protocol": "reasoning=max",
+     "instrument": "browsecomp",
+     "reported_at": "2026-07-27"
     }
    ],
    "metric": {
@@ -7521,6 +7525,18 @@
      "kind": "release_post"
     }
    ],
+   "scores": []
+  },
+  {
+   "name": "CipherBank",
+   "radar_id": "cipherbank",
+   "released": "2025-04-27",
+   "aliases": [
+    "CipherBank"
+   ],
+   "domain": "security",
+   "url": "https://arxiv.org/abs/2504.19093",
+   "cards": [],
    "scores": []
   },
   {
@@ -9115,7 +9131,7 @@
     {
      "model": "Gemma 4 (31B)",
      "vendor": "Google",
-     "published": "2026-03-11",
+     "published": "2026-04-02",
      "url": "https://huggingface.co/google/gemma-4-31B-it",
      "kind": "model_card"
     },
@@ -9200,7 +9216,7 @@
      "scale": null,
      "unit": "elo",
      "direction": "higher_is_better",
-     "date": "2026-03-11",
+     "date": "2026-04-02",
      "url": "https://huggingface.co/google/gemma-4-31B-it",
      "document_type": "model_card",
      "from_card": true,
@@ -9208,7 +9224,7 @@
      "metric": "rating",
      "protocol": "Elo",
      "instrument": "codeforces",
-     "reported_at": "2026-03-11"
+     "reported_at": "2026-04-02"
     },
     {
      "model": "DeepSeek-V4-Pro",
@@ -9649,17 +9665,17 @@
      "kind": "release_post"
     },
     {
-     "model": "Kimi K3",
-     "vendor": "Moonshot AI",
-     "published": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "kind": "model_card"
-    },
-    {
      "model": "GLM-5.2",
      "vendor": "Z.ai",
      "published": "2026-06-16",
      "url": "https://huggingface.co/zai-org/GLM-5.2",
+     "kind": "model_card"
+    },
+    {
+     "model": "Kimi K3",
+     "vendor": "Moonshot AI",
+     "published": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
      "kind": "model_card"
     },
     {
@@ -9714,23 +9730,6 @@
    ],
    "scores": [
     {
-     "model": "Kimi K3",
-     "org": "Moonshot AI",
-     "score": 23.4,
-     "scale": 100,
-     "unit": "percent",
-     "direction": "higher_is_better",
-     "date": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "document_type": "model_card",
-     "from_card": true,
-     "source_id": "moonshot_kimi_k3_model_card",
-     "metric": "accuracy",
-     "protocol": "reasoning=max",
-     "instrument": "critpt",
-     "reported_at": "2026-06-13"
-    },
-    {
      "model": "GLM-5.2",
      "org": "Z.ai",
      "score": 20.9,
@@ -9746,6 +9745,23 @@
      "protocol": "as reported",
      "instrument": "critpt",
      "reported_at": "2026-06-16"
+    },
+    {
+     "model": "Kimi K3",
+     "org": "Moonshot AI",
+     "score": 23.4,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "moonshot_kimi_k3_model_card",
+     "metric": "accuracy",
+     "protocol": "reasoning=max",
+     "instrument": "critpt",
+     "reported_at": "2026-07-27"
     },
     {
      "model": "Hy4 preview",
@@ -9781,6 +9797,42 @@
    ],
    "domain": "professional",
    "url": "https://huggingface.co/datasets/AfterQuery/CrossSearch",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "CrypFormBench",
+   "radar_id": "crypformbench",
+   "released": "2026-06-24",
+   "aliases": [
+    "CrypFormBench"
+   ],
+   "domain": "security",
+   "url": "https://arxiv.org/abs/2606.25561",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "CryptanalysisBench",
+   "radar_id": "cryptanalysisbench",
+   "released": "2026-07-20",
+   "aliases": [
+    "CryptanalysisBench"
+   ],
+   "domain": "security",
+   "url": "https://arxiv.org/abs/2607.18538",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "CryptoBench-SC",
+   "radar_id": "cryptobench_sc",
+   "released": "2026-12-17",
+   "aliases": [
+    "CryptoBench-SC"
+   ],
+   "domain": "security",
+   "url": "https://arxiv.org/abs/2612.29063",
    "cards": [],
    "scores": []
   },
@@ -10683,6 +10735,19 @@
    "scores": []
   },
   {
+   "name": "Deconstructing Obfuscation: A four-dimensional framework for evaluating Large Language Models assembly code deobfuscation capabilities",
+   "radar_id": "deconstructing_obfuscation",
+   "released": "2025-05-26",
+   "aliases": [
+    "Deconstructing Obfuscation: A four-dimensional framework for evaluating Large Language Models assembly code deobfuscation capabilities",
+    "Deconstructing Obfuscation"
+   ],
+   "domain": "security",
+   "url": "https://arxiv.org/abs/2505.19887",
+   "cards": [],
+   "scores": []
+  },
+  {
    "name": "DeepPlanning",
    "radar_id": "deepplanning",
    "released": null,
@@ -10740,13 +10805,6 @@
      "kind": "release_post"
     },
     {
-     "model": "Kimi K3",
-     "vendor": "Moonshot AI",
-     "published": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "kind": "model_card"
-    },
-    {
      "model": "Muse Spark 1.1",
      "vendor": "Meta",
      "published": "2026-07-09",
@@ -10759,6 +10817,13 @@
      "published": "2026-07-24",
      "url": "https://www.anthropic.com/news/claude-opus-5",
      "kind": "system_card"
+    },
+    {
+     "model": "Kimi K3",
+     "vendor": "Moonshot AI",
+     "published": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "kind": "model_card"
     },
     {
      "model": "Muse Glimmer-30B",
@@ -10804,7 +10869,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-06-13",
+     "date": "2026-07-27",
      "url": "https://huggingface.co/moonshotai/Kimi-K3",
      "document_type": "model_card",
      "from_card": true,
@@ -10812,7 +10877,7 @@
      "metric": "f1",
      "protocol": "F1, reasoning=max",
      "instrument": "deepsearchqa",
-     "reported_at": "2026-06-13"
+     "reported_at": "2026-07-27"
     }
    ],
    "metric": {
@@ -19974,6 +20039,135 @@
    "scores": []
   },
   {
+   "name": "FrontierSWE",
+   "radar_id": "frontierswe",
+   "released": null,
+   "aliases": [
+    "FrontierSWE",
+    "FrontierSWE v2",
+    "FrontierSWE (Dominance)"
+   ],
+   "domain": "coding_agent",
+   "url": "https://github.com/Proximal-Labs/frontier-swe",
+   "cards": [
+    {
+     "model": "Claude Opus 4.8",
+     "vendor": "Anthropic",
+     "published": "2026-05-28",
+     "url": "https://www.anthropic.com/news/claude-opus-4-8",
+     "kind": "release_post"
+    },
+    {
+     "model": "GLM-5.2",
+     "vendor": "Z.ai",
+     "published": "2026-06-16",
+     "url": "https://huggingface.co/zai-org/GLM-5.2",
+     "kind": "model_card"
+    },
+    {
+     "model": "Kimi K3",
+     "vendor": "Moonshot AI",
+     "published": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "kind": "model_card"
+    },
+    {
+     "model": "Qwen3.8-Max (open weights: Qwen3.8-2.4T-A95B)",
+     "vendor": "Qwen",
+     "published": "2026-08-03",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B",
+     "kind": "model_card"
+    },
+    {
+     "model": "GLM-5.3",
+     "vendor": "Z.ai",
+     "published": "2026-08-14",
+     "url": "https://z.ai/blog/glm-5.3",
+     "kind": "release_post"
+    },
+    {
+     "model": "Claude Fable 5.1 / Claude Mythos 5.1",
+     "vendor": "Anthropic",
+     "published": "2026-09-01",
+     "url": "https://www.anthropic.com/claude-fable-and-mythos-5-1",
+     "kind": "release_post"
+    },
+    {
+     "model": "Grok 4.7",
+     "vendor": "xAI",
+     "published": "2026-09-21",
+     "url": "https://x.ai/news/grok-4-7",
+     "kind": "release_post"
+    },
+    {
+     "model": "Claude Opus 5.5",
+     "vendor": "Anthropic",
+     "published": "2026-09-22",
+     "url": "https://www.anthropic.com/claude-opus-5-5",
+     "kind": "release_post"
+    },
+    {
+     "model": "Claude Sonnet 5.5",
+     "vendor": "Anthropic",
+     "published": "2026-09-28",
+     "url": "https://www.anthropic.com/claude-sonnet-5-5",
+     "kind": "release_post"
+    },
+    {
+     "model": "Claude Haiku 5.5",
+     "vendor": "Anthropic",
+     "published": "2026-10-07",
+     "url": "https://www.anthropic.com/claude-haiku-5-5",
+     "kind": "release_post"
+    },
+    {
+     "model": "Gemini 4 Argon",
+     "vendor": "Google",
+     "published": "2026-10-13",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-argon/",
+     "kind": "model_card"
+    },
+    {
+     "model": "Gemini 4 Carbon",
+     "vendor": "Google",
+     "published": "2026-10-28",
+     "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/",
+     "kind": "release_post"
+    },
+    {
+     "model": "Claude Fable 5.2 / Claude Mythos 5.2",
+     "vendor": "Anthropic",
+     "published": "2026-11-09",
+     "url": "https://www.anthropic.com/claude-fable-and-mythos-5-2",
+     "kind": "release_post"
+    }
+   ],
+   "scores": [
+    {
+     "model": "Kimi K3",
+     "org": "Moonshot AI",
+     "score": 81.2,
+     "scale": null,
+     "unit": "score",
+     "direction": "higher_is_better",
+     "date": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "moonshot_kimi_k3_model_card",
+     "metric": "dominance_score",
+     "protocol": "Dominance score as of 2026-07-16, recomputed from raw scores with the official script; Kimi Code harness, max",
+     "instrument": "frontierswe",
+     "reported_at": "2026-07-27"
+    }
+   ],
+   "metric": {
+    "name": "dominance_score",
+    "unit": "score",
+    "direction": "higher_is_better"
+   }
+  },
+  {
    "name": "Full Duplex Bench",
    "radar_id": "full_duplex_bench",
    "released": null,
@@ -20198,13 +20392,6 @@
      "kind": "release_post"
     },
     {
-     "model": "Kimi K3",
-     "vendor": "Moonshot AI",
-     "published": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "kind": "model_card"
-    },
-    {
      "model": "DeepSeek-V4",
      "vendor": "DeepSeek",
      "published": "2026-06-25",
@@ -20245,6 +20432,13 @@
      "published": "2026-07-24",
      "url": "https://www.anthropic.com/news/claude-opus-5",
      "kind": "system_card"
+    },
+    {
+     "model": "Kimi K3",
+     "vendor": "Moonshot AI",
+     "published": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "kind": "model_card"
     },
     {
      "model": "Inkling-Small",
@@ -20399,23 +20593,6 @@
      "reported_at": "2026-04-22"
     },
     {
-     "model": "Kimi K3",
-     "org": "Moonshot AI",
-     "score": 1686.0,
-     "scale": null,
-     "unit": "elo",
-     "direction": "higher_is_better",
-     "date": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "document_type": "model_card",
-     "from_card": true,
-     "source_id": "moonshot_kimi_k3_model_card",
-     "metric": "elo",
-     "protocol": "Elo, reasoning=max",
-     "instrument": "gdpval_aa_v2",
-     "reported_at": "2026-06-13"
-    },
-    {
      "model": "DeepSeek-V4-Flash",
      "org": "DeepSeek",
      "score": 1395.0,
@@ -20448,6 +20625,23 @@
      "protocol": "ELO rating, max effort, agentic loop with shell access and web browsing",
      "instrument": "gdpval_aa_v2",
      "reported_at": "2026-07-24"
+    },
+    {
+     "model": "Kimi K3",
+     "org": "Moonshot AI",
+     "score": 1686.0,
+     "scale": null,
+     "unit": "elo",
+     "direction": "higher_is_better",
+     "date": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "moonshot_kimi_k3_model_card",
+     "metric": "elo",
+     "protocol": "Elo, reasoning=max",
+     "instrument": "gdpval_aa_v2",
+     "reported_at": "2026-07-27"
     },
     {
      "model": "GLM-5.3-Flash",
@@ -21743,18 +21937,18 @@
      "kind": "release_post"
     },
     {
-     "model": "Gemma 4 (31B)",
-     "vendor": "Google",
-     "published": "2026-03-11",
-     "url": "https://huggingface.co/google/gemma-4-31B-it",
-     "kind": "model_card"
-    },
-    {
      "model": "GPT-5.4 mini / nano",
      "vendor": "OpenAI",
      "published": "2026-03-17",
      "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemma 4 (31B)",
+     "vendor": "Google",
+     "published": "2026-04-02",
+     "url": "https://huggingface.co/google/gemma-4-31B-it",
+     "kind": "model_card"
     },
     {
      "model": "GLM-5.1",
@@ -21834,13 +22028,6 @@
      "kind": "release_post"
     },
     {
-     "model": "Kimi K3",
-     "vendor": "Moonshot AI",
-     "published": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "kind": "model_card"
-    },
-    {
      "model": "GLM-5.2",
      "vendor": "Z.ai",
      "published": "2026-06-16",
@@ -21874,6 +22061,13 @@
      "published": "2026-07-15",
      "url": "https://thinkingmachines.ai/news/introducing-inkling/",
      "kind": "release_post"
+    },
+    {
+     "model": "Kimi K3",
+     "vendor": "Moonshot AI",
+     "published": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "kind": "model_card"
     },
     {
      "model": "Inkling-Small",
@@ -22383,7 +22577,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-03-11",
+     "date": "2026-04-02",
      "url": "https://huggingface.co/google/gemma-4-31B-it",
      "document_type": "model_card",
      "from_card": true,
@@ -22391,7 +22585,7 @@
      "metric": "accuracy",
      "protocol": "as reported",
      "instrument": "gpqa_diamond",
-     "reported_at": "2026-03-11"
+     "reported_at": "2026-04-02"
     },
     {
      "model": "GLM-5.1",
@@ -22462,23 +22656,6 @@
      "reported_at": "2026-04-22"
     },
     {
-     "model": "Kimi K3",
-     "org": "Moonshot AI",
-     "score": 93.5,
-     "scale": 100,
-     "unit": "percent",
-     "direction": "higher_is_better",
-     "date": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "document_type": "model_card",
-     "from_card": true,
-     "source_id": "moonshot_kimi_k3_model_card",
-     "metric": "accuracy",
-     "protocol": "reasoning=max, top-p 0.95",
-     "instrument": "gpqa_diamond",
-     "reported_at": "2026-06-13"
-    },
-    {
      "model": "GLM-5.2",
      "org": "Z.ai",
      "score": 91.2,
@@ -22511,6 +22688,23 @@
      "protocol": "think max, pass@1",
      "instrument": "gpqa_diamond",
      "reported_at": "2026-06-25"
+    },
+    {
+     "model": "Kimi K3",
+     "org": "Moonshot AI",
+     "score": 93.5,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "moonshot_kimi_k3_model_card",
+     "metric": "accuracy",
+     "protocol": "reasoning=max, top-p 0.95",
+     "instrument": "gpqa_diamond",
+     "reported_at": "2026-07-27"
     },
     {
      "model": "Hy4 preview",
@@ -23419,15 +23613,7 @@
    ],
    "domain": "reasoning",
    "url": "https://arxiv.org/abs/1905.07830",
-   "cards": [
-    {
-     "model": "Llama-3.2-1B and SmolLM-1.7B-Instruct",
-     "vendor": "Aleph Alpha Research",
-     "published": "2026-07-30",
-     "url": "https://arxiv.org/abs/2607.28801",
-     "kind": "technical_report"
-    }
-   ],
+   "cards": [],
    "scores": [
     {
      "model": "Llama-3.2-1B",
@@ -23438,8 +23624,8 @@
      "direction": "higher_is_better",
      "date": "2026-07-30",
      "url": "https://arxiv.org/abs/2607.28801",
-     "document_type": "technical_report",
-     "from_card": true,
+     "document_type": "evaluation_paper",
+     "from_card": false,
      "source_id": "benchmarks_are_not_monolithic_results",
      "metric": "accuracy",
      "protocol": "full released split (n=10042), loglikelihood, Aleph Alpha Eval-Framework",
@@ -23456,8 +23642,8 @@
      "direction": "higher_is_better",
      "date": "2026-07-30",
      "url": "https://arxiv.org/abs/2607.28801",
-     "document_type": "technical_report",
-     "from_card": true,
+     "document_type": "evaluation_paper",
+     "from_card": false,
      "source_id": "benchmarks_are_not_monolithic_results",
      "metric": "accuracy",
      "protocol": "full released split (n=10042), loglikelihood, Aleph Alpha Eval-Framework",
@@ -23610,13 +23796,6 @@
      "kind": "release_post"
     },
     {
-     "model": "Gemma 4 (31B)",
-     "vendor": "Google",
-     "published": "2026-03-11",
-     "url": "https://huggingface.co/google/gemma-4-31B-it",
-     "kind": "model_card"
-    },
-    {
      "model": "GPT-5.4 mini / nano",
      "vendor": "OpenAI",
      "published": "2026-03-17",
@@ -23629,6 +23808,13 @@
      "published": "2026-04-01",
      "url": "https://www.alibabacloud.com/blog/qwen3-6-plus-towards-real-world-agents_603005",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemma 4 (31B)",
+     "vendor": "Google",
+     "published": "2026-04-02",
+     "url": "https://huggingface.co/google/gemma-4-31B-it",
+     "kind": "model_card"
     },
     {
      "model": "GLM-5.1",
@@ -23722,13 +23908,6 @@
      "kind": "release_post"
     },
     {
-     "model": "Kimi K3",
-     "vendor": "Moonshot AI",
-     "published": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "kind": "model_card"
-    },
-    {
      "model": "GLM-5.2",
      "vendor": "Z.ai",
      "published": "2026-06-16",
@@ -23776,6 +23955,13 @@
      "published": "2026-07-15",
      "url": "https://thinkingmachines.ai/news/introducing-inkling/",
      "kind": "release_post"
+    },
+    {
+     "model": "Kimi K3",
+     "vendor": "Moonshot AI",
+     "published": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "kind": "model_card"
     },
     {
      "model": "Inkling-Small",
@@ -24185,7 +24371,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-03-11",
+     "date": "2026-04-02",
      "url": "https://huggingface.co/google/gemma-4-31B-it",
      "document_type": "model_card",
      "from_card": true,
@@ -24193,7 +24379,7 @@
      "metric": "accuracy",
      "protocol": "no tools",
      "instrument": "hle",
-     "reported_at": "2026-03-11"
+     "reported_at": "2026-04-02"
     },
     {
      "model": "Gemma 4 (31B)",
@@ -24202,7 +24388,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-03-11",
+     "date": "2026-04-02",
      "url": "https://huggingface.co/google/gemma-4-31B-it",
      "document_type": "model_card",
      "from_card": true,
@@ -24210,7 +24396,7 @@
      "metric": "accuracy",
      "protocol": "with search",
      "instrument": "hle",
-     "reported_at": "2026-03-11"
+     "reported_at": "2026-04-02"
     },
     {
      "model": "GLM-5.1",
@@ -24315,40 +24501,6 @@
      "reported_at": "2026-04-22"
     },
     {
-     "model": "Kimi K3",
-     "org": "Moonshot AI",
-     "score": 43.5,
-     "scale": 100,
-     "unit": "percent",
-     "direction": "higher_is_better",
-     "date": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "document_type": "model_card",
-     "from_card": true,
-     "source_id": "moonshot_kimi_k3_model_card",
-     "metric": "accuracy",
-     "protocol": "reasoning=max, without tools",
-     "instrument": "hle_full",
-     "reported_at": "2026-06-13"
-    },
-    {
-     "model": "Kimi K3",
-     "org": "Moonshot AI",
-     "score": 56.0,
-     "scale": 100,
-     "unit": "percent",
-     "direction": "higher_is_better",
-     "date": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "document_type": "model_card",
-     "from_card": true,
-     "source_id": "moonshot_kimi_k3_model_card",
-     "metric": "accuracy",
-     "protocol": "reasoning=max, with general tools",
-     "instrument": "hle_full",
-     "reported_at": "2026-06-13"
-    },
-    {
      "model": "GLM-5.2",
      "org": "Z.ai",
      "score": 40.5,
@@ -24381,6 +24533,40 @@
      "protocol": "think max, pass@1, no tools",
      "instrument": "hle",
      "reported_at": "2026-06-25"
+    },
+    {
+     "model": "Kimi K3",
+     "org": "Moonshot AI",
+     "score": 43.5,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "moonshot_kimi_k3_model_card",
+     "metric": "accuracy",
+     "protocol": "reasoning=max, without tools",
+     "instrument": "hle_full",
+     "reported_at": "2026-07-27"
+    },
+    {
+     "model": "Kimi K3",
+     "org": "Moonshot AI",
+     "score": 56.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "moonshot_kimi_k3_model_card",
+     "metric": "accuracy",
+     "protocol": "reasoning=max, with general tools",
+     "instrument": "hle_full",
+     "reported_at": "2026-07-27"
     },
     {
      "model": "DeepSeek-V4-Pro-0813",
@@ -26543,6 +26729,18 @@
     "unit": "percent",
     "direction": "higher_is_better"
    }
+  },
+  {
+   "name": "JsDeObsBench",
+   "radar_id": "jsdeobsbench",
+   "released": "2025-06-25",
+   "aliases": [
+    "JsDeObsBench"
+   ],
+   "domain": "security",
+   "url": "https://arxiv.org/abs/2506.20170",
+   "cards": [],
+   "scores": []
   },
   {
    "name": "K-Bench",
@@ -29712,7 +29910,7 @@
     {
      "model": "Gemma 4 (31B)",
      "vendor": "Google",
-     "published": "2026-03-11",
+     "published": "2026-04-02",
      "url": "https://huggingface.co/google/gemma-4-31B-it",
      "kind": "model_card"
     },
@@ -29951,7 +30149,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-03-11",
+     "date": "2026-04-02",
      "url": "https://huggingface.co/google/gemma-4-31B-it",
      "document_type": "model_card",
      "from_card": true,
@@ -29959,7 +30157,7 @@
      "metric": "pass@1",
      "protocol": "as reported",
      "instrument": "livecodebench_v6",
-     "reported_at": "2026-03-11"
+     "reported_at": "2026-04-02"
     },
     {
      "model": "DeepSeek-V4-Pro",
@@ -30113,6 +30311,32 @@
    "scores": []
   },
   {
+   "name": "Benchmarking Large Language Models for Cryptanalysis and Side-Channel Vulnerabilities",
+   "radar_id": "llm_cryptanalysis_side_channel",
+   "released": "2025-05-30",
+   "aliases": [
+    "Benchmarking Large Language Models for Cryptanalysis and Side-Channel Vulnerabilities",
+    "Maskey et al. cryptanalysis benchmark"
+   ],
+   "domain": "security",
+   "url": "https://arxiv.org/abs/2505.24621",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "An Empirical Security Evaluation of LLM-Generated Cryptographic Rust Code",
+   "radar_id": "llm_crypto_rust_code_security",
+   "released": "2026-04-29",
+   "aliases": [
+    "An Empirical Security Evaluation of LLM-Generated Cryptographic Rust Code",
+    "LLM-generated cryptographic Rust code"
+   ],
+   "domain": "security",
+   "url": "https://arxiv.org/abs/2604.27001",
+   "cards": [],
+   "scores": []
+  },
+  {
    "name": "LLM-Deliberation",
    "radar_id": "llm_deliberation",
    "released": null,
@@ -30121,6 +30345,19 @@
    ],
    "domain": "multi-agent",
    "url": "https://arxiv.org/abs/2309.17234",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "When Intelligence Fails: An Empirical Study on Why LLMs Struggle with Password Cracking",
+   "radar_id": "llm_password_cracking_study",
+   "released": "2025-10-18",
+   "aliases": [
+    "When Intelligence Fails: An Empirical Study on Why LLMs Struggle with Password Cracking",
+    "Rehman et al. password cracking study"
+   ],
+   "domain": "security",
+   "url": "https://arxiv.org/abs/2510.17884",
    "cards": [],
    "scores": []
   },
@@ -30968,6 +31205,18 @@
    "scores": []
   },
   {
+   "name": "MarkLLM",
+   "radar_id": "markllm",
+   "released": "2024-05-16",
+   "aliases": [
+    "MarkLLM"
+   ],
+   "domain": "security",
+   "url": "https://arxiv.org/abs/2405.10051",
+   "cards": [],
+   "scores": []
+  },
+  {
    "name": "MARS-Bench",
    "radar_id": "mars_bench",
    "released": null,
@@ -31128,13 +31377,73 @@
    "scores": []
   },
   {
+   "name": "MATH",
+   "radar_id": "math",
+   "released": "2021-03-05",
+   "aliases": [
+    "MATH",
+    "MATH (EM)"
+   ],
+   "domain": "math",
+   "url": "https://arxiv.org/abs/2103.03874",
+   "cards": [
+    {
+     "model": "DeepSeek-V4-Pro",
+     "vendor": "DeepSeek",
+     "published": "2026-04-22",
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro",
+     "kind": "model_card"
+    }
+   ],
+   "scores": [
+    {
+     "model": "DeepSeek-V4-Flash-Base",
+     "org": "DeepSeek",
+     "score": 57.4,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-04-22",
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "deepseek_v4_model_card",
+     "metric": "exact_match",
+     "protocol": "base model, 4-shot, exact match",
+     "instrument": "math",
+     "reported_at": "2026-04-22"
+    },
+    {
+     "model": "DeepSeek-V4-Pro-Base",
+     "org": "DeepSeek",
+     "score": 64.5,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-04-22",
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "deepseek_v4_model_card",
+     "metric": "exact_match",
+     "protocol": "base model, 4-shot, exact match",
+     "instrument": "math",
+     "reported_at": "2026-04-22"
+    }
+   ],
+   "metric": {
+    "name": "exact_match",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
+  },
+  {
    "name": "MATH-500",
    "radar_id": "math_500",
    "released": "2021-03-05",
    "aliases": [
     "MATH-500",
-    "MATH 500",
-    "MATH"
+    "MATH 500"
    ],
    "domain": "math",
    "url": "https://github.com/openai/prm800k",
@@ -31208,13 +31517,6 @@
      "published": "2025-05-14",
      "url": "https://arxiv.org/abs/2505.09388",
      "kind": "technical_report"
-    },
-    {
-     "model": "DeepSeek-V4-Pro",
-     "vendor": "DeepSeek",
-     "published": "2026-04-22",
-     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro",
-     "kind": "model_card"
     }
    ],
    "scores": [
@@ -31521,18 +31823,18 @@
      "kind": "model_card"
     },
     {
-     "model": "Gemma 4 (31B)",
-     "vendor": "Google",
-     "published": "2026-03-11",
-     "url": "https://huggingface.co/google/gemma-4-31B-it",
-     "kind": "model_card"
-    },
-    {
      "model": "Qwen3.6-Plus (+ Preview)",
      "vendor": "Qwen",
      "published": "2026-04-01",
      "url": "https://www.alibabacloud.com/blog/qwen3-6-plus-towards-real-world-agents_603005",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemma 4 (31B)",
+     "vendor": "Google",
+     "published": "2026-04-02",
+     "url": "https://huggingface.co/google/gemma-4-31B-it",
+     "kind": "model_card"
     },
     {
      "model": "Kimi K2.6",
@@ -31544,7 +31846,7 @@
     {
      "model": "Kimi K3",
      "vendor": "Moonshot AI",
-     "published": "2026-06-13",
+     "published": "2026-07-27",
      "url": "https://huggingface.co/moonshotai/Kimi-K3",
      "kind": "model_card"
     },
@@ -31602,7 +31904,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-03-11",
+     "date": "2026-04-02",
      "url": "https://huggingface.co/google/gemma-4-31B-it",
      "document_type": "model_card",
      "from_card": true,
@@ -31610,7 +31912,7 @@
      "metric": "accuracy",
      "protocol": "as reported",
      "instrument": "mathvision",
-     "reported_at": "2026-03-11"
+     "reported_at": "2026-04-02"
     },
     {
      "model": "Kimi K3",
@@ -31619,7 +31921,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-06-13",
+     "date": "2026-07-27",
      "url": "https://huggingface.co/moonshotai/Kimi-K3",
      "document_type": "model_card",
      "from_card": true,
@@ -31627,7 +31929,7 @@
      "metric": "accuracy",
      "protocol": "reasoning=max, without tools",
      "instrument": "mathvision",
-     "reported_at": "2026-06-13"
+     "reported_at": "2026-07-27"
     },
     {
      "model": "Kimi K3",
@@ -31636,7 +31938,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-06-13",
+     "date": "2026-07-27",
      "url": "https://huggingface.co/moonshotai/Kimi-K3",
      "document_type": "model_card",
      "from_card": true,
@@ -31644,7 +31946,7 @@
      "metric": "accuracy",
      "protocol": "reasoning=max, with Python",
      "instrument": "mathvision",
-     "reported_at": "2026-06-13"
+     "reported_at": "2026-07-27"
     }
    ],
    "metric": {
@@ -31942,13 +32244,6 @@
      "kind": "model_card"
     },
     {
-     "model": "Kimi K3",
-     "vendor": "Moonshot AI",
-     "published": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "kind": "model_card"
-    },
-    {
      "model": "GLM-5.2",
      "vendor": "Z.ai",
      "published": "2026-06-16",
@@ -31975,6 +32270,13 @@
      "published": "2026-07-15",
      "url": "https://thinkingmachines.ai/news/introducing-inkling/",
      "kind": "release_post"
+    },
+    {
+     "model": "Kimi K3",
+     "vendor": "Moonshot AI",
+     "published": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "kind": "model_card"
     },
     {
      "model": "Inkling-Small",
@@ -32096,23 +32398,6 @@
      "reported_at": "2026-04-22"
     },
     {
-     "model": "Kimi K3",
-     "org": "Moonshot AI",
-     "score": 84.2,
-     "scale": 100,
-     "unit": "percent",
-     "direction": "higher_is_better",
-     "date": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "document_type": "model_card",
-     "from_card": true,
-     "source_id": "moonshot_kimi_k3_model_card",
-     "metric": "accuracy",
-     "protocol": "reasoning=max",
-     "instrument": "mcp_atlas",
-     "reported_at": "2026-06-13"
-    },
-    {
      "model": "GLM-5.2",
      "org": "Z.ai",
      "score": 76.8,
@@ -32145,6 +32430,23 @@
      "protocol": "think max, pass@1",
      "instrument": "mcp_atlas_public",
      "reported_at": "2026-06-25"
+    },
+    {
+     "model": "Kimi K3",
+     "org": "Moonshot AI",
+     "score": 84.2,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "moonshot_kimi_k3_model_card",
+     "metric": "accuracy",
+     "protocol": "reasoning=max",
+     "instrument": "mcp_atlas",
+     "reported_at": "2026-07-27"
     },
     {
      "model": "Hy4 preview",
@@ -32213,7 +32515,7 @@
     {
      "model": "Kimi K3",
      "vendor": "Moonshot AI",
-     "published": "2026-06-13",
+     "published": "2026-07-27",
      "url": "https://huggingface.co/moonshotai/Kimi-K3",
      "kind": "model_card"
     }
@@ -32243,7 +32545,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-06-13",
+     "date": "2026-07-27",
      "url": "https://huggingface.co/moonshotai/Kimi-K3",
      "document_type": "model_card",
      "from_card": true,
@@ -32251,7 +32553,7 @@
      "metric": "accuracy",
      "protocol": "reasoning=max",
      "instrument": "mcpmark_verified",
-     "reported_at": "2026-06-13"
+     "reported_at": "2026-07-27"
     }
    ],
    "metric": {
@@ -32905,13 +33207,6 @@
      "published": "2026-04-22",
      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro",
      "kind": "model_card"
-    },
-    {
-     "model": "Llama-3.2-1B and SmolLM-1.7B-Instruct",
-     "vendor": "Aleph Alpha Research",
-     "published": "2026-07-30",
-     "url": "https://arxiv.org/abs/2607.28801",
-     "kind": "technical_report"
     }
    ],
    "scores": [
@@ -32992,8 +33287,8 @@
      "direction": "higher_is_better",
      "date": "2026-07-30",
      "url": "https://arxiv.org/abs/2607.28801",
-     "document_type": "technical_report",
-     "from_card": true,
+     "document_type": "evaluation_paper",
+     "from_card": false,
      "source_id": "benchmarks_are_not_monolithic_results",
      "metric": "accuracy",
      "protocol": "all-subjects test split, loglikelihood, Aleph Alpha Eval-Framework",
@@ -33010,8 +33305,8 @@
      "direction": "higher_is_better",
      "date": "2026-07-30",
      "url": "https://arxiv.org/abs/2607.28801",
-     "document_type": "technical_report",
-     "from_card": true,
+     "document_type": "evaluation_paper",
+     "from_card": false,
      "source_id": "benchmarks_are_not_monolithic_results",
      "metric": "accuracy",
      "protocol": "all-subjects test split, loglikelihood, Aleph Alpha Eval-Framework",
@@ -33131,7 +33426,7 @@
     {
      "model": "Gemma 4 (31B)",
      "vendor": "Google",
-     "published": "2026-03-11",
+     "published": "2026-04-02",
      "url": "https://huggingface.co/google/gemma-4-31B-it",
      "kind": "model_card"
     },
@@ -33274,7 +33569,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-03-11",
+     "date": "2026-04-02",
      "url": "https://huggingface.co/google/gemma-4-31B-it",
      "document_type": "model_card",
      "from_card": true,
@@ -33282,7 +33577,7 @@
      "metric": "accuracy",
      "protocol": "as reported",
      "instrument": "mmlu_pro",
-     "reported_at": "2026-03-11"
+     "reported_at": "2026-04-02"
     },
     {
      "model": "DeepSeek-V4-Pro",
@@ -33351,6 +33646,64 @@
      "protocol": "think max",
      "instrument": "mmlu_pro",
      "reported_at": "2026-06-25"
+    }
+   ],
+   "metric": {
+    "name": "accuracy",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
+  },
+  {
+   "name": "MMLU-ProX",
+   "radar_id": "mmlu_prox",
+   "released": "2025-03-13",
+   "aliases": [
+    "MMLU-ProX",
+    "MMLU-ProX Lite"
+   ],
+   "domain": "multilingual",
+   "url": "https://arxiv.org/abs/2503.10497",
+   "cards": [
+    {
+     "model": "Qwen3.5-397B-A17B",
+     "vendor": "Qwen",
+     "published": "2026-02-16",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B",
+     "kind": "model_card"
+    },
+    {
+     "model": "Qwen3.6-Plus (+ Preview)",
+     "vendor": "Qwen",
+     "published": "2026-04-01",
+     "url": "https://www.alibabacloud.com/blog/qwen3-6-plus-towards-real-world-agents_603005",
+     "kind": "release_post"
+    },
+    {
+     "model": "Nemotron 3 Ultra",
+     "vendor": "NVIDIA",
+     "published": "2026-06-04",
+     "url": "https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3-Ultra-Technical-Report.pdf",
+     "kind": "release_post"
+    }
+   ],
+   "scores": [
+    {
+     "model": "Qwen3.5-397B-A17B",
+     "org": "Qwen",
+     "score": 84.7,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-02-16",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "qwen3_5_model_card",
+     "metric": "accuracy",
+     "protocol": "thinking (temp 0.6, top_p 0.95, top_k 20); averaged accuracy over 29 languages",
+     "instrument": "mmlu_prox",
+     "reported_at": "2026-02-16"
     }
    ],
    "metric": {
@@ -33494,8 +33847,7 @@
    "released": "2024-09-24",
    "aliases": [
     "MMMLU",
-    "Multilingual MMLU",
-    "MMLU-ProX"
+    "Multilingual MMLU"
    ],
    "domain": "multilingual",
    "url": "https://huggingface.co/datasets/openai/MMMLU",
@@ -33552,16 +33904,9 @@
     {
      "model": "Gemma 4 (31B)",
      "vendor": "Google",
-     "published": "2026-03-11",
+     "published": "2026-04-02",
      "url": "https://huggingface.co/google/gemma-4-31B-it",
      "kind": "model_card"
-    },
-    {
-     "model": "Qwen3.6-Plus (+ Preview)",
-     "vendor": "Qwen",
-     "published": "2026-04-01",
-     "url": "https://www.alibabacloud.com/blog/qwen3-6-plus-towards-real-world-agents_603005",
-     "kind": "release_post"
     },
     {
      "model": "Claude Opus 4.7",
@@ -33576,13 +33921,6 @@
      "published": "2026-04-22",
      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro",
      "kind": "model_card"
-    },
-    {
-     "model": "Nemotron 3 Ultra",
-     "vendor": "NVIDIA",
-     "published": "2026-06-04",
-     "url": "https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3-Ultra-Technical-Report.pdf",
-     "kind": "release_post"
     }
    ],
    "scores": [
@@ -33661,7 +33999,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-03-11",
+     "date": "2026-04-02",
      "url": "https://huggingface.co/google/gemma-4-31B-it",
      "document_type": "model_card",
      "from_card": true,
@@ -33669,7 +34007,7 @@
      "metric": "accuracy",
      "protocol": "as reported",
      "instrument": "mmmlu",
-     "reported_at": "2026-03-11"
+     "reported_at": "2026-04-02"
     }
    ],
    "metric": {
@@ -33911,18 +34249,18 @@
      "kind": "release_post"
     },
     {
-     "model": "Gemma 4 (31B)",
-     "vendor": "Google",
-     "published": "2026-03-11",
-     "url": "https://huggingface.co/google/gemma-4-31B-it",
-     "kind": "model_card"
-    },
-    {
      "model": "GPT-5.4 mini / nano",
      "vendor": "OpenAI",
      "published": "2026-03-17",
      "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemma 4 (31B)",
+     "vendor": "Google",
+     "published": "2026-04-02",
+     "url": "https://huggingface.co/google/gemma-4-31B-it",
+     "kind": "model_card"
     },
     {
      "model": "Muse Spark",
@@ -33967,18 +34305,18 @@
      "kind": "release_post"
     },
     {
-     "model": "Kimi K3",
-     "vendor": "Moonshot AI",
-     "published": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "kind": "model_card"
-    },
-    {
      "model": "Inkling",
      "vendor": "Thinking Machines Lab",
      "published": "2026-07-15",
      "url": "https://thinkingmachines.ai/news/introducing-inkling/",
      "kind": "release_post"
+    },
+    {
+     "model": "Kimi K3",
+     "vendor": "Moonshot AI",
+     "published": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "kind": "model_card"
     },
     {
      "model": "Inkling-Small",
@@ -34065,7 +34403,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-03-11",
+     "date": "2026-04-02",
      "url": "https://huggingface.co/google/gemma-4-31B-it",
      "document_type": "model_card",
      "from_card": true,
@@ -34073,7 +34411,7 @@
      "metric": "accuracy",
      "protocol": "as reported",
      "instrument": "mmmu_pro",
-     "reported_at": "2026-03-11"
+     "reported_at": "2026-04-02"
     },
     {
      "model": "Kimi K3",
@@ -34082,7 +34420,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-06-13",
+     "date": "2026-07-27",
      "url": "https://huggingface.co/moonshotai/Kimi-K3",
      "document_type": "model_card",
      "from_card": true,
@@ -34090,7 +34428,7 @@
      "metric": "accuracy",
      "protocol": "reasoning=max, without tools",
      "instrument": "mmmu_pro",
-     "reported_at": "2026-06-13"
+     "reported_at": "2026-07-27"
     },
     {
      "model": "Kimi K3",
@@ -34099,7 +34437,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-06-13",
+     "date": "2026-07-27",
      "url": "https://huggingface.co/moonshotai/Kimi-K3",
      "document_type": "model_card",
      "from_card": true,
@@ -34107,7 +34445,7 @@
      "metric": "accuracy",
      "protocol": "reasoning=max, with Python",
      "instrument": "mmmu_pro",
-     "reported_at": "2026-06-13"
+     "reported_at": "2026-07-27"
     }
    ],
    "metric": {
@@ -34380,18 +34718,18 @@
      "kind": "release_post"
     },
     {
-     "model": "Gemma 4 (31B)",
-     "vendor": "Google",
-     "published": "2026-03-11",
-     "url": "https://huggingface.co/google/gemma-4-31B-it",
-     "kind": "model_card"
-    },
-    {
      "model": "GPT-5.4 mini / nano",
      "vendor": "OpenAI",
      "published": "2026-03-17",
      "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemma 4 (31B)",
+     "vendor": "Google",
+     "published": "2026-04-02",
+     "url": "https://huggingface.co/google/gemma-4-31B-it",
+     "kind": "model_card"
     },
     {
      "model": "Claude Opus 4.7",
@@ -34513,7 +34851,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-03-11",
+     "date": "2026-04-02",
      "url": "https://huggingface.co/google/gemma-4-31B-it",
      "document_type": "model_card",
      "from_card": true,
@@ -34521,7 +34859,7 @@
      "metric": "recall",
      "protocol": "8-needle, 128k (average)",
      "instrument": "mrcr_v2",
-     "reported_at": "2026-03-11"
+     "reported_at": "2026-04-02"
     },
     {
      "model": "DeepSeek-V4-Pro",
@@ -35680,13 +36018,6 @@
      "kind": "release_post"
     },
     {
-     "model": "Gemma 4 (31B)",
-     "vendor": "Google",
-     "published": "2026-03-11",
-     "url": "https://huggingface.co/google/gemma-4-31B-it",
-     "kind": "model_card"
-    },
-    {
      "model": "GPT-5.4 mini / nano",
      "vendor": "OpenAI",
      "published": "2026-03-17",
@@ -35694,9 +36025,16 @@
      "kind": "release_post"
     },
     {
+     "model": "Gemma 4 (31B)",
+     "vendor": "Google",
+     "published": "2026-04-02",
+     "url": "https://huggingface.co/google/gemma-4-31B-it",
+     "kind": "model_card"
+    },
+    {
      "model": "Kimi K3",
      "vendor": "Moonshot AI",
-     "published": "2026-06-13",
+     "published": "2026-07-27",
      "url": "https://huggingface.co/moonshotai/Kimi-K3",
      "kind": "model_card"
     },
@@ -35740,7 +36078,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-06-13",
+     "date": "2026-07-27",
      "url": "https://huggingface.co/moonshotai/Kimi-K3",
      "document_type": "model_card",
      "from_card": true,
@@ -35748,7 +36086,7 @@
      "metric": "accuracy",
      "protocol": "reasoning=max",
      "instrument": "omnidocbench",
-     "reported_at": "2026-06-13"
+     "reported_at": "2026-07-27"
     }
    ],
    "metric": {
@@ -36495,13 +36833,6 @@
      "kind": "release_post"
     },
     {
-     "model": "Kimi K3",
-     "vendor": "Moonshot AI",
-     "published": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "kind": "model_card"
-    },
-    {
      "model": "Claude Sonnet 5",
      "vendor": "Anthropic",
      "published": "2026-06-30",
@@ -36535,6 +36866,13 @@
      "published": "2026-07-24",
      "url": "https://www.anthropic.com/news/claude-opus-5",
      "kind": "system_card"
+    },
+    {
+     "model": "Kimi K3",
+     "vendor": "Moonshot AI",
+     "published": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "kind": "model_card"
     },
     {
      "model": "Qwen3.8-27B",
@@ -36710,40 +37048,6 @@
      "reported_at": "2026-02-16"
     },
     {
-     "model": "Kimi K3",
-     "org": "Moonshot AI",
-     "score": 84.8,
-     "scale": 100,
-     "unit": "percent",
-     "direction": "higher_is_better",
-     "date": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "document_type": "model_card",
-     "from_card": true,
-     "source_id": "moonshot_kimi_k3_model_card",
-     "metric": "success",
-     "protocol": "reasoning=max",
-     "instrument": "osworld_verified",
-     "reported_at": "2026-06-13"
-    },
-    {
-     "model": "Kimi K3",
-     "org": "Moonshot AI",
-     "score": 58.3,
-     "scale": 100,
-     "unit": "percent",
-     "direction": "higher_is_better",
-     "date": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "document_type": "model_card",
-     "from_card": true,
-     "source_id": "moonshot_kimi_k3_model_card",
-     "metric": "success",
-     "protocol": "reasoning=max",
-     "instrument": "osworld_2.0",
-     "reported_at": "2026-06-13"
-    },
-    {
      "model": "Claude Opus 5",
      "org": "Anthropic",
      "score": 70.57,
@@ -36759,6 +37063,40 @@
      "protocol": "max effort, first-attempt success rate, averaged over 5 runs, 1080p, max 500 action steps",
      "instrument": "osworld_2.0",
      "reported_at": "2026-07-24"
+    },
+    {
+     "model": "Kimi K3",
+     "org": "Moonshot AI",
+     "score": 84.8,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "moonshot_kimi_k3_model_card",
+     "metric": "success",
+     "protocol": "reasoning=max",
+     "instrument": "osworld_verified",
+     "reported_at": "2026-07-27"
+    },
+    {
+     "model": "Kimi K3",
+     "org": "Moonshot AI",
+     "score": 58.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "moonshot_kimi_k3_model_card",
+     "metric": "success",
+     "protocol": "reasoning=max",
+     "instrument": "osworld_2.0",
+     "reported_at": "2026-07-27"
     }
    ],
    "metric": {
@@ -54498,13 +54836,6 @@
    "url": "https://posttrainbench.com/",
    "cards": [
     {
-     "model": "Kimi K3",
-     "vendor": "Moonshot AI",
-     "published": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "kind": "model_card"
-    },
-    {
      "model": "GLM-5.2",
      "vendor": "Z.ai",
      "published": "2026-06-16",
@@ -54517,6 +54848,13 @@
      "published": "2026-07-09",
      "url": "https://deploymentsafety.openai.com/gpt-5-6-preview",
      "kind": "system_card"
+    },
+    {
+     "model": "Kimi K3",
+     "vendor": "Moonshot AI",
+     "published": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "kind": "model_card"
     },
     {
      "model": "GLM-5.3",
@@ -54563,23 +54901,6 @@
    ],
    "scores": [
     {
-     "model": "Kimi K3",
-     "org": "Moonshot AI",
-     "score": 36.6,
-     "scale": 100,
-     "unit": "percent",
-     "direction": "higher_is_better",
-     "date": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "document_type": "model_card",
-     "from_card": true,
-     "source_id": "moonshot_kimi_k3_model_card",
-     "metric": "accuracy",
-     "protocol": "reasoning=max",
-     "instrument": "posttrainbench",
-     "reported_at": "2026-06-13"
-    },
-    {
      "model": "GLM-5.2",
      "org": "Z.ai",
      "score": 34.3,
@@ -54595,6 +54916,23 @@
      "protocol": "PostTrainBench, 1M context, max effort, 128K max output",
      "instrument": "posttrainbench",
      "reported_at": "2026-06-16"
+    },
+    {
+     "model": "Kimi K3",
+     "org": "Moonshot AI",
+     "score": 36.6,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "moonshot_kimi_k3_model_card",
+     "metric": "accuracy",
+     "protocol": "reasoning=max",
+     "instrument": "posttrainbench",
+     "reported_at": "2026-07-27"
     },
     {
      "model": "Hy4 preview",
@@ -62693,7 +63031,7 @@
     {
      "model": "Kimi K3",
      "vendor": "Moonshot AI",
-     "published": "2026-06-13",
+     "published": "2026-07-27",
      "url": "https://huggingface.co/moonshotai/Kimi-K3",
      "kind": "model_card"
     },
@@ -62758,7 +63096,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-06-13",
+     "date": "2026-07-27",
      "url": "https://huggingface.co/moonshotai/Kimi-K3",
      "document_type": "model_card",
      "from_card": true,
@@ -62766,7 +63104,7 @@
      "metric": "accuracy",
      "protocol": "reasoning=max",
      "instrument": "scicode",
-     "reported_at": "2026-06-13"
+     "reported_at": "2026-07-27"
     }
    ],
    "metric": {
@@ -63033,6 +63371,18 @@
    ],
    "domain": "security",
    "url": "https://arxiv.org/abs/2607.26791",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "SecretBench",
+   "radar_id": "secretbench",
+   "released": "2023-03-12",
+   "aliases": [
+    "SecretBench"
+   ],
+   "domain": "security",
+   "url": "https://arxiv.org/abs/2303.06729",
    "cards": [],
    "scores": []
   },
@@ -66151,13 +66501,6 @@
      "kind": "release_post"
     },
     {
-     "model": "Kimi K3",
-     "vendor": "Moonshot AI",
-     "published": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "kind": "model_card"
-    },
-    {
      "model": "DeepSeek-V4",
      "vendor": "DeepSeek",
      "published": "2026-06-25",
@@ -66198,6 +66541,13 @@
      "published": "2026-07-24",
      "url": "https://www.anthropic.com/news/claude-opus-5",
      "kind": "system_card"
+    },
+    {
+     "model": "Kimi K3",
+     "vendor": "Moonshot AI",
+     "published": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "kind": "model_card"
     },
     {
      "model": "Inkling-Small",
@@ -67402,18 +67752,18 @@
      "kind": "release_post"
     },
     {
-     "model": "Gemma 4 (31B)",
-     "vendor": "Google",
-     "published": "2026-03-11",
-     "url": "https://huggingface.co/google/gemma-4-31B-it",
-     "kind": "model_card"
-    },
-    {
      "model": "GPT-5.4 mini / nano",
      "vendor": "OpenAI",
      "published": "2026-03-17",
      "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemma 4 (31B)",
+     "vendor": "Google",
+     "published": "2026-04-02",
+     "url": "https://huggingface.co/google/gemma-4-31B-it",
+     "kind": "model_card"
     },
     {
      "model": "GLM-5.1",
@@ -67513,7 +67863,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-03-11",
+     "date": "2026-04-02",
      "url": "https://huggingface.co/google/gemma-4-31B-it",
      "document_type": "model_card",
      "from_card": true,
@@ -67521,7 +67871,7 @@
      "metric": "accuracy",
      "protocol": "average over 3",
      "instrument": "tau2_bench",
-     "reported_at": "2026-03-11"
+     "reported_at": "2026-04-02"
     }
    ],
    "metric": {
@@ -67868,8 +68218,7 @@
     "Terminal Bench 3",
     "Frontier-Bench",
     "FrontierBench",
-    "Frontier-Bench v0.1",
-    "FrontierSWE"
+    "Frontier-Bench v0.1"
    ],
    "domain": "agent",
    "url": "https://www.tbench.ai/",
@@ -68092,13 +68441,6 @@
      "kind": "release_post"
     },
     {
-     "model": "Kimi K3",
-     "vendor": "Moonshot AI",
-     "published": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "kind": "model_card"
-    },
-    {
      "model": "GLM-5.2",
      "vendor": "Z.ai",
      "published": "2026-06-16",
@@ -68174,6 +68516,13 @@
      "published": "2026-07-24",
      "url": "https://www.anthropic.com/news/claude-opus-5",
      "kind": "system_card"
+    },
+    {
+     "model": "Kimi K3",
+     "vendor": "Moonshot AI",
+     "published": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "kind": "model_card"
     },
     {
      "model": "Inkling-Small",
@@ -68414,13 +68763,6 @@
      "kind": "release_post"
     },
     {
-     "model": "Claude Fable 5.2 / Claude Mythos 5.2",
-     "vendor": "Anthropic",
-     "published": "2026-11-09",
-     "url": "https://www.anthropic.com/claude-fable-and-mythos-5-2",
-     "kind": "release_post"
-    },
-    {
      "model": "Muse Ember",
      "vendor": "Meta",
      "published": "2026-11-09",
@@ -68600,23 +68942,6 @@
      "reported_at": "2026-04-22"
     },
     {
-     "model": "Kimi K3",
-     "org": "Moonshot AI",
-     "score": 88.3,
-     "scale": 100,
-     "unit": "percent",
-     "direction": "higher_is_better",
-     "date": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "document_type": "model_card",
-     "from_card": true,
-     "source_id": "moonshot_kimi_k3_model_card",
-     "metric": "accuracy",
-     "protocol": "reasoning=max",
-     "instrument": "terminal_bench_2.1",
-     "reported_at": "2026-06-13"
-    },
-    {
      "model": "GLM-5.2",
      "org": "Z.ai",
      "score": 81.0,
@@ -68666,6 +68991,23 @@
      "protocol": "as reported",
      "instrument": "terminal_bench_2.1",
      "reported_at": "2026-07-08"
+    },
+    {
+     "model": "Kimi K3",
+     "org": "Moonshot AI",
+     "score": 88.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "moonshot_kimi_k3_model_card",
+     "metric": "accuracy",
+     "protocol": "reasoning=max",
+     "instrument": "terminal_bench_2.1",
+     "reported_at": "2026-07-27"
     },
     {
      "model": "DeepSeek-V4-Pro-0813",
@@ -69027,13 +69369,6 @@
      "kind": "release_post"
     },
     {
-     "model": "Kimi K3",
-     "vendor": "Moonshot AI",
-     "published": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "kind": "model_card"
-    },
-    {
      "model": "GLM-5.2",
      "vendor": "Z.ai",
      "published": "2026-06-16",
@@ -69053,6 +69388,13 @@
      "published": "2026-06-30",
      "url": "https://www.anthropic.com/news/claude-sonnet-5",
      "kind": "release_post"
+    },
+    {
+     "model": "Kimi K3",
+     "vendor": "Moonshot AI",
+     "published": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "kind": "model_card"
     },
     {
      "model": "DeepSeek-V4-Pro-0813",
@@ -69132,23 +69474,6 @@
      "reported_at": "2026-04-22"
     },
     {
-     "model": "Kimi K3",
-     "org": "Moonshot AI",
-     "score": 76.5,
-     "scale": 100,
-     "unit": "percent",
-     "direction": "higher_is_better",
-     "date": "2026-06-13",
-     "url": "https://huggingface.co/moonshotai/Kimi-K3",
-     "document_type": "model_card",
-     "from_card": true,
-     "source_id": "moonshot_kimi_k3_model_card",
-     "metric": "accuracy",
-     "protocol": "reasoning=max",
-     "instrument": "tool_decathlon",
-     "reported_at": "2026-06-13"
-    },
-    {
      "model": "GLM-5.2",
      "org": "Z.ai",
      "score": 48.2,
@@ -69181,6 +69506,23 @@
      "protocol": "think max, pass@1",
      "instrument": "tool_decathlon",
      "reported_at": "2026-06-25"
+    },
+    {
+     "model": "Kimi K3",
+     "org": "Moonshot AI",
+     "score": 76.5,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-07-27",
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "moonshot_kimi_k3_model_card",
+     "metric": "accuracy",
+     "protocol": "reasoning=max",
+     "instrument": "tool_decathlon",
+     "reported_at": "2026-07-27"
     },
     {
      "model": "DeepSeek-V4-Pro-0813",
@@ -69488,15 +69830,7 @@
    ],
    "domain": "factuality",
    "url": "https://arxiv.org/abs/2109.07958",
-   "cards": [
-    {
-     "model": "Llama-3.2-1B and SmolLM-1.7B-Instruct",
-     "vendor": "Aleph Alpha Research",
-     "published": "2026-07-30",
-     "url": "https://arxiv.org/abs/2607.28801",
-     "kind": "technical_report"
-    }
-   ],
+   "cards": [],
    "scores": [
     {
      "model": "Llama-3.2-1B",
@@ -69507,8 +69841,8 @@
      "direction": "higher_is_better",
      "date": "2026-07-30",
      "url": "https://arxiv.org/abs/2607.28801",
-     "document_type": "technical_report",
-     "from_card": true,
+     "document_type": "evaluation_paper",
+     "from_card": false,
      "source_id": "benchmarks_are_not_monolithic_results",
      "metric": "accuracy",
      "protocol": "MC1+MC2 combined (n=1634), loglikelihood, Aleph Alpha Eval-Framework",
@@ -69525,8 +69859,8 @@
      "direction": "higher_is_better",
      "date": "2026-07-30",
      "url": "https://arxiv.org/abs/2607.28801",
-     "document_type": "technical_report",
-     "from_card": true,
+     "document_type": "evaluation_paper",
+     "from_card": false,
      "source_id": "benchmarks_are_not_monolithic_results",
      "metric": "accuracy",
      "protocol": "MC1+MC2 combined (n=1634), loglikelihood, Aleph Alpha Eval-Framework",
@@ -70615,7 +70949,7 @@
     {
      "model": "Kimi K3",
      "vendor": "Moonshot AI",
-     "published": "2026-06-13",
+     "published": "2026-07-27",
      "url": "https://huggingface.co/moonshotai/Kimi-K3",
      "kind": "model_card"
     },
@@ -70669,7 +71003,7 @@
      "scale": 100,
      "unit": "percent",
      "direction": "higher_is_better",
-     "date": "2026-06-13",
+     "date": "2026-07-27",
      "url": "https://huggingface.co/moonshotai/Kimi-K3",
      "document_type": "model_card",
      "from_card": true,
@@ -70677,7 +71011,7 @@
      "metric": "accuracy",
      "protocol": "with subtitle, reasoning=max",
      "instrument": "video_mme",
-     "reported_at": "2026-06-13"
+     "reported_at": "2026-07-27"
     }
    ],
    "metric": {
@@ -71245,15 +71579,7 @@
    ],
    "domain": "reasoning",
    "url": "https://arxiv.org/abs/1907.10641",
-   "cards": [
-    {
-     "model": "Llama-3.2-1B and SmolLM-1.7B-Instruct",
-     "vendor": "Aleph Alpha Research",
-     "published": "2026-07-30",
-     "url": "https://arxiv.org/abs/2607.28801",
-     "kind": "technical_report"
-    }
-   ],
+   "cards": [],
    "scores": [
     {
      "model": "Llama-3.2-1B",
@@ -71264,8 +71590,8 @@
      "direction": "higher_is_better",
      "date": "2026-07-30",
      "url": "https://arxiv.org/abs/2607.28801",
-     "document_type": "technical_report",
-     "from_card": true,
+     "document_type": "evaluation_paper",
+     "from_card": false,
      "source_id": "benchmarks_are_not_monolithic_results",
      "metric": "accuracy",
      "protocol": "winogrande_xl test split, loglikelihood, Aleph Alpha Eval-Framework",
@@ -71282,8 +71608,8 @@
      "direction": "higher_is_better",
      "date": "2026-07-30",
      "url": "https://arxiv.org/abs/2607.28801",
-     "document_type": "technical_report",
-     "from_card": true,
+     "document_type": "evaluation_paper",
+     "from_card": false,
      "source_id": "benchmarks_are_not_monolithic_results",
      "metric": "accuracy",
      "protocol": "winogrande_xl test split, loglikelihood, Aleph Alpha Eval-Framework",

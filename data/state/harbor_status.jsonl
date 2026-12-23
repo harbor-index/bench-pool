@@ -189,7 +189,7 @@
 {"id":"bp-000190","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-000191","status":"listed","evidence":[{"kind":"adapter_list","ref":"v1.0 row 92","note":"sheet says Not adaptable right now"}],"adapter_row":{"sheet":"v1.0","row":92},"family":[],"packaged_by":null}
 {"id":"bp-000192","status":"registry","evidence":[{"kind":"registry","ref":"strongreject@parity","note":"in the Harbor registry"},{"kind":"hub","ref":"strongreject/strongreject","note":"on Harbor Hub, 150 tasks; matched by name"},{"kind":"adapter_list","ref":"v1.0 row 61","note":"sheet says Merged; pull request merged 2026-01-06"},{"kind":"pull_request","ref":"https://github.com/laude-institute/harbor/pull/363","note":"merged 2026-01-06"}],"adapter_row":{"sheet":"v1.0","row":61},"family":[],"packaged_by":"team"}
-{"id":"bp-000193","status":"registry","evidence":[{"kind":"registry","ref":"swebench-verified@1.0","note":"in the Harbor registry"},{"kind":"hub","ref":"nanoswe/swe-bench-verified","note":"on Harbor Hub, 1 tasks; matched by name"},{"kind":"hub","ref":"swe-bench/swe-bench-verified","note":"on Harbor Hub, 500 tasks; matched by name"},{"kind":"adapter_list","ref":"v1.0 row 11","note":"sheet says Merged; pull request merged 2025-11-07"},{"kind":"pull_request","ref":"https://github.com/laude-institute/harbor/pull/44","note":"merged 2025-11-07"}],"adapter_row":{"sheet":"v1.0","row":11},"family":["bp-003121"],"packaged_by":"team"}
+{"id":"bp-000193","status":"registry","evidence":[{"kind":"registry","ref":"swebench-verified@1.0","note":"in the Harbor registry"},{"kind":"hub","ref":"nanoswe/swe-bench-verified","note":"on Harbor Hub, 1 tasks; matched by name"},{"kind":"hub","ref":"swe-bench/swe-bench-verified","note":"on Harbor Hub, 500 tasks; matched by name"},{"kind":"adapter_list","ref":"v1.0 row 11","note":"sheet says Merged; pull request merged 2025-11-07"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/nanoswe/swe-bench-verified","note":"harbor run -d nanoswe/swe-bench-verified"},{"kind":"pull_request","ref":"https://github.com/laude-institute/harbor/pull/44","note":"merged 2025-11-07"}],"adapter_row":{"sheet":"v1.0","row":11},"family":["bp-003121"],"packaged_by":"team"}
 {"id":"bp-000194","status":"adapter_working","evidence":[{"kind":"adapter_list","ref":"v1.0 row 151","note":"sheet says Working; its pull request was closed without merging"},{"kind":"pull_request","ref":"https://github.com/harbor-framework/harbor/pull/954","note":"closed without merging"}],"adapter_row":{"sheet":"v1.0","row":151},"family":[],"packaged_by":"team"}
 {"id":"bp-000195","status":"adapter_merged","evidence":[{"kind":"adapter_list","ref":"v1.0 row 7","note":"sheet says Merged; pull request merged 2026-01-07"},{"kind":"pull_request","ref":"https://github.com/harbor-framework/harbor/pull/419","note":"closed without merging"},{"kind":"pull_request","ref":"https://github.com/harbor-framework/harbor/pull/436","note":"merged 2026-01-07"}],"adapter_row":{"sheet":"v1.0","row":7},"family":[],"packaged_by":"team"}
 {"id":"bp-000196","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
@@ -1964,7 +1964,7 @@
 {"id":"bp-001965","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-001966","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-001967","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
-{"id":"bp-001968","status":"authors_harbor","evidence":[{"kind":"paper","ref":"","note":"Each PerfRace task adopts the Harbor Task Format ( Merrill et al., 2026 ), as illustrated in Figure 2 (b)."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-001968","status":"authors_harbor","evidence":[{"kind":"paper","ref":"","note":"Each PerfRace task adopts the Harbor Task Format"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-001969","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-001970","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-001971","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
@@ -3075,7 +3075,7 @@
 {"id":"bp-003086","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-003087","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-003088","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
-{"id":"bp-003089","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-003089","status":"hub","evidence":[{"kind":"hub","ref":"cadagentbench/cadagentbench","note":"on Harbor Hub, 200 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-003090","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-003091","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-003092","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
@@ -3125,7 +3125,7 @@
 {"id":"bp-003137","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-003138","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-003139","status":"authors_harbor","evidence":[{"kind":"paper","ref":"","note":"`roguebench export-harbor tasks/`, then `harbor run -p tasks/ --agent claude-code`"},{"kind":"repo","ref":"jackson-cmd/rogue-ai-bench","note":"README gives a `harbor run` command, mentions Harbor tasks"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
-{"id":"bp-003140","status":"adapter_working","evidence":[{"kind":"adapter_list","ref":"v2.0 row 189","note":"sheet says Working; pull request open, work in progress"},{"kind":"pull_request","ref":"https://github.com/harbor-index/adapters/pull/55","note":"open draft"}],"adapter_row":{"sheet":"v2.0","row":189},"family":["bp-003975"],"packaged_by":"team"}
+{"id":"bp-003140","status":"adapter_review","evidence":[{"kind":"adapter_list","ref":"v2.0 row 189","note":"sheet says Working; pull request open for review"},{"kind":"pull_request","ref":"https://github.com/harbor-index/adapters/pull/55","note":"open"}],"adapter_row":{"sheet":"v2.0","row":189},"family":["bp-003975"],"packaged_by":"team"}
 {"id":"bp-003141","status":"adapter_working","evidence":[{"kind":"adapter_list","ref":"v2.0 row 173","note":"sheet says Working; pull request open, work in progress"},{"kind":"pull_request","ref":"https://github.com/harbor-index/adapters/pull/25","note":"open draft"}],"adapter_row":{"sheet":"v2.0","row":173},"family":[],"packaged_by":"team"}
 {"id":"bp-003142","status":"adapter_working","evidence":[{"kind":"adapter_list","ref":"v2.0 row 153","note":"sheet says Working"}],"adapter_row":{"sheet":"v2.0","row":153},"family":[],"packaged_by":"team"}
 {"id":"bp-003143","status":"adapter_working","evidence":[{"kind":"adapter_list","ref":"v2.0 row 163","note":"sheet says Working"}],"adapter_row":{"sheet":"v2.0","row":163},"family":[],"packaged_by":"team"}
@@ -3162,7 +3162,7 @@
 {"id":"bp-003174","status":"adapter_review","evidence":[{"kind":"adapter_list","ref":"v2.0 row 166","note":"sheet says Working; pull request open for review"},{"kind":"pull_request","ref":"https://github.com/harbor-index/adapters/pull/27","note":"open"}],"adapter_row":{"sheet":"v2.0","row":166},"family":[],"packaged_by":"team"}
 {"id":"bp-003175","status":"adapter_working","evidence":[{"kind":"adapter_list","ref":"v2.0 row 160","note":"sheet says Working; pull request open, work in progress"},{"kind":"pull_request","ref":"https://github.com/harbor-framework/adapters/pull/141","note":"open"}],"adapter_row":{"sheet":"v2.0","row":160},"family":[],"packaged_by":"team"}
 {"id":"bp-003176","status":"none","evidence":[],"adapter_row":null,"family":["bp-000050"],"packaged_by":null}
-{"id":"bp-003177","status":"adapter_working","evidence":[{"kind":"adapter_list","ref":"v2.0 row 209","note":"sheet says Working; pull request open, work in progress"},{"kind":"pull_request","ref":"https://github.com/harbor-index/adapters/pull/53","note":"open"}],"adapter_row":{"sheet":"v2.0","row":209},"family":[],"packaged_by":"team"}
+{"id":"bp-003177","status":"adapter_review","evidence":[{"kind":"adapter_list","ref":"v2.0 row 209","note":"sheet says Working; pull request open for review"},{"kind":"pull_request","ref":"https://github.com/harbor-index/adapters/pull/53","note":"open"}],"adapter_row":{"sheet":"v2.0","row":209},"family":[],"packaged_by":"team"}
 {"id":"bp-003178","status":"adapter_review","evidence":[{"kind":"adapter_list","ref":"v2.0 row 216","note":"sheet says Working; pull request open for review"},{"kind":"pull_request","ref":"https://github.com/harbor-index/adapters/pull/65","note":"open"}],"adapter_row":{"sheet":"v2.0","row":216},"family":[],"packaged_by":"team"}
 {"id":"bp-003179","status":"adapter_working","evidence":[{"kind":"adapter_list","ref":"v2.0 row 206","note":"sheet says Working; pull request open, work in progress"},{"kind":"pull_request","ref":"https://github.com/harbor-index/adapters/pull/56","note":"open"}],"adapter_row":{"sheet":"v2.0","row":206},"family":[],"packaged_by":"team"}
 {"id":"bp-003180","status":"adapter_working","evidence":[{"kind":"adapter_list","ref":"v2.0 row 214","note":"sheet says Working"}],"adapter_row":{"sheet":"v2.0","row":214},"family":[],"packaged_by":"team"}
@@ -3959,7 +3959,7 @@
 {"id":"bp-003972","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-003973","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-003974","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
-{"id":"bp-003975","status":"none","evidence":[],"adapter_row":null,"family":["bp-003140"],"packaged_by":null,"family_status":"adapter_working"}
+{"id":"bp-003975","status":"none","evidence":[],"adapter_row":null,"family":["bp-003140"],"packaged_by":null,"family_status":"adapter_review"}
 {"id":"bp-003976","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-003977","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-003978","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
@@ -4473,7 +4473,7 @@
 {"id":"bp-004494","status":"hub","evidence":[{"kind":"hub","ref":"workgrade/changing-instructions","note":"on Harbor Hub, 5 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/workgrade/changing-instructions","note":"Published on Harbor Hub as workgrade/changing-instructions, 5 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-004497","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-004498","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
-{"id":"bp-004499","status":"authors_harbor","evidence":[{"kind":"paper","ref":"","note":"In addition to this repository, we will release SwingState on Hugging Face, Harbor and Prime Intellect: ... the forecasting tasks for agent evaluation."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-004499","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-004500","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-004501","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-004502","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
@@ -4695,7 +4695,7 @@
 {"id":"bp-004728","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-004729","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-004730","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
-{"id":"bp-004731","status":"authors_harbor","evidence":[{"kind":"paper","ref":"","note":"each task is packaged inside an offline Harbor container with the evaluation stack sealed from the agent"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-004731","status":"authors_harbor","evidence":[{"kind":"paper","ref":"https://github.com/Noumena-Marketing-AI/noumena-evaluation","note":"15 de-identified Harbor v1.4 task packages"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-004732","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-004733","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-004734","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
@@ -5337,7 +5337,7 @@
 {"id":"bp-005383","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005384","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005385","status":"hub","evidence":[{"kind":"hub","ref":"infronai/Popkart-Bench","note":"on Harbor Hub, 43 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/infronai/Popkart-Bench","note":"PopKart-Bench v4.0.0 contains **43 self-contained Harbor tasks** (**27 Evaluation** + **16 Curriculum Training**)"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
-{"id":"bp-005386","status":"authors_harbor","evidence":[{"kind":"paper","ref":"","note":"integrations/harbor/ # Harbor environment adapter, verifier, launcher, and 4 formal task packages"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-005386","status":"authors_harbor","evidence":[{"kind":"paper","ref":"https://github.com/jiaruixuan/PostTrainBench-Pro","note":"integrations/harbor/ # Harbor environment adapter, verifier, launcher, and 4 formal task packages"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-005387","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005388","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005389","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
@@ -5519,7 +5519,7 @@
 {"id":"bp-005567","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005568","status":"hub","evidence":[{"kind":"hub","ref":"aletheia/plansetbench","note":"on Harbor Hub, 119 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005569","status":"hub","evidence":[{"kind":"hub","ref":"rapidflare/rapidbench","note":"on Harbor Hub, 116 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/rapidflare/rapidbench","note":"Published on Harbor Hub as rapidflare/rapidbench, 116 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
-{"id":"bp-005570","status":"hub","evidence":[{"kind":"hub","ref":"validation-bench/validation-bench","note":"on Harbor Hub, 168 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005570","status":"hub","evidence":[{"kind":"hub","ref":"greptile/validation-bench","note":"on Harbor Hub, 168 tasks"},{"kind":"hub","ref":"validation-bench/validation-bench","note":"on Harbor Hub, 168 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/validation-bench/validation-bench","note":"Published on Harbor Hub as validation-bench/validation-bench, 168 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-005571","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005572","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005573","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
@@ -5551,7 +5551,7 @@
 {"id":"bp-005599","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005600","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005601","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
-{"id":"bp-005602","status":"authors_harbor","evidence":[{"kind":"paper","ref":"https://huggingface.co/datasets/LiixT/BeyondDRC","note":"30 Canonical Harbor Tasks"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-005602","status":"authors_harbor","evidence":[{"kind":"paper","ref":"https://github.com/LiixTT/BeyondDRC","note":"30 Canonical Harbor Tasks"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-005603","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005604","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005605","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
@@ -5562,7 +5562,7 @@
 {"id":"bp-005610","status":"authors_harbor","evidence":[{"kind":"paper","ref":"https://huggingface.co/datasets/skylenage-ai/GraceBench","note":"The [task index](TASKS.md) links each English specification to a self-contained Harbor archive."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-005611","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005612","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
-{"id":"bp-005613","status":"authors_harbor","evidence":[{"kind":"paper","ref":"https://github.com/CSU-JPG/LabAtlas","note":"All 45 experiments use the Harbor package in Fig. 23. The launcher reads task metadata, resource limits and verifier settings from task.toml."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-005613","status":"authors_harbor","evidence":[{"kind":"paper","ref":"https://github.com/CSU-JPG/LabAtlas","note":"All 45 experiments use the Harbor package in Fig. 23."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-005614","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005615","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005616","status":"authors_harbor","evidence":[{"kind":"paper","ref":"https://huggingface.co/datasets/lututu/MatMicroBench","note":"We organize each benchmark instance as an executable agent task using the Harbor format"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
@@ -5637,15 +5637,104 @@
 {"id":"bp-005685","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005686","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005687","status":"hub","evidence":[{"kind":"hub","ref":"g-factor-technologies/alpha-generation","note":"on Harbor Hub, 3 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/g-factor-technologies/alpha-generation","note":"Published on Harbor Hub as g-factor-technologies/alpha-generation, 3 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
-{"id":"bp-005688","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/causal-business-decisions","note":"on Harbor Hub, 50 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005689","status":"hub","evidence":[{"kind":"hub","ref":"g-factor-technologies/crypto-implementation","note":"on Harbor Hub, 3 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005690","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/crypto-misuse","note":"on Harbor Hub, 49 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/reactive-labs/crypto-misuse","note":"Published on Harbor Hub as reactive-labs/crypto-misuse, 49 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
-{"id":"bp-005691","status":"hub","evidence":[{"kind":"hub","ref":"standardmachines/frontierchip-pd","note":"on Harbor Hub, 120 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/standardmachines/frontierchip-pd","note":"Published on Harbor Hub as standardmachines/frontierchip-pd, 120 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-005692","status":"hub","evidence":[{"kind":"hub","ref":"modal/modal-bench","note":"on Harbor Hub, 16 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
-{"id":"bp-005693","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/operations-decisions","note":"on Harbor Hub, 500 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005694","status":"hub","evidence":[{"kind":"hub","ref":"githits/package-bench","note":"on Harbor Hub, 35 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005695","status":"hub","evidence":[{"kind":"hub","ref":"vtrivedy/puzzlebench","note":"on Harbor Hub, 20 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/vtrivedy/puzzlebench","note":"Published on Harbor Hub as vtrivedy/puzzlebench, 20 tasks."}],"adapter_row":null,"family":[],"packaged_by":"third_party"}
-{"id":"bp-005696","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/robot-diagnostics","note":"on Harbor Hub, 49 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/reactive-labs/robot-diagnostics","note":"Published on Harbor Hub as reactive-labs/robot-diagnostics, 49 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
-{"id":"bp-005697","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/security-remediation","note":"on Harbor Hub, 50 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/reactive-labs/security-remediation","note":"Published on Harbor Hub as reactive-labs/security-remediation, 50 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-005696","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/robot-diagnostics","note":"on Harbor Hub, 47 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/reactive-labs/robot-diagnostics","note":"Published on Harbor Hub as reactive-labs/robot-diagnostics, 47 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-005698","status":"hub","evidence":[{"kind":"hub","ref":"g-factor-technologies/triton-kernels","note":"on Harbor Hub, 3 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005699","status":"hub","evidence":[{"kind":"hub","ref":"g-factor-technologies/zk-circuits","note":"on Harbor Hub, 3 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/g-factor-technologies/zk-circuits","note":"Published on Harbor Hub as g-factor-technologies/zk-circuits, 3 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-005700","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005701","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005702","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005703","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005704","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005705","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005706","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005707","status":"authors_harbor","evidence":[{"kind":"paper","ref":"","note":"Harbor tasks can be compiled using the following command:"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-005708","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005709","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005710","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005711","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005712","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005713","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005714","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005715","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005716","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005717","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005718","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005719","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005720","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005721","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005722","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005723","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005724","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005725","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005726","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005727","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005728","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005729","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005730","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005731","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005732","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005733","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005734","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005735","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005736","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005737","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005738","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005739","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005740","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005741","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005742","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005743","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005744","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005745","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005746","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005747","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005748","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005749","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005750","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005751","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005752","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005753","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005754","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005755","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005756","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005757","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005758","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005759","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005760","status":"authors_harbor","evidence":[{"kind":"paper","ref":"https://huggingface.co/datasets/Arcfront/production-engineering-benchmark","note":"Each task directory is a [Harbor](https://github.com/laude-institute/harbor) task (schema 1.1):"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-005761","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005762","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005763","status":"authors_harbor","evidence":[{"kind":"paper","ref":"","note":"Export for Harbor ... python3 -m integrations.harbor ../implementation-tasks # 25 coding exercises"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-005764","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005765","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005766","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005767","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005768","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005769","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005770","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005771","status":"hub","evidence":[{"kind":"hub","ref":"zeredy879/syz-pulse-bench","note":"on Harbor Hub, 104 tasks; matched by name"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/zeredy879/syz-pulse-bench","note":"The native distribution is the Harbor Hub dataset"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-005772","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005773","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005774","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005775","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005776","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005777","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/dafny-verification","note":"on Harbor Hub, 28 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005778","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/detection-engineering","note":"on Harbor Hub, 50 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/reactive-labs/detection-engineering","note":"Published on Harbor Hub as reactive-labs/detection-engineering, 50 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-005779","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/drone-mission-planning","note":"on Harbor Hub, 26 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005780","status":"hub","evidence":[{"kind":"hub","ref":"icodeservice4u/efm-astrophysics-theory-bin-v1","note":"on Harbor Hub, 10 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005781","status":"hub","evidence":[{"kind":"hub","ref":"icodeservice4u/efm-chem-theory-bin-v2","note":"on Harbor Hub, 10 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005782","status":"hub","evidence":[{"kind":"hub","ref":"icodeservice4u/efm-mathlib-leaner-bin-v2","note":"on Harbor Hub, 10 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005783","status":"hub","evidence":[{"kind":"hub","ref":"icodeservice4u/efm-physics-theory-bin-v1","note":"on Harbor Hub, 10 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/icodeservice4u/efm-physics-theory-bin-v1","note":"Published on Harbor Hub as icodeservice4u/efm-physics-theory-bin-v1, 10 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-005784","status":"hub","evidence":[{"kind":"hub","ref":"kernelmind/networking","note":"on Harbor Hub, 54 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/kernelmind/networking","note":"Published on Harbor Hub as kernelmind/networking, 54 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-005785","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/model-checking","note":"on Harbor Hub, 28 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005786","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/network-verification","note":"on Harbor Hub, 34 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005787","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/robot-cell-programming","note":"on Harbor Hub, 41 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005788","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/robot-cell-safety","note":"on Harbor Hub, 35 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/reactive-labs/robot-cell-safety","note":"Published on Harbor Hub as reactive-labs/robot-cell-safety, 35 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-005789","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/robot-fleet-coordination","note":"on Harbor Hub, 14 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-005790","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/robot-task-planning","note":"on Harbor Hub, 30 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/reactive-labs/robot-task-planning","note":"Published on Harbor Hub as reactive-labs/robot-task-planning, 30 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-005791","status":"hub","evidence":[{"kind":"hub","ref":"megaelius/spanish-gov-mmqa","note":"on Harbor Hub, 323 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/megaelius/spanish-gov-mmqa","note":"Published on Harbor Hub as megaelius/spanish-gov-mmqa, 323 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-005792","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/supply-chain-security","note":"on Harbor Hub, 49 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}

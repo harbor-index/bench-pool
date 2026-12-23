@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-22",
+ "as_of": "2026-12-23",
  "snapshots": [
   {
    "id": "llm_stats_2026-08-17",
@@ -27,7 +27,7 @@
   },
   {
    "id": "claire_radar_2026-10-14",
-   "source": "Claire Radar",
+   "source": "arXiv/GitHub/HF index (snapshot)",
    "crawled": "2026-10-14",
    "url": "https://github.com/Claire1217/benchmark-radar",
    "benchmarks": 2447,
@@ -58,12 +58,20 @@
    "score_rows": null
   },
   {
+   "id": "harbor_hub_2026-12-21",
+   "source": "Harbor Hub",
+   "crawled": "2026-12-21",
+   "url": "https://hub.harborframework.com",
+   "benchmarks": 544,
+   "score_rows": null
+  },
+  {
    "id": "epoch",
    "source": "Epoch AI",
-   "crawled": "2026-12-21",
+   "crawled": "2026-12-23",
    "url": "https://epoch.ai/benchmarks",
-   "benchmarks": 95,
-   "score_rows": 6059
+   "benchmarks": 99,
+   "score_rows": 6136
   }
  ],
  "benchmarks": [
@@ -95406,6 +95414,39 @@
      "model_released": "2026-12-11"
     },
     {
+     "model": "Claude Opus 5.6 (Max)",
+     "org": "Anthropic",
+     "score": 0.985,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
+    },
+    {
+     "model": "Claude Opus 5.6 (XHigh)",
+     "org": "Anthropic",
+     "score": 0.985,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
+    },
+    {
+     "model": "Claude Opus 5.6 (Low)",
+     "org": "Anthropic",
+     "score": 0.985,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
+    },
+    {
      "model": "Gemini 3.1 Pro (Preview)",
      "org": "Google DeepMind",
      "score": 0.98,
@@ -95426,6 +95467,17 @@
      "date": null,
      "metric": "Score",
      "model_released": "2026-12-11"
+    },
+    {
+     "model": "Claude Opus 5.6 (High)",
+     "org": "Anthropic",
+     "score": 0.98,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
     },
     {
      "model": "GPT-5.6 Sol (xHigh)",
@@ -95637,6 +95689,39 @@
      "model_released": "2026-12-11"
     },
     {
+     "model": "Claude Opus 5.6 (Medium)",
+     "org": "Anthropic",
+     "score": 0.975,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
+    },
+    {
+     "model": "Claude Sonnet 5.6 (XHigh)",
+     "org": "Anthropic",
+     "score": 0.975,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
+    },
+    {
+     "model": "Claude Sonnet 5.6 (High)",
+     "org": "Anthropic",
+     "score": 0.975,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
+    },
+    {
      "model": "GPT-5.6 Sol (High)",
      "org": "OpenAI",
      "score": 0.97,
@@ -95769,6 +95854,28 @@
      "model_released": "2026-11-18"
     },
     {
+     "model": "Claude Sonnet 5.6 (Max)",
+     "org": "Anthropic",
+     "score": 0.965,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
+    },
+    {
+     "model": "Claude Sonnet 5.6 (Low)",
+     "org": "Anthropic",
+     "score": 0.965,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
+    },
+    {
      "model": "Gemini 3 Deep Think (2/26)",
      "org": null,
      "score": 0.96,
@@ -95799,6 +95906,17 @@
      "date": null,
      "metric": "Score",
      "model_released": "2026-09-01"
+    },
+    {
+     "model": "Claude Sonnet 5.6 (Medium)",
+     "org": "Anthropic",
+     "score": 0.96,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
     },
     {
      "model": "Claude Fable 5 (High)",
@@ -98934,7 +99052,7 @@
      "model_released": "2025-04-14"
     }
    ],
-   "models": 339,
+   "models": 349,
    "top": {
     "model": "Claude Fable 5 (XHigh)",
     "org": "Anthropic",
@@ -98991,6 +99109,17 @@
      "model_released": "2026-12-11"
     },
     {
+     "model": "Claude Opus 5.6 (Max)",
+     "org": "Anthropic",
+     "score": 0.9541666666666667,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
+    },
+    {
      "model": "GPT-6 Astra (Max)",
      "org": "OpenAI",
      "score": 0.9500000000000001,
@@ -99000,6 +99129,17 @@
      "date": null,
      "metric": "Score",
      "model_released": "2026-09-03"
+    },
+    {
+     "model": "Claude Opus 5.6 (Low)",
+     "org": "Anthropic",
+     "score": 0.9500000000000001,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
     },
     {
      "model": "GPT-6.2 Astra (High)",
@@ -99090,6 +99230,17 @@
      "model_released": "2026-11-18"
     },
     {
+     "model": "Claude Opus 5.6 (XHigh)",
+     "org": "Anthropic",
+     "score": 0.9375,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
+    },
+    {
      "model": "GPT-6 Astra (XHigh)",
      "org": "OpenAI",
      "score": 0.9333333333333333,
@@ -99132,6 +99283,17 @@
      "date": null,
      "metric": "Score",
      "model_released": "2026-12-11"
+    },
+    {
+     "model": "Claude Opus 5.6 (High)",
+     "org": "Anthropic",
+     "score": 0.9333333333333333,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
     },
     {
      "model": "GPT-5.6 Sol (Max)",
@@ -99178,6 +99340,17 @@
      "model_released": "2026-11-12"
     },
     {
+     "model": "Claude Opus 5.6 (Medium)",
+     "org": "Anthropic",
+     "score": 0.925,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
+    },
+    {
      "model": "GPT-6 Astra (High)",
      "org": "OpenAI",
      "score": 0.9208333333333333,
@@ -99209,6 +99382,17 @@
      "date": null,
      "metric": "Score",
      "model_released": "2026-11-10"
+    },
+    {
+     "model": "Claude Sonnet 5.6 (High)",
+     "org": "Anthropic",
+     "score": 0.9208333333333333,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
     },
     {
      "model": "Claude Opus 5.5 (Max)",
@@ -99264,6 +99448,17 @@
      "date": null,
      "metric": "Score",
      "model_released": "2026-10-13"
+    },
+    {
+     "model": "Claude Sonnet 5.6 (Max)",
+     "org": "Anthropic",
+     "score": 0.9125,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
     },
     {
      "model": "Gemini 4 Neon (High)",
@@ -99418,6 +99613,17 @@
      "date": null,
      "metric": "Score",
      "model_released": "2026-11-12"
+    },
+    {
+     "model": "Claude Sonnet 5.6 (XHigh)",
+     "org": "Anthropic",
+     "score": 0.8916666666666667,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
     },
     {
      "model": "Claude Fable 5.1 (High)",
@@ -99629,6 +99835,17 @@
      "model_released": "2026-08-13"
     },
     {
+     "model": "Claude Sonnet 5.6 (Medium)",
+     "org": "Anthropic",
+     "score": 0.8458333333333333,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
+    },
+    {
      "model": "Gemini 3 Deep Think (2/26)",
      "org": "Google DeepMind",
      "score": 0.8458,
@@ -99770,6 +99987,17 @@
      "date": null,
      "metric": "Score",
      "model_released": "2026-11-05"
+    },
+    {
+     "model": "Claude Sonnet 5.6 (Low)",
+     "org": "Anthropic",
+     "score": 0.7958333333333333,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score",
+     "model_released": "2026-12-21"
     },
     {
      "model": "Claude Fable 5.1 (Low)",
@@ -102500,7 +102728,7 @@
      "model_released": "2026-09-22"
     }
    ],
-   "models": 321,
+   "models": 331,
    "top": {
     "model": "GPT-6.2 Astra (XHigh)",
     "org": "OpenAI",
@@ -105842,6 +106070,39 @@
    ],
    "scores": [
     {
+     "model": "claude-sonnet-5-6_max",
+     "org": "Anthropic",
+     "score": 0.57,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
+    },
+    {
+     "model": "claude-opus-5-6_max",
+     "org": "Anthropic",
+     "score": 0.8,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
+    },
+    {
+     "model": "gemini-helium_xhigh",
+     "org": "Google DeepMind",
+     "score": 0.76,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
      "model": "Muse-Glimmer-1.5-30B_xhigh",
      "org": "Meta AI",
      "score": 0.4,
@@ -105972,6 +106233,17 @@
      "date": null,
      "metric": "Best score (across scorers)",
      "model_released": "2026-08-14"
+    },
+    {
+     "model": "gpt-ada_max",
+     "org": "OpenAI",
+     "score": 0.92,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
     },
     {
      "model": "gpt-6.2-sol_max",
@@ -107888,17 +108160,17 @@
      "model_released": "2026-10-07"
     }
    ],
-   "models": 186,
+   "models": 190,
    "top": {
-    "model": "gpt-6.3-astra_max",
+    "model": "gpt-ada_max",
     "org": "OpenAI",
-    "score": 0.85,
+    "score": 0.92,
     "scale": 1.0,
     "unit": null,
     "direction": null,
     "date": null,
     "metric": "Best score (across scorers)",
-    "model_released": "2026-12-11"
+    "model_released": "2026-12-21"
    }
   },
   {
@@ -108440,6 +108712,17 @@
      "model_released": "2026-11-09"
     },
     {
+     "model": "Claude Opus 5.6 (Xhigh, Default Fallback)",
+     "org": "Anthropic",
+     "score": 0.8485714285714291,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Accuracy",
+     "model_released": "2026-12-21"
+    },
+    {
      "model": "GPT-6 Astra (Medium)",
      "org": "OpenAI",
      "score": 0.84,
@@ -108506,6 +108789,17 @@
      "model_released": "2026-11-17"
     },
     {
+     "model": "Claude Opus 5.6 (Medium, Default Fallback)",
+     "org": "Anthropic",
+     "score": 0.837142857142857,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Accuracy",
+     "model_released": "2026-12-21"
+    },
+    {
      "model": "GPT-6 Astra (Xhigh)",
      "org": "OpenAI",
      "score": 0.8342857142857141,
@@ -108526,6 +108820,17 @@
      "date": null,
      "metric": "Accuracy",
      "model_released": "2026-12-11"
+    },
+    {
+     "model": "Claude Opus 5.6 (Low, Default Fallback)",
+     "org": "Anthropic",
+     "score": 0.8342857142857141,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Accuracy",
+     "model_released": "2026-12-21"
     },
     {
      "model": "GPT-6.2 Astra (Xhigh)",
@@ -108561,6 +108866,17 @@
      "model_released": "2026-12-11"
     },
     {
+     "model": "Claude Opus 5.6 (Max, Default Fallback)",
+     "org": "Anthropic",
+     "score": 0.831428571428571,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Accuracy",
+     "model_released": "2026-12-21"
+    },
+    {
      "model": "GPT-6.1 Sol (Max)",
      "org": "OpenAI",
      "score": 0.825714285714286,
@@ -108581,6 +108897,17 @@
      "date": null,
      "metric": "Accuracy",
      "model_released": "2026-09-29"
+    },
+    {
+     "model": "Claude Opus 5.6 (High, Default Fallback)",
+     "org": "Anthropic",
+     "score": 0.825714285714286,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Accuracy",
+     "model_released": "2026-12-21"
     },
     {
      "model": "Gemini 4 Carbon (High)",
@@ -108693,6 +109020,17 @@
      "model_released": "2026-11-12"
     },
     {
+     "model": "Claude Sonnet 5.6 (Max, Default Fallback)",
+     "org": "Anthropic",
+     "score": 0.8057142857142862,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Accuracy",
+     "model_released": "2026-12-21"
+    },
+    {
      "model": "Gemini 4 Carbon (Low)",
      "org": "Google DeepMind",
      "score": 0.7971428571428572,
@@ -108715,6 +109053,17 @@
      "model_released": "2026-12-11"
     },
     {
+     "model": "Gemini Helium (High)",
+     "org": "Google DeepMind",
+     "score": 0.7914285714285711,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Accuracy",
+     "model_released": "2026-12-18"
+    },
+    {
      "model": "GPT-6 Astra (Low)",
      "org": "OpenAI",
      "score": 0.788571428571429,
@@ -108724,6 +109073,17 @@
      "date": null,
      "metric": "Accuracy",
      "model_released": "2026-09-03"
+    },
+    {
+     "model": "Gemini Helium (Xhigh)",
+     "org": "Google DeepMind",
+     "score": 0.788571428571429,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Accuracy",
+     "model_released": "2026-12-18"
     },
     {
      "model": "GPT-6.2 Sol (Max)",
@@ -108748,6 +109108,28 @@
      "model_released": "2026-09-29"
     },
     {
+     "model": "Claude Sonnet 5.6 (Xhigh, Default Fallback)",
+     "org": "Anthropic",
+     "score": 0.785714285714286,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Accuracy",
+     "model_released": "2026-12-21"
+    },
+    {
+     "model": "Gemini Helium (Medium)",
+     "org": "Google DeepMind",
+     "score": 0.785714285714286,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Accuracy",
+     "model_released": "2026-12-18"
+    },
+    {
      "model": "GPT-6.2 Sol (Xhigh)",
      "org": "OpenAI",
      "score": 0.782857142857143,
@@ -108768,6 +109150,17 @@
      "date": null,
      "metric": "Accuracy",
      "model_released": "2026-11-17"
+    },
+    {
+     "model": "Claude Sonnet 5.6 (High, Default Fallback)",
+     "org": "Anthropic",
+     "score": 0.782857142857143,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Accuracy",
+     "model_released": "2026-12-21"
     },
     {
      "model": "Gemini 4 Neon (Medium)",
@@ -108979,6 +109372,17 @@
      "model_released": "2026-12-11"
     },
     {
+     "model": "Claude Sonnet 5.6 (Medium, Default Fallback)",
+     "org": "Anthropic",
+     "score": 0.7485714285714291,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Accuracy",
+     "model_released": "2026-12-21"
+    },
+    {
      "model": "GPT-6.1 Terra (Medium)",
      "org": "OpenAI",
      "score": 0.745714285714286,
@@ -108988,6 +109392,28 @@
      "date": null,
      "metric": "Accuracy",
      "model_released": "2026-10-26"
+    },
+    {
+     "model": "Gemini Helium (Low)",
+     "org": "Google DeepMind",
+     "score": 0.74,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Accuracy",
+     "model_released": "2026-12-18"
+    },
+    {
+     "model": "Claude Sonnet 5.6 (Low, Default Fallback)",
+     "org": "Anthropic",
+     "score": 0.737142857142857,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Accuracy",
+     "model_released": "2026-12-21"
     },
     {
      "model": "Claude Fable 5.1 (Medium, Default Fallback)",
@@ -109188,6 +109614,17 @@
      "model_released": "2026-12-08"
     },
     {
+     "model": "Gemini Helium (Minimal)",
+     "org": "Google DeepMind",
+     "score": 0.674285714285714,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Accuracy",
+     "model_released": "2026-12-18"
+    },
+    {
      "model": "Claude Fable 5.1 (Low, Default Fallback)",
      "org": "Anthropic",
      "score": 0.6714285714285712,
@@ -109309,6 +109746,17 @@
      "model_released": "2026-10-07"
     },
     {
+     "model": "Kimi K3.1 Pro (Max)",
+     "org": "Moonshot",
+     "score": 0.625714285714286,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Accuracy",
+     "model_released": "2026-10-23"
+    },
+    {
      "model": "Muse Ember (Max)",
      "org": "Meta AI",
      "score": 0.622857142857143,
@@ -109362,6 +109810,17 @@
      "date": null,
      "metric": "Accuracy",
      "model_released": "2026-11-09"
+    },
+    {
+     "model": "Muse Glimmer 1.5 (Xhigh)",
+     "org": "Meta AI",
+     "score": 0.62,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Accuracy",
+     "model_released": "2026-12-18"
     },
     {
      "model": "Amazon Ergo",
@@ -110035,7 +110494,7 @@
      "model_released": "2025-10-15"
     }
    ],
-   "models": 147,
+   "models": 164,
    "top": {
     "model": "Claude Fable 5.2 (Max, Default Fallback)",
     "org": "Anthropic",
@@ -113695,6 +114154,28 @@
    "description": "A test of AI systems' learning capabilities, measuring whether their scores improve across repeated playthroughs of the relatively obscure game Earthborne Rangers.",
    "scores": [
     {
+     "model": "gemini-helium_xhigh",
+     "org": "Google DeepMind",
+     "score": 0.6095238095238095,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
+     "model": "mistral-5-0-flash_max",
+     "org": "Mistral AI,Nvidia",
+     "score": 0.32380952380952377,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-17"
+    },
+    {
      "model": "gpt-6.3-astra_max",
      "org": "OpenAI",
      "score": 1.0,
@@ -113715,6 +114196,17 @@
      "date": null,
      "metric": "Best score (across scorers)",
      "model_released": "2026-11-04"
+    },
+    {
+     "model": "gpt-ada_max",
+     "org": "OpenAI",
+     "score": 1.0,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
     },
     {
      "model": "gpt-6.2-sol_max",
@@ -114135,7 +114627,7 @@
      "model_released": "2026-02-19"
     }
    ],
-   "models": 40,
+   "models": 43,
    "top": {
     "model": "gpt-6.3-astra_max",
     "org": "OpenAI",
@@ -117696,6 +118188,28 @@
    "description": "Exceptionally difficult research-level math problems.",
    "scores": [
     {
+     "model": "mistral-5-0-nano_max",
+     "org": "Mistral AI,Nvidia",
+     "score": 0.4634146341463415,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-17"
+    },
+    {
+     "model": "gemini-helium_xhigh",
+     "org": "Google DeepMind",
+     "score": 0.8780487804878049,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
      "model": "Muse-Glimmer-1.5-30B-GGUF_xhigh",
      "org": "Meta AI",
      "score": 0.43902439024390244,
@@ -117826,6 +118340,17 @@
      "date": null,
      "metric": "Best score (across scorers)",
      "model_released": "2026-11-20"
+    },
+    {
+     "model": "gpt-ada_max",
+     "org": "OpenAI",
+     "score": 1.0,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
     },
     {
      "model": "muse-ember-1.0_max",
@@ -118785,7 +119310,7 @@
      "model_released": "2026-06-09"
     }
    ],
-   "models": 99,
+   "models": 102,
    "top": {
     "model": "gpt-6.3-astra_max",
     "org": "OpenAI",
@@ -118810,6 +119335,28 @@
    "description": "Expert-written math problems covering advanced undergrad through early career research.",
    "ceiling": 95.0,
    "scores": [
+    {
+     "model": "gemini-helium_xhigh",
+     "org": "Google DeepMind",
+     "score": 0.887719298245614,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
+     "model": "mistral-5-0-nano_max",
+     "org": "Mistral AI,Nvidia",
+     "score": 0.775438596491228,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-17"
+    },
     {
      "model": "Muse-Glimmer-1.5-30B-GGUF_xhigh",
      "org": "Meta AI",
@@ -118941,6 +119488,17 @@
      "date": null,
      "metric": "Best score (across scorers)",
      "model_released": "2026-11-20"
+    },
+    {
+     "model": "gpt-ada_max",
+     "org": "OpenAI",
+     "score": 0.9438596491228071,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
     },
     {
      "model": "muse-ember-1.0_max",
@@ -120384,7 +120942,7 @@
      "model_released": "2026-06-09"
     }
    ],
-   "models": 143,
+   "models": 146,
    "top": {
     "model": "claude-fable-5-2_max",
     "org": "Anthropic",
@@ -120729,6 +121287,39 @@
    "description": "A test of spatial reasoning. Models are shown photos of IKEA furniture builds, some with deliberate assembly mistakes, and must say whether the build is correct and identify the mistaken step.",
    "scores": [
     {
+     "model": "claude-opus-5-6_max",
+     "org": "Anthropic",
+     "score": 0.9416666666666667,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
+    },
+    {
+     "model": "claude-sonnet-5-6_max",
+     "org": "Anthropic",
+     "score": 0.875,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
+    },
+    {
+     "model": "gemini-helium_xhigh",
+     "org": "Google DeepMind",
+     "score": 0.7666666666666667,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
      "model": "Muse-Glimmer-1.5-30B-GGUF_xhigh",
      "org": "Meta AI",
      "score": 0.325,
@@ -120826,6 +121417,17 @@
      "date": null,
      "metric": "Best score (across scorers)",
      "model_released": "2026-11-20"
+    },
+    {
+     "model": "gpt-ada_max",
+     "org": "OpenAI",
+     "score": 0.9333333333333333,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
     },
     {
      "model": "gpt-6.2-sol_max",
@@ -121323,17 +121925,17 @@
      "model_released": "2026-03-05"
     }
    ],
-   "models": 54,
+   "models": 58,
    "top": {
-    "model": "gpt-6.2-sol_max",
-    "org": "OpenAI",
-    "score": 0.9083333333333333,
+    "model": "claude-opus-5-6_max",
+    "org": "Anthropic",
+    "score": 0.9416666666666667,
     "scale": 1.0,
     "unit": null,
     "direction": null,
     "date": null,
     "metric": "Best score (across scorers)",
-    "model_released": "2026-11-17"
+    "model_released": "2026-12-21"
    }
   },
   {
@@ -122159,6 +122761,17 @@
    "ceiling": 97.0,
    "scores": [
     {
+     "model": "gemini-helium_xhigh",
+     "org": "Google DeepMind",
+     "score": 0.9362373737373737,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
      "model": "Muse-Glimmer-1.5-30B-GGUF_xhigh",
      "org": "Meta AI",
      "score": 0.8901515151515151,
@@ -122184,6 +122797,17 @@
      "model": "mistral-5-0-flash_max",
      "org": "Mistral AI,Nvidia",
      "score": 0.9362373737373737,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-17"
+    },
+    {
+     "model": "mistral-5-0-nano_max",
+     "org": "Mistral AI,Nvidia",
+     "score": 0.9141414141414141,
      "scale": 1.0,
      "unit": null,
      "direction": null,
@@ -122311,6 +122935,17 @@
      "date": null,
      "metric": "Best score (across scorers)",
      "model_released": "2026-08-14"
+    },
+    {
+     "model": "gpt-ada_max",
+     "org": "OpenAI",
+     "score": 0.9640151515151515,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
     },
     {
      "model": "gpt-6.2-sol_max",
@@ -126117,7 +126752,7 @@
      "model_released": "2025-07-09"
     }
    ],
-   "models": 360,
+   "models": 363,
    "top": {
     "model": "gpt-6.2-astra_max",
     "org": "OpenAI",
@@ -136124,6 +136759,39 @@
      "model_released": "2026-11-04"
     },
     {
+     "model": "kimi-k3-together_max",
+     "org": "Moonshot",
+     "score": 0.5,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-07-16"
+    },
+    {
+     "model": "claude-opus-4-5-20251101_59K",
+     "org": "Anthropic",
+     "score": 0.18888888888888888,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2025-11-24"
+    },
+    {
+     "model": "gpt-ada_max",
+     "org": "OpenAI",
+     "score": 0.9111111111111111,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
+    },
+    {
      "model": "gpt-6.2-sol_max",
      "org": "OpenAI",
      "score": 0.7,
@@ -136718,7 +137386,7 @@
      "model_released": "2026-06-09"
     }
    ],
-   "models": 56,
+   "models": 59,
    "top": {
     "model": "claude-fable-5-2_max",
     "org": "Anthropic",
@@ -139469,6 +140137,28 @@
    "description": "100 positions from a puzzle-oriented variant of a well-known game, the details of which are deliberately left undisclosed.",
    "scores": [
     {
+     "model": "claude-sonnet-5-6_max",
+     "org": "Anthropic",
+     "score": 0.86,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
+    },
+    {
+     "model": "claude-opus-5-6_max",
+     "org": "Anthropic",
+     "score": 0.98,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
+    },
+    {
      "model": "Muse-Glimmer-1.5-30B-GGUF_high",
      "org": "Meta AI",
      "score": 0.16,
@@ -139505,6 +140195,17 @@
      "model": "mistral-5-0-flash_max",
      "org": "Mistral AI,Nvidia",
      "score": 0.37,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-17"
+    },
+    {
+     "model": "mistral-5-0-nano_max",
+     "org": "Mistral AI,Nvidia",
+     "score": 0.24,
      "scale": 1.0,
      "unit": null,
      "direction": null,
@@ -139632,6 +140333,17 @@
      "date": null,
      "metric": "Best score (across scorers)",
      "model_released": "2026-08-14"
+    },
+    {
+     "model": "gpt-ada_max",
+     "org": "OpenAI",
+     "score": 1.0,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
     },
     {
      "model": "gpt-6.2-sol_max",
@@ -141306,17 +142018,17 @@
      "model_released": "2026-04-20"
     }
    ],
-   "models": 167,
+   "models": 171,
    "top": {
-    "model": "gpt-6.3-astra_max",
+    "model": "gpt-ada_max",
     "org": "OpenAI",
-    "score": 0.97,
+    "score": 1.0,
     "scale": 1.0,
     "unit": null,
     "direction": null,
     "date": null,
     "metric": "Best score (across scorers)",
-    "model_released": "2026-12-11"
+    "model_released": "2026-12-21"
    }
   },
   {
@@ -142999,6 +143711,39 @@
    "description": "45 competition-style math problems from OTIS, harder than MATH Level 5 but easier than FrontierMath.",
    "scores": [
     {
+     "model": "claude-sonnet-5-6_max",
+     "org": "Anthropic",
+     "score": 1.0,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
+    },
+    {
+     "model": "claude-opus-5-6_max",
+     "org": "Anthropic",
+     "score": 1.0,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
+    },
+    {
+     "model": "gemini-helium_xhigh",
+     "org": "Google DeepMind",
+     "score": 1.0,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
      "model": "Muse-Glimmer-1.5-30B-GGUF_xhigh",
      "org": "Meta AI",
      "score": 0.9916666666666667,
@@ -143019,6 +143764,17 @@
      "date": null,
      "metric": "Best score (across scorers)",
      "model_released": "2026-12-18"
+    },
+    {
+     "model": "mistral-5-0-nano_max",
+     "org": "Mistral AI,Nvidia",
+     "score": 1.0,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-17"
     },
     {
      "model": "mistral-5-0-flash_max",
@@ -143162,6 +143918,17 @@
      "date": null,
      "metric": "Best score (across scorers)",
      "model_released": "2026-08-14"
+    },
+    {
+     "model": "gpt-ada_max",
+     "org": "OpenAI",
+     "score": 1.0,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
     },
     {
      "model": "gpt-6.2-sol_max",
@@ -146715,17 +147482,17 @@
      "model_released": "2025-07-09"
     }
    ],
-   "models": 338,
+   "models": 343,
    "top": {
-    "model": "mistral-5-0-flash_max",
-    "org": "Mistral AI,Nvidia",
+    "model": "claude-sonnet-5-6_max",
+    "org": "Anthropic",
     "score": 1.0,
     "scale": 1.0,
     "unit": null,
     "direction": null,
     "date": null,
     "metric": "Best score (across scorers)",
-    "model_released": "2026-12-17"
+    "model_released": "2026-12-21"
    }
   },
   {
@@ -149867,6 +150634,17 @@
      "model_released": "2026-11-18"
     },
     {
+     "model": "claude-opus-5-6_unknown",
+     "org": "Anthropic",
+     "score": 0.9309999999999999,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score (AVG@5)",
+     "model_released": "2026-12-21"
+    },
+    {
      "model": "gemini-4-carbon_unknown",
      "org": "Google DeepMind",
      "score": 0.9259999999999999,
@@ -149898,6 +150676,17 @@
      "date": null,
      "metric": "Score (AVG@5)",
      "model_released": "2026-11-12"
+    },
+    {
+     "model": "claude-sonnet-5-6_unknown",
+     "org": "Anthropic",
+     "score": 0.8890000000000001,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Score (AVG@5)",
+     "model_released": "2026-12-21"
     },
     {
      "model": "claude-opus-5-5_unknown",
@@ -151295,7 +152084,7 @@
      "model_released": "2024-07-18"
     }
    ],
-   "models": 131,
+   "models": 133,
    "top": {
     "model": "claude-fable-5-2_unknown",
     "org": "Anthropic",
@@ -151322,6 +152111,39 @@
    ],
    "scores": [
     {
+     "model": "claude-opus-5-6_max",
+     "org": "Anthropic",
+     "score": 0.891,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
+    },
+    {
+     "model": "claude-sonnet-5-6_max",
+     "org": "Anthropic",
+     "score": 0.724,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
+    },
+    {
+     "model": "gemini-helium_xhigh",
+     "org": "Google DeepMind",
+     "score": 0.727,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-18"
+    },
+    {
      "model": "Muse-Glimmer-1.5-30B-GGUF_xhigh",
      "org": "Meta AI",
      "score": 0.118,
@@ -151347,6 +152169,17 @@
      "model": "mistral-5-0-flash_max",
      "org": "Mistral AI,Nvidia",
      "score": 0.296,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-17"
+    },
+    {
+     "model": "mistral-5-0-nano_max",
+     "org": "Mistral AI,Nvidia",
+     "score": 0.147,
      "scale": 1.0,
      "unit": null,
      "direction": null,
@@ -151474,6 +152307,17 @@
      "date": null,
      "metric": "Best score (across scorers)",
      "model_released": "2026-08-14"
+    },
+    {
+     "model": "gpt-ada_max",
+     "org": "OpenAI",
+     "score": 0.789,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
     },
     {
      "model": "gpt-6.2-sol_max",
@@ -152664,7 +153508,7 @@
      "model_released": "2025-08-07"
     }
    ],
-   "models": 122,
+   "models": 127,
    "top": {
     "model": "claude-fable-5-2_max",
     "org": "Anthropic",
@@ -152701,6 +153545,17 @@
    "released": "2026-10-14",
    "description": "Models play both Slay the Spire games at their respective maximum difficulties through a computer-use harness.",
    "scores": [
+    {
+     "model": "gpt-ada_max",
+     "org": "OpenAI",
+     "score": 0.77,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
+    },
     {
      "model": "claude-fable-5-2_max",
      "org": "Anthropic",
@@ -152911,18 +153766,62 @@
      "model_released": "2026-10-26"
     }
    ],
-   "models": 19,
+   "models": 20,
    "top": {
-    "model": "gpt-6.3-astra_max",
+    "model": "gpt-ada_max",
     "org": "OpenAI",
-    "score": 0.6616666666666666,
+    "score": 0.77,
     "scale": 1.0,
     "unit": null,
     "direction": null,
     "date": null,
     "metric": "Best score (across scorers)",
-    "model_released": "2026-12-11"
+    "model_released": "2026-12-21"
    }
+  },
+  {
+   "name": "SpireClimb learning (Slay the Spire 1, Ascension 20 Heart, Defect, text harness, cold baseline)",
+   "source": "Epoch AI",
+   "source_id": "SpireClimb learning (Slay the Spire 1, Ascension 20 Heart, Defect, text harness, cold baseline)",
+   "snapshot": "epoch",
+   "url": "https://epoch.ai/benchmarks",
+   "released": "2026-10-14",
+   "scores": [],
+   "models": 0,
+   "top": null
+  },
+  {
+   "name": "SpireClimb learning (Slay the Spire 1, Ascension 20 Heart, Defect, text harness, marathon)",
+   "source": "Epoch AI",
+   "source_id": "SpireClimb learning (Slay the Spire 1, Ascension 20 Heart, Defect, text harness, marathon)",
+   "snapshot": "epoch",
+   "url": "https://epoch.ai/benchmarks",
+   "released": "2026-10-14",
+   "scores": [],
+   "models": 0,
+   "top": null
+  },
+  {
+   "name": "SpireClimb learning (Slay the Spire 2, Ascension 10, Necrobinder, text harness, cold baseline)",
+   "source": "Epoch AI",
+   "source_id": "SpireClimb learning (Slay the Spire 2, Ascension 10, Necrobinder, text harness, cold baseline)",
+   "snapshot": "epoch",
+   "url": "https://epoch.ai/benchmarks",
+   "released": "2026-10-14",
+   "scores": [],
+   "models": 0,
+   "top": null
+  },
+  {
+   "name": "SpireClimb learning (Slay the Spire 2, Ascension 10, Necrobinder, text harness, marathon)",
+   "source": "Epoch AI",
+   "source_id": "SpireClimb learning (Slay the Spire 2, Ascension 10, Necrobinder, text harness, marathon)",
+   "snapshot": "epoch",
+   "url": "https://epoch.ai/benchmarks",
+   "released": "2026-10-14",
+   "scores": [],
+   "models": 0,
+   "top": null
   },
   {
    "name": "SpireClimb (Slay the Spire 1, Ascension 20 Heart)",

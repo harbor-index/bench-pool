@@ -1,0 +1,85 @@
+{
+ "feeds": {
+  "OpenAI": {
+   "url": "https://openai.com/news/rss.xml",
+   "checked": "2026-12-23",
+   "links": 183,
+   "errors": []
+  },
+  "Anthropic": {
+   "url": "https://www.anthropic.com/news",
+   "checked": "2026-12-23",
+   "links": 8,
+   "errors": []
+  },
+  "Google DeepMind": {
+   "url": "https://deepmind.google/blog/rss.xml",
+   "checked": "2026-12-23",
+   "links": 0,
+   "errors": [
+    "'utf-8' codec can't decode byte 0x8b in position 1: invalid start byte"
+   ]
+  }
+ },
+ "articles": {
+  "https://openai.com/index/voyager": {
+   "checked": "2026-12-23"
+  },
+  "https://openai.com/index/gpt-ada-physics": {
+   "checked": "2026-12-23"
+  },
+  "https://openai.com/index/introducing-gpt-6-2-cyber": {
+   "checked": "2026-12-23"
+  },
+  "https://openai.com/index/introducing-gpt-live-1-2": {
+   "checked": "2026-12-23"
+  },
+  "https://openai.com/index/meet-skydive": {
+   "checked": "2026-12-23"
+  },
+  "https://openai.com/index/introducing-gpt-6-3-astra": {
+   "card": {
+    "model": "GPT-6.3 Astra",
+    "vendor": "OpenAI",
+    "url": "https://openai.com/index/introducing-gpt-6-3-astra",
+    "published": "2026-12-11",
+    "kind": "release_post"
+   },
+   "targets": [
+    "aa_intelligence_index",
+    "frontiercode",
+    "legal_agent_benchmark",
+    "terminal_bench",
+    "terminal_bench_science",
+    "vals_index"
+   ],
+   "checked": "2026-12-23"
+  },
+  "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities": {
+   "checked": "2026-12-23"
+  },
+  "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6": {
+   "card": {
+    "model": "Opus 5.6 / Sonnet 5.6",
+    "vendor": "Anthropic",
+    "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+    "published": "2026-12-21",
+    "kind": "release_post"
+   },
+   "targets": [
+    "aa_intelligence_index",
+    "automationbench",
+    "benchcad",
+    "frontiercode",
+    "healthbench_professional",
+    "robodojo_sim",
+    "terminal_bench",
+    "terminal_bench_science"
+   ],
+   "checked": "2026-12-23"
+  },
+  "https://www.anthropic.com/conjectures": {
+   "checked": "2026-12-23"
+  }
+ }
+}
