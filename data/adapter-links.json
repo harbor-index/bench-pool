@@ -38,5 +38,165 @@
   "https://github.com/harbor-index/adapters/pull/64": {
     "id": "bp-002527",
     "why": "This replaces harbor-framework/adapters#164 and uses devrev/enterprise-bench revision 6220f81."
+  },
+  "https://github.com/harbor-framework/adapters/pull/163": {
+    "id": "bp-000038",
+    "why": "The PR ports the original Hendrycks English MMLU test split across all 57 subjects. Other MMLU records describe evaluation harnesses."
+  },
+  "https://github.com/harbor-framework/adapters/pull/99": {
+    "id": "bp-000422",
+    "also": ["bp-003355"],
+    "why": "The sheet and paper records both describe the 212 coding-agent tasks in gaoypeng/3dcodebench, paper 2606.01057."
+  },
+  "https://github.com/harbor-framework/harbor/pull/99": {
+    "id": "bp-000253",
+    "also": ["bp-004841"],
+    "why": "The PR identifies facebookresearch/MLGym and paper 2502.14499, catalogued as MLGym-Bench and MLGym."
+  },
+  "https://github.com/harbor-framework/adapters/pull/13": {
+    "id": "bp-000447",
+    "why": "The PR moves harbor#1347 and uses the nebius/SWE-rebench-leaderboard dataset."
+  },
+  "https://github.com/harbor-framework/adapters/pull/67": {
+    "id": "bp-000116",
+    "why": "The PR moves harbor#1683 and ships all 541 Google Research instruction_following_eval prompts."
+  },
+  "https://github.com/harbor-framework/adapters/pull/150": {
+    "id": "bp-000056",
+    "why": "The adapter uses the original OpenAI GSM8K release with 7473 training and 1319 test questions."
+  },
+  "https://github.com/harbor-framework/adapters/pull/109": {
+    "id": "bp-002396",
+    "why": "The adapter uses all 100 Epoch AI Chess Puzzles from release 2.0.1."
+  },
+  "https://github.com/harbor-framework/adapters/pull/98": {
+    "id": "bp-000419",
+    "why": "The upstream evaluation repository is Job-Bench/job-bench-eval."
+  },
+  "https://github.com/harbor-index/adapters/pull/77": {
+    "id": "bp-000426",
+    "why": "The adapter targets the OSWorld-V2 workflows at osworld-v2.xlang.ai."
+  },
+  "https://github.com/harbor-index/adapters/pull/106": {
+    "id": "bp-003183",
+    "why": "The project page robowild.xlang.ai and repository xlang-ai/RoboWild identify this release."
+  },
+  "https://github.com/harbor-index/adapters/pull/70": {
+    "id": "bp-003188",
+    "why": "The P-Bench adapter identifies jmu27/FisherR1 as the source."
+  },
+  "https://github.com/harbor-framework/harbor/pull/1876": {
+    "id": "bp-002335",
+    "scope": "Py2JS · 400/600",
+    "why": "The PR documents the 400-task Python to JavaScript split of RepoZero."
+  },
+  "https://github.com/harbor-framework/harbor/pull/2295": {
+    "id": "bp-000409",
+    "why": "The adapter README identifies facebookresearch/ProgramBench and its full 200-task release, matching the sheet link."
+  },
+  "https://github.com/harbor-framework/adapters/pull/44": {
+    "id": "bp-000283",
+    "why": "The migration preserves all 1,266 OpenAI BrowseComp tasks and refers to the original adapter PRs."
+  },
+  "https://github.com/harbor-framework/adapters/pull/61": {
+    "id": "bp-000326",
+    "why": "The migration uses texttron/BrowseComp-Plus with 830 queries."
+  },
+  "https://github.com/harbor-framework/adapters/pull/92": {
+    "id": "bp-002463",
+    "why": "The PR specifies the 29 tasks from Bespoke Labs AutoResearchExam, matching the Harbor Hub release."
+  },
+  "https://github.com/harbor-framework/adapters/pull/102": {
+    "id": "bp-000212",
+    "why": "The catalogue description and adapter both identify the Catastrophic Cyber Capabilities Benchmark (3CB)."
+  },
+  "https://github.com/harbor-framework/adapters/pull/112": {
+    "id": "bp-000259",
+    "why": "The README uses SALT-NLP/CAVA, the voice assistant benchmark linked by the catalogue."
+  },
+  "https://github.com/harbor-framework/adapters/pull/125": {
+    "id": "bp-000605",
+    "scope": "V1 · 170",
+    "why": "The PR and the source review link the same SWE-Bench-ProMax dataset with 170 refactoring tasks."
+  },
+  "https://github.com/harbor-framework/adapters/pull/144": {
+    "id": "bp-002331",
+    "scope": "Web · 50/250",
+    "why": "The PR explicitly identifies the Web portion of QwenLM/RecreationWorld."
+  },
+  "https://github.com/harbor-framework/adapters/pull/167": {
+    "id": "bp-001995",
+    "why": "RUCKBReasoning/SpreadsheetBench-2 identifies arXiv 2606.29955 and 321 tasks, distinct from the parent SpreadsheetBench."
+  },
+  "https://github.com/harbor-framework/adapters/pull/173": {
+    "exclude": "bp-001356",
+    "why": "The ordinary LLMs-Planning benchmark and its 15,568 prompts are distinct from the 699 image-based Plan-Bench tasks."
+  },
+  "https://github.com/harbor-index/adapters/pull/1": {
+    "id": "bp-002230",
+    "scope": "Public cases · 10",
+    "why": "The PR and the source review link the same OpenAI GeneBench-Pro public package."
+  },
+  "https://github.com/harbor-index/adapters/pull/17": {
+    "id": "bp-001333",
+    "scope": "v2.0.1 · 100/250",
+    "why": "The PR uses the 100 public cases from CWE-bench v2.0.1. The v1 catalogue entry is separate."
+  },
+  "https://github.com/harbor-index/adapters/pull/21": {
+    "id": "bp-000312",
+    "scope": "Public tasks · 5/17",
+    "why": "Both the README and the benchmark point to paper 2506.15740."
+  },
+  "https://github.com/harbor-index/adapters/pull/24": {
+    "id": "bp-002735",
+    "why": "The PR converts the same 263 act or abstain pairs to 526 individual variants."
+  },
+  "https://github.com/harbor-index/adapters/pull/29": {
+    "id": "bp-003165",
+    "scope": "162/200",
+    "why": "The PR identifies the 200-question physics and chemistry release and the selected 162 questions."
+  },
+  "https://github.com/harbor-index/adapters/pull/39": {
+    "id": "bp-001401",
+    "scope": "198/200",
+    "why": "The upstream SWEeper-Bench release contains 200 interactive web debugging tasks. The PR omits two."
+  },
+  "https://github.com/harbor-index/adapters/pull/62": {
+    "id": "bp-002244",
+    "scope": "V1 · 239/1199",
+    "why": "The adaptation covers the 239 public survey prediction cases of Human Behavior Bench V1."
+  },
+  "https://github.com/harbor-index/adapters/pull/67": {
+    "id": "bp-001912",
+    "scope": "LongMemEval_S · 500",
+    "why": "The PR specifies the cleaned LongMemEval_S evaluation with 500 questions."
+  },
+  "https://github.com/harbor-index/adapters/pull/73": {
+    "id": "bp-001280",
+    "scope": "Test · 300",
+    "why": "The PR uses the canonical TestPrism split of 300 test tasks with multiple patches."
+  },
+  "https://github.com/harbor-index/adapters/pull/79": {
+    "id": "bp-002893",
+    "scope": "v1 Linux · 48/300",
+    "why": "The adaptation uses the Linux subset of the 300-task OS-Omni v1 inventory."
+  },
+  "https://github.com/harbor-index/adapters/pull/91": {
+    "id": "bp-003187",
+    "scope": "884/1072",
+    "why": "The PR describes the same six EEGAgentBench tasks and 1,072 instances as the catalogue."
+  },
+  "https://github.com/harbor-index/adapters/pull/95": {
+    "id": "bp-002751",
+    "scope": "Training · 90",
+    "why": "The PR names Mind2Act World and the 30 manipulation tasks. It packages training instances, not the evaluation split."
+  },
+  "https://github.com/harbor-index/adapters/pull/107": {
+    "id": "bp-002248",
+    "why": "The README specifies allenai/IFBench and paper 2507.02833."
+  },
+  "https://github.com/harbor-index/adapters/pull/120": {
+    "id": "bp-003001",
+    "why": "The PR explicitly identifies the released MCP-RepairBench v1.0.0 evaluation of 60 tasks."
   }
 }

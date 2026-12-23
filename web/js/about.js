@@ -9,7 +9,7 @@ const STEPS = [
   ["resolve", "One record per benchmark", "Mentions of the same benchmark merge under one permanent id. Versions, subsets and ports sit under their parent."],
   ["facts", "Source review", "A review counts here when it used a paper, README or project page. A source may still lack enough information for a decision."],
   ["priority", "Priority", "One to four stars indicate review and adapter priority. Four stars come first. Saturation is shown for reference only."],
-  ["handoff", "Hand-off", "Candidates are matched against the Adapter List and Harbor. Suggestions include eligible three- and four-star projects with no adapter or assignment."],
+  ["handoff", "Hand-off", "Suggestions start with eligible three- and four-star candidates and skip any project with an adapter, active PR or Adapter List entry for any version."],
 ];
 
 function reviewQueue(meta) {

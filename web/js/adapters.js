@@ -17,7 +17,7 @@ const VIEWS = ["list", "suggest", "format"];
 const BY = {
   authors: ["Released by the authors", "The benchmark's own team publishes it in Harbor format."],
   third_party: ["Packaged by a third party", "Someone other than the authors or the Harbor team published a Harbor version."],
-  unknown: ["On Harbor Hub, publisher not checked", "A dataset with this name is on Harbor Hub. Nobody has confirmed yet who published it."],
+  unknown: ["Publisher unverified", "Listed on Harbor Hub or in the registry. Check the source for the publisher."],
 };
 const areaOf = (x) => `<span class="area" title="${esc(subKey(x))}">${areaIcon(x.area, 13)}${esc(AREA_SHORT[x.area] || "No area yet")}</span>`;
 
@@ -69,7 +69,7 @@ export function renderAdapters(app, q, openDrawer) {
     find: q.find || "", sort: q.sort || "", dir: q.dir || "asc",
     slv: ["critical", "high"].includes(q.slv) ? q.slv : "",
     sarea: D.areaOf.has(q.sarea) ? q.sarea : "all",
-    sfind: q.sfind || "",
+    sfind: q.sfind || "", ffind: q.ffind || "",
   };
   const fmt = A.harbor_format || [];
   const asOf = A.as_of ? date(A.as_of) : "an unknown date";
@@ -94,7 +94,7 @@ export function renderAdapters(app, q, openDrawer) {
   const save = () => setQuery({
     v: s.v === "list" ? "" : s.v, sheet: s.sheet, stage: s.stage, find: s.find, sort: s.sort,
     dir: s.sort && s.dir === "desc" ? "desc" : "",
-    slv: s.slv, sarea: s.sarea === "all" ? "" : s.sarea, sfind: s.sfind,
+    slv: s.slv, sarea: s.sarea === "all" ? "" : s.sarea, sfind: s.sfind, ffind: s.ffind, check: s.check ? 1 : "",
   });
 
   app.querySelector(".vtabs").addEventListener("click", (e) => {
@@ -262,7 +262,8 @@ export function renderAdapters(app, q, openDrawer) {
         return `<button type="button" class="scard sheen" data-inspect="${x.id}" style="--i:${Math.min(i, 12)}">
           <div class="sc-h">${levelChip(x.level)}<h2>${esc(x.name)}</h2>${c && c.scorePct != null ? `<span class="ac-sc">${scoreText(c.scorePct)}</span>` : ""}</div>
           <div class="sc-sub">${areaOf(x)}</div>
-          <ul${c?.manual_review ? ' translate="no"' : ""}>${priorityReasons(c || x).slice(0, 3).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+          ${c?.related_adapters?.length ? `<p class="related"><span>Related work</span> · ${esc(c.related_adapters.map(id => D.byId.get(id).name).join(", "))}</p>` : ""}
+          <ul>${priorityReasons(c || x).slice(0, 3).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
         </button>`;
       }).join("") || `<div class="none-here"><p>No suggested candidates match those filters.</p></div>`;
       bindSheen(grid);
@@ -279,20 +280,29 @@ export function renderAdapters(app, q, openDrawer) {
   }
 
   function drawFormat() {
-    const where = (x) => x.url ? `<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${x.where === "hub" ? "Harbor Hub" : x.where === "registry" ? "Harbor registry" : "Repository"}${x.ref ? ` <span class="muted">${esc(x.ref)}</span>` : ""}</a>` : `<span class="muted">${x.where === "registry" ? "Harbor registry" : "—"}</span>`;
+    const where = (x) => {
+      const label = { hub: "Harbor Hub", registry: "Harbor registry", repo: "Repository", paper: "Source", source: "Source" }[x.where];
+      const ref = x.ref ? ` <span class="muted">${esc(x.ref)}</span>` : "";
+      return x.url ? `<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener"><span>${label}</span>${ref} ↗</a>` : `<span>${label}</span>${ref}`;
+    };
+    const name = x => x.version ? D.byId.get(x.version).name : x.name;
     const group = (by, list) => list.length ? `<section class="panel fgroup"><div class="fg-h"><h2>${BY[by][0]}</h2><span class="p-n">${num(list.length)}</span><p>${BY[by][1]}</p></div>
       <div class="tscroll"><table class="tbl fmt"><thead><tr><th>Benchmark</th><th>Area</th><th>Where</th></tr></thead><tbody>${list.map((x) => `<tr>
-        <td class="c-nm"><button type="button" class="nm-t linkish" data-inspect="${x.id}">${esc(x.name)}</button></td><td>${areaOf(x)}</td><td>${where(x)}</td></tr>`).join("")}</tbody></table></div></section>` : "";
-    view.innerHTML = `<p class="vnote">These already run in Harbor without a team adapter. Search here before claiming a benchmark.</p>
-      <label class="fsearch"><input id="ffind" type="search" placeholder="Search ${num(fmt.length)} benchmarks in Harbor format…" aria-label="Find a benchmark by name or domain"></label>
+        <td class="c-nm"><button type="button" class="nm-t linkish" data-inspect="${x.version || x.id}">${esc(name(x))}</button></td><td>${areaOf(x)}</td><td>${where(x)}</td></tr>`).join("")}</tbody></table></div></section>` : "";
+    view.innerHTML = `<p class="vnote">Check the linked version and its source before starting a new adapter.</p>
+      <label class="fsearch"><input id="ffind" value="${esc(s.ffind)}" type="search" placeholder="Search ${num(fmt.length)} benchmarks in Harbor format…" aria-label="Find a benchmark by name or domain"></label>
       <div id="fgroups"></div>`;
     const box = view.querySelector("#fgroups");
     const fill = (f) => {
-      const hit = fmt.filter((x) => !f || matchesName(x.name, f) || matchesDomain(x, f) || String(x.ref || "").toLowerCase().includes(f));
+      const hit = fmt.filter((x) => !f || matchesName(x.name, f) || matchesName(name(x), f) || matchesDomain(x, f) || String(x.ref || "").toLowerCase().includes(f));
       box.innerHTML = ["authors", "third_party", "unknown"].map((by) => group(by, hit.filter((x) => x.by === by))).join("") || `<div class="none-here"><p>Nothing by that name is in Harbor format yet.</p></div>`;
     };
-    fill("");
-    view.querySelector("#ffind").addEventListener("input", (e) => fill(e.target.value.trim().toLowerCase()));
+    fill(s.ffind.toLowerCase());
+    view.querySelector("#ffind").addEventListener("input", e => {
+      s.ffind = e.target.value.trim();
+      fill(s.ffind.toLowerCase());
+      save();
+    });
     box.addEventListener("click", (e) => { const b = e.target.closest("[data-inspect]"); if (b) openDrawer(b.dataset.inspect); });
   }
 

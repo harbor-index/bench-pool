@@ -112,7 +112,7 @@ export function applyReviews(history) {
   }
 
   const { rows, harbor_format } = D.adapter;
-  for (const row of rows) row.level = D.cand.get(row.benchmark)?.level ?? null;
+  for (const row of rows) row.level = D.cand.get(row.parent || row.benchmark)?.level ?? null;
   for (const item of harbor_format) item.level = D.cand.get(item.id)?.level ?? null;
   harbor_format.sort((a, b) => {
     const group = a.by.localeCompare(b.by) || levelRank(a.level) - levelRank(b.level);

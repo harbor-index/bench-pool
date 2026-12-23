@@ -24,6 +24,8 @@ from zlib import crc32
 from . import common
 from . import priority as prio
 from .judge.release import review_rows as ai_rows
+from .collect.adapter import canonical
+from .link import bench_link_keys, row_status
 
 LEVEL_RANK = {lv: i for i, lv in enumerate(prio.LEVELS)}
 HARBOR_FORMAT = ("authors_harbor", "third_party_harbor")   # packaged by someone else: nothing for the team to adapt
@@ -132,13 +134,33 @@ def linked_rows(st: dict) -> dict[tuple, str]:
     return out
 
 
-def family_row(bid: str, st: dict, children: dict) -> dict | None:
-    """The Adapter List row linked to this benchmark, or else to one of its children."""
-    for i in [bid, *[c["id"] for c in children.get(bid, [])]]:
-        ar = (st["harbor_status"].get(i) or {}).get("adapter_row")
-        if ar and ar.get("sheet") is not None:
-            return ar
-    return None
+def adapter_stage(row: dict) -> str:
+    """A dated sheet entry and the current PR can describe different stages."""
+    pr = row.get("pr_state")
+    if not pr:
+        return row.get("status") or ""
+    status, _ = row_status({"status": row.get("status"), "pr_state": pr})
+    if status == "listed" and row.get("status") in ("Under Review", "Merged"):
+        return "Closed"
+    return {"adapter_merged": "Merged", "adapter_review": "Under Review",
+            "adapter_working": "Working"}.get(status, row.get("status") or "")
+
+
+def harbor_source(hs: dict) -> dict:
+    sources = [e for e in hs.get("evidence", []) if not e.get("family") and e.get("ref")]
+    for kind in ("hub", "repo", "registry", "paper"):
+        ref = next((e["ref"] for e in sources if e["kind"] == kind), None)
+        if not ref:
+            continue
+        url = None
+        if kind == "hub":
+            url = "https://hub.harborframework.com/datasets/" + ref
+        elif ref.startswith(("https://", "http://")):
+            url, ref = ref, None
+        elif kind == "repo":
+            url = ("https://" if ref.startswith("huggingface.co/") else "https://github.com/") + ref
+        return {"where": kind, "url": url, "ref": ref}
+    return {}
 
 
 def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> dict[str, object]:
@@ -155,6 +177,11 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
         return [{k: v for k, v in row.items() if k not in ("via", "scope")} for row in rows]
 
     rows_by_key = adapter_rows(st)
+
+    def own_row(bid):
+        ref = st["harbor_status"].get(bid, {}).get("adapter_row")
+        return rows_by_key.get((ref["sheet"], ref["row"])) if ref else None
+
     children: dict[str, list] = collections.defaultdict(list)
     for b in st["benchmarks"]:
         if b.get("parent"):
@@ -171,8 +198,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
         sig = signals.get(b["id"]) or {}
         m = ment.get(b["id"]) or {"cards": [], "boards": []}
         hs = st["harbor_status"].get(b["id"]) or {}
-        ar = family_row(b["id"], st, children)
-        row = rows_by_key.get((ar["sheet"], ar.get("row"))) if ar else None
+        row = own_row(b["id"])
         hf = prof.get("harbor_format") or {}
         br = prof.get("best_reported") or {}
         quotes = {k: clip(v, 200) for k, v in (prof.get("quotes") or {}).items() if v}
@@ -229,9 +255,9 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
         hs = collections.Counter((st["harbor_status"].get(i) or {}).get("status") or "none" for i in ids)
         ad = collections.Counter()
         for bid in ids:
-            ref = family_row(bid, st, children)
-            if ref:
-                status = rows_by_key[(ref["sheet"], ref["row"])].get("status") or ""
+            row = own_row(bid)
+            if row:
+                status = adapter_stage(row)
                 ad["merged" if status == "Merged" else "in_progress" if status in IN_PROGRESS
                    else "to_be_taken" if status == "To be taken" else "other"] += 1
         areas.append({"area": a, "name": aname, "subs": subs, "benchmarks": len(mine),
@@ -259,21 +285,28 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     arows = []
     for r in st["adapter"].get("rows") or []:
         bid = linked.get((r.get("sheet"), r.get("row")))
-        history = st["harbor_status"].get(bid, {}).get("adapter_prs") or r.get("pr_states")
+        hs = st["harbor_status"].get(bid, {})
+        history = hs.get("adapter_prs") or r.get("pr_states") or ([r["pr_state"]] if r.get("pr_state") else [])
+        parent = prio.top_of(bid, by_id) if bid else None
+        listed = [canonical(u) for u in r.get("prs", [])]
         arows.append({"sheet": r.get("sheet"), "row": r.get("row"), "name": r.get("name"), "link": r.get("link"),
                       "domain": r.get("domain"), "mode": r.get("mode"), "status": r.get("status"), "priority": r.get("priority"),
                       "saturated": r.get("saturated"), "include": r.get("include"), "pr": r.get("pr"),
                       "pr_state": (r.get("pr_state") or {}).get("state"), "mismatch": r.get("mismatch"),
                       **({"pr_states": history} if history else {}),
-                      "benchmark": prio.top_of(bid, by_id) if bid else None,
-                      "level": level_of.get(prio.top_of(bid, by_id)) if bid else None})
+                      "benchmark": bid, "current": adapter_stage(r), "level": level_of.get(parent),
+                      **({"parent": parent} if parent != bid else {}),
+                      **({"superseded": True} if r.get("superseded") else {}),
+                      **({"listed_prs": listed} if listed and listed != [r.get("pr")] else {}),
+                      **({"wrong_pr": r["wrong_pr"]} if r.get("wrong_pr") else {})})
     by_sheet = collections.defaultdict(collections.Counter)
     for r in arows:
         by_sheet[r["sheet"] or ""][r["status"] or "(blank)"] += 1
-    in_list = {r["benchmark"] for r in arows if r["benchmark"]}
+    in_list = {r.get("parent") or r["benchmark"] for r in arows if r["benchmark"]}
     # Already runnable in Harbor without an adapter from the team: one entry per top-level benchmark, with who packaged it.
-    cand_level = {c["id"]: c["level"] for c in cands}
     ready: dict[str, dict] = {}
+    rank = {"authors": 0, "third_party": 1, "unknown": 2}
+    sources = {bid: harbor_source(hs) for bid, hs in st["harbor_status"].items()}
     for bid, hs in st["harbor_status"].items():
         status, by = hs.get("status"), hs.get("packaged_by")
         if by == "team" or bid not in by_id:
@@ -282,28 +315,39 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
             continue
         who = by or ("authors" if status == "authors_harbor" else "third_party" if status == "third_party_harbor" else "unknown")
         tid = prio.top_of(bid, by_id)
-        ev = next((e for e in hs.get("evidence") or [] if e.get("kind") in ("hub", "repo", "registry")), None) \
-            or next(iter(hs.get("evidence") or []), {})
-        ref = ev.get("ref") or ""
-        url = (ref if ref.startswith("http") else "https://hub.harborframework.com/datasets/" + ref if ev.get("kind") == "hub" and ref
-               else "https://github.com/" + ref if ev.get("kind") == "repo" and ref else None)
-        far = family_row(tid, st, children)
-        frow = rows_by_key.get((far["sheet"], far.get("row"))) if far else None
+        source = sources[bid]
+        if not source:
+            links = by_id[bid].get("links") or []
+            url = next((l["url"] for kind in ("code", "data", "paper", "web") for l in links
+                        if l.get("kind") == kind and l.get("url")), None)
+            source = {"where": "source", "url": url, "ref": None}
+        frow = own_row(bid)
         item = {"id": tid, "name": by_id[tid].get("name"), **domain(by_id[tid]), "by": who,
-                "where": "hub" if ev.get("kind") == "hub" else "registry" if ev.get("kind") == "registry" else "repo",
-                "ref": ref if not ref.startswith("http") else None, "url": url, "level": cand_level.get(tid),
+                **({"version": bid} if tid != bid else {}),
+                **source, "level": level_of.get(tid),
                 "sheet_status": (frow.get("status") or "No status") if frow else None}
-        rank = {"authors": 0, "third_party": 1, "unknown": 2}
-        if tid not in ready or rank[who] < rank[ready[tid]["by"]]:
+        if tid not in ready or (ready[tid].get("version") and (tid == bid or rank[who] < rank[ready[tid]["by"]])):
             ready[tid] = item
     harbor_format = sorted(ready.values(), key=lambda x: ({"authors": 0, "third_party": 1, "unknown": 2}[x["by"]],
                                                           LEVEL_RANK.get(x["level"], 9), str(x["name"]).lower()))
     ready_ids = set(ready)
+    pending = {prio.top_of(bid, by_id) for bid, hs in st["harbor_status"].items()
+               if any(pr["state"] in ("open", "merged") and not pr.get("migrated")
+                      for pr in hs.get("adapter_prs", []))}
+    covered = in_list | ready_ids | pending
+    # A shared paper or codebase warrants a cross-link, not a shared status.
+    related = collections.defaultdict(set)
+    for bid in covered:
+        for key in bench_link_keys(by_id[bid]):
+            if key[0] in ("repo", "arxiv", "hf"):
+                related[key].add(bid)
     for c in cands:
-        possible_work = any(pr.get("unverified") and pr["state"] in ("open", "merged") and not pr.get("migrated")
-                            for pr in c.get("adapter_prs", []))
-        c["can_suggest"] = (c["adapter_eligible"] and c["id"] not in in_list and c["id"] not in ready_ids
-                            and c["harbor"] == "none" and not c["done"] and not c["adapter"] and not possible_work)
+        c["can_suggest"] = (c["adapter_eligible"] and c["id"] not in covered
+                            and c["harbor"] == "none" and not c["done"])
+        if c["can_suggest"]:
+            other = {i for k in bench_link_keys(by_id[c["id"]]) for i in related.get(k, ())}
+            if other:
+                c["related_adapters"] = sorted(other)
     suggested = [{k: c[k] for k in ("id", "name", "area", "sub", "domain_source", "level", "reasons")}
                  for c in cands if c["can_suggest"] and c["level"] in ("critical", "high")]
     adapter = {"as_of": st["adapter"].get("as_of"),
@@ -329,12 +373,14 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     # ---- index: every benchmark, small enough to search in the browser
     def index_item(b):
         hs = (st["harbor_status"].get(b["id"]) or {}).get("status")
+        source = sources.get(b["id"], {})
         p = prow.get(b["id"]) or {}
         return {"id": b["id"], "name": b.get("name"), **domain(b), "mode": b.get("mode"), "published": b.get("published"),
                 "state": states[b["id"]], **({"parent": b["parent"]} if b.get("parent") else {}),
                 **({"level": p["level"]} if p else {}), **({"auto_level": p["auto_level"]} if "auto_level" in p else {}),
                 **({"first_seen": b["first_seen"]} if b.get("first_seen") else {}),
                 **({"harbor": hs} if hs and hs != "none" else {}),
+                **({"harbor_url": source["url"]} if source.get("where") == "hub" else {}),
                 **attention(b, signals.get(b["id"]) or {}, ment.get(b["id"]) or {"cards": [], "boards": []})}
     index = [index_item(b) for b in sorted(st["benchmarks"], key=lambda b: b["id"])]
 
@@ -351,7 +397,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
              "sources": b.get("sources") or [],
              "links": [{"url": x.get("url"), "kind": x.get("kind")} for x in (b.get("links") or [])[:LINKS_MAX] if x.get("url")],
              "relation": b.get("relation"), "packaged_by": hs.get("packaged_by"),
-             "adapter_prs": hs.get("adapter_prs") if not hs.get("adapter_row") or b.get("parent") else None,
+             "adapter_prs": hs.get("adapter_prs") if not hs.get("adapter_row") else None,
              "why_not": prof.get("why_not") if prof.get("include") in ("no", "unreadable") else None,
              "read_at": prof.get("judged_at")}
         details[b["id"]] = {k: v for k, v in d.items() if v}
