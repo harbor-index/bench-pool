@@ -1,4 +1,3 @@
-import { chinese } from "./locale.js";
 /* Shared labels, icons, formatters, gauges and micro-interaction helpers for Harbor Observatory. */
 
 export const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -25,7 +24,6 @@ export function date(d, withYear = true) {
   if (!d) return "";
   const [y, m, day] = String(d).slice(0, 10).split("-");
   if (!m) return y;
-  if (chinese) return (withYear ? y + "年" : "") + Number(m) + "月" + (day ? Number(day) + "日" : "");
   if (!day) return `${MONTHS[+m - 1]} ${y}`;
   return withYear ? `${+day} ${MONTHS[+m - 1]} ${y}` : `${+day} ${MONTHS[+m - 1]}`;
 }
@@ -34,7 +32,6 @@ export function shortDate(d) {
   const [y, m, day] = String(d).slice(0, 10).split("-");
   if (!m) return y;
   const now = new Date().getUTCFullYear();
-  if (chinese) return date(d, +y !== now || !day);
   return +y === now && day ? `${+day} ${MONTHS[+m - 1]}` : `${MONTHS[+m - 1]} ${y}`;
 }
 
@@ -83,7 +80,7 @@ export const LEVEL = {
 export const LEVELS = Object.keys(LEVEL);
 export function levelLabel(lv) {
   const [stars] = LEVEL[lv];
-  return chinese ? `优先级 ${stars} 星` : `Priority · ${plural(stars, "star")}`;
+  return `Priority · ${plural(stars, "star")}`;
 }
 export function levelChip(lv, cls = "") {
   if (!lv) return "";
@@ -93,7 +90,7 @@ export function levelChip(lv, cls = "") {
 export function priorityReasons(c) {
   const review = c.manual_review;
   if (!review) return c.reasons || [];
-  return [review.reason || (chinese ? `由 ${review.actor} 调整` : `Reviewed by ${review.actor}`)];
+  return [review.reason || `Reviewed by ${review.actor}`];
 }
 
 /* ------------------------------------------------------------------ Harbor */
@@ -130,7 +127,7 @@ export const PACKAGED = { authors: "the authors", team: "the Harbor team, throug
 export const scoreText = pct => `${+pct.toFixed(2)}%`;
 export function missingScore(c) {
   if (c.saturation !== "Hard to Define") return "No score yet";
-  return c.score_evidence?.some(r => r.excluded === "unreviewed") ? "Pending review" : "Not comparable";
+  return c.pending_review || c.score_evidence?.some(r => r.excluded === "unreviewed") ? "Pending review" : "Not comparable";
 }
 export const scoreTone = pct => pct > 80 ? "hot" : pct >= 50 ? "amber" : pct >= 20 ? "sky" : "mint";
 export const SAT = {
@@ -228,9 +225,9 @@ export const HFORMAT = { authors: "Released in Harbor format by the authors", th
 export const LINK_KIND = { paper: "Paper", code: "Code", data: "Data", web: "Site", leaderboard: "Leaderboard" };
 
 export const STAGES = [["To be taken", "To be taken"], ["Working", "Working"], ["Under Review", "Under review"], ["Merged", "Merged"]];
-export const SIDE = [["Not adaptable right now", "Not adaptable right now"], ["Already harbor format, analysis only", "In Harbor format"], ["Add to hub", "Add to Hub"], ["", "No status"]];
+export const SIDE = [["Closed", "PR closed"], ["Not adaptable right now", "Not adaptable right now"], ["Already harbor format, analysis only", "In Harbor format"], ["Add to hub", "Add to Hub"], ["", "No status"]];
 export const statusWord = (s) => ([...STAGES, ...SIDE].find((x) => x[0] === (s || "")) || [s, s || "No status"])[1];
-export const statusCls = (s) => ({ Merged: "in", Working: "going", "Under Review": "going", "To be taken": "todo", "Not adaptable right now": "off" }[s] || "quiet");
+export const statusCls = (s) => ({ Closed: "off", Merged: "in", Working: "going", "Under Review": "going", "To be taken": "todo", "Not adaptable right now": "off" }[s] || "quiet");
 export const PR = { open: ["Open", "going"], merged: ["Merged", "in"], closed: ["Closed", "off"] };
 const prGlyph = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="4.5" cy="3.8" r="1.6" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="4.5" cy="12.2" r="1.6" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="11.5" cy="12.2" r="1.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M4.5 5.4v5.2M11.5 10.6V7a2.5 2.5 0 0 0-2.5-2.5H7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
 export const prChip = (st, url) => st ? `<a class="pr ${PR[st][1]}" href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${prGlyph}${PR[st][0]}</a>` : url ? `<a class="pr quiet" href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${prGlyph}Link</a>` : "";
@@ -265,6 +262,24 @@ export function countUp(root) {
     };
     requestAnimationFrame(step);
   });
+}
+
+export function fillList(list, items, render, step) {
+  const more = document.createElement("button");
+  more.type = "button";
+  more.className = "more";
+  let count = 0;
+  function append() {
+    list.insertAdjacentHTML("beforeend", items.slice(count, count + step).map(render).join(""));
+    count += step;
+    if (count < items.length) more.textContent = `Show ${Math.min(step, items.length - count)} more`;
+    else more.remove();
+  }
+  if (items.length > step) {
+    (list.closest("table") || list).after(more);
+    more.onclick = append;
+  }
+  append();
 }
 
 /** Subtle cursor-tracking sheen on cards with .sheen */

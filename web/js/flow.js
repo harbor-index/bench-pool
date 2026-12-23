@@ -2,6 +2,15 @@
    paired with softly flowing particles and clickable stage cards. */
 import { esc, num } from "./util.js";
 
+export function bindFlowKeys(flow, activate) {
+  flow.addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.closest("[data-node]")) {
+      e.preventDefault();
+      activate(e);
+    }
+  });
+}
+
 export function flowChart(spine, side = [], opts = {}) {
   const W = opts.width || 1140, nw = opts.nodeW || 164, nh = opts.nodeH || 74;
   const n = spine.length;
@@ -60,5 +69,5 @@ export function flowChart(spine, side = [], opts = {}) {
     ${streams.join("")}
     ${[...spine, ...side].map(node).join("")}
   </svg>
-  <ol class="flow-list" aria-label="${esc(opts.label || "Flow chart")}">${spine.map((x) => `<li class="fn-l ${x.cls || ""}${opts.sel === x.id ? " sel" : ""}" data-node="${esc(x.id)}" role="button" tabindex="0"><b>${x.count == null ? "—" : num(x.count)}</b><span>${esc(x.label)}</span></li>`).join("")}${side.map((x) => `<li class="fn-l side ${x.cls || ""}${opts.sel === x.id ? " sel" : ""}" data-node="${esc(x.id)}" role="button" tabindex="0"><b>${x.count == null ? "—" : num(x.count)}</b><span>${esc(x.label)}</span></li>`).join("")}</ol>`;
+  <ol class="flow-list" aria-label="${esc(opts.label || "Flow chart")}">${spine.map((x) => `<li class="fn-l ${x.cls || ""}${opts.sel === x.id ? " sel" : ""}" data-node="${esc(x.id)}" role="button" aria-pressed="${opts.sel === x.id}" tabindex="0"><b>${x.count == null ? "—" : num(x.count)}</b><span>${esc(x.label)}</span></li>`).join("")}${side.map((x) => `<li class="fn-l side ${x.cls || ""}${opts.sel === x.id ? " sel" : ""}" data-node="${esc(x.id)}" role="button" aria-pressed="${opts.sel === x.id}" tabindex="0"><b>${x.count == null ? "—" : num(x.count)}</b><span>${esc(x.label)}</span></li>`).join("")}</ol>`;
 }

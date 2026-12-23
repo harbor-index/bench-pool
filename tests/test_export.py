@@ -13,6 +13,21 @@ TODAY = dt.date(2026, 12, 5)
 
 
 class ExportCounts(unittest.TestCase):
+    def test_evidence_can_be_reassembled_without_changing_list_order(self):
+        original = [dict(id=bid, highlight="Why", quotes={"tasks": "Task source"}, links=[],
+                         release={"tasks": "public", "origin": ["expert_written"]},
+                         best={"metric": "Pass", "score": 82}, best_reported=None,
+                         score_evidence=[{"score": 82, "excluded": None}]) for bid in ("x", "y")]
+        rows = [dict(c) for c in original]
+        files = export.split_evidence(rows)
+        self.assertEqual([c["id"] for c in rows], ["x", "y"])
+        for row, prev in zip(rows, original):
+            self.assertNotIn("score_evidence", row)
+            self.assertEqual(row["best"], {"metric": "Pass"})
+            self.assertEqual(row["release"], {"tasks": "public"})
+            detail = files[row["detail_file"]][row["id"]]
+            self.assertEqual({k: (row | detail)[k] for k in prev}, prev)
+
     def setUp(self):
         self.state = priority.load(STATE)
         self.priorities = common.by_id(priority.compute(self.state, TODAY))

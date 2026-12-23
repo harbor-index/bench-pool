@@ -16,7 +16,6 @@ class Taxonomy(unittest.TestCase):
                 self.assertFalse(errors)
                 self.assertEqual(clean["sub"], sub)
                 self.assertIn(f'"{sub}"', prompt)
-                self.assertIn(sub, taxonomy.LABELS_ZH)
 
     def test_full_read_overrides_screen_and_respects_unknowns(self):
         screen = {"id": "b", "area": 6, "sub": "Spreadsheets"}

@@ -4,7 +4,7 @@ A pool of benchmarks for AI agents and models, kept for the
 [Harbor Index](https://github.com/harbor-index/harbor-index-1.0) team: what exists, what is
 worth adapting into Harbor next, and what is already there.
 
-**Site: <https://harbor-index.github.io/bench-pool/>** (中文: add `?lang=zh`)
+**Site: <https://harbor-index.github.io/bench-pool/>**
 
 It is updated automatically once a day.
 
@@ -31,7 +31,7 @@ about it. Weaknesses are judged later, when an adapter is considered.
 
 | Page | Shows |
 |---|---|
-| Overview | The top-priority candidates and the research areas, ordered by what they hold |
+| Overview | Top-priority candidates and research areas |
 | Index | Every benchmark in an area, with filters, and its facts and reasons beside the list |
 | Adapters | Three separate things: the team's Adapter List as it is, what the pool suggests adapting next, and what is already in Harbor format |
 | New | What arrived in the past 7 or 30 days |

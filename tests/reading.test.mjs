@@ -5,6 +5,17 @@ const { queueGroups, statusStrip } = await import("../web/js/reading.js");
 const { D } = await import("../web/js/data.js");
 const { indexCsv } = await import("../web/js/index-view.js");
 const { renderCandidate, renderOther } = await import("../web/js/bench.js");
+const { matchesAdapter } = await import("../web/js/adapters.js");
+
+test("adapter search accepts the displayed PR and the source link without prefix collisions", () => {
+  const url = "https://github.com/harbor-index/adapters/pull/76";
+  const row = { pr_states: [{ url }], listed_prs: ["https://github.com/harbor-framework/harbor/pull/834"] };
+  for (const q of [url, "#76", "index#76", "harbor-index/adapters#76", "harbor#834"]) {
+    assert.ok(matchesAdapter(row, q));
+  }
+  assert.equal(matchesAdapter(row, "#7"), false);
+  assert.equal(matchesAdapter(row, "adapters#76"), false);
+});
 
 test("the best recorded score links to its dated source and keeps all raw results available", () => {
   D.areaName = new Map();
@@ -55,11 +66,11 @@ test("a waiting dossier links to the missing subdomain and counts only pending r
   assert.match(html, /queue=not_profiled&amp;sub=No%20subdomain%20yet/);
 });
 
-test("review queues use the same subdomain and bilingual search as candidates", () => {
-  D.areaOf = new Map([["11", {name: "Language & Communication", name_zh: "语言与沟通", subs_zh: {Dialogue: "对话"}}]]);
+test("review queues use the same subdomain and search as candidates", () => {
+  D.areaOf = new Map([["11", {name: "Language & Communication"}]]);
   const b = {area: 11, name: "MT-Bench", state: "not_profiled", sub: "Dialogue"};
   const rows = [b, {...b, sub: null}];
-  assert.deepEqual(queueGroups(rows, "all", "对话").not_profiled, [b]);
+  assert.deepEqual(queueGroups(rows, "all", "dialogue").not_profiled, [b]);
   assert.deepEqual(queueGroups(rows, "all", "language", "Dialogue").not_profiled, [b]);
   assert.deepEqual(queueGroups(rows, "all", "", "No subdomain yet").not_profiled, [rows[1]]);
 });

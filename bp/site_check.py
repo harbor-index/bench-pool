@@ -18,7 +18,8 @@ def validate(out: Path, state: Path) -> dict:
     if not day:
         raise ValueError("Invalid snapshot date")
     files = {}
-    for name in export.FILES:
+    evidence = [name for name in export.EVIDENCE_FILES if name in meta["files"]]
+    for name in (*export.FILES, *evidence):
         raw = (out / name).read_bytes()
         digest = "sha256-" + base64.b64encode(hashlib.sha256(raw).digest()).decode()
         if digest != meta["integrity"].get(name) or len(raw) != meta["files"].get(name):
@@ -60,6 +61,10 @@ def validate(out: Path, state: Path) -> dict:
     count = 0
     for c in rows:
         p = priorities[c["id"]]
+        if evidence or "detail_file" in c:
+            detail = files.get(c.get("detail_file"), {}).get(c["id"])
+            if not detail or any(detail[k] != p.get(k) for k in ("score_evidence", "best")):
+                raise ValueError(f"Candidate evidence mismatch for {c['id']}")
         if c.get("auto_level", c["level"]) != p["level"] or any(
             c.get(k) != p.get(k) for k in ("saturation", "score_pct", "task_scope")
         ):

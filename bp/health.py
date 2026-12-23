@@ -177,11 +177,13 @@ def source_findings(record: dict, previous_runs: list[dict]) -> list[dict]:
 
 
 def check_findings(record: dict) -> list[dict]:
-    s = stage(record, "check")
-    res = (s or {}).get("result") or {}
+    s = stage(record, "check") or {}
+    res = s.get("result") or {}
     if res.get("failed"):
         cases = ", ".join(res.get("failed_cases") or [])
         return [finding("error", "check_failed", f"{plural(res['failed'], 'check-set case')} failed{': ' + cases if cases else ''}.")]
+    if (stage(record, "export") or {}).get("exit") == 0 and (s.get("exit") != 0 or not res.get("ok")):
+        return [finding("error", "check_failed", "The exported data has no successful check-set result.")]
     return []
 
 
@@ -193,7 +195,12 @@ def export_findings(out_dir: Path, prev_meta: dict | None) -> list[dict]:
         if not path.exists() or path.stat().st_size == 0:
             out.append(finding("error", "export_missing", f"The export file {name} is missing or empty."))
             continue
+        if name == "new.json":  # A rolling arrival window can empty when a large intake ages out.
+            continue
         size, old = path.stat().st_size, old_sizes.get(name)
+        if name == "candidates.json" and old:
+            size += sum(p.stat().st_size for p in out_dir.glob("evidence-*.json"))
+            old += sum(v for k, v in old_sizes.items() if k.startswith("evidence-"))
         if isinstance(old, int) and old > 0 and size < old / 2:
             out.append(finding("error", "export_shrank",
                                f"The export file {name} is {size:,} bytes, less than half of the {old:,} bytes in the previous export."))
@@ -263,13 +270,17 @@ def main(argv=None) -> int:
     record = {**record, "counts": counts, "findings": findings}
     record.setdefault("ended", common.now())
     errors = [f for f in findings if f["level"] == "error"]
+    # Partial source reads can be saved. A truncated catalogue cannot replace the published one.
+    exported = stage(record, "export") or {}
+    publishable = exported.get("exit") == 0 and not any(
+        f["code"] in ("check_failed", "count_fell", "export_missing", "export_shrank") for f in errors
+    )
     for f in findings:
         common.say(f"{f['level'].upper()}: {f['text']}")
     if not findings:
         common.say("healthy: no findings")
     if not args.no_append and not standalone:
         common.write_jsonl(runs_path, [*runs, record], key="run")
-        exported = stage(record, "export") or {}
         path = args.out_dir / "meta.json"
         if exported.get("exit") == 0 and path.exists():
             meta = common.read_json(path)
@@ -279,7 +290,8 @@ def main(argv=None) -> int:
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as fh:
             fh.write(summary_markdown(record, findings))
     common.say("RESULT " + json.dumps({"attempted": 1, "ok": 0 if errors else 1, "failed": 1 if errors else 0,
-                                       "errors": len(errors), "warnings": len(findings) - len(errors), "counts": counts}))
+                                       "errors": len(errors), "warnings": len(findings) - len(errors), "counts": counts,
+                                       "publishable": publishable}))
     return 1 if errors else 0
 
 
