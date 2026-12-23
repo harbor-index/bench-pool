@@ -32,6 +32,7 @@ from .collect.reports import review_rows as table_rows
 from .judge.release import review_rows as ai_rows
 from .judge import scores as external
 from .judge.verify import fingerprint
+from .collect import announcements, boards
 
 # ------------------------------------------------------------------ thresholds
 
@@ -39,7 +40,7 @@ NEW_DAYS = 30               # "new": published (or, when unknown, first seen) at
 CARD_MONTHS = 12            # a model card older than this no longer says the benchmark is in use
 CARD_VENDORS_SKIP = {"ai2", "alephalpharesearch"}     # labs whose models are small research releases, not the frontier
 TRACKING_BOARDS = ("Epoch AI", "Artificial Analysis", "Aider")   # maintained; scores run or collected with dates
-SCORE_ONLY_BOARDS = ("LLM Stats",)                    # score evidence only, no adoption signal
+SCORE_ONLY_BOARDS = ("LLM Stats", "Harbor Hub")                    # score evidence only, no adoption signal
 STARS_SHOWN = 200           # GitHub stars worth stating as a reason
 STARS_STRONG = 1000         # GitHub stars that count as strong attention on their own
 CITATIONS_SHOWN = 20        # citations worth stating as a reason
@@ -82,12 +83,15 @@ def load(state: Path) -> dict:
         "signals": common.by_id(common.read_jsonl(state / "signals.jsonl")),
         "harbor_status": common.by_id(common.read_jsonl(state / "harbor_status.jsonl")),
         "model_cards": common.read_json(state / "model_cards.json", {}) or {},
+        "direct": common.read_json(state / "boards.json", {}) or {},
         "leaderboards": common.read_json(state / "leaderboards.json", {}) or {},
         "release_reports": common.read_jsonl(state / "release_reports.jsonl"),
         "release_readings": common.read_jsonl(state / "release_readings.jsonl"),
         "score_reviews": common.by_id(common.read_jsonl(state / "score_reviews.jsonl")),
         "adapter": common.read_json(state / "adapter.json", {}) or {},
     }
+    if (state / "announcements.json").exists():
+        st["report_entries"] = announcements.entries(state, st["model_cards"].get("benchmarks", []))
     from bp.link import apply_adapter_prs
     apply_adapter_prs(st, state)
     return st
@@ -100,7 +104,7 @@ def report_rows(st: dict, today: dt.date) -> tuple[dict, dict]:
         return {}, {}
     names = name_index(st["benchmarks"])
     by_id = st["by_id"]
-    registry = st["model_cards"].get("benchmarks", [])
+    registry = st.get("report_entries", st["model_cards"].get("benchmarks", []))
     match = source_matcher(st["benchmarks"], names)
     targets = {entry["radar_id"]: match(entry) for entry in registry}
 
@@ -239,7 +243,8 @@ def mentions(st: dict, today: dt.date | None = None, *, include_scores=True) -> 
                 got["scores"].append({**record, "scope": "variant" if spec.get("kind") == "variant" else "unresolved_protocol"})
             else:
                 got["scores"].append(record)
-    for entry in st["leaderboards"].get("benchmarks") or []:
+    snapshots = st["leaderboards"].get("benchmarks") or []
+    for entry in [*snapshots, *boards.entries(st.get("direct", {}))]:
         tracking = entry.get("source") in TRACKING_BOARDS
         if not tracking and entry.get("source") not in SCORE_ONLY_BOARDS:
             continue
@@ -247,7 +252,7 @@ def mentions(st: dict, today: dt.date | None = None, *, include_scores=True) -> 
         if got is None:
             continue
         via = None if bid == top_of(bid, st["by_id"]) else st["by_id"][bid]["name"]
-        if tracking:
+        if tracking and not any(b["source"] == entry["source"] and b["via"] == via for b in got["boards"]):
             got["boards"].append({"source": entry.get("source"), "url": entry.get("url"), "models": entry.get("models"), "via": via})
         if not include_scores:
             continue

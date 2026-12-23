@@ -412,24 +412,39 @@ def iter_record_files() -> list[tuple[Path, bool]]:
     return files
 
 
+def direct_boards(state):
+    from bp.collect import boards
+    from bp.priority import source_matcher
+
+    pages = common.read_json(state / "boards.json", {})
+    if pages:
+        known = common.read_jsonl(state / "benchmarks.jsonl")
+        match = source_matcher(known)
+        by_id = common.by_id(known)
+        for entry in boards.entries(pages):
+            if entry["source"] == "Artificial Analysis":
+                yield entry, by_id.get(match(entry))
+
+
 def load_leaderboards() -> list[dict]:
     """Entries {name, source, url, description, released, links}. The new state file when present;
     descriptions and links come from the first version's file, which has them."""
     old = common.read_json(DATA / "leaderboards.json", []) or []
     old_by = {(e.get("key") or norm_name(e["name"]), e["source"]): e for e in old}
-    new = common.read_json(common.STATE / "leaderboards.json")
-    if new and new.get("benchmarks"):
-        out = []
-        for e in new["benchmarks"]:
-            k = norm_name(e["name"])
-            o = old_by.get((k, e["source"]), {})
-            out.append({"name": e["name"], "source": e["source"], "url": e.get("url") or o.get("url") or "",
-                        "description": e.get("description") or o.get("description") or "",
-                        "released": e.get("released") or o.get("released"),
-                        "links": e.get("links") or o.get("links") or []})
-        return out
-    return [{"name": e["name"], "source": e["source"], "url": e.get("url") or "", "description": e.get("description") or "",
-             "released": e.get("released"), "links": e.get("links") or []} for e in old]
+    new = common.read_json(common.STATE / "leaderboards.json", {})
+    out = []
+    for entry in new.get("benchmarks") or old:
+        name, source = entry["name"], entry["source"]
+        prev = old_by.get((norm_name(name), source), {})
+        out.append({"name": name, "source": source, "url": entry.get("url") or prev.get("url") or "",
+                    "description": entry.get("description") or prev.get("description") or "",
+                    "released": entry.get("released") or prev.get("released"),
+                    "links": entry.get("links") or prev.get("links") or []})
+    for entry, previous in direct_boards(common.STATE):
+        if not previous or "lb-" + norm_name(entry["name"]) in previous.get("rids", []):
+            out.append({"name": entry["name"], "source": entry["source"], "url": entry["url"],
+                        "description": entry["context"], "released": None, "links": entry.get("links", [])})
+    return out
 
 
 def load_model_cards() -> list[dict]:
@@ -1261,7 +1276,12 @@ def reconcile(benchmarks: list[dict], adapter_rows: list[dict], ids: dict) -> tu
 
 def load_found(path: Path = FOUND) -> dict[str, list[dict]]:
     """{benchmark id: links} from data/state/found_links.jsonl, when it is there."""
-    return {r["id"]: r.get("links") or [] for r in common.read_jsonl(path) if r.get("links")}
+    found = {r["id"]: r["links"] for r in common.read_jsonl(path) if r.get("links")}
+    for entry, previous in direct_boards(path.parent):
+        if previous and entry.get("links"):
+            found.setdefault(previous["id"], []).extend(
+                {"url": url, "kind": link_kind(url), "from": entry["source"]} for url in entry["links"])
+    return found
 
 
 def _first(links: list[dict], pattern: str) -> str | None:

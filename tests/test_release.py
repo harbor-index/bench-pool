@@ -247,6 +247,13 @@ class Evidence(unittest.TestCase):
                 self.assertEqual(rows[0]["quote"], caption)
                 self.assertIn("asset_sha256", rows[0])
 
+    def test_long_tables_keep_their_model_columns(self):
+        body = "".join(f"<tr><th>SampleBench {i}</th><td>71% $4.20</td></tr>" for i in range(60))
+        html = "".join(f"<table><tr><td></td><th>{name}</th></tr>{body}</table>" for name in ("A", "B"))
+        blocks, _ = M.material(html.encode(), {"SampleBench"})
+        self.assertEqual([b["text"] for b in blocks.values() if "SampleBench" not in b["text"]],
+                         ["<td> </td> <th> A </th>", "<td> </td> <th> B </th>"])
+
     def test_html_table_preserves_headers_and_spans(self):
         html = b"""<table><caption>One attempt</caption><tr><th colspan="2">Models</th></tr>
                    <tr><th>Delta 2.0</th><th>Delta 1.0</th></tr>

@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 from bp import common, export, priority
+from bp.collect import announcements
 from bp.judge.release import review_rows
 
 
@@ -51,7 +52,7 @@ def validate(out: Path, state: Path) -> dict:
     valid = {
         json.dumps(r, sort_keys=True)
         for r in review_rows(
-            common.read_json(state / "model_cards.json", {}).get("benchmarks", []),
+            announcements.entries(state, common.read_json(state / "model_cards.json", {}).get("benchmarks", [])),
             sources,
             common.read_jsonl(state / "release_readings.jsonl"),
             day,

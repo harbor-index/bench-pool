@@ -3,9 +3,12 @@
 import hashlib
 import tempfile
 import unittest
+from argparse import Namespace
 from pathlib import Path
 from unittest.mock import patch
+from bp.collect import announcements
 from bp.collect import reports as R
+from bp.judge import release
 
 CARD = {
     "model": "Demo-5.4 / Demo-5.4 Pro",
@@ -29,6 +32,51 @@ def cells(rows):
 
 
 class Reports(unittest.TestCase):
+    def test_admitted_announcement_has_one_refresh_clock(self):
+        day = R.dt.date(2026, 12, 12)
+        url = CARD["url"]
+        card = dict(CARD, kind="release_post")
+        rid = hashlib.sha256((url + "\n" + card["model"]).encode()).hexdigest()
+        html = b"<table><tr><th>Evaluation</th><th>Demo-5.4</th></tr><tr><td>GDPval</td><td>83</td></tr></table>"
+        entry = dict(name="GDPval", radar_id="demo", cards=[])
+        article = dict(card=card, targets=["demo"], checked=day.isoformat())
+        with tempfile.TemporaryDirectory() as tmp, patch.object(R.common, "RAW", Path(tmp)), \
+                patch.object(announcements, "FEEDS", {"Lab": url}), patch.object(R.common, "fetch", return_value=b""), \
+                patch.object(announcements, "news", return_value=[(url, "Demo", None)]), \
+                patch.object(R.common, "today", return_value=day) as today, patch.object(R.time, "sleep"), \
+                patch.object(R.urllib.request, "urlopen") as fetch:
+            state = Path(tmp)
+            R.common.write_json(state / "model_cards.json", {"benchmarks": [entry]})
+            R.common.write_json(state / "announcements.json", {"feeds": {}, "articles": {url: article}})
+            path = state / "release_reports.jsonl"
+            R.common.write_jsonl(path, [dict(id=rid, card=card, cells=[], sha256="old",
+                checked="2026-12-04", retry="2027-01-03")])
+            cached = R.cache_path(url)
+            cached.parent.mkdir()
+            cached.write_bytes(R.gzip.compress(html))
+            args = ["--state-dir", tmp, "--discover"]
+            self.assertEqual(R.main(args), 0)
+            updated, = R.common.read_jsonl(path)
+            self.assertEqual(release.read_source(updated, allow_download=False), html)
+            self.assertEqual(updated["cells"][0]["value"], "83")
+            entries = announcements.entries(state, [entry])
+            reader = Namespace(ids=[], charts=True, vision=False, backfill=False, upgrade=False, refresh=False)
+            _, _, stamp = next(release.due_reports([updated], entries, {}, reader))
+            readings = {rid: dict(prompt=release.VERSION, input=stamp)}
+            self.assertFalse(list(release.due_reports([updated], entries, readings, reader)))
+            self.assertEqual(R.main(args), 0)
+            fetch.assert_not_called()
+            today.return_value = day + R.dt.timedelta(days=7)
+            changed = html.replace(b"83", b"89")
+            fetch.return_value.__enter__.return_value.read.return_value = changed
+            self.assertEqual(R.main(["--state-dir", tmp]), 0)
+            fetch.assert_called_once()
+            refreshed, = R.common.read_jsonl(path)
+            self.assertEqual(refreshed["retry"], (day + R.dt.timedelta(days=14)).isoformat())
+            self.assertEqual(len(list(release.due_reports([refreshed], entries, readings, reader))), 1)
+            self.assertEqual(release.read_source(refreshed, allow_download=False), changed)
+            self.assertEqual(refreshed["cells"][0]["value"], "89")
+
     def test_cold_cache_honors_request_backoff(self):
         day = R.dt.date(2026, 12, 12)
         record = {"retry": "2026-12-30", "card": CARD}

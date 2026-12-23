@@ -3,6 +3,19 @@ import { D } from "./data.js";
 import { flowChart } from "./flow.js";
 import { esc, num, date, LEVELS, LEVEL, levelChip, harborChip, satMeter, bindSheen } from "./util.js";
 
+function directSources(src) {
+  const boards = Object.entries(src.direct || {});
+  const feeds = Object.entries(src.announcements || {});
+  if (!boards.length && !feeds.length) return "";
+  return `<details open><summary>Direct sources</summary><dl class="defs dates">
+    ${boards.map(([name, item]) => {
+      const range = item.latest !== item.oldest ? `${date(item.oldest)} to ${date(item.latest)}` : date(item.latest);
+      return `<div><dt>${esc(name)} · ${num(item.boards)} boards</dt><dd>${esc(range || "Awaiting results")}${item.failed ? ` · ${num(item.failed)} unavailable` : ""}</dd></div>`;
+    }).join("")}
+    ${feeds.map(([name, f]) => `<div><dt>${esc(name)} releases</dt><dd>${esc(date(f.checked))}${f.errors ? ` · ${num(f.errors)} unavailable` : ""}</dd></div>`).join("")}
+  </dl><p class="p-s">Board dates show the last successful checks. We revisit boards in rotation and keep earlier results if a source is unavailable.</p></details>`;
+}
+
 const STEPS = [
   ["collect", "Collect", "Daily discovery covers papers, datasets, evaluation frameworks and lab feeds, alongside Benchmark Radar, Harbor and the Adapter List."],
   ["screen", "Screening", "A model identifies benchmarks in the collected records. The catalog also includes benchmarks from the Adapter List, leaderboards and Harbor."],
@@ -57,7 +70,8 @@ export function renderAbout(app, q) {
         </dl>
       </section>
       <section class="panel sheen"><h2>Sources &amp; freshness</h2>
-        <p><span>Snapshot</span> <code>${esc(D.meta.snapshot_id || "—")}</code> · ${esc(D.meta.generated_at || "")}</p>
+        <p>Updated ${esc(date(D.meta.generated_at))}</p>
+        ${directSources(src)}
         <p><span>Last completed run</span> ${esc(D.meta.last_run?.ended || "—")}</p>
         ${D.meta.report_review ? `<details><summary>Release report coverage</summary>
           <dl class="defs dates">
@@ -70,11 +84,11 @@ export function renderAbout(app, q) {
           ${Object.entries(D.meta.last_run?.connectors || {}).map(([k,v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v.state)} · ${esc(v.written ?? "—")} new${v.deferred ? " · "+esc(v.deferred)+" deferred" : ""}${v.pending ? " · "+esc(v.pending)+" volumes pending" : ""}</dd></div>`).join("")}
         </dl></details>
         <dl class="defs dates">
-          <div><dt>Model cards &amp; scores</dt><dd>${esc(date(src.model_cards) || "—")}</dd></div>
+          <div><dt>Radar model cards &amp; scores</dt><dd>${esc(date(src.model_cards) || "—")}</dd></div>
           <div><dt>Adapter List</dt><dd>${esc(date(src.adapter_list) || "—")}</dd></div>
           <div><dt>Harbor registry &amp; Hub</dt><dd>${esc(date(src.harbor) || "—")}</dd></div>
           <div><dt>Stars &amp; citations</dt><dd>${esc(date(src.signals) || "—")}</dd></div>
-          ${snaps.map(([s, d]) => `<div><dt>${esc(s)}</dt><dd>${esc(date(d))}</dd></div>`).join("")}
+          ${snaps.map(([s, d]) => `<div><dt>${esc(s)} snapshot</dt><dd>${esc(date(d))}</dd></div>`).join("")}
         </dl>
         ${judges.length ? `<p class="p-s">Profiled by ${judges.map((j) => `${esc(j.model)} (${num(j.rows)})`).join(", ")}.</p>` : ""}
       </section>

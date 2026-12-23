@@ -92,7 +92,7 @@ def github(repo: str) -> dict | None:
         return None
     return {"repo": d.get("full_name") or repo, "stars": d["stargazers_count"], "forks": d.get("forks_count"),
             "created": (d.get("created_at") or "")[:10] or None, "pushed": (d.get("pushed_at") or "")[:10] or None,
-            "archived": bool(d.get("archived"))}
+            "pushed_at": d.get("pushed_at"), "archived": bool(d.get("archived"))}
 
 
 def github_exhausted() -> bool:
@@ -239,7 +239,17 @@ def main(argv=None) -> int:
         return 0
 
     with_target = [b for b in benchmarks if b.get("repo") or b.get("arxiv") or b.get("hf_dataset")]
-    due = [b for b in with_target if args.all or is_due(b, rows.get(b["id"]), today)]
+    waiting = {p["id"] for p in common.read_jsonl(state / "profiles.jsonl")
+               if (p.get("release") or {}).get("tasks") == "not_released"}
+    due, repo_only = [], set()
+    for b in with_target:
+        bid = b["id"]
+        old = rows.get(bid, {})
+        if args.all or is_due(b, old, today):
+            due.append(b)
+        elif b.get("repo") and bid in waiting and old.get("repo_checked", old["checked"]) != today.isoformat():
+            repo_only.add(bid)
+            due.append(b)
     due.sort(key=lambda b: ((rows.get(b["id"]) or {}).get("checked") or "", b["id"]))      # never checked first, then oldest
     todo = due[: args.limit] if args.limit else due
     common.say(f"{len(benchmarks)} benchmarks, {len(with_target)} with a repository, paper or dataset, {len(due)} due, {len(todo)} to look up")
@@ -249,7 +259,7 @@ def main(argv=None) -> int:
     if not has_token:
         problems.append(f"GITHUB_TOKEN is not set: at most {GITHUB_NO_TOKEN_CAP} repositories are looked up")
 
-    arxiv_ids = sorted({b["arxiv"] for b in todo if b.get("arxiv")})
+    arxiv_ids = sorted({b["arxiv"] for b in todo if b.get("arxiv") and b["id"] not in repo_only})
     papers, s2_note = semantic_scholar(arxiv_ids) if arxiv_ids else ({}, None)
     if s2_note:
         problems.append(s2_note)
@@ -290,6 +300,15 @@ def main(argv=None) -> int:
                 stopped.setdefault("GitHub", "no token")
             gh_calls += 1
             ask("github", "GitHub", github, bench["repo"])
+        if bench["id"] in repo_only:
+            # Checking for a release does not reset the paper and dataset clocks.
+            counts["attempted"] += 1
+            counts["failed" if failed else "ok"] += 1
+            if not failed:
+                old["repo_checked"] = today.isoformat()
+                if "github" in new:
+                    old["github"] = new["github"]
+            continue
         if bench.get("hf_dataset"):
             ask("hf", "Hugging Face", hugging_face, bench["hf_dataset"])
         if bench.get("arxiv"):

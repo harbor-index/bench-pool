@@ -134,6 +134,14 @@ class Export(unittest.TestCase):
 
 
 class Stages(unittest.TestCase):
+    def test_partial_sources_and_pending_rows_are_visible(self):
+        record = run("a", [st("collect-boards", failed=2), st("collect-reports", feed_errors=1),
+                           st("review-scores", queued=37, reviewed=15, waiting=21, incomplete=1)])
+        findings = H.stage_findings(record, None)
+        self.assertIn("boards_partial", codes(findings))
+        self.assertIn("feed_partial", codes(findings))
+        self.assertIn("15 reviewed, 21 outside the budget, 1 incomplete", H.summary_markdown(record, findings))
+
     def test_counter_dropped_to_zero_is_a_warning(self):
         prev = run("p", [st("collect-adapter", rows=120)])
         found = H.stage_findings(run("r", [st("collect-adapter", rows=0)]), prev)

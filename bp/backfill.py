@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from bp import common, priority, resolve, site_check
+from bp.collect import announcements
 from bp.judge import queue, release, scores
 
 
@@ -52,7 +53,7 @@ def report_ids(state, ids):
     benches = common.read_jsonl(state / "benchmarks.jsonl")
     match = priority.source_matcher(benches)
     by_id = common.by_id(benches)
-    cards = common.read_json(state / "model_cards.json")["benchmarks"]
+    cards = announcements.entries(state, common.read_json(state / "model_cards.json")["benchmarks"])
     selected = {(c["url"], c["model"]) for entry in cards if priority.top_of(match(entry), by_id) in ids
                 for c in entry.get("cards", [])}
     return [r["id"] for r in common.read_jsonl(state / "release_reports.jsonl")
@@ -127,7 +128,7 @@ def main(argv=None):
         code = run("collect.radar", *local, "--no-snapshots", "--refresh", *strict)
         if code:
             return code
-        cards = common.read_json(state / "model_cards.json")["benchmarks"]
+        cards = announcements.entries(state, common.read_json(state / "model_cards.json")["benchmarks"])
         count = sum(len(b.get("cards", [])) for b in cards)
         return run("collect.reports", *local, "--limit", count, *strict)
     if stage == "export":
