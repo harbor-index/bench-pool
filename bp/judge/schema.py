@@ -30,6 +30,7 @@ import unicodedata
 from bp.common import AREAS, MODES
 
 INCLUDE = ("yes", "no", "unreadable")
+EDITION_KINDS = ("patch", "revision", "track", "subset")
 TASKS = ("public", "partial", "not_released", "not_stated")
 SUBSET_PURPOSE = ("domain", "difficulty", "verified", "train", "dev_test", "lite", "language", "capability", "other")
 TRAJECTORIES = ("yes", "no", "not_stated")
@@ -57,7 +58,8 @@ ENUMS = {
     "profile": {**DOMAIN_ENUMS, "include": list(INCLUDE), "release.tasks": list(TASKS), "release.subsets[].purpose": list(SUBSET_PURPOSE),
                 "release.trajectories": list(TRAJECTORIES), "release.oracle": list(ORACLE),
                 "release.verifier[]": list(VERIFIER), "release.origin[]": list(ORIGIN),
-                "harbor_format.value": list(HARBOR), "quotes keys": list(QUOTE_KEYS), "result": RESULT_FIELDS},
+                "harbor_format.value": list(HARBOR), "edition.kind": list(EDITION_KINDS),
+                "quotes keys": list(QUOTE_KEYS), "result": RESULT_FIELDS},
 }
 
 EXAMPLES = {
@@ -72,6 +74,7 @@ EXAMPLES = {
         "why_not": None,
         "problem": "Whether an agent can carry out multi-step accounting work on real company files.",
         "design": "The agent works in a sandbox with spreadsheets and a ledger tool. Each task ends with a state check on the output files; the score is the share of tasks passed.",
+        "same_evaluation": False, "edition": None,
         "tasks_count": 120,
         "release": {
             "tasks": "partial", "tasks_url": "https://huggingface.co/datasets/example-org/example-bench",
@@ -116,13 +119,13 @@ class Text:
         self.normalize = (lambda s: " ".join(unicodedata.normalize("NFKC", s).split())) if literal else fold
         self.folded = self.normalize(self.raw)
 
-    def has(self, quote) -> bool:
+    def has(self, quote, *, minimum=12) -> bool:
         """Does `quote` occur? "..." separates parts that must each occur, in order."""
         if not isinstance(quote, str):
             return False
         parts = [self.normalize(p) for p in re.split(r"\[?\s*(?:\.{3,}|…)\s*\]?", quote)]
         parts = [p for p in parts if p]
-        if not parts or sum(len(p) for p in parts) < 12 or any(len(p) < 4 for p in parts):
+        if not parts or sum(len(p) for p in parts) < minimum or any(len(p) < 4 for p in parts):
             return False
         at = 0
         for part in parts:
@@ -331,7 +334,12 @@ def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tupl
         quote = quotes_in.get(key)
         if quote is None or not str(quote).strip():
             continue
-        if (score_text if key == "tasks_count" else hay).has(quote):
+        # Compact table cells can contain the whole count and its label.
+        if key == "tasks_count":
+            found = score_text.has(quote, minimum=4) and any(c.isalpha() for c in quote)
+        else:
+            found = hay.has(quote)
+        if found:
             quotes[key] = clip(quote, LIMITS["quote"]) if len(str(quote)) > LIMITS["quote"] else str(quote).strip()
         else:
             problems.append(f"quote for {key} is not in the text that was read: {clip(quote, 70)!r}")
@@ -481,6 +489,16 @@ def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tupl
     others = row.get("other_results")
     if isinstance(others, list):
         out["other_results"] = [r for x in others[:8] if (r := result(x))]
+    edition = row.get("edition")
+    if edition and isinstance(edition, dict):
+        if (edition.get("kind") in EDITION_KINDS
+                and isinstance(edition.get("name"), str) and edition["name"].strip()
+                and score_text.has(edition.get("quote")) and len(edition["quote"]) <= 300):
+            out["edition"] = {"name": clip(edition["name"], 80), "kind": edition["kind"],
+                              "quote": edition["quote"].strip(), "source": edition.get("source"),
+                              "change": _text(edition, "change", 240, problems)}
+        else:
+            problems.append("edition without a supported name, kind or citation")
     out["quotes"] = quotes
 
     for key in ("highlight", "why_not", "problem", "design"):

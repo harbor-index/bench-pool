@@ -119,6 +119,7 @@ const scoreNotes = {
   unreviewed: "Result pending review",
   "incomplete evidence": "Insufficient evidence for comparison",
   variant: "Different benchmark version",
+  "edition unclear": "The source does not identify the edition",
   "source unconfirmed": "Source passage unconfirmed",
   direction: "Lower is better or the direction is unknown",
   subset: "Subset result",
@@ -136,18 +137,20 @@ function scoreRow(r, full) {
   const source = r.board || r.source;
   const link = r.url ? `<a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener"><span>${esc(source)}</span> ↗</a>` : `<span>${esc(source)}</span>`;
   const count = r.unit === "count" && r.denominator;
-  const raw = count ? `${r.score}/${r.denominator}` : r.unit === "percent" ? `${r.score}%` : r.score;
+  const raw = count ? `${r.score}/${r.denominator}` : r.unit === "percent" ? scoreText(r.score) : r.score;
   const scale = full && !count && r.scale && r.unit !== "percent" ? ` <span class="fsub">(<span>Scale</span> ${esc(r.scale)})</span>` : "";
   const number = full || count ? raw : scoreText(r.pct);
   const version = r.version ? `<span>Version</span> ${esc(r.version)}` : "";
   const origin = [esc(r.via), version, esc(r.instrument), esc(r.protocol)].filter(Boolean);
+  if (r.observed) origin.push(`Checked ${esc(date(r.observed))}`);
+  if (r.trials) origin.push(plural(r.trials, "trial"));
   if (r.denominator) origin.push(`<span>${num(r.denominator)} tasks</span>`);
   if (full && r.raw_unit) origin.push(`<span>Original unit</span> ${esc(r.raw_unit)}`);
   if (full && r.context_url && r.context_url !== r.url) {
     origin.push(`<a href="${esc(safeUrl(r.context_url))}" target="_blank" rel="noopener">Evaluation protocol ↗</a>`);
   }
   const system = [r.agent, r.model].filter(Boolean).map(esc).join(" + ");
-  const reported = r.date ? `<span>Reported</span> ${esc(date(r.date))}` : "";
+  const reported = r.date ? `<span>${r.board === "Harbor Hub" ? "Submitted" : "Reported"}</span> ${esc(date(r.date))}` : "";
   const direction = {lower_is_better:"↓",higher_is_better:"↑"}[r.direction] || "";
   return `<div class="score-result">
     <p class="score-meta"><b>${esc(number)}</b>${scale} ${esc(r.metric)} ${direction} · ${[system, link, reported].filter(Boolean).join(" · ")}</p>
@@ -163,6 +166,13 @@ function scores(c) {
   const lbs = (c.signals || {}).leaderboards || [];
   let meta = c.scorePct != null && c.best ? scoreRow(c.best, false)
     : `<p class="score-meta">${records.length ? "No comparable overall score" : "No score extracted"}</p>`;
+  const pending = D.meta?.score_review?.items[c.id]?.rows;
+  if (pending) meta += `<p class="quiet-line">${plural(pending, "result")} pending review</p>`;
+  const gap = c.follow_up;
+  if (gap) {
+    const link = gap.url ? `<a href="${esc(safeUrl(gap.url))}" target="_blank" rel="noopener">${scoreText(gap.pct)} ↗</a>` : scoreText(gap.pct);
+    meta += `<p class="score-gap">Higher result to check · ${link}<br>${esc(gap.model)} · ${esc(scoreNotes[gap.reason] || gap.reason)}</p>`;
+  }
   if (records.length) {
     const ranked = records.slice().sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1));
     meta += `<details><summary><span>Reported results</span> (${num(records.length)})</summary>${ranked.map(r => scoreRow(r, true)).join("")}</details>`;
@@ -192,11 +202,23 @@ function harbor(c) {
     ${adapterRow(c.adapter, c.adapter_prs) || (s === "none" ? `<p class="quiet-line">Not on the Adapter List yet.</p>` : "")}`;
 }
 
+const editionKind = { patch: "Patch", revision: "Revised evaluation", track: "Separate track", subset: "Subset" };
+
 function childrenList(id) {
   const kids = D.children.get(id) || [];
   if (!kids.length) return "";
+  const releases = new Map((D.cand.get(id)?.children || []).map(k => [k.id, k]));
+  const rows = kids.map(k => {
+    const child = releases.get(k.id) || {};
+    const kind = editionKind[child.edition?.kind] || RELATION_TAG[child.relation] || "Related";
+    const info = [kind, child.tasks_count && plural(child.tasks_count, "task"), TASKS[child.tasks]?.[0]].filter(Boolean);
+    const score = child.score_pct == null ? "" : scoreText(child.score_pct);
+    return `<li><a href="#/b/${k.id}"><span><b>${esc(k.name)}</b><small>${info.join(" · ")}</small></span>
+      <span class="edition-meta">${levelChip(child.level, "sm")}${score ? `<strong>${score}</strong>` : ""}${k.harbor ? harborChip(k.harbor, "sm") : ""} <span aria-hidden="true">›</span></span></a></li>`;
+  });
   return `<section class="isec"><h3>Versions and subsets <span class="n">${kids.length}</span></h3>
-    <ul class="kids">${kids.map((k) => `<li><a href="#/b/${k.id}">${esc(k.name)}</a>${(() => { const r = RELATION_TAG[(D.cand.get(id)?.children || []).find((x) => x.id === k.id)?.relation]; return r ? `<span class="tag">${r}</span>` : ""; })()}${k.harbor ? harborChip(k.harbor, "sm") : ""}</li>`).join("")}</ul></section>`;
+    <p class="quiet-line">Only editions with their own supporting evidence have separate scores and priorities.</p>
+    <ul class="kids">${rows.join("")}</ul></section>`;
 }
 
 function head(b, opts, extra = "") {
@@ -219,6 +241,7 @@ function foot(b, full) {
   const bits = [];
   if (b.published) bits.push(`Published ${date(b.published)}`);
   if (b.first_seen) bits.push(`first seen ${date(b.first_seen)}`);
+  if (b.read_at) bits.push(`reviewed ${date(b.read_at)}`);
   bits.push(`<span class="mono">${esc(b.id)}</span>`);
   return `<footer class="ifoot"><span>${bits.join(" · ")}</span>${full ? "" : `<a class="open" href="#/b/${b.id}">Open full page ↗</a>`}</footer>`;
 }
@@ -262,8 +285,8 @@ export function renderOther(b, det, full) {
   let stateTag = `<span class="state quiet">${esc(STATE[b.state] || b.state)}</span>`, note = "";
   if (b.state === "child") {
     const p = D.byId.get(b.parent);
-    stateTag = `<span class="state child">${RELATION_TAG[d.relation] || "Part"}</span>`;
-    note = `<p class="state-note">This is ${RELATION[d.relation] || "part of"} <a href="#/b/${b.parent}">${esc(p ? p.name : b.parent)}</a>, so it is counted and judged there.</p>`;
+    stateTag = `<span class="state child">${RELATION_TAG[d.relation] || "Part"}</span>${levelChip(d.assessment?.level)}`;
+    note = `<p class="state-note">This is ${RELATION[d.relation] || "part of"} <a href="#/b/${b.parent}">${esc(p ? p.name : b.parent)}</a>. ${d.assessment ? "Scores and priority apply to this edition only." : "No separate assessment yet."}</p>`;
   } else if (b.state === "not_profiled") {
     const q = D.queue.get(ak).filter(row => row.state === "not_profiled").length;
     stateTag = `<span class="state wait">${STATE[b.state]}</span>`;
@@ -280,7 +303,14 @@ export function renderOther(b, det, full) {
     ${reviewHistory(b.id)}
     ${det === undefined ? `<p class="quiet-line">Loading what is known…</p>` : linkButtons(d.links)}
     ${attentionStrip(b.att)}
-    ${d.summary ? `<section class="isec"><h3>From the source</h3><p class="summary">${esc(plainText(d.summary))}</p>${d.sources?.length ? `<p class="quiet-line">Found in ${esc(d.sources.join(", "))}</p>` : ""}</section>` : ""}
+    ${d.assessment ? `<section class="isec what">
+      <h3>${esc(editionKind[d.edition.kind])} · ${esc(d.edition.name)}</h3>
+      <p>${esc(d.edition.change)} <a href="${esc(safeUrl(d.edition.url))}" target="_blank" rel="noopener">Source ↗</a></p>
+      <p>${esc(d.design)}</p></section>
+      <section class="isec"><h3>Best recorded score &amp; headroom</h3>${scores({ ...d.assessment, scorePct: d.assessment.score_pct })}</section>
+      <section class="isec"><h3>What is released</h3>${released(d)}</section>
+      <section class="isec"><h3>Priority rationale</h3><ul class="reasons">${d.assessment.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul></section>` : ""}
+    ${!d.assessment && d.summary ? `<section class="isec"><h3>From the source</h3><p class="summary">${esc(plainText(d.summary))}</p>${d.sources?.length ? `<p class="quiet-line">Found in ${esc(d.sources.join(", "))}</p>` : ""}</section>` : ""}
     <section class="isec"><h3>Harbor status</h3>
       <div class="hrow">${harborChip(hs, "big", true)}</div>
       ${d.packaged_by && hs !== "none" ? `<p class="line">Packaged by ${esc(PACKAGED[d.packaged_by] || d.packaged_by)}.</p>` : ""}

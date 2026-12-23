@@ -22,6 +22,8 @@ import json
 from pathlib import Path
 
 from . import common
+from . import plan
+from .judge import queue, scores
 from . import priority as prio
 from .taxonomy import LABELS_ZH
 from .judge.release import review_rows as ai_rows
@@ -125,7 +127,13 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     by_id, profiles, signals = st["by_id"], st["profiles"], st["signals"]
     states = {bid: state_of(b, profiles.get(bid)) for bid, b in by_id.items()}
     prow = reviewed_priorities(prow, states, common.read_json(state_dir.parent / "priority-reviews.json", {}))
-    ment = prio.mentions(st, today, include_scores=False)
+    ment = prio.mentions(st, today)
+    score_work = plan.score_queue(st, ment, today)
+    to_read = [{"id": b["id"], "name": b["name"], "family": by_id[b["parent"]]["name"]}
+               for b in queue.targets(st["benchmarks"], st["harbor_status"], ment)
+               if queue.needs_edition(b, profiles.get(b["id"]), today)]
+    scores.apply_reviews(st, ment)
+    editions = prio.edition_rows(st, ment, today)
     leads, readings = prio.report_rows(st, today)
     reports = st["release_reports"]
     # Pending includes current readings with no matching benchmark in the index.
@@ -138,7 +146,13 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     children: dict[str, list] = collections.defaultdict(list)
     for b in st["benchmarks"]:
         if b.get("parent"):
-            children[prio.top_of(b["id"], by_id)].append({"id": b["id"], "name": b.get("name"), "relation": b.get("relation")})
+            bid = b["id"]
+            child = {"id": bid, "name": b.get("name"), "relation": b.get("relation")}
+            if bid in editions:
+                p, prof = editions[bid], profiles[bid]
+                child.update(edition=prof["edition"], level=p["level"], tasks_count=prof["tasks_count"],
+                             tasks=prof["release"]["tasks"], score_pct=p["score_pct"])
+            children[prio.top_of(bid, by_id)].append(child)
     top = [b for b in st["benchmarks"] if not b.get("parent")]
 
     # ---- candidates
@@ -163,6 +177,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
             "published": b.get("published"), "first_seen": b.get("first_seen"), "new": p.get("new"),
             "links": b.get("links") or [], "problem": prof.get("problem"), "highlight": prof.get("highlight"),
             "design": prof.get("design"), "tasks_count": prof.get("tasks_count"), "release": prof.get("release"),
+            "read_at": prof.get("judged_at"),
             "harbor_format": hf.get("value"), "harbor_format_url": hf.get("url"),
             "saturation": p.get("saturation"), "best": p.get("best"), "score_pct": p.get("score_pct"),
             "verification": p.get("verification"), "direct_vendors": p.get("direct_vendors", []),
@@ -185,6 +200,8 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
             "level": p.get("level"), "reasons": p.get("reasons") or [], "done": bool(p.get("done")),
             **({"auto_level": p["auto_level"], "manual_review": p["manual_review"]} if "manual_review" in p else {}),
             "children": children.get(b["id"], []),
+            **({"edition": prof["edition"]} if prof.get("edition") else {}),
+            **({"follow_up": p["follow_up"]} if p.get("follow_up") else {}),
         })
     cands.sort(key=lambda c: c["id"])
     cands.sort(key=lambda c: str(c.get("published") or c.get("first_seen") or ""), reverse=True)
@@ -335,6 +352,9 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
              "adapter_prs": hs.get("adapter_prs") if not hs.get("adapter_row") or b.get("parent") else None,
              "why_not": prof.get("why_not") if prof.get("include") in ("no", "unreadable") else None,
              "read_at": prof.get("judged_at")}
+        if b["id"] in editions:
+            d.update(assessment=editions[b["id"]], edition=prof["edition"], release=prof["release"],
+                     tasks_count=prof["tasks_count"], design=prof["design"])
         details[b["id"]] = {k: v for k, v in d.items() if v}
 
     # ---- meta (sizes are added by main)
@@ -369,6 +389,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
             collected = result.get("candidates")
             screened = result.get("screened")
     uses_epoch = any(e.get("source") == "Epoch AI" for e in boards.get("benchmarks") or [])
+    report_work = [r["card"] for r in plan.report_queue(st)]
     meta = {"generated_at": common.now(), "today": today.isoformat(),
             "funnel": {"records": len(ids.get("by_record") or {}) or None,
                        "candidates": collected,
@@ -383,7 +404,10 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                        "levels": {lv: sum(1 for r in prow.values() if r["level"] == lv) for lv in prio.LEVELS},
                        "done": sum(1 for r in prow.values() if r.get("done"))},
             "sources": sources, "last_run": last_run,
-            "report_review": {"reports": len(reports),
+            "edition_review": to_read,
+            "score_review": {**score_work, "follow_up": sum(bool(c.get("follow_up")) for c in cands),
+                             "reread": len(list(queue.follow_ups(prow.values(), profiles, today)))},
+            "report_review": {"reports": len(reports), "queued": len(report_work), "items": report_work,
                               "tables": sum(bool(r.get("cells")) and not r.get("last_error") for r in reports),
                               "readings": sum(len(c.get("report_readings", [])) for c in cands),
                               "pending": len(active) - sum(len(c.get("report_readings", [])) for c in cands)},

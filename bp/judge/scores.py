@@ -34,12 +34,60 @@ Do not return a new URL, quote, date or model."""
 
 SYSTEM = CRITERIA + """
 The source already supplies the score and citation. Do not repeat them in the response.
+Use the named evaluation edition, not the dataset package build. Count distinct evaluated
+tasks in denominator. Keep it null when only trials or a number of repeats is available.
+Give the release name in version. Use "<benchmark> base split" only for explicit evidence
+of the original evaluation. A family name or a generic test split leaves version null.
 Return JSON {"results": [...]} with exactly one object for each input id (A, B, ...).
 Use the id on the row, even when two rows have the same model or score.
 Include only id, metric, measure, primary, direction, unit, scale, denominator, version,
 scope, setting, agent, protocol and reason. Use a boolean for primary, null for missing
 numbers or free text, and unknown for unclear classifications. Always give a brief reason."""
 BATCH = 16
+
+
+def target(bench, profile):
+    evaluation = {"id": bench["id"], "name": bench["name"], "mode": bench.get("mode"),
+                  "design": profile.get("design"), "tasks_count": profile.get("tasks_count"),
+                  "subsets": (profile.get("release") or {}).get("subsets"),
+                  "verifier": (profile.get("quotes") or {}).get("verifier")}
+    if edition := profile.get("edition"):
+        evaluation["edition"] = edition["name"]
+    return evaluation
+
+
+def comparison(bench, profile):
+    """Give the reader both the grading rules and the previously reported run conditions."""
+    best = profile.get("best_reported") or {}
+    return {**target(bench, profile), "grading": (profile.get("release") or {}).get("verifier"),
+            "reported_run": {k: best[k] for k in ("metric", "version", "setting", "protocol") if best.get(k)}}
+
+
+def context_digest(evaluation):
+    return common.digest(CACHE_PROMPT, json.dumps(evaluation, sort_keys=True))
+
+
+def context_key(bench, profile):
+    saved = profile.get("score_context")
+    if not saved:
+        # Untouched profiles retain their original review keys.
+        return context_digest(target(bench, profile))
+    current = context_digest(comparison(bench, profile))
+    return saved["key"] if saved["when"] == current else current
+
+
+def carry_context(bench, old, new, same_evaluation):
+    """Keep row decisions across editorial changes only after an explicit comparison."""
+    def identity(row):
+        release = row.get("release") or {}
+        splits = sorted((s["name"], s.get("purpose") or "", s.get("size") or 0) for s in release.get("subsets") or [])
+        return (row.get("tasks_count"), splits, sorted(release.get("verifier") or []),
+                (row.get("edition") or {}).get("name"))
+
+    prior = context_key(bench, old)
+    current = context_digest(comparison(bench, new))
+    reuse = same_evaluation is True and identity(old) == identity(new)
+    new["score_context"] = {"when": current, "key": prior if reuse else common.digest(prior, current)}
 
 
 def groups(st, mentions):
@@ -49,20 +97,22 @@ def groups(st, mentions):
         if not info["scores"] or not common.has_profile_source(profile) or profile.get("include") != "yes":
             continue
         bench = st["by_id"][bid]
-        target = {"id": bid, "name": bench["name"], "mode": bench.get("mode"), "design": profile.get("design"),
-                  "tasks_count": profile.get("tasks_count"), "subsets": (profile.get("release") or {}).get("subsets"),
-                  "verifier": (profile.get("quotes") or {}).get("verifier")}
-        context = common.digest(CACHE_PROMPT, json.dumps(target, sort_keys=True))
+        if bench.get("parent") and not profile.get("edition"):
+            continue
+        evaluation = comparison(bench, profile)
+        if info.get("editions"):
+            evaluation["editions"] = sorted(info["editions"])
+        context = context_key(bench, profile)
         rows = {}
         for row in info["scores"]:
             if (row.get("via") or row.get("scope") in ("variant", "subset", "unresolved_protocol")
                     or row.get("lower_is_better") or row.get("direction") == "lower_is_better"
                     or not row.get("url") or not row.get("model") or row.get("score") is None):
                 continue
-            key = common.digest(context, json.dumps(row, sort_keys=True))
-            rows[key] = row
+            evidence = json.dumps(row, sort_keys=True)
+            rows[common.digest(context, evidence)] = row
         if rows:
-            yield target, rows
+            yield evaluation, rows
 
 
 def apply_reviews(st, mentions):
@@ -109,6 +159,22 @@ def batches(st, mentions, today):
         pending.sort(key=lambda pair: pair[1].get("date") or "", reverse=True)
         for start in range(0, len(pending), BATCH):
             yield target, dict(pending[start:start + BATCH])
+
+
+def pending_batches(st, mentions, today):
+    """Take one batch per benchmark before starting another, including undated direct results."""
+    pending = []
+    positions = {}
+    for target, rows in batches(st, mentions, today):
+        bid = target["id"]
+        pos = positions.get(bid, 0)
+        positions[bid] = pos + 1
+        latest = max(row.get("date") or "" for row in rows.values())
+        direct = any(row.get("board") in ("Artificial Analysis", "Harbor Hub") for row in rows.values())
+        pending.append((pos, direct, latest, target, rows))
+    pending.sort(key=lambda p: p[2], reverse=True)
+    pending.sort(key=lambda p: (p[0], not p[1]))
+    return [(target, rows) for _, _, _, target, rows in pending]
 
 
 def parse_answers(reply):
@@ -181,9 +247,9 @@ def main(argv=None):
     if args.reports_only:
         for info in mentions.values():
             info["scores"] = [r for r in info["scores"] if r["source"] == "release report" and "block" in r]
-    pending = sorted(batches(st, mentions, today),
-                     key=lambda batch: max(r.get("date") or "" for r in batch[1].values()), reverse=True)
-    common.say(f"{len(pending)} batches pending, {sum(len(rows) for _, rows in pending)} results")
+    pending = pending_batches(st, mentions, today)
+    queued = sum(len(rows) for _, rows in pending)
+    common.say(f"{len(pending)} batches pending, {queued} results")
     if not args.apply:
         return 0
     reader = Reader("scores", SYSTEM, backfill=args.backfill)
@@ -208,15 +274,16 @@ def main(argv=None):
                                         "reader": model, "checked": today.isoformat()}
                     reviewed += len(accepted)
                     common.write_jsonl(args.state_dir / "score_reviews.jsonl", list(reviews.values()))
-                reader.progress(reviewed, total)
+                reader.progress(reviewed, queued)
                 if reader.stopped.is_set():
                     break
     ok = sum(rows.keys() <= reviews.keys() for _, rows in pending[:attempted])
-    stats = dict(attempted=attempted, ok=ok, failed=attempted - ok, reviewed=reviewed, remaining=total - reviewed)
+    stats = dict(attempted=attempted, ok=ok, failed=attempted - ok, reviewed=reviewed, queued=queued, selected=total,
+                 remaining=queued - reviewed, waiting=queued - total, incomplete=total - reviewed)
     if reader.stopped.is_set():
         stats["unavailable"] = True
     common.say("RESULT " + json.dumps(stats))
-    return 3 if stats.get("unavailable") else int(bool(stats["remaining"]))
+    return 3 if stats.get("unavailable") else int(bool(stats["incomplete"]))
 
 
 if __name__ == "__main__":

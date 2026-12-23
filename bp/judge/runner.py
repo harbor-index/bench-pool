@@ -5,6 +5,7 @@ Shared by both backends: `screen_text` / `profile_text` (what the judge is shown
 """
 from __future__ import annotations
 
+import json
 import os
 import threading
 import time
@@ -12,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from bp import common
-from bp.judge import api, packets, queue, schema, store
+from bp.judge import api, packets, queue, schema, scores, store
 from bp.judge.reader import Reader
 
 SCREEN_BATCH = 20
@@ -48,12 +49,17 @@ def screen_message(candidates: list[dict]) -> str:
             + f"\n\nReply with one JSON array of {len(candidates)} objects, one per record in the order given, and nothing else.")
 
 
-def profile_message(packet: dict) -> str:
-    return (f"Benchmark id: {packet['id']}\n\nWHAT WAS READ\n\n{packet['text']}\n\n"
+def profile_message(packet: dict, previous=None) -> str:
+    context = ""
+    if family := packet.get("family"):
+        context += f"Catalogue relationship to check: {family}\n"
+    if previous:
+        context += "Previous evaluation for comparison only: " + json.dumps(previous, ensure_ascii=False) + "\n"
+    return (f"Benchmark id: {packet['id']}\n{context}\nWHAT WAS READ\n\n{packet['text']}\n\n"
             "Reply with the one JSON object for this benchmark, as described, and nothing else.")
 
 
-def refresh(state_dir: Path, cache: packets.Cache, limit: int = 40) -> None:
+def refresh(state_dir: Path, cache: packets.Cache, limit: int = queue.REFRESH_LIMIT) -> None:
     """Re-read READMEs and pages older than their refetch age, so a changed source makes its benchmark due."""
     done = queue.refresh(state_dir, cache, limit)
     if done["stale"]:
@@ -131,10 +137,14 @@ def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: l
     deadline = float(os.environ.get("BP_PROFILE_DEADLINE") or "inf")
     if not backfill and time.time() < deadline:
         refresh(state_dir, cache)
-    due = queue.profile_due(state_dir, cache, version, ids, force, backfill=backfill)[: limit or None]
+    pending = queue.profile_due(state_dir, cache, version, ids, force, backfill=backfill)
+    due = queue.select_profiles(pending, limit, ids)
+    common.say(f"profile: {len(pending)} due, {len(due)} selected")
     path = state_dir / queue.STATE_FILE["profile"]
     previous = common.by_id(common.read_jsonl(path)) if due else {}
     counts, model = Counter(), api.model_name()
+    names = {b["id"]: b["name"] for b in common.read_jsonl(state_dir / "benchmarks.jsonl")}
+    counts.update(queued=len(pending), selected=len(due), waiting=len(pending) - len(due))
     reader = Reader("profile", system, backfill=backfill, deadline=deadline, waits=waits)
     stop = reader.stopped
     batch = []
@@ -189,7 +199,10 @@ def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: l
             counts.add("attempted")
         bid = bench["id"]
         try:
-            answer = reader.ask(f"profile {bid}", profile_message(packet), lambda r: store.parse_json(r, dict),
+            old = previous.get(bid)
+            prior = scores.comparison(bench, old) if old and old.get("include") == "yes" else None
+            packet["family"] = names.get(bench.get("parent"))
+            answer = reader.ask(f"profile {bid}", profile_message(packet, prior), lambda r: store.parse_json(r, dict),
                                 benchmark=bid)
         except api.Unavailable as err:
             counts.add("refused" if isinstance(err, api.Refused) else "failed")
@@ -212,6 +225,10 @@ def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: l
             common.say(f"profile {bench['id']}: rejected: {'; '.join(problems)}")
             return bench["id"], None
         row = store.stamp("profile", clean, "api", model, version, packet)
+        if why_due == "evidence":
+            row["evidence_checked"] = packet["input"]
+        if prior:
+            scores.carry_context(bench, old, row, answer.get("same_evaluation"))
         common.say(f"profile {bench['id']} {bench.get('name')}: include {clean['include']} ({why_due})"
                    + (f"; fixed: {'; '.join(problems)}" if problems else ""))
         if row["include"] == "unreadable":

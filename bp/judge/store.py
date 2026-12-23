@@ -23,11 +23,15 @@ def stamp(task: str, clean: dict, backend: str, model: str | None, version: str,
     # Bind each result to a single source actually read, never a model-supplied URL.
     sections = [(kind, url, schema.Text(packet["text"][start:end], literal=True))
                 for kind, url, start, end in packet.get("sections", [])]
-    for result in [body.get("best_reported"), *body.get("other_results", [])]:
+    for result in [body.get("edition"), body.get("best_reported"), *body.get("other_results", [])]:
         if result:
             urls = {url for kind, url, text in sections
                     if kind == result.get("source") and text.has(result["quote"])}
             result["url"] = next(iter(urls)) if len(urls) == 1 else None
+    if body.get("edition") and not body["edition"]["url"]:
+        del body["edition"]
+    if packet.get("family"):
+        body.setdefault("edition", None)
     return {"id": packet["id"], "judged_at": common.today().isoformat(), "judged_by": by,
             "input": packet["input"], "read": packet["read"], **body}
 
@@ -59,6 +63,8 @@ def merge(task: str, state_dir: Path, rows: list[dict]) -> dict:
             kept += new is not row
             if new is row:
                 new = {k: v for k, v in row.items() if k != "note"}
+            elif task == "profile":
+                new["last_attempt"].update({k: row[k] for k in ("input", "source_urls") if k in row})
             have[row["id"]] = new
         common.write_jsonl(path, list(have.values()))
     return {"written": len(rows) - kept, "kept_old": kept}

@@ -408,7 +408,25 @@ for one benchmark. Set `--score-limit 0` to disable it. The reader sees the orig
 rows and the target evaluation. It returns a judgment for each short row ID in the
 batch. The source supplies the score at its original precision. A saved decision in
 `score_reviews.jsonl` depends on the source row, target and review criteria, independent
-of batch order or response format. Missing evidence stays unresolved.
+of batch order or response format. A profile update can reuse a previous decision
+when the reader confirms equivalent evaluation conditions and the task count,
+split names, purposes and sizes, grading methods and edition still match. Changes to the source row
+always require a new decision. Missing evidence stays unresolved.
+
+A version or subset with its own material can have a separate reading. The
+reader quotes the release change and distinguishes corrections, revisions,
+tracks and subsets. An edition gets its own results and priority only when
+the change is documented. The family still counts once in the Index. A result
+that identifies a child, or that leaves the version unspecified in a family
+with multiple versions, cannot set the family score. Explicit release labels and
+unique version numbers route the source evidence to that edition for its own
+assessment. If the edition lacks its own link, a matching result can lead the
+reader to a shared paper, repository or attributed leaderboard description.
+The score itself cannot establish the edition. Older profiles without an edition
+decision get one review. An inconclusive reading waits for the material to change.
+
+Each run considers one batch per benchmark before a second batch for any
+benchmark. Direct leaderboards take precedence within a round.
 Leaderboard rows are reviewed individually, including those below the raw leader.
 Rows share the board's evaluation notes. For sparse listings the collector checks the
 board's evaluation page and caches the relevant text for 30 days. Generic units such as
@@ -508,10 +526,22 @@ and excluded. A summary alone cannot qualify a benchmark. Missing evidence is
 recorded separately from a negative review. The site validates each count
 against the exported index before deployment.
 
-Daily profiling defaults to all due items with ten workers. Explicit IDs take
-precedence, then recent frontier model cards, tracking boards, GitHub stars
-and recency. These determine reading order only. A positive profile_limit
-is an optional manual cap. Release reports use a separate budget.
+Run `python3 -m bp plan --json` to inspect the pending profiles, reports and
+score reviews using the local cache. This command makes no network requests or changes.
+
+Daily runs refresh source material for up to 40 benchmarks. Recent repository
+pushes come first, with space reserved for unreleased tasks and older sources.
+A repository check for an unreleased benchmark leaves citation and dataset dates
+unchanged. A new fetch with unchanged text does not trigger a profile review.
+
+Ten workers read new, changed or recovered profiles and retries. The schedule
+adds up to three edition reviews and three higher results to check in the original
+material. Each completed follow-up is tied to that document's content. If a
+recheck cannot read the source, the existing profile stays in use and the
+next check waits seven days unless new material arrives. A positive
+`--profile-limit` replaces the two daily caps with a single budget for all pending
+profiles. Explicit IDs take precedence, then recent frontier model cards, tracking
+boards, GitHub stars and recency. Release reports use a separate budget.
 
 At 260 minutes from pipeline start the reader stops taking work to leave
 time for validation, persistence and publication. After a successful save

@@ -17,7 +17,7 @@ import shutil
 from pathlib import Path
 
 from bp import common
-from bp.judge import packets, queue, schema, store
+from bp.judge import packets, queue, schema, scores, store
 from bp.judge.runner import Counter, refresh, screen_text
 
 WORK = common.WORK / "judge"
@@ -98,7 +98,10 @@ def export(task: str, state_dir: Path, work: Path, cache: packets.Cache, candida
                           "origin": cand.get("origin") or ""})
     else:
         refresh(state_dir, cache)
-        due = [(b, r) for b, r in queue.profile_due(state_dir, cache, version, ids, force) if b["id"] not in waiting][: limit or None]
+        pending = [(b, r) for b, r in queue.profile_due(state_dir, cache, version, ids, force) if b["id"] not in waiting]
+        due = queue.select_profiles(pending, limit, ids)
+        existing = common.by_id(common.read_jsonl(state_dir / "profiles.jsonl"))
+        names = {b["id"]: b["name"] for b in common.read_jsonl(state_dir / "benchmarks.jsonl")}
         for bench, why_due in due:
             try:
                 packet = packets.build(bench, cache)
@@ -112,12 +115,23 @@ def export(task: str, state_dir: Path, work: Path, cache: packets.Cache, candida
             common.say(f"profile {bench['id']} {packet['name']}: {why_due}; read paper {packet['read']['paper_chars']}, "
                        f"readme {packet['read']['readme_chars']}, total {chars['total']} characters"
                        + (f"; {'; '.join(packet['read']['cut'])}" if packet["read"].get("cut") else ""))
-            if not packet["readable"]:
+            old = existing.get(bench["id"])
+            lost = store.lost_source(old, packet["read"])
+            if lost or not packets.has_material(packet):
                 counts.add("unreadable")
-                store.merge("profile", state_dir, [packets.unreadable_row(packet, "local", version)])
-                common.say(f"profile {bench['id']}: nothing to read, stored as unreadable")
+                row = packets.unreadable_row(packet, "local", version)
+                row["source_urls"] = packets.source_urls(bench)
+                store.merge("profile", state_dir, [row])
+                common.say(f"profile {bench['id']}: missing {lost or 'source material'}")
                 continue
-            items.append({k: packet[k] for k in ("id", "name", "text", "input", "read", "sections")})
+            item = {k: packet[k] for k in ("id", "name", "text", "input", "read", "sections")}
+            if bench.get("parent"):
+                item["family"] = names.get(bench["parent"])
+            if old and old["include"] == "yes":
+                item["previous"] = scores.comparison(bench, old)
+            if why_due == "evidence":
+                item["follow_up"] = True
+            items.append(item)
     counts.add("attempted", len(items))
     for path in _write_batches(task, work, items, size):
         data = common.read_json(path)
@@ -129,6 +143,9 @@ def export(task: str, state_dir: Path, work: Path, cache: packets.Cache, candida
 def ingest(task: str, state_dir: Path, work: Path) -> tuple[Counter, int]:
     counts = Counter()
     done_dir = task_dir(work, task) / "done"
+    if task == "profile":
+        existing = common.by_id(common.read_jsonl(state_dir / "profiles.jsonl"))
+        benchmarks = common.by_id(common.read_jsonl(state_dir / "benchmarks.jsonl"))
     version_now, _ = queue.prompt(task)
     for path in batch_files(work, task):
         out_path = path.with_name(path.name.replace(".json", ".out.json"))
@@ -167,7 +184,15 @@ def ingest(task: str, state_dir: Path, work: Path) -> tuple[Counter, int]:
             counts.add("fixed" if problems else "ok")
             if problems:
                 reasons.append(f"  {item['id']} fixed: {'; '.join(problems)}")
-            rows.append(store.stamp(task, clean, "local", model, version, item))
+            stamped = store.stamp(task, clean, "local", model, version, item)
+            if item.get("follow_up"):
+                stamped["evidence_checked"] = item["input"]
+            if task == "profile" and item["id"] in existing:
+                bench, old = benchmarks.get(item["id"]), existing.get(item["id"])
+                if bench and old.get("include") == "yes":
+                    same = item.get("previous") == scores.comparison(bench, old) and row.get("same_evaluation")
+                    scores.carry_context(bench, old, stamped, same)
+            rows.append(stamped)
         merged = store.merge(task, state_dir, rows)
         done_dir.mkdir(parents=True, exist_ok=True)
         shutil.move(str(path), done_dir / path.name)

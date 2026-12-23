@@ -17,6 +17,8 @@ def assess(s, tasks):
     if s.get("scope") == "unresolved_protocol" or s.get("measure") == "unknown":
         return None, "incomplete evidence"
     if s.get("measure") is None:
+        if not s.get("model") or not s.get("url"):
+            return None, "incomplete evidence"
         return None, "unreviewed"
     if s["measure"] != "task_success" or s.get("primary") is not True:
         return None, "other metric"
@@ -52,6 +54,26 @@ def assess(s, tasks):
     return value * 100 / scale, None
 
 
+def follow_up(evidence, best):
+    """Surface a higher, potentially comparable outcome that still lacks evidence."""
+    if not best:
+        return None
+    gaps = []
+    for s in evidence:
+        if s.get("excluded") not in ("incomplete evidence", "source unconfirmed", "conflicting denominator",
+                                    "unverified denominator"):
+            continue
+        if (s.get("measure") != "task_success" or s.get("primary") is not True or s.get("via")
+                or s.get("scope") in ("subset", "variant", "unresolved_protocol")
+                or s.get("setting") == "nonstandard" or s.get("direction") == "lower_is_better"):
+            continue
+        scale = {"percent": 100, "fraction": 1}.get(s.get("unit"))
+        if scale and s.get("scale") == scale and best["pct"] < s["score"] * 100 / scale <= 100:
+            gaps.append({"pct": s["score"] * 100 / scale, "model": s.get("model"), "url": s.get("url"),
+                         "source": s.get("source"), "reason": s["excluded"]})
+    return max(gaps, key=lambda g: g["pct"], default=None)
+
+
 def select(scores, tasks, *, today=None):
     """One qualifying setting is sufficient, wherever it appeared in the source table."""
     evidence = []
@@ -66,6 +88,8 @@ def select(scores, tasks, *, today=None):
             except ValueError:
                 s["raw_date"], s["date"] = s["date"], None
         s["pct"], s["excluded"] = assess(s, tasks)
+        if s.pop("version_unclear", False) and not s["excluded"]:
+            s["pct"], s["excluded"] = None, "edition unclear"
         if today and s.get("date") and s["date"] > today.isoformat():
             s["pct"], s["excluded"] = None, "future date"
         evidence.append(s)

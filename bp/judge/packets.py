@@ -3,7 +3,7 @@
 Everything fetched is cached under `data/raw/pages2/`, one JSON file per URL:
 - a paper that was read in full is never fetched again;
 - an abstract-only paper is tried again after 7 days (the full text may have appeared);
-- READMEs, dataset cards and project pages are fetched again after 14 days; if that
+- READMEs and project pages refresh on repository updates or a schedule. If a fetch
   fails, the older copy is used, so a network blip does not change what is read;
 - a failed fetch is remembered for 3 days and then tried again. It is never stored as "empty".
 
@@ -11,8 +11,8 @@ Everything fetched is cached under `data/raw/pages2/`, one JSON file per URL:
 `input` is a digest of `text` alone (no dates), so it changes only when what there is to read changes.
 With `Cache(offline=True)` nothing is fetched: the packet is built from whatever is cached, whatever its age.
 
-"Nothing to read" (the benchmark is stored as `unreadable` without a model call) means: the
-fetched sources hold under 400 characters in total and the catalogue description is under 300.
+Review requires a paper, abstract, README, dataset card or project page and at least
+400 characters of fetched text or a catalogue description of at least 300 characters.
 """
 from __future__ import annotations
 
@@ -64,7 +64,7 @@ class Cache:
             return None
 
     def put(self, url: str, entry: dict) -> dict:
-        entry = {"url": url, "fetched": common.today().isoformat(), **entry}
+        entry = {"url": url, "fetched": common.today().isoformat(), "fetched_at": common.now(), **entry}
         common.write_json(self.path(url), entry, indent=None)
         return entry
 
@@ -228,11 +228,11 @@ def hf_of(bench: dict) -> str | None:
 
 
 def page_links(bench: dict) -> list[str]:
-    """Project pages and non-arXiv papers worth reading as text: not leaderboards, not aggregators."""
+    """First-party project pages, scoreboards and non-arXiv papers."""
     out = []
     for link in bench.get("links") or []:
         url = link.get("url", "")
-        if link.get("kind") == "leaderboard" or not url.startswith(("http://", "https://")):
+        if not url.startswith(("http://", "https://")):
             continue
         if any(a in url for a in AGGREGATORS) or re.search(r"arxiv\.org|10\.48550/arxiv|github\.com/|huggingface\.co/", url, re.I):
             continue
@@ -390,29 +390,34 @@ def has_material(packet: dict) -> bool:
 
 def source_urls(bench: dict) -> list[str]:
     urls = [url for url, _ in sources(bench)]
+    urls.extend(bench.get("edition_descriptions", {}))
     paper_id = arxiv_of(bench)
     if paper_id:
         urls.append(f"https://arxiv.org/abs/{paper_id}")
     return sorted(set(urls))
 
 
-def needs_refresh(bench: dict, cache: Cache) -> bool:
+def needs_refresh(bench: dict, cache: Cache, web_age=README_DAYS) -> bool:
     """Is some source of this benchmark not cached yet, or old enough to fetch again?"""
     arxiv = arxiv_of(bench)
     if arxiv:
         full = any((cache.get(f"https://arxiv.org/{kind}/{arxiv}") or {}).get("ok") for kind in ("html", "pdf"))
         if not full and not cache.fresh(f"https://arxiv.org/abs/{arxiv}", ABSTRACT_DAYS):
             return True
-    return any(not cache.fresh(url, age) for url, age in sources(bench))
+    return any(not cache.fresh(url, min(age, web_age)) for url, age in sources(bench))
 
 
-def build(bench: dict, cache: Cache | None = None) -> dict:
+def build(bench: dict, cache: Cache | None = None, *, web_age=README_DAYS, repo_changed=False) -> dict:
     """Fetch (or take from the cache) what there is to read and lay it out as one text."""
     cache = cache or Cache()
     notes: list[str] = []
     name = bench.get("name") or bench.get("key") or bench["id"]
     read: dict = {"paper": False, "paper_chars": 0, "readme": False, "readme_chars": 0, "pages": []}
     parts: list[tuple[str, str, str, str]] = []            # (kind, heading, text, url)
+    descriptions = bench.get("edition_descriptions", {})
+    for url, text in sorted(descriptions.items()):
+        parts.append(("page", f"LEADERBOARD DESCRIPTION ({url})", text[:PAGE_LIMIT], url))
+        read["pages"].append(url)
 
     paper_part = None
     arxiv = arxiv_of(bench)
@@ -428,7 +433,7 @@ def build(bench: dict, cache: Cache | None = None) -> dict:
     repo = repo_of(bench)
     if repo:
         url = f"https://github.com/{repo}"
-        got = cache.load(url, lambda: _repo(repo), README_DAYS, notes)
+        got = cache.load(url, lambda: _repo(repo), 0 if repo_changed else web_age, notes)
         if got:
             if got.get("text"):
                 parts.append(("readme", f"README (github.com/{repo})", got["text"][:README_LIMIT], url))
@@ -438,12 +443,12 @@ def build(bench: dict, cache: Cache | None = None) -> dict:
     dataset = hf_of(bench)
     if dataset:
         url = f"https://huggingface.co/datasets/{dataset}"
-        got = cache.load(url, lambda: _hf_card(dataset), README_DAYS, notes)
+        got = cache.load(url, lambda: _hf_card(dataset), web_age, notes)
         if got:
             parts.append(("card", f"DATASET CARD (huggingface.co/datasets/{dataset})", got["text"][:CARD_LIMIT], url))
             read["pages"].append(url)
     for url in page_links(bench):
-        got = cache.load(url, lambda u=url: _page(u), README_DAYS, notes)
+        got = cache.load(url, lambda u=url: _page(u), web_age, notes)
         if not got:
             continue
         if got.get("kind") == "pdf" and not paper_part:
@@ -483,12 +488,14 @@ def build(bench: dict, cache: Cache | None = None) -> dict:
     if cut:
         read["cut"] = cut
     missing = [url for url, _ in sources(bench) if url not in read["pages"]]
+    if arxiv and not any(url.startswith("https://arxiv.org/") for url in read["pages"]):
+        missing.append(f"https://arxiv.org/abs/{arxiv}")
     if missing:
         read["missing"] = missing
 
     fetched = sum(len(t) for _, _, t, _ in laid)
     summary = re.sub(r"\s+", " ", bench.get("summary") or "").strip()
-    readable = fetched >= FETCHED_MIN or len(summary) >= SUMMARY_MIN
+    readable = fetched >= FETCHED_MIN or len(summary) >= SUMMARY_MIN or bool(descriptions)
     links = [l.get("url", "") for l in (bench.get("links") or []) if l.get("url")][:8]
     head = [f"# BENCHMARK: {name}"]
     if links:

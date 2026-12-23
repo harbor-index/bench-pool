@@ -52,7 +52,7 @@ class ExportCounts(unittest.TestCase):
         self.assertEqual(readings["bp-000001"][0]["via"], "SWE-bench Verified")
         out = export.build(self.state, self.priorities, TODAY, STATE)
         self.assertNotIn("via", common.by_id(out["candidates.json"])["bp-000001"]["report_readings"][0])
-        self.assertEqual(out["meta.json"]["report_review"], dict(reports=2, tables=1, readings=1, pending=1))
+        self.assertEqual(out["meta.json"]["report_review"], dict(reports=2, queued=1, items=[card], tables=1, readings=1, pending=1))
 
     def test_possible_live_adapter_holds_suggestion_until_checked(self):
         bid = "bp-000006"
