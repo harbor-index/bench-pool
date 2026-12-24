@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-23",
+ "as_of": "2026-12-24",
  "snapshots": [
   {
    "id": "llm_stats_2026-08-17",
@@ -68,10 +68,10 @@
   {
    "id": "epoch",
    "source": "Epoch AI",
-   "crawled": "2026-12-23",
+   "crawled": "2026-12-24",
    "url": "https://epoch.ai/benchmarks",
    "benchmarks": 99,
-   "score_rows": 6136
+   "score_rows": 6110
   }
  ],
  "benchmarks": [
@@ -93229,28 +93229,6 @@
      "metric": "Percent correct"
     },
     {
-     "model": "DeepSeek-V3.2-Exp",
-     "org": "DeepSeek",
-     "score": 70.2,
-     "scale": 0.01,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Percent correct",
-     "model_released": "2025-09-29"
-    },
-    {
-     "model": "DeepSeek-V3.2-Exp_thinking",
-     "org": "DeepSeek",
-     "score": 74.2,
-     "scale": 0.01,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Percent correct",
-     "model_released": "2025-09-29"
-    },
-    {
      "model": "gpt-5-2025-08-07_low",
      "org": "OpenAI",
      "score": 81.3,
@@ -94017,7 +93995,7 @@
      "model_released": "2025-08-05"
     },
     {
-     "model": "deepseek-reasoner",
+     "model": "DeepSeek-V3.2-Exp_thinking",
      "org": "DeepSeek",
      "score": 74.2,
      "scale": 0.01,
@@ -94025,10 +94003,10 @@
      "direction": null,
      "date": null,
      "metric": "Percent correct",
-     "model_released": "2025-12-01"
+     "model_released": "2025-09-29"
     },
     {
-     "model": "deepseek-chat",
+     "model": "DeepSeek-V3.2-Exp",
      "org": "DeepSeek",
      "score": 70.2,
      "scale": 0.01,
@@ -94036,10 +94014,10 @@
      "direction": null,
      "date": null,
      "metric": "Percent correct",
-     "model_released": "2025-12-01"
+     "model_released": "2025-09-29"
     }
    ],
-   "models": 72,
+   "models": 70,
    "top": {
     "model": "gpt-5-2025-08-07_high",
     "org": "OpenAI",
@@ -96150,17 +96128,6 @@
      "model_released": "2026-07-09"
     },
     {
-     "model": "Claude Opus 4.6 (High, 120k thinking)",
-     "org": "Anthropic",
-     "score": 0.94,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Score",
-     "model_released": "2026-02-05"
-    },
-    {
      "model": "GPT-5.4 (xHigh)",
      "org": "OpenAI",
      "score": 0.9367000000000001,
@@ -97008,7 +96975,7 @@
      "model_released": "2026-08-13"
     },
     {
-     "model": "Gemini 3 Flash Preview (High)",
+     "model": "Gemini 3 Flash (Preview, High)",
      "org": "Google DeepMind",
      "score": 0.8467,
      "scale": 1.0,
@@ -97711,7 +97678,7 @@
      "model_released": "2025-11-13"
     },
     {
-     "model": "Gemini 3 Flash Preview (Medium)",
+     "model": "Gemini 3 Flash (Preview, Medium)",
      "org": "Google DeepMind",
      "score": 0.5767,
      "scale": 1.0,
@@ -98370,7 +98337,7 @@
      "model_released": "2025-05-22"
     },
     {
-     "model": "Gemini 3 Flash Preview (Low)",
+     "model": "Gemini 3 Flash (Preview, Low)",
      "org": "Google DeepMind",
      "score": 0.29,
      "scale": 1.0,
@@ -98524,7 +98491,7 @@
      "model_released": "2025-01-31"
     },
     {
-     "model": "Gemini 3 Flash Preview (Minimal)",
+     "model": "Gemini 3 Flash (Preview, Minimal)",
      "org": "Google DeepMind",
      "score": 0.215,
      "scale": 1.0,
@@ -99052,7 +99019,7 @@
      "model_released": "2025-04-14"
     }
    ],
-   "models": 349,
+   "models": 348,
    "top": {
     "model": "Claude Fable 5 (XHigh)",
     "org": "Anthropic",
@@ -101012,7 +100979,7 @@
      "model_released": "2026-07-15"
     },
     {
-     "model": "Gemini 3 Flash Preview (High)",
+     "model": "Gemini 3 Flash (Preview, High)",
      "org": "Google DeepMind",
      "score": 0.3361,
      "scale": 1.0,
@@ -101397,7 +101364,7 @@
      "model_released": "2026-03-17"
     },
     {
-     "model": "Gemini 3 Flash Preview (Medium)",
+     "model": "Gemini 3 Flash (Preview, Medium)",
      "org": "Google DeepMind",
      "score": 0.1278,
      "scale": 1.0,
@@ -101870,7 +101837,7 @@
      "model_released": "2026-03-17"
     },
     {
-     "model": "Gemini 3 Flash Preview (Minimal)",
+     "model": "Gemini 3 Flash (Preview, Minimal)",
      "org": "Google DeepMind",
      "score": 0.0333,
      "scale": 1.0,
@@ -102299,7 +102266,7 @@
      "model_released": "2025-10-15"
     },
     {
-     "model": "Gemini 3 Flash Preview (Low)",
+     "model": "Gemini 3 Flash (Preview, Low)",
      "org": "Google DeepMind",
      "score": 0.0125,
      "scale": 1.0,
@@ -112611,7 +112578,7 @@
      "direction": null,
      "date": null,
      "metric": "Accuracy",
-     "model_released": "2025-12-01"
+     "model_released": "2024-12-26"
     },
     {
      "model": "Llama 3.1 70B",
@@ -112732,7 +112699,7 @@
      "direction": null,
      "date": null,
      "metric": "Accuracy",
-     "model_released": "2023-11-06"
+     "model_released": "2024-04-09"
     },
     {
      "model": "Gemini 2.0 Flash-Lite",
@@ -112897,7 +112864,7 @@
      "direction": null,
      "date": null,
      "metric": "Accuracy",
-     "model_released": "2024-01-25"
+     "model_released": "2023-11-06"
     },
     {
      "model": "GPT-4.1 nano",
@@ -112963,7 +112930,7 @@
      "direction": null,
      "date": null,
      "metric": "Accuracy",
-     "model_released": "2024-10-16"
+     "model_released": "2025-12-02"
     },
     {
      "model": "Gemma 3 4B",
@@ -114154,6 +114121,28 @@
    "description": "A test of AI systems' learning capabilities, measuring whether their scores improve across repeated playthroughs of the relatively obscure game Earthborne Rangers.",
    "scores": [
     {
+     "model": "claude-opus-5-6_max",
+     "org": "Anthropic",
+     "score": 1.0,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
+    },
+    {
+     "model": "claude-sonnet-5-6_max",
+     "org": "Anthropic",
+     "score": 0.8,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
+    },
+    {
      "model": "gemini-helium_xhigh",
      "org": "Google DeepMind",
      "score": 0.6095238095238095,
@@ -114627,17 +114616,17 @@
      "model_released": "2026-02-19"
     }
    ],
-   "models": 43,
+   "models": 45,
    "top": {
-    "model": "gpt-6.3-astra_max",
-    "org": "OpenAI",
+    "model": "claude-opus-5-6_max",
+    "org": "Anthropic",
     "score": 1.0,
     "scale": 1.0,
     "unit": null,
     "direction": null,
     "date": null,
     "metric": "Best score (across scorers)",
-    "model_released": "2026-12-11"
+    "model_released": "2026-12-21"
    }
   },
   {
@@ -129386,17 +129375,6 @@
      "model_released": "2026-04-16"
     },
     {
-     "model": "claude-opus-4-7",
-     "org": "Anthropic",
-     "score": 0.4412,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": "2026-04-27",
-     "metric": "Score OPT@1",
-     "model_released": "2026-04-16"
-    },
-    {
      "model": "claude-opus-4-6_high",
      "org": "Anthropic",
      "score": 0.412,
@@ -129441,17 +129419,6 @@
      "model_released": "2026-02-05"
     },
     {
-     "model": "claude-opus-4-6",
-     "org": "Anthropic",
-     "score": 0.3333,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": "2026-04-27",
-     "metric": "Score OPT@1",
-     "model_released": "2026-02-05"
-    },
-    {
      "model": "gpt-5.4-2026-03-05_xhigh",
      "org": "OpenAI",
      "score": 0.31370000000000003,
@@ -129472,17 +129439,6 @@
      "date": "2025-12-18",
      "metric": "Score OPT@1",
      "model_released": "2025-12-11"
-    },
-    {
-     "model": "claude-opus-4-5-20251101",
-     "org": "Anthropic",
-     "score": 0.265,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Score OPT@1",
-     "model_released": "2025-11-24"
     },
     {
      "model": "claude-opus-4-5-20251101_unknown",
@@ -129540,17 +129496,6 @@
      "model_released": "2025-09-29"
     },
     {
-     "model": "claude-sonnet-4-5-20250929",
-     "org": "Anthropic",
-     "score": 0.147,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Score OPT@1",
-     "model_released": "2025-09-29"
-    },
-    {
      "model": "gpt-5.1-2025-11-13_unknown",
      "org": "OpenAI",
      "score": 0.1373,
@@ -129593,17 +129538,6 @@
      "date": "2025-06-09",
      "metric": "Score OPT@1",
      "model_released": "2025-04-16"
-    },
-    {
-     "model": "claude-opus-4-20250514",
-     "org": "Anthropic",
-     "score": 0.069,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Score OPT@1",
-     "model_released": "2025-05-22"
     },
     {
      "model": "gpt-5-2025-08-07_high",
@@ -129760,7 +129694,7 @@
      "model_released": "2024-11-20"
     }
    ],
-   "models": 40,
+   "models": 35,
    "top": {
     "model": "claude-fable-5-1_unknown",
     "org": "Anthropic",
@@ -133309,7 +133243,7 @@
      "direction": null,
      "date": null,
      "metric": "Score",
-     "model_released": "2025-12-01"
+     "model_released": "2024-12-26"
     },
     {
      "model": "Llama 3.1 70B",
@@ -133375,7 +133309,7 @@
      "direction": null,
      "date": null,
      "metric": "Score",
-     "model_released": "2023-11-06"
+     "model_released": "2024-04-09"
     },
     {
      "model": "Command A",
@@ -133452,7 +133386,7 @@
      "direction": null,
      "date": null,
      "metric": "Score",
-     "model_released": "2024-01-25"
+     "model_released": "2023-11-06"
     },
     {
      "model": "GPT-4.1 nano",
@@ -133518,7 +133452,7 @@
      "direction": null,
      "date": null,
      "metric": "Score",
-     "model_released": "2024-10-16"
+     "model_released": "2025-12-02"
     },
     {
      "model": "Gemma 3 4B",
@@ -154640,18 +154574,6 @@
      "model_released": "2026-02-05"
     },
     {
-     "model": "claude-opus-4-6",
-     "org": "Anthropic",
-     "score": 0.699,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy mean",
-     "agent": "Droid",
-     "model_released": "2026-02-05"
-    },
-    {
      "model": "Claude Opus 4.6",
      "org": "Anthropic",
      "score": 0.698876404494,
@@ -154799,18 +154721,6 @@
      "model": "Claude Opus 4.5",
      "org": "Anthropic",
      "score": 0.631460674157,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy mean",
-     "agent": "Droid",
-     "model_released": "2025-11-24"
-    },
-    {
-     "model": "claude-opus-4-5-20251101",
-     "org": "Anthropic",
-     "score": 0.631,
      "scale": 1.0,
      "unit": null,
      "direction": null,
@@ -155142,18 +155052,6 @@
      "model_released": "2026-02-17"
     },
     {
-     "model": "Claude Sonnet 4.6",
-     "org": "Anthropic",
-     "score": 0.534,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy mean",
-     "agent": "Simplai Agent",
-     "model_released": "2026-02-17"
-    },
-    {
      "model": "GLM 5",
      "org": "Z.ai (Zhipu AI)",
      "score": 0.524157303371,
@@ -155466,18 +155364,6 @@
      "model_released": "2025-09-29"
     },
     {
-     "model": "claude-sonnet-4-5-20250929",
-     "org": "Anthropic",
-     "score": 0.428,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy mean",
-     "agent": " Terminus 2     ",
-     "model_released": "2025-09-29"
-    },
-    {
      "model": "Claude 4.5 Sonnet",
      "org": "Anthropic",
      "score": 0.42700000000000005,
@@ -155514,18 +155400,6 @@
      "model_released": "2025-09-29"
     },
     {
-     "model": "claude-sonnet-4-5-20250929",
-     "org": "Anthropic",
-     "score": 0.426,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy mean",
-     "agent": " OpenHands      ",
-     "model_released": "2025-09-29"
-    },
-    {
      "model": "Claude Sonnet 4.5",
      "org": "Anthropic",
      "score": 0.425842696629,
@@ -155547,18 +155421,6 @@
      "date": null,
      "metric": "Accuracy mean",
      "agent": "Mini-SWE-Agent",
-     "model_released": "2025-09-29"
-    },
-    {
-     "model": "claude-sonnet-4-5-20250929",
-     "org": "Anthropic",
-     "score": 0.425,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy mean",
-     "agent": " Mini-SWE-Agent ",
      "model_released": "2025-09-29"
     },
     {
@@ -155598,18 +155460,6 @@
      "model_released": "2025-09-15"
     },
     {
-     "model": "claude-sonnet-4-5-20250929",
-     "org": "Anthropic",
-     "score": 0.401,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy mean",
-     "agent": " Claude Code    ",
-     "model_released": "2025-09-29"
-    },
-    {
      "model": "Claude Sonnet 4.5",
      "org": "Anthropic",
      "score": 0.40056179775300005,
@@ -155634,18 +155484,6 @@
      "model_released": "2025-12-01"
     },
     {
-     "model": "claude-opus-4-1-20250805",
-     "org": "Anthropic",
-     "score": 0.38,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy mean",
-     "agent": " Terminus 2     ",
-     "model_released": "2025-08-05"
-    },
-    {
      "model": "Claude Opus 4.1",
      "org": "Anthropic",
      "score": 0.379775280899,
@@ -155668,18 +155506,6 @@
      "metric": "Accuracy mean",
      "agent": " Terminus 2     ",
      "model_released": "2025-11-12"
-    },
-    {
-     "model": "claude-opus-4-1-20250805",
-     "org": "Anthropic",
-     "score": 0.369,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy mean",
-     "agent": " OpenHands      ",
-     "model_released": "2025-08-05"
     },
     {
      "model": "Claude Opus 4.1",
@@ -155778,18 +155604,6 @@
      "model_released": "2025-08-07"
     },
     {
-     "model": "claude-opus-4-1-20250805",
-     "org": "Anthropic",
-     "score": 0.351,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy mean",
-     "agent": " Mini-SWE-Agent ",
-     "model_released": "2025-08-05"
-    },
-    {
      "model": "Claude Opus 4.1",
      "org": "Anthropic",
      "score": 0.350561797753,
@@ -155824,18 +155638,6 @@
      "metric": "Accuracy mean",
      "agent": "spoox-o-m",
      "model_released": "2025-08-07"
-    },
-    {
-     "model": "claude-opus-4-1-20250805",
-     "org": "Anthropic",
-     "score": 0.348,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy mean",
-     "agent": " Claude Code    ",
-     "model_released": "2025-08-05"
     },
     {
      "model": "GPT-5-Mini",
@@ -155981,18 +155783,6 @@
      "model_released": "2025-10-15"
     },
     {
-     "model": "claude-haiku-4-5-20251001",
-     "org": "Anthropic",
-     "score": 0.298,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy mean",
-     "agent": " Mini-SWE-Agent ",
-     "model_released": "2025-10-15"
-    },
-    {
      "model": "MiniMax M2.1",
      "org": "MiniMax",
      "score": 0.292134831461,
@@ -156041,18 +155831,6 @@
      "model_released": "2025-10-15"
     },
     {
-     "model": "claude-haiku-4-5-20251001",
-     "org": "Anthropic",
-     "score": 0.283,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy mean",
-     "agent": " Terminus 2     ",
-     "model_released": "2025-10-15"
-    },
-    {
      "model": "Kimi-K2-Instruct",
      "org": "Moonshot",
      "score": 0.278,
@@ -156086,18 +155864,6 @@
      "date": null,
      "metric": "Accuracy mean",
      "agent": "Claude Code",
-     "model_released": "2025-10-15"
-    },
-    {
-     "model": "claude-haiku-4-5-20251001",
-     "org": "Anthropic",
-     "score": 0.275,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy mean",
-     "agent": " Claude Code    ",
      "model_released": "2025-10-15"
     },
     {
@@ -156425,18 +156191,6 @@
      "model_released": "2025-06-17"
     },
     {
-     "model": "gpt-oss-120b",
-     "org": "OpenAI",
-     "score": 0.187,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy mean",
-     "agent": " Terminus 2     ",
-     "model_released": "2025-08-05"
-    },
-    {
      "model": "GPT-OSS-120B",
      "org": "OpenAI",
      "score": 0.18689138576800002,
@@ -156581,18 +156335,6 @@
      "model_released": "2025-08-28"
     },
     {
-     "model": "gpt-oss-120b",
-     "org": "OpenAI",
-     "score": 0.142,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy mean",
-     "agent": " Mini-SWE-Agent ",
-     "model_released": "2025-08-05"
-    },
-    {
      "model": "GPT-OSS-120B",
      "org": "OpenAI",
      "score": 0.141573033708,
@@ -156626,18 +156368,6 @@
      "date": null,
      "metric": "Accuracy mean",
      "agent": "OpenHands",
-     "model_released": "2025-10-15"
-    },
-    {
-     "model": "claude-haiku-4-5-20251001",
-     "org": "Anthropic",
-     "score": 0.139,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy mean",
-     "agent": " OpenHands      ",
      "model_released": "2025-10-15"
     },
     {
@@ -156749,18 +156479,6 @@
      "model_released": "2025-08-07"
     },
     {
-     "model": "gpt-oss-20b",
-     "org": "OpenAI",
-     "score": 0.034,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy mean",
-     "agent": " Mini-SWE-Agent ",
-     "model_released": "2025-08-05"
-    },
-    {
      "model": "GPT-OSS-20B",
      "org": "OpenAI",
      "score": 0.033707865169,
@@ -156770,18 +156488,6 @@
      "date": null,
      "metric": "Accuracy mean",
      "agent": "Mini-SWE-Agent",
-     "model_released": "2025-08-05"
-    },
-    {
-     "model": "gpt-oss-20b",
-     "org": "OpenAI",
-     "score": 0.031,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy mean",
-     "agent": " Terminus 2     ",
      "model_released": "2025-08-05"
     },
     {
@@ -156797,7 +156503,7 @@
      "model_released": "2025-08-05"
     }
    ],
-   "models": 74,
+   "models": 67,
    "top": {
     "model": "GPT-5.5",
     "org": "OpenAI",
@@ -159403,17 +159109,6 @@
      "model_released": "2026-03-05"
     },
     {
-     "model": "gpt-5.4-pro-2026-03-05_none",
-     "org": "OpenAI",
-     "score": 0.5744,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Accuracy",
-     "model_released": "2026-03-05"
-    },
-    {
      "model": "glm-5.1",
      "org": "Z.ai (Zhipu AI)",
      "score": 0.5710000000000001,
@@ -160676,7 +160371,7 @@
      "model_released": "2024-07-23"
     }
    ],
-   "models": 171,
+   "models": 170,
    "top": {
     "model": "gpt-6-astra_promax",
     "org": "OpenAI",

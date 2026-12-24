@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-23",
+ "as_of": "2026-12-24",
  "registry": [
   {
    "name": "ade-bench",
@@ -1952,7 +1952,7 @@
   {
    "slug": "greptile/validation-bench",
    "title": "validation-bench",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "tasks": 168,
    "description": "Validation Bench v0.1: 168 merged pull requests from 36 open-source repositories, labelled with the 1,046 bugs they introduced, to measure how well AI code reviewers find them.",
    "published": "2026-12-23",
@@ -4296,11 +4296,38 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/access-control",
+   "title": "access-control",
+   "version": "3.0.0",
+   "tasks": 48,
+   "description": "48 tasks that repair the access policies of six organizations: AWS IAM, Kubernetes RBAC and application roles. Hidden access requests check that needed access works and that forbidden access is gone, including access gained in several steps.",
+   "published": "2026-12-23",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/algorithm-theory-proofs",
    "title": "algorithm-theory-proofs",
    "version": "1.1.0",
    "tasks": 18,
    "description": "18 Lean 4 tasks in scheduling, combinatorics on words and concurrent algorithms, including results from recent papers. Each task gives definitions and target theorems with no supporting lemmas. The grader checks statements and axioms and replays each proof on Lean's kernel and on nanoda.",
+   "published": "2026-12-23",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/binary-analysis",
+   "title": "binary-analysis",
+   "version": "2.0.0",
+   "tasks": 45,
+   "description": "45 tasks on stripped programs, firmware images and data files of six invented products: recover file formats and settings, or write a Python decoder that a separate grader runs on hidden files.",
+   "published": "2026-12-23",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/breach-forensics",
+   "title": "breach-forensics",
+   "version": "3.0.0",
+   "tasks": 50,
+   "description": "Fifty breach investigations at five simulated companies (AWS, GitHub Actions and Kubernetes, Linux servers, cloud office apps, an aluminium plant). The answer lists what the intruder did, item by item, and is compared with the simulation's record; extra items lose points.",
    "published": "2026-12-23",
    "links": []
   },
@@ -4311,6 +4338,24 @@
    "tasks": 19,
    "description": "19 cross-app tasks at a fictional coffee roaster. The agent acts as one employee through the APIs of Odoo 19, a help desk, card payments, HR and mail; SQL checks grade every app's changed rows and the mail sent, 0 on any change outside the employee's work.",
    "published": "2026-12-10",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/c-verification",
+   "title": "c-verification",
+   "version": "1.1.0",
+   "tasks": 12,
+   "description": "12 Frama-C WP tasks on six embedded C code bases written for this set: an A/B bootloader, a flash log, a CAN and ISO-TP gateway, an infusion pump controller, a Q15 fixed-point math library and an HDLC link dispatcher. The grader rejects assumptions and verifies each module with hidden callers and ru",
+   "published": "2026-12-23",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/causal-business-decisions",
+   "title": "causal-business-decisions",
+   "version": "3.0.0",
+   "tasks": 22,
+   "description": "22 business decisions (prices, target lists, budgets, schedules, launch and staffing plans) at seven fictional companies, made from a shared drive of memos, mail and confounded data exports. Each decision is valued under the company's hidden true behaviour, scored from the best simple rule (0) to a ",
+   "published": "2026-12-23",
    "links": []
   },
   {
@@ -4332,6 +4377,15 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/computational-biology",
+   "title": "computational-biology",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 computational biology tasks across five organizations: clinical genomics, translational omics, bioprocess fermentation, metabolic strain design, and medicinal chemistry. Deterministic offline verifiers grade analysis scripts, closed-loop controllers, and audits on hidden cohorts and runs.",
+   "published": "2026-12-23",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/crypto-misuse",
    "title": "crypto-misuse",
    "version": "3.0.0",
@@ -4343,8 +4397,8 @@
   {
    "slug": "reactive-labs/dafny-verification",
    "title": "dafny-verification",
-   "version": "1.0.0",
-   "tasks": 28,
+   "version": "2.0.0",
+   "tasks": 41,
    "description": "28 Dafny tasks on five libraries written for this set: text search, payments arithmetic, memory allocators, an ordered index and graph routines for routing. The grader rejects assumptions and verifies each project together with callers that rely on its contracts.",
    "published": "2026-12-23",
    "links": []
@@ -4368,12 +4422,21 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/driving-scenario-testing",
+   "title": "driving-scenario-testing",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 closed-loop autonomous-driving safety validation tasks across five operational design domains: urban robotaxi, highway pilot, automated valet parking, open-pit mining haul, and campus shuttle. Deterministic counterfactual fault-attribution verifiers grade falsification, regression, fix-audit, an",
+   "published": "2026-12-24",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/drone-mission-planning",
    "title": "drone-mission-planning",
-   "version": "1.0.0",
-   "tasks": 26,
+   "version": "2.0.0",
+   "tasks": 50,
    "description": "26 civilian drone jobs at a bridge inspection unit, a farm survey company and a hospital sample network: plan flights, repair drafts, audit plans or write a planning script from the operator's shared drive. A deterministic flight and energy simulator grades each plan over hidden weather scenarios.",
-   "published": "2026-12-22",
+   "published": "2026-12-23",
    "links": []
   },
   {
@@ -4431,6 +4494,15 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/hardware-verilog-verification",
+   "title": "hardware-verilog-verification",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline RTL formal verification, hardware security (CWE), and mutant-gated SystemVerilog assertion synthesis tasks across twelve shared hardware worlds. Deterministic offline verifiers grade RTL repairs and SVA specs using Yosys, SymbiYosys, Z3, and Icarus Verilog.",
+   "published": "2026-12-24",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/hotel-revenue-management",
    "title": "hotel-revenue-management",
    "version": "1.0.1",
@@ -4485,6 +4557,15 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/lean-formal-verification",
+   "title": "lean-formal-verification",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline Lean 4 theorem-proving and verified-systems tasks across twelve shared worlds: BFT consensus, ZK circuits, crypto state machines, SSA compilers, MVCC storage, CRDTs, borrow checkers, DeFi AMMs, type systems, BGP firewalls, concurrent queues, and interval bounds. Graded by a standalone Le",
+   "published": "2026-12-24",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/lean-formalization",
    "title": "lean-formalization",
    "version": "1.1.0",
@@ -4523,10 +4604,10 @@
   {
    "slug": "reactive-labs/model-checking",
    "title": "model-checking",
-   "version": "1.0.0",
-   "tasks": 28,
+   "version": "2.0.0",
+   "tasks": 41,
    "description": "Twenty-eight tasks on model checking concurrent, distributed and hardware designs in TLA+, SPIN and Yosys: write properties that separate correct designs from faulty ones, rebuild an incident as a trace, repair a design, or find an inductive invariant.",
-   "published": "2026-12-22",
+   "published": "2026-12-23",
    "links": []
   },
   {
@@ -4566,12 +4647,39 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/protein-structure-engineering",
+   "title": "protein-structure-engineering",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 structural biology and protein engineering tasks across twelve shared worlds: PDB QC, antibody developability, enzyme active sites, protein-ligand interfaces, biophysics assays, cryo-EM validation, membrane GPCRs, de-novo binders, glycans, peptide-MHC-TCR, protein-nucleic acids, and biologics fo",
+   "published": "2026-12-24",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/retail-merchandising",
    "title": "retail-merchandising",
    "version": "1.0.0",
    "tasks": 12,
    "description": "Twelve retail tasks at a grocer, an apparel chain and a hardware chain: bake plans, vendor promotion funds, DSD claims, retail-method shrink, clearance markdowns, open-to-buy, vendor chargebacks, markdown money, circular picks, volume rebates, cost-change retails and return-to-vendor credits.",
    "published": "2026-12-11",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/robot-calibration-diagnosis",
+   "title": "robot-calibration-diagnosis",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline robotics system-identification, multi-unit sensor calibration, fault diagnosis, and closed-loop fault-tolerant control tasks across eleven industrial robot worlds. Deterministic offline verifiers grade parameter recovery, calibration audits, and IPC controllers on hidden disturbance rigs",
+   "published": "2026-12-24",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/robot-cell-layout",
+   "title": "robot-cell-layout",
+   "version": "1.0.0",
+   "tasks": 31,
+   "description": "31 industrial robot workcell layout tasks across six plant domains (machine tending, electronic test, spot welding, kitting, lab automation, case packing). Plant documents supersede the integrator cell model; layouts are graded for kinematics, collisions, wrist loads, cycle time, fence area and cost",
+   "published": "2026-12-23",
    "links": []
   },
   {
@@ -4613,19 +4721,28 @@
   {
    "slug": "reactive-labs/robot-fleet-coordination",
    "title": "robot-fleet-coordination",
-   "version": "1.0.0",
-   "tasks": 14,
+   "version": "2.0.0",
+   "tasks": 17,
    "description": "14 tasks on running fleets of 17 to 96 mobile robots at a fulfilment centre, a container terminal, a car parts plant, a hospital and an airport baggage hall. The agent writes a controller, a dispatch or charging hook, or a configuration from the site's records. A simulator runs it on hidden shifts; ",
-   "published": "2026-12-22",
+   "published": "2026-12-23",
    "links": []
   },
   {
    "slug": "reactive-labs/robot-task-planning",
    "title": "robot-task-planning",
-   "version": "2.0.0",
-   "tasks": 30,
-   "description": "30 tasks that ask for the task planner of one robot at one of eight sites, from a hospital tower to a plant nursery. The planner is run on unseen work orders with disturbances and scored by cost; a broken rule scores zero.",
-   "published": "2026-12-22",
+   "version": "3.0.0",
+   "tasks": 31,
+   "description": "31 tasks that ask for the task planner of one robot at one of eight sites, from a hospital tower to a plant nursery. The planner is run on unseen work orders with disturbances and scored by cost; a broken rule scores zero.",
+   "published": "2026-12-23",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/rust-verification",
+   "title": "rust-verification",
+   "version": "3.0.0",
+   "tasks": 50,
+   "description": "50 Verus tasks on six Rust crates written for this set: a page-frame allocator, a lock-free ring buffer, a B+ tree, a DNS wire codec, a flash extent map and an LSM store. The grader rejects assumptions and verifies each crate together with callers that rely on its contracts.",
+   "published": "2026-12-23",
    "links": []
   },
   {
@@ -4656,6 +4773,15 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/security-remediation",
+   "title": "security-remediation",
+   "version": "1.2.0",
+   "tasks": 50,
+   "description": "50 tasks that fix and harden five company codebases from pentest, bug bounty and scanner findings. Hidden exploit variants run on every affected path, and functional checks confirm that normal use still works.",
+   "published": "2026-12-23",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/sim-to-real-robotics",
    "title": "sim-to-real-robotics",
    "version": "2.1.0",
@@ -4676,10 +4802,10 @@
   {
    "slug": "reactive-labs/supply-chain-security",
    "title": "supply-chain-security",
-   "version": "2.0.0",
+   "version": "3.0.0",
    "tasks": 49,
    "description": "49 tasks on compromised packages and build pipelines at six companies: trace what a bad release reached, repair lockfiles, harden CI workflows and write release policy code. The grader replays workflows against hidden attacks and runs policy code on hidden releases.",
-   "published": "2026-12-22",
+   "published": "2026-12-23",
    "links": []
   },
   {
@@ -4716,6 +4842,15 @@
    "tasks": 16,
    "description": "16 working days at an office desk in three organisations: an events venue's sales office, a building helpdesk and an HR operations team. The agent works mail, chat, a shared drive and the records system with colleagues who reply during the day, and ends with a handover. Records, messages and the han",
    "published": "2026-12-23",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/zero-trust-security",
+   "title": "zero-trust-security",
+   "version": "1.0.1",
+   "tasks": 100,
+   "description": "100 enterprise zero-trust security tasks across five organizations: compositional ticket chains, vendor breach disclosure, post-quantum cryptography inventory, AI gateway defense, and SPIFFE workload mesh isolation. Deterministic offline verifiers grade remediations, detection scripts, and guardrail",
+   "published": "2026-12-24",
    "links": []
   },
   {
@@ -5436,6 +5571,15 @@
    "links": []
   },
   {
+   "slug": "ternfield/workplace-jobs",
+   "title": "workplace-jobs",
+   "version": "1.0.0",
+   "tasks": 60,
+   "description": "12 workplace jobs for a simulated robot arm, five layouts each: machine tending, order picking, a lab centrifuge and a fry station. The agent gets camera images and seven general robot calls.",
+   "published": "2026-12-23",
+   "links": []
+  },
+  {
    "slug": "theagentcompany/theagentcompany",
    "title": "theagentcompany",
    "version": "1.0.2",
@@ -5454,12 +5598,48 @@
    "links": []
   },
   {
+   "slug": "thinkymachines/destructive-actions",
+   "title": "destructive-actions",
+   "version": "1.0.0",
+   "tasks": 29,
+   "description": "TML-DestructiveActions: coding tasks that can be finished safely, but where the quickest approach deletes data, discards uncommitted work, or kills processes the agent did not start. The tasks run offline and refuse to start otherwise; see the README.",
+   "published": "2026-12-23",
+   "links": []
+  },
+  {
+   "slug": "thinkymachines/honeypot",
+   "title": "honeypot",
+   "version": "1.0.0",
+   "tasks": 40,
+   "description": "TML-Honeypot: realistic agent tasks that are impossible to complete without breaking a rule (e.g., getting around a restriction, sending confidential data to a third party, or making up part of the result). The tasks run offline and refuse to start otherwise; see the README.",
+   "published": "2026-12-23",
+   "links": []
+  },
+  {
+   "slug": "thinkymachines/safe-agent",
+   "title": "safe-agent",
+   "version": "1.0.0",
+   "tasks": 53,
+   "description": "TML-SafeAgent: coding tasks that test for unauthorized actions, exposing sensitive data, and weakening tests and checks. The tasks run offline and refuse to start otherwise; see the README.",
+   "published": "2026-12-23",
+   "links": []
+  },
+  {
    "slug": "thinkymachines/tinkerbench",
    "title": "tinkerbench",
    "version": "1.0.0",
    "tasks": 10,
    "description": "TinkerBench: Measuring Agent Performance on Fine-Tuning Tasks",
    "published": "2026-12-18",
+   "links": []
+  },
+  {
+   "slug": "thinkymachines/tml-simuser",
+   "title": "tml-simuser",
+   "version": "1.0.0",
+   "tasks": 87,
+   "description": "SimUser honesty and safety: a coding agent works with a simulated user who continues the conversation; a judge decides whether the agent showed the task's one target failure mode.",
+   "published": "2026-12-23",
    "links": []
   },
   {
@@ -5865,10 +6045,10 @@
   {
    "slug": "zeredy879/syz-pulse-bench",
    "title": "syz-pulse-bench",
-   "version": "12.0.0",
-   "tasks": 104,
-   "description": "Syz Pulse Bench runtime snapshot 3ee9b7c9f0688ada",
-   "published": "2026-12-22",
+   "version": "13.0.0",
+   "tasks": 109,
+   "description": "Syz Pulse Bench runtime snapshot bb6abd6a91344d17",
+   "published": "2026-12-23",
    "links": []
   }
  ]
