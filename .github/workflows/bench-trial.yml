@@ -1,0 +1,56 @@
+name: Benchmark review trial
+on:
+  push:
+    branches: [trial/bench-pool-30-1224]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-pool-trial-30-1224
+  cancel-in-progress: false
+
+jobs:
+  sample:
+    if: github.repository == 'harbor-index/bench-pool' && github.event.created
+    runs-on: ubuntu-latest
+    timeout-minutes: 115
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            bp
+            scripts
+            data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Discover published editions
+        run: python -m scripts.bench_trial discover
+      - name: Screen new releases
+        env: &reader
+          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          OPENAI_MAX_TOKENS: ${{ secrets.OPENAI_MAX_TOKENS }}
+          OPENAI_THINKING: ${{ secrets.OPENAI_THINKING }}
+        run: python -m scripts.bench_trial screen
+      - name: Collect the selected sources
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+          python -u -m scripts.bench_trial prepare
+      - name: Review 30 evaluations and repeat six
+        env: *reader
+        run: python -m scripts.bench_trial review
+      - name: Count model usage
+        if: always()
+        run: python -m scripts.bench_trial usage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trial-summary
+          path: data/work/trial/report/*.json
+          retention-days: 3

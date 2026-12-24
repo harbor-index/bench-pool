@@ -29,6 +29,8 @@ def assess(s, tasks):
     if s.get("scope") != "overall":
         return None, "scope"
     setting = s.get("setting")
+    if s.get("version") == "unknown" or s.get("model") == "unknown" or (setting == "standard_agent" and s.get("agent") == "unknown"):
+        return None, "incomplete evidence"
     if setting == "nonstandard":
         return None, "nonstandard protocol"
     if (setting not in ("standard_agent", "standard_model") or not s.get("model")
@@ -55,9 +57,7 @@ def assess(s, tasks):
 
 
 def follow_up(evidence, best):
-    """Surface a higher, potentially comparable outcome that still lacks evidence."""
-    if not best:
-        return None
+    """Investigate a possible full-set result even before the first confirmed score."""
     gaps = []
     for s in evidence:
         if s.get("excluded") not in ("incomplete evidence", "source unconfirmed", "conflicting denominator",
@@ -68,8 +68,11 @@ def follow_up(evidence, best):
                 or s.get("setting") == "nonstandard" or s.get("direction") == "lower_is_better"):
             continue
         scale = {"percent": 100, "fraction": 1}.get(s.get("unit"))
-        if scale and s.get("scale") == scale and best["pct"] < s["score"] * 100 / scale <= 100:
-            gaps.append({"pct": s["score"] * 100 / scale, "model": s.get("model"), "url": s.get("url"),
+        if not scale or s.get("scale") != scale:
+            continue
+        pct = s["score"] * 100 / scale
+        if 0 <= pct <= 100 and (not best or pct > best["pct"]):
+            gaps.append({"pct": pct, "model": s.get("model"), "url": s.get("url"),
                          "source": s.get("source"), "reason": s["excluded"]})
     return max(gaps, key=lambda g: g["pct"], default=None)
 

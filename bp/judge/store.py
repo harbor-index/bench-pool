@@ -18,7 +18,7 @@ def stamp(task: str, clean: dict, backend: str, model: str | None, version: str,
     """A validated answer as a state row. `id`, `input` and `read` come from the packet, never from the model."""
     by = {"backend": backend, "model": model, "prompt": version}
     if task == "screen":
-        return {**clean, "judged_by": by, "judged_at": common.today().isoformat()}
+        return {**clean, "input": packet["input"], "judged_by": by, "judged_at": common.today().isoformat()}
     body = {k: v for k, v in clean.items() if k != "id"}
     # Bind each result to a single source actually read, never a model-supplied URL.
     sections = [(kind, url, schema.Text(packet["text"][start:end], literal=True))
@@ -31,6 +31,13 @@ def stamp(task: str, clean: dict, backend: str, model: str | None, version: str,
     if body.get("edition") and not body["edition"]["url"]:
         del body["edition"]
     if packet.get("family"):
+        body["proposed_parent"] = packet["family"]
+        if (body.get("relationship") == "unrelated"
+                and not (body.get("identity_note") and body.get("evidence", {}).get("identity"))):
+            body["relationship"] = "uncertain"
+        if body.get("edition") and (body.get("relationship") != "related"
+                                    or common.norm(body["edition"]["name"]) != common.norm(packet["name"])):
+            del body["edition"]
         body.setdefault("edition", None)
     return {"id": packet["id"], "judged_at": common.today().isoformat(), "judged_by": by,
             "input": packet["input"], "read": packet["read"], **body}
@@ -43,6 +50,9 @@ def lost_source(previous: dict | None, read: dict) -> str | None:
     before = previous.get("read") or {}
     for kind in ("paper", "readme"):
         if before.get(kind) and not read.get(kind):
+            # Removed source links must not pin a profile to a misidentified project.
+            if kind == "readme" and "pages" in read and not read.get("repo_requested"):
+                continue
             return kind
     return next((url for url in read.get("missing", []) if url in before.get("pages", [])), None)
 
@@ -89,11 +99,3 @@ def parse_json(reply: str, want: type):
     if not isinstance(value, want):
         raise ValueError(f"the reply is not a JSON {'array' if want is list else 'object'}")
     return value
-
-
-def screen_record(candidate: dict) -> dict:
-    """What the screen is shown for one candidate."""
-    return {"id": candidate["rid"], "title": candidate.get("title") or "",
-            "source": ", ".join((candidate.get("sources") or [])[:3]), "origin": candidate.get("origin") or "",
-            "text": (candidate.get("summary") or "")[:1500],
-            "links": [l.get("url") for l in (candidate.get("links") or [])[:4] if l.get("url")]}

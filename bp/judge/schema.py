@@ -46,7 +46,7 @@ RESULT_FIELDS = {
     "setting": ("standard_agent", "standard_model", "nonstandard", "unknown"),
     "source": ("paper", "abstract", "readme", "card", "page", "unknown"),
 }
-QUOTE_KEYS = ("tasks_count", "highlight", "tasks", "verifier", "origin", "trajectories", "oracle")
+QUOTE_KEYS = ("tasks_count", "highlight", "design", "diagnostic", "limitation", "identity", "tasks", "verifier", "origin", "trajectories", "oracle")
 
 LIMITS = {"highlight": 160, "why_not": 160, "problem": 160, "design": 300, "quote": 200, "note": 200,
           "why": 160, "name": 80}
@@ -74,7 +74,7 @@ EXAMPLES = {
         "why_not": None,
         "problem": "Whether an agent can carry out multi-step accounting work on real company files.",
         "design": "The agent works in a sandbox with spreadsheets and a ledger tool. Each task ends with a state check on the output files; the score is the share of tasks passed.",
-        "same_evaluation": False, "edition": None,
+        "edition": None, "relationship": None, "identity_note": None,
         "tasks_count": 120,
         "release": {
             "tasks": "partial", "tasks_url": "https://huggingface.co/datasets/example-org/example-bench",
@@ -312,7 +312,7 @@ def result_fields(row, problems):
             "denominator": _int(row.get("denominator")), "primary": row.get("primary") is True}
 
 
-def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tuple[dict | None, list[str]]:
+def validate_profile(row, text: str | Text, bench_id: str | None = None, *, sections=None) -> tuple[dict | None, list[str]]:
     """A profile answer as the judged part of a `profiles.jsonl` row (without id stamps, `input`, `read`).
 
     `text` is exactly what the judge was given; every quote is checked against it.
@@ -329,6 +329,9 @@ def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tupl
     quotes_in = row.get("quotes") if isinstance(row.get("quotes"), dict) else {}
     if row.get("quotes") is not None and not isinstance(row.get("quotes"), dict):
         problems.append("quotes: not an object, ignored")
+    # A fact needs a single document. The catalogue heading is not a document.
+    documents = [(url, Text(hay.raw[start:end], literal=True)) for _, url, start, end in sections or []]
+    evidence = {}
     quotes: dict[str, str] = {}
     for key in QUOTE_KEYS:
         quote = quotes_in.get(key)
@@ -339,8 +342,14 @@ def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tupl
             found = score_text.has(quote, minimum=4) and any(c.isalpha() for c in quote)
         else:
             found = hay.has(quote)
+        if found and sections is not None:
+            urls = {url for url, doc in documents if doc.has(quote, minimum=4 if key == "tasks_count" else 12)}
+            if urls:
+                evidence[key] = sorted(urls)
+            else:
+                found = False
         if found:
-            quotes[key] = clip(quote, LIMITS["quote"]) if len(str(quote)) > LIMITS["quote"] else str(quote).strip()
+            quotes[key] = clip(quote, LIMITS["quote"])
         else:
             problems.append(f"quote for {key} is not in the text that was read: {clip(quote, 70)!r}")
     for key in quotes_in:
@@ -489,6 +498,10 @@ def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tupl
     others = row.get("other_results")
     if isinstance(others, list):
         out["other_results"] = [r for x in others[:8] if (r := result(x))]
+    if row.get("relationship") in ("related", "unrelated", "uncertain"):
+        out["relationship"] = row["relationship"]
+    if row.get("identity_note"):
+        out["identity_note"] = _text(row, "identity_note", 300, problems)
     edition = row.get("edition")
     if edition and isinstance(edition, dict):
         if (edition.get("kind") in EDITION_KINDS
@@ -497,9 +510,16 @@ def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tupl
             out["edition"] = {"name": clip(edition["name"], 80), "kind": edition["kind"],
                               "quote": edition["quote"].strip(), "source": edition.get("source"),
                               "change": _text(edition, "change", 240, problems)}
+            if compared := _text(edition, "compared_to", 80, problems):
+                out["edition"]["compared_to"] = compared
+                for field in ("tasks", "environment", "grading"):
+                    if edition.get(field) in ("same", "changed", "unknown"):
+                        out["edition"][field] = edition[field]
         else:
             problems.append("edition without a supported name, kind or citation")
     out["quotes"] = quotes
+    if sections is not None:
+        out["evidence"] = {k: urls for k, urls in evidence.items() if k in quotes}
 
     for key in ("highlight", "why_not", "problem", "design"):
         found = CODES.search(out.get(key) or "")

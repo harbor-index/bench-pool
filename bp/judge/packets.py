@@ -69,11 +69,18 @@ class Cache:
         return entry
 
     @staticmethod
-    def age(entry: dict) -> float:
+    def age(entry: dict, field: str = "fetched") -> float:
         try:
-            return (common.today() - dt.date.fromisoformat(entry.get("fetched", ""))).days
+            return (common.today() - dt.date.fromisoformat(entry.get(field, ""))).days
         except ValueError:
             return 1e9
+
+    def retry_later(self, entry: dict | None) -> bool:
+        if not entry:
+            return False
+        if not entry.get("ok"):
+            return self.age(entry) < FAILED_DAYS
+        return "failed_on" in entry and self.age(entry, "failed_on") < FAILED_DAYS
 
     def load(self, url: str, fetcher, max_age: float | None, notes: list[str]) -> dict | None:
         """The cached entry for `url`, fetched with `fetcher()` when missing or too old. None if it cannot be had."""
@@ -83,7 +90,9 @@ class Cache:
             return entry
         if self.offline:
             return entry if good else None
-        if entry and not good and self.age(entry) < FAILED_DAYS:
+        if self.retry_later(entry):
+            if good:
+                return entry
             notes.append(f"{url}: not fetched again yet, failed on {entry.get('fetched')}: {entry.get('error')}")
             return None
         try:
@@ -92,6 +101,8 @@ class Cache:
             note = f"{err.status or 'no answer'} {err.note}".strip()[:120]
             if good:
                 notes.append(f"{url}: refetch failed ({note}), used the copy from {entry.get('fetched')}")
+                # Keep the successful content and its original fetch time.
+                common.write_json(self.path(url), dict(entry, failed_on=common.today().isoformat()), indent=None)
                 return entry
             notes.append(f"{url}: fetch failed ({note})")
             self.put(url, {"ok": False, "error": note})
@@ -103,9 +114,7 @@ class Cache:
         entry = self.get(url)
         if not entry:
             return False
-        if entry.get("ok"):
-            return max_age is None or self.age(entry) < max_age
-        return self.age(entry) < FAILED_DAYS
+        return self.retry_later(entry) or (entry.get("ok") and (max_age is None or self.age(entry) < max_age))
 
 
 # ------------------------------------------------------------------ text helpers
@@ -328,14 +337,15 @@ def _repo(repo: str) -> dict:
         listing = common.fetch_json(f"https://api.github.com/repos/{repo}/contents", headers=common.github_headers(), tries=2, timeout=40)
         entries = [e for e in listing if isinstance(e, dict)] if isinstance(listing, list) else []
         files = [e["name"] + ("/" if e.get("type") == "dir" else "") for e in entries][:80]
-        first = next((e for e in entries if e["name"].lower().startswith("readme") and e.get("download_url")), None)
+        docs = {e["name"].lower(): e for e in entries if e.get("download_url")}
+        first = next((docs[n] for n in ("readme.md", "readme.rst", "readme", "readme.txt") if n in docs), None)
         if first:
             readme = common.fetch_text(first["download_url"], tries=2, timeout=40)
     except common.FetchError as err:
         error = err
         if err.status == 404:
             raise
-    if not readme and (error or not files):               # no API (rate limit, no token): try the usual file name
+    if not readme and (error or not files):
         for name in ("README.md", "readme.md", "README.rst"):
             try:
                 readme = common.fetch_text(f"https://raw.githubusercontent.com/{repo}/HEAD/{name}", tries=1, timeout=40)
@@ -354,6 +364,34 @@ def _hf_card(dataset: str) -> dict:
     if not text:
         raise common.FetchError(url, None, "the dataset card is empty")
     return {"text": text}
+
+
+def release_feed(bench):
+    repo = repo_of(bench)
+    if repo and bench.get("relation") == "version" and re.search(r"\d$", bench["name"]):
+        return f"https://api.github.com/repos/{repo}/releases"
+
+
+def _releases(url):
+    entries = common.fetch_json(url, headers=common.github_headers(), timeout=30, tries=2)
+    return {"releases": [
+        {"url": entry["html_url"], "tag": entry["tag_name"],
+         "text": clean_readme(f"{entry['tag_name']} {entry.get('name') or ''}\n{entry.get('body') or ''}", 6000)}
+        for entry in entries if entry.get("html_url") and entry.get("tag_name") and not entry.get("draft")
+    ]}
+
+
+def release_notes(bench, cache, age, notes):
+    """A matching tag selects reading material. It cannot identify an evaluation on its own."""
+    feed = release_feed(bench)
+    if not feed:
+        return []
+    page = cache.load(feed, lambda: _releases(feed), age, notes)
+    number = re.search(r"(?<!\d)(\d+(?:\.\d+)*)$", bench["name"])
+    if not page or not number:
+        return []
+    pattern = re.compile(r"(?<![\d.])" + re.escape(number[1]) + r"(?:\.0)*(?!\d|\.\d)")
+    return [r for r in page["releases"] if pattern.search(r["tag"])][:3]
 
 
 def _page(url: str) -> dict:
@@ -404,7 +442,9 @@ def needs_refresh(bench: dict, cache: Cache, web_age=README_DAYS) -> bool:
         full = any((cache.get(f"https://arxiv.org/{kind}/{arxiv}") or {}).get("ok") for kind in ("html", "pdf"))
         if not full and not cache.fresh(f"https://arxiv.org/abs/{arxiv}", ABSTRACT_DAYS):
             return True
-    return any(not cache.fresh(url, min(age, web_age)) for url, age in sources(bench))
+    feed = release_feed(bench)
+    return bool(feed and not cache.fresh(feed, web_age)) or any(
+        not cache.fresh(url, min(age, web_age)) for url, age in sources(bench))
 
 
 def build(bench: dict, cache: Cache | None = None, *, web_age=README_DAYS, repo_changed=False) -> dict:
@@ -416,8 +456,17 @@ def build(bench: dict, cache: Cache | None = None, *, web_age=README_DAYS, repo_
     parts: list[tuple[str, str, str, str]] = []            # (kind, heading, text, url)
     descriptions = bench.get("edition_descriptions", {})
     for url, text in sorted(descriptions.items()):
-        parts.append(("page", f"LEADERBOARD DESCRIPTION ({url})", text[:PAGE_LIMIT], url))
+        parts.append(("page", f"EVALUATION DESCRIPTION OR REPORT ({url})", text[:PAGE_LIMIT], url))
         read["pages"].append(url)
+    pages = page_links(bench)
+    for entry in release_notes(bench, cache, web_age, notes):
+        url = entry["url"]
+        parts.append(("page", f"RELEASE NOTES ({url})", entry["text"], url))
+        read["pages"].append(url)
+        # The release announcement often explains the change better than the list of commits.
+        article = re.search(r"(?im)\b(?:release blog|blog post|announcement)\b[\]: (]+(https://[\w.-]+\.[a-z]+/[\w./-]+)", entry["text"])
+        if article and article[1] not in pages:
+            pages.insert(0, article[1])
 
     paper_part = None
     arxiv = arxiv_of(bench)
@@ -432,6 +481,7 @@ def build(bench: dict, cache: Cache | None = None, *, web_age=README_DAYS, repo_
             read["via"] = got["via"]
     repo = repo_of(bench)
     if repo:
+        read["repo_requested"] = repo
         url = f"https://github.com/{repo}"
         got = cache.load(url, lambda: _repo(repo), 0 if repo_changed else web_age, notes)
         if got:
@@ -447,7 +497,7 @@ def build(bench: dict, cache: Cache | None = None, *, web_age=README_DAYS, repo_
         if got:
             parts.append(("card", f"DATASET CARD (huggingface.co/datasets/{dataset})", got["text"][:CARD_LIMIT], url))
             read["pages"].append(url)
-    for url in page_links(bench):
+    for url in pages[:3]:
         got = cache.load(url, lambda u=url: _page(u), web_age, notes)
         if not got:
             continue
@@ -498,11 +548,13 @@ def build(bench: dict, cache: Cache | None = None, *, web_age=README_DAYS, repo_
     readable = fetched >= FETCHED_MIN or len(summary) >= SUMMARY_MIN or bool(descriptions)
     links = [l.get("url", "") for l in (bench.get("links") or []) if l.get("url")][:8]
     head = [f"# BENCHMARK: {name}"]
+    parent = bench.get("parent") or bench.get("proposed_parent")
+    if parent:
+        head.append("Check the proposed relationship. Review only the named evaluation, even on a shared page.")
     if links:
         head.append("Links: " + " ; ".join(links))
     if summary:
         head.append("\n## DESCRIPTION (from the catalogue)\n" + summary)
-    # Keep source boundaries outside the text so old packet digests remain stable.
     text = "\n".join(head)
     sections, chars = [], {}
     for kind, heading, body, url in laid:
@@ -511,7 +563,8 @@ def build(bench: dict, cache: Cache | None = None, *, web_age=README_DAYS, repo_
         text += body
         chars[kind] = chars.get(kind, 0) + len(body)
     chars["total"] = len(text)
-    return {"id": bench["id"], "name": name, "text": text, "input": common.digest(text), "read": read,
+    digest = common.digest(parent, text) if parent else common.digest(text)
+    return {"id": bench["id"], "name": name, "text": text, "input": digest, "read": read,
             "readable": readable, "chars": chars, "notes": notes, "sections": sections}
 
 

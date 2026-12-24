@@ -63,7 +63,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from bp import common
+from bp import common, priority, resolve
 from bp.common import FetchError, say, warn
 
 RECHECK_DAYS = 14
@@ -347,6 +347,16 @@ class Arxiv:
                 self.failed += 1
                 warn(f"  arxiv: could not read {len(chunk)} papers: {err}")
         return out
+
+
+def paper_query(bench, titles):
+    """A short name needs a unique paper title from this benchmark's own records."""
+    name = bench["name"]
+    if distinctive(search_name(name)):
+        return name
+    matches = {titles[rid] for rid in bench.get("rids", []) if rid in titles
+               and title_introduces(name, titles[rid]) and distinctive(search_name(titles[rid]))}
+    return next(iter(matches)) if len(matches) == 1 else None
 
 
 def search_name(name: str) -> str:
@@ -1392,7 +1402,8 @@ def main(argv: list[str] | None = None) -> int:
     cutoff = (common.today() - dt.timedelta(days=RECHECK_DAYS)).isoformat()
     common.load_env()
 
-    benches = common.read_jsonl(state / "benchmarks.jsonl")
+    pool = priority.load(state)
+    benches = pool["benchmarks"]
     if not benches:
         warn(f"{state / 'benchmarks.jsonl'} is missing or empty: nothing to do")
         return 1
@@ -1417,18 +1428,29 @@ def main(argv: list[str] | None = None) -> int:
     old = common.by_id(common.read_jsonl(out_path))
 
     # Lacking: nothing to read from the benchmark's own links (those found here earlier do not count).
-    unreadable = {r["id"] for r in common.read_jsonl(state / "profiles.jsonl")
-                  if common.needs_sources(r)}
+    profiles = pool["profiles"]
+    gaps = {bid for bid, p in profiles.items()
+            if common.needs_sources(p) or (p.get("include") == "yes" and p.get("evidence") == {})}
+    gaps.update(bid for bid, r in pool["reviews"].items() if r.get("gap"))
+    gaps.update(r["id"] for r in common.read_jsonl(state / "priority.jsonl") if r.get("follow_up"))
+    # Only top-level priorities are persisted. Compute edition gaps from their own results.
+    mentions = priority.mentions(pool)
+    priority.external.apply_reviews(pool, mentions)
+    gaps.update(r["id"] for r in priority.assessments(pool, mentions, common.today(), children=True)
+                if r.get("follow_up"))
     recovery_cutoff = (common.today() - dt.timedelta(days=3)).isoformat()
+    only = key(args.only) if args.only else None
     lacking = []
     for b in benches:
         if b.get("parent"):
-            continue
+            if b.get("relation") not in ("version", "subset"):
+                continue
+            if not profiles.get(b["id"], {}).get("edition"):
+                gaps.add(b["id"])
         mine = {l["url"] for l in (old.get(b["id"]) or {}).get("links") or []}
-        own = [l for l in b.get("links") or [] if l["url"] not in mine and not l.get("found")]
-        if not has_something(own) or b["id"] in unreadable:
+        own = [l for l in b.get("links") or [] if l["url"] not in mine]
+        if (only and only in names(b)) or not has_something(own) or b["id"] in gaps:
             lacking.append(b)
-    only = key(args.only) if args.only else None
 
     def due(b: dict) -> tuple[bool, bool]:
         """(the cheap sources are due, the search is due)."""
@@ -1438,14 +1460,14 @@ def main(argv: list[str] | None = None) -> int:
         row = old.get(b["id"])
         if not row:
             return True, True
-        stale = last_checked(row) <= recovery_cutoff if b["id"] in unreadable else last_checked(row) < cutoff
+        stale = last_checked(row) <= recovery_cutoff if b["id"] in gaps else last_checked(row) < cutoff
         return stale, stale or SEARCH not in (row.get("tried") or [])
 
     todo = [(b, *due(b)) for b in lacking]
     todo = [t for t in todo if t[1] or t[2]]
     if args.limit is not None:
         todo = todo[:args.limit]
-    say(f"{len(lacking)} top-level benchmarks need sources; {len(todo)} are due a look-up")
+    say(f"{len(lacking)} benchmarks need sources; {len(todo)} are due a look-up")
 
     adapter_rows = {(r.get("sheet"), r.get("row")): r for r in (common.read_json(state / "adapter.json") or {}).get("rows") or []}
     status = common.by_id(common.read_jsonl(state / "harbor_status.jsonl"))
@@ -1512,7 +1534,7 @@ def main(argv: list[str] | None = None) -> int:
     for bid, c in cands.items():
         b = bench_of[bid]
         earlier = {x["url"] for x in (old.get(bid) or {}).get("links") or []}
-        own = [l for l in b.get("links") or [] if l["url"] not in earlier and not l.get("found")]
+        own = [l for l in b.get("links") or [] if l["url"] not in earlier]
         found: list[dict] = []
         for src in (RADAR, ADAPTER, HUB, PAGE):
             found = merge(found, finish(c.get(src) or [], src, b, papers), own)
@@ -1528,6 +1550,8 @@ def main(argv: list[str] | None = None) -> int:
 
     # Source 5: arXiv title search, for what is still without a paper, a repository or a dataset.
     order = attention([t[0] for t in todo], state)
+    titles = {c["rid"]: c["title"] for c in common.read_jsonl(resolve.candidate_file(state))
+              if any(link.get("kind") == "paper" for link in c.get("links", []))}
     pending = []
     for b, cheap, search in todo:
         bid = b["id"]
@@ -1540,17 +1564,18 @@ def main(argv: list[str] | None = None) -> int:
             if prev.get("links"):
                 continue
             results[bid] = {"id": bid, "checked": prev.get("checked") or today, "links": [], "tried": list(prev.get("tried") or [])}
-        if not distinctive(search_name(b["name"])):
+        title = paper_query(b, titles)
+        if not title:
             results[bid]["tried"].append(SEARCH)
             results[bid]["search"] = "name too common to search"
             counters["not searched: common name"] += 1
             continue
-        pending.append(b)
-    pending.sort(key=lambda b: order[b["id"]])
+        pending.append((b, title))
+    pending.sort(key=lambda item: order[item[0]["id"]])
     searched = 0
-    for b in pending[:max(0, args.search_limit)]:
+    for b, title in pending[:max(0, args.search_limit)]:
         bid = b["id"]
-        q = search_name(b["name"])
+        q = search_name(title)
         try:
             got, total = ax.search_title(q)
         except (FetchError, ET.ParseError) as err:
@@ -1558,7 +1583,9 @@ def main(argv: list[str] | None = None) -> int:
             warn(f"  search {b['name']!r}: {err}")
             continue
         searched += 1
-        paper, why = choose_paper(q, got, b.get("published"))
+        if title != b["name"]:
+            got = [p for p in got if key(p["title"]) == key(title)]
+        paper, why = choose_paper(b["name"], got, b.get("published"))
         if paper and not (paper.get("category", "") in AI_CATEGORIES
                           and EVAL_WORDS.search(paper["title"] + " " + paper.get("abstract", ""))):
             paper, why = None, f"the one title match ({paper['id']}, {paper.get('category')}) is not an AI evaluation paper"

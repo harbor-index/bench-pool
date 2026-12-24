@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from string import ascii_uppercase
@@ -26,13 +27,6 @@ Do not fill gaps in one row with another model's results. If evidence is insuffi
 
 """ + (queue.PROMPTS / "results.md").read_text()
 
-# Existing review keys include the original output template. Keep it out of model requests.
-CACHE_PROMPT = CRITERIA + """
-The original row supplies the citation. Return JSON {"results": [...]} with one object per row.
-Copy id and numeric score exactly. Include metric, measure, primary, direction, unit, scale,
-denominator, version, scope, setting, agent, protocol and reason. Use null for missing free text.
-Do not return a new URL, quote, date or model."""
-
 SYSTEM = CRITERIA + """
 The source already supplies the score and citation. Do not repeat them in the response.
 Use the named evaluation edition, not the dataset package build. Count distinct evaluated
@@ -42,60 +36,41 @@ of the original evaluation. A family name or a generic test split leaves version
 Return JSON {"results": [...]} with exactly one object for each input id (A, B, ...).
 Use the id on the row, even when two rows have the same model or score.
 Include only id, metric, measure, primary, direction, unit, scale, denominator, version,
-scope, setting, agent, protocol and reason. Use a boolean for primary, null for missing
-numbers or free text, and unknown for unclear classifications. Always give a brief reason."""
+scope, setting, agent, protocol, coverage_quote, setup_quote and reason. Use a boolean for primary,
+null for missing numbers or free text, and unknown for unclear classifications.
+
+For overall, give coverage_quote showing that this run covered the target evaluation. For
+standard_agent or standard_model, give setup_quote identifying the actual evaluation setup.
+Copy each excerpt literally from this row's protocol, context, quote, label, header, agent or
+instrument, at most 320 characters. A definition shared by this leaderboard can be evidence.
+A family name, model name or sampling parameters alone cannot establish the evaluated split or agent.
+If there is no supporting excerpt, use unknown for that classification and null for its quote.
+Do not invent agent names, infer overall from the absence of a subset label, or use 'unknown'
+as a version or name. A normalized reward or the end of a range is not a task pass rate.
+Always give a brief reason consistent with these decisions."""
+CRITERIA_ID = common.digest(SYSTEM)
 BATCH = 16
 
 
-def target(bench, profile):
-    evaluation = {"id": bench["id"], "name": bench["name"], "mode": bench.get("mode"),
-                  "design": profile.get("design"), "tasks_count": profile.get("tasks_count"),
-                  "subsets": (profile.get("release") or {}).get("subsets"),
-                  "verifier": (profile.get("quotes") or {}).get("verifier")}
-    if edition := profile.get("edition"):
-        evaluation["edition"] = edition["name"]
-    return evaluation
-
-
 def comparison(bench, profile):
-    """Give the reader both the grading rules and the previously reported run conditions."""
+    """All context used to decide whether a reported result measures this evaluation."""
     best = profile.get("best_reported") or {}
-    return {**target(bench, profile), "grading": (profile.get("release") or {}).get("verifier"),
-            "reported_run": {k: best[k] for k in ("metric", "version", "setting", "protocol") if best.get(k)}}
-
-
-def context_digest(evaluation):
-    return common.digest(CACHE_PROMPT, json.dumps(evaluation, sort_keys=True))
-
-
-def context_key(bench, profile):
-    saved = profile.get("score_context")
-    if not saved:
-        # Untouched profiles retain their original review keys.
-        return context_digest(target(bench, profile))
-    current = context_digest(comparison(bench, profile))
-    return saved["key"] if saved["when"] == current else current
-
-
-def carry_context(bench, old, new, same_evaluation):
-    """Keep row decisions across editorial changes only after an explicit comparison."""
-    def identity(row):
-        release = row.get("release") or {}
-        splits = sorted((s["name"], s.get("purpose") or "", s.get("size") or 0) for s in release.get("subsets") or [])
-        return (row.get("tasks_count"), splits, sorted(release.get("verifier") or []),
-                (row.get("edition") or {}).get("name"))
-
-    prior = context_key(bench, old)
-    current = context_digest(comparison(bench, new))
-    reuse = same_evaluation is True and identity(old) == identity(new)
-    new["score_context"] = {"when": current, "key": prior if reuse else common.digest(prior, current)}
+    release = profile.get("release") or {}
+    target = {"id": bench["id"], "name": bench["name"], "mode": bench.get("mode"),
+              "design": profile.get("design"), "tasks_count": profile.get("tasks_count"),
+              "subsets": release.get("subsets"), "verifier": (profile.get("quotes") or {}).get("verifier"),
+              "grading": release.get("verifier"),
+              "reported_run": {k: best[k] for k in ("metric", "version", "setting", "protocol") if best.get(k)}}
+    if edition := profile.get("edition"):
+        target["edition"] = edition["name"]
+    return target
 
 
 def groups(st, mentions):
     """Bind each decision to its own source row and evaluation, independent of other rows."""
     for bid, info in mentions.items():
         profile = st["profiles"].get(bid)
-        if not info["scores"] or not common.has_profile_source(profile) or profile.get("include") != "yes":
+        if not info["scores"] or not queue.reviewed(profile):
             continue
         bench = st["by_id"][bid]
         if bench.get("parent") and not profile.get("edition"):
@@ -103,7 +78,7 @@ def groups(st, mentions):
         evaluation = comparison(bench, profile)
         if info.get("editions"):
             evaluation["editions"] = sorted(info["editions"])
-        context = context_key(bench, profile)
+        context = common.digest(CRITERIA_ID, json.dumps(evaluation, sort_keys=True))
         rows = {}
         for row in info["scores"]:
             if (row.get("via") or row.get("scope") in ("variant", "subset", "unresolved_protocol")
@@ -138,6 +113,17 @@ def decision(row, answer):
         if field != "source" and answer.get(field) not in choices:
             raise ValueError(f"missing or invalid {field}")
     fields = schema.result_fields(answer, [])
+    # Each positive claim needs a citation from this source row.
+    texts = [row.get(k) for k in ("protocol", "context", "quote", "label", "header", "agent", "instrument")]
+    for field, citation in (("scope", "coverage_quote"), ("setting", "setup_quote")):
+        if fields[field] not in ("overall", "standard_agent", "standard_model"):
+            continue
+        excerpt = answer.get(citation)
+        if (isinstance(excerpt, str) and excerpt.strip() and len(excerpt) <= 320
+                and any(isinstance(text, str) and excerpt in text for text in texts)):
+            fields[citation] = excerpt
+        else:
+            fields[field] = "unknown"
     # The reader may reject an optimistic source label but cannot relax a restriction.
     if row.get("primary") is False:
         fields["primary"] = False
@@ -158,12 +144,21 @@ def decision(row, answer):
 
 
 def batches(st, mentions, today):
-    direct = {entry["url"] for entry in boards.entries(st.get("direct", {}))}
+    direct = {entry.get("context_url") or entry["url"] for entry in boards.entries(st.get("direct", {}))}
+    reviews = st["score_reviews"]
+
     for target, rows in groups(st, mentions):
         pending = [(key, row) for key, row in rows.items()
-                   if key not in st["score_reviews"] and (row.get("date") or "") <= today.isoformat()]
+                   if key not in reviews and (row.get("date") or "") <= today.isoformat()]
         pending.sort(key=lambda pair: pair[1].get("date") or "", reverse=True)
-        pending.sort(key=lambda pair: pair[1].get("context_url") not in direct)
+        # One row per direct board per round, newest first within each round.
+        counts, turns = Counter(), {}
+        for key, row in pending:
+            url = row.get("context_url")
+            if url in direct:
+                turns[key] = counts[url]
+                counts[url] += 1
+        pending.sort(key=lambda pair: turns.get(pair[0], len(rows)))
         for start in range(0, len(pending), BATCH):
             yield target, dict(pending[start:start + BATCH])
 
@@ -247,44 +242,72 @@ def main(argv=None):
     today = common.today()
     reviews = st["score_reviews"]
 
-    mentions = priority.mentions(st, today)
-    if args.ids_file:
-        ids = set(queue.read_ids(None, args.ids_file))
-        mentions = {k: v for k, v in mentions.items() if k in ids}
-    if args.reports_only:
-        for info in mentions.values():
-            info["scores"] = [r for r in info["scores"] if r["source"] == "release report" and "block" in r]
-    pending = pending_batches(st, mentions, today)
+    ids = set(queue.read_ids(None, args.ids_file)) if args.ids_file else None
+
+    def queue_batches():
+        mentions = priority.mentions(st, today)
+        if ids is not None:
+            mentions = {k: v for k, v in mentions.items() if k in ids}
+        if args.reports_only:
+            for info in mentions.values():
+                info["scores"] = [r for r in info["scores"] if r["source"] == "release report" and "block" in r]
+        return pending_batches(st, mentions, today)
+
+    pending = queue_batches()
     queued = sum(len(rows) for _, rows in pending)
     common.say(f"{len(pending)} batches pending, {queued} results")
     if not args.apply:
         return 0
     reader = Reader("scores", SYSTEM, backfill=args.backfill)
     model = api.model_name()
-    if not args.all:
-        pending = pending[:args.limit]
-    total = sum(len(rows) for _, rows in pending)
-    attempted = reviewed = 0
+    limit = None if args.all else args.limit
+    selected = pending[:limit]
+    completed = set()
+    attempted = 0
+
+    def process(items, *, retry=False):
+        nonlocal attempted
+        routed = False
+        for start in range(0, len(items), args.workers):
+            group = items[start:start + args.workers]
+            if not retry:
+                attempted += len(group)
+            jobs = {pool.submit(review, batch, reader): batch[0] for batch in group}
+            changed = False
+            for future in as_completed(jobs):
+                evaluation = jobs[future]
+                for key, fields in future.result().items():
+                    if evaluation.get("editions") and fields.get("version"):
+                        routed = True
+                    reviews[key] = {"id": key, "benchmark": evaluation["id"], "fields": fields,
+                                    "criteria": CRITERIA_ID, "reader": model, "checked": today.isoformat()}
+                    completed.add(key)
+                    changed = True
+            if changed:
+                common.write_jsonl(args.state_dir / "score_reviews.jsonl", list(reviews.values()))
+            reader.progress(len(completed), queued)
+            if reader.stopped.is_set():
+                break
+        return routed
+
     with ThreadPoolExecutor(args.workers) as pool:
-        for items in reader.passes(pending):
-            for start in range(0, len(items), args.workers):
-                group = items[start:start + args.workers]
-                if not reader.retrying:
-                    attempted += len(group)
-                jobs = {pool.submit(review, batch, reader): batch[0]["id"] for batch in group}
-                for future in as_completed(jobs):
-                    accepted = future.result()
-                    if not accepted:
-                        continue
-                    for key, fields in accepted.items():
-                        reviews[key] = {"id": key, "benchmark": jobs[future], "fields": fields,
-                                        "reader": model, "checked": today.isoformat()}
-                    reviewed += len(accepted)
-                    common.write_jsonl(args.state_dir / "score_reviews.jsonl", list(reviews.values()))
-                reader.progress(reviewed, queued)
-                if reader.stopped.is_set():
-                    break
-    ok = sum(rows.keys() <= reviews.keys() for _, rows in pending[:attempted])
+        for items in reader.passes(selected):
+            routed = process(items, retry=reader.retrying)
+            # A family reading can identify an edition. Only the original source goes to that edition.
+            if routed and not reader.stopped.is_set():
+                seen = {key for _, rows in pending for key in rows}
+                for target, rows in queue_batches():
+                    new = {key: row for key, row in rows.items() if key not in seen}
+                    if new:
+                        pending.append((target, new))
+                        queued += len(new)
+                extra = pending[len(selected):limit]
+                if extra:
+                    selected.extend(extra)
+                    process(extra)
+    total = sum(len(rows) for _, rows in selected)
+    reviewed = len(completed)
+    ok = sum(rows.keys() <= completed for _, rows in selected[:attempted])
     stats = dict(attempted=attempted, ok=ok, failed=attempted - ok, reviewed=reviewed, queued=queued, selected=total,
                  remaining=queued - reviewed, waiting=queued - total, incomplete=total - reviewed)
     if reader.stopped.is_set():
