@@ -225,7 +225,8 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
             "id": b["id"], "name": b.get("name"), **domain(b), "mode": b.get("mode"), "mm": b.get("mm"),
             "published": b.get("published"), "first_seen": b.get("first_seen"), "new": p.get("new"),
             "links": b.get("links") or [], "problem": prof.get("problem"), "highlight": prof.get("highlight"),
-            "design": prof.get("design"), "tasks_count": prof.get("tasks_count"), "release": prof.get("release"),
+            "design": prof.get("design"), "evaluation": prof.get("evaluation"), "release": prof.get("release"),
+            "tasks_count": prof.get("tasks_count"), "collection_count": prof.get("collection_count"),
             "read_at": prof.get("judged_at"),
             "harbor_format": hf.get("value"), "harbor_format_url": hf.get("url"),
             "saturation": p.get("saturation"), "best": p.get("best"), "score_pct": p.get("score_pct"),
@@ -422,7 +423,8 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
              "identity_note": prof.get("identity_note"), "read_at": prof.get("judged_at")}
         if b["id"] in editions:
             d.update(assessment=editions[b["id"]], edition=prof["edition"], release=prof["release"],
-                     tasks_count=prof["tasks_count"], design=prof["design"])
+                     tasks_count=prof["tasks_count"], design=prof["design"],
+                     evaluation=prof.get("evaluation"), collection_count=prof.get("collection_count"))
         details[b["id"]] = {k: v for k, v in d.items() if v}
 
     # ---- meta (sizes are added by main)

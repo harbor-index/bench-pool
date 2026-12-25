@@ -2,6 +2,8 @@ Decide what someone studying difficult, valuable work could learn from the named
 
 ## Establish the claim
 
+Use target.evaluation and target.edition to locate the requested work in the sources. Assess that scope independently. If the sources do not resolve a distinction that affects your decision, identify it in gap. A defect fixed before this release is history. A defect in a different split requires evidence that it carries over.
+
 Identify the work a participant must do, the outcome the evaluation claims to measure and what actually earns credit. Keep the same release, population, unit and protocol throughout. Ground your assessment in the primary methods, results and corrections. Use a secondary source only for the setting it documents. Keep evidence about a specific run separate from evidence about the evaluation itself.
 
 Check the strongest case for the measurement against the strongest relevant counterexample. For a change in method, identify what was held fixed, what changed and how the authors separated that effect from other causes. Check the underlying counts and directions before interpreting an aggregate. A small net change can hide offsetting corrections. Distinguish observed failures from possible ones and resolved problems from those still present.

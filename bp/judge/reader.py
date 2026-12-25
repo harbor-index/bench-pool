@@ -46,9 +46,9 @@ class Reader:
                    f"{elapsed:.0f}s elapsed, tokens in={self.tokens_in} out={self.tokens_out}, "
                    f"{self.missing_usage} responses without usage")
 
-    def ask(self, label, message, parse, **tags):
+    def ask(self, label, message, parse, *, retry=True, **tags):
         start, budget = self.resume.pop(label, (1, None))
-        for attempt, delay in enumerate((*self.waits, None), start):
+        for attempt, delay in enumerate((*self.waits, None) if retry else (None,), start):
             if self.stopped.is_set() or time.time() >= self.deadline:
                 raise api.CallError("review stopped or deadline reached", retryable=False)
             started = time.monotonic()

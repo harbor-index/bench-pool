@@ -306,7 +306,7 @@ def mentions(st: dict, today: dt.date | None = None, *, include_scores=True) -> 
                     got.setdefault("reports", []).append(use)
                 value = str(item["value"])
                 row = {k: item[k] for k in ("label", "model", "url", "header", "table", "row", "column", "block",
-                                            "quote", "context", "attribution", "via", "scope", "evidence") if k in item}
+                                            "quote", "context", "attribution", "via", "scope", "evidence", "denominator") if k in item}
                 if value.endswith("%"):
                     row.update(unit="percent", scale=100)
                 got["scores"].append({**row, "model": item.get("header") or item["model"],
@@ -366,7 +366,7 @@ def edition_items(st, root, info):
                 if decision.get("scope") != "variant" or not (title := by_id.get(decision.get("edition_id"))):
                     continue
                 if "documents" in row:
-                    keys = ("model", "score", "metric", "unit", "version", "source", "url", "quote")
+                    keys = ("model", "score", "metric", "unit", "denominator", "version", "source", "url", "quote")
                     yield "scores", title, {k: decision[k] for k in keys if k in decision}
                 else:
                     yield "scores", title, row

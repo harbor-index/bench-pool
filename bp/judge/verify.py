@@ -30,7 +30,7 @@ def evidence(profile):
 
 def material(bench, profile):
     return {"id": bench["id"], "name": bench["name"], "input": profile.get("input"),
-            "evidence": evidence(profile)}
+            "scope": records.target(bench, profile), "evidence": evidence(profile)}
 
 
 def reference_for(bench, st):
@@ -50,8 +50,7 @@ def reference_for(bench, st):
 
 
 def fingerprint(target, peer=None, reference=None):
-    # The target is read from its documents. Only peer quotes enter the request.
-    sources = [{k: target.get(k) for k in ("id", "name", "input")}, peer]
+    sources = [target.get("scope"), target.get("input"), peer]
     if reference and reference != peer:
         sources.append(reference)
     return common.digest(SYSTEM, json.dumps(sources, sort_keys=True))
@@ -188,13 +187,13 @@ def assess(bench, st, reader):
     peers = peers_for(bench, st, reference)
     sources = records.passages(originals)
     read = st["profiles"][bid]["read"]
-    request = {"target": {"id": bid, "name": bench["name"]}, "sources": sources, "peers": peers,
+    request = {"target": target["scope"], "sources": sources, "peers": peers,
                "limits": {key: read[key] for key in ("cut", "missing") if read.get(key)}}
 
     def parse(reply):
         return validate(store.parse_json(reply, dict), target, peers, sources, reference)
 
-    message = json.dumps(request, ensure_ascii=False, sort_keys=True)
+    message = json.dumps(request, ensure_ascii=False)
     request_id = records.request_id(SYSTEM, message)
     try:
         result = reader.ask(f"verify {bid}", message, parse, benchmark=bid,

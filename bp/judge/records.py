@@ -3,8 +3,10 @@
 import gzip
 import json
 import os
+import re
 import textwrap
 import threading
+import unicodedata
 from pathlib import Path
 
 from bp import common
@@ -35,6 +37,18 @@ def record(state, stage, **fields):
             stream.write(event)
 
 
+def target(bench, profile):
+    """Use one evaluation boundary for measurement, research and their cache keys."""
+    scope = {"id": bench["id"], "name": bench["name"]}
+    for field in ("evaluation", "tasks_count", "collection_count"):
+        if profile.get(field) is not None:
+            scope[field] = profile[field]
+    if edition := profile.get("edition"):
+        scope["edition"] = {k: edition[k] for k in ("name", "kind", "change", "compared_to",
+                                                     "tasks", "environment", "grading") if k in edition}
+    return scope
+
+
 def documents(text, sections):
     """Keep the source IDs printed in the packet, including gaps for file listings."""
     return {f"s{i}": {"kind": kind, "url": url, "text": text[start:end]}
@@ -51,6 +65,47 @@ def passages(docs):
         numbered[source] = {"kind": doc["kind"], "url": doc["url"],
                             "passages": {f"{source}.{n}": text for n, text in enumerate(lines, 1)}}
     return numbered
+
+
+_NUMBER = re.compile(r"[+-]?(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?%?|[+-]?\.\d+%?")
+
+
+def mark_numbers(lines, values):
+    """Leave each line intact. Give each printed number an address in this request."""
+    marked = {}
+    for ref, text in lines.items():
+        plain = unicodedata.normalize("NFKC", text).replace("−", "-")
+        plain = re.sub(r"<(?:th|td)\b[^>]*>", " ", plain)
+        plain = re.sub(r"(?<=\d)\s+(?=%)", "", plain)
+        labels = []
+        for token in _NUMBER.findall(plain):
+            key = f"n{len(values) + 1}"
+            values[key] = (ref, token.replace(",", ""))
+            labels.append(f"{key}={token}")
+        marked[ref] = text + ("  [" + " ".join(labels) + "]" if labels else "")
+    return marked
+
+
+def measurement(row, values, refs):
+    """Only the selected number and total supply values, regardless of citation order."""
+    def selected(field):
+        key = row.get(field)
+        if not isinstance(key, str) or key not in values:
+            raise ValueError(f"unknown {field}: {key}")
+        return values[key]
+
+    ref, value = selected("value_id")
+    if not isinstance(refs, list) or not all(isinstance(r, str) for r in refs):
+        raise ValueError("expected supporting passage IDs")
+    cited = [*refs, ref]
+    total = None
+    if row.get("total_id") is not None:
+        other, token = selected("total_id")
+        if not token.isdecimal() or int(token) <= 0:
+            raise ValueError("total_id must identify a positive integer")
+        total = int(token)
+        cited.append(other)
+    return ref, value, total, list(dict.fromkeys(cited))
 
 
 def citation(sources, refs):

@@ -20,13 +20,11 @@ BATCH = 16
 def comparison(bench, profile):
     """All context used to decide whether a reported result measures this evaluation."""
     release = profile.get("release") or {}
-    target = {"id": bench["id"], "name": bench["name"], "mode": bench.get("mode"),
-              "design": profile.get("design"), "tasks_count": profile.get("tasks_count"),
-              "subsets": release.get("subsets"), "verifier": (profile.get("quotes") or {}).get("verifier"),
-              "grading": release.get("verifier"), "unit_evidence": (profile.get("quotes") or {}).get("tasks_count")}
-    if edition := profile.get("edition"):
-        target["edition"] = {k: edition.get(k) for k in ("name", "kind", "change")}
-    return target
+    quotes = profile.get("quotes") or {}
+    return {**records.target(bench, profile), "mode": bench.get("mode"), "design": profile.get("design"),
+            "subsets": release.get("subsets"), "grading": release.get("verifier"),
+            "verifier": quotes.get("verifier"), "unit_evidence": quotes.get("tasks_count"),
+            "scope_evidence": quotes.get("evaluation")}
 
 
 def groups(st, mentions, *, reports_only=False):
@@ -92,7 +90,7 @@ def decision(row, answer):
     unit = fields["unit"]
     if row.get("unit") and row["unit"] != unit:
         fields["raw_unit"] = row["unit"]
-    n = answer.get("denominator")
+    n = row.get("denominator") if row.get("denominator") is not None else answer.get("denominator")
     if n is not None and (type(n) is not int or n <= 0):
         raise ValueError("invalid denominator")
     fields["denominator"] = n
@@ -100,19 +98,61 @@ def decision(row, answer):
     return fields
 
 
-def publication(answer, sources):
-    """Attach the original passages, including the row the number came from."""
-    refs = answer.get("refs")
+def publication(answer, sources, values):
+    """Resolve the selected cells in the unchanged source, including their own citations."""
+    ref, raw, total, refs = records.measurement(answer, values, answer.get("refs", []))
     cited = records.citation(sources, refs)
-    doc = sources[refs[0].split(".")[0]]
-    score = answer.get("score")
-    if type(score) not in (float, int) or score not in schema.score_numbers(doc["passages"][refs[0]]):
-        raise ValueError("score absent from cited passages")
-    fields = decision({}, answer)
-    if fields["unit"] == "count" and fields["denominator"] is not None:
-        if fields["denominator"] not in schema.score_numbers(cited["quote"]):
-            raise ValueError("total absent from cited passages")
-    return {**fields, **cited, "model": answer.get("model"), "score": score, "source": doc["kind"], "url": doc["url"]}
+    doc = sources[ref.partition(".")[0]]
+    fields = decision({}, dict(answer, denominator=total))
+    return {**fields, **cited, "model": answer.get("model"), "score": float(raw.removesuffix("%")),
+            "raw_value": raw, "value_ref": ref, "source": doc["kind"], "url": doc["url"]}
+
+
+def publications(answers, sources, values, payload, reader, label, tags):
+    accepted, unresolved = [], []
+    for i, row in enumerate(answers):
+        try:
+            if not isinstance(row, dict):
+                raise ValueError("expected a result object")
+            accepted.append(publication(row, sources, values))
+            continue
+        except ValueError as err:
+            issue = {"index": i, "problem": str(err), "answer": row}
+        records.record(reader.state, "score-checks", **tags, rejected=issue)
+        try:
+            accepted.append(repair(issue, sources, values, payload, reader, label, tags))
+        except (api.Unavailable, api.CallError, ValueError) as err:
+            unresolved.append({"index": i, "problem": str(err)})
+    return {"results": accepted, **({"unresolved": unresolved} if unresolved else {})}
+
+
+def repair(issue, sources, values, payload, reader, label, tags):
+    """Revisit only this result and the passages it addressed, once."""
+    row = issue["answer"]
+    if not isinstance(row, dict):
+        raise ValueError(issue["problem"])
+    refs = row.get("refs")
+    selected = {ref for ref in refs if isinstance(ref, str)} if isinstance(refs, list) else set()
+    selected.update(ref for key, (ref, _) in values.items() if key in (row.get("value_id"), row.get("total_id")))
+    lines = {ref: text for doc in payload["sources"].values()
+             for ref, text in doc["passages"].items() if ref in selected}
+    if not lines:
+        raise ValueError(issue["problem"])
+    available = {k: v for k, v in values.items() if v[0] in lines}
+    message = json.dumps({"target": payload["target"], "repair": issue, "sources": lines}, ensure_ascii=False)
+    details = dict(tags, parent=tags["request_id"], request_id=records.request_id(SYSTEM, message),
+                   repair=issue["index"])
+
+    def parse(reply):
+        rows = store.parse_json(reply, list)
+        if len(rows) != 1 or not isinstance(rows[0], dict):
+            raise ValueError("no single supported correction")
+        result = publication(rows[0], sources, available)
+        if not lines.keys() >= set(result["refs"]):
+            raise ValueError("correction cites a passage outside the request")
+        return result
+
+    return reader.ask(f"{label}/repair-{issue['index']}", message, parse, retry=False, **details)
 
 
 def batches(st, mentions, today, *, reports_only=False):
@@ -164,20 +204,17 @@ def review(batch, reader):
             records.record(reader.state, "score-checks", benchmark=bid, source_input=digest, error="sources unavailable")
             common.warn(f"{bid}: saved documents unavailable")
             return {}
-        payload["sources"] = records.passages(originals)
+        sources, values = records.passages(originals), {}
+        payload["sources"] = {key: dict(doc, passages=records.mark_numbers(doc["passages"], values))
+                              for key, doc in sources.items()}
     else:
         payload["rows"] = [dict(rows[key], id=ref) for ref, key in keys.items()]
 
     def parse(reply):
-        answers = store.parse_json(reply, list)
-        if not all(isinstance(a, dict) for a in answers):
-            raise ValueError("expected a list of decisions")
-        if digest:
-            return {first: {"results": [publication(a, payload["sources"]) for a in answers]}}
-        return answers
+        return store.parse_json(reply, list)
 
     label = f"{bid}/{first}"
-    message = json.dumps(payload, ensure_ascii=False, sort_keys=True)
+    message = json.dumps(payload, ensure_ascii=False)
     request_id = records.request_id(SYSTEM, message)
     tags = {"benchmark": bid, "request_id": request_id, "source_input": digest, "rows": len(rows)}
     try:
@@ -189,12 +226,13 @@ def review(batch, reader):
         reader.defer(batch, err)
         return {}
     if digest:
-        records.record(reader.state, "score-checks", **tags, validated=answers[first])
-        return answers
+        result = publications(answers, sources, values, payload, reader, label, tags)
+        records.record(reader.state, "score-checks", **tags, validated=result)
+        return {first: result}
 
     by_id = {ref: [] for ref in keys}
     for answer in answers:
-        ids = answer.get("ids")
+        ids = answer.get("ids") if isinstance(answer, dict) else None
         if isinstance(ids, list):
             for ref in ids:
                 if isinstance(ref, str) and ref in keys:
@@ -272,7 +310,8 @@ def main(argv=None):
             for future in as_completed(jobs):
                 evaluation = jobs[future]
                 for key, fields in future.result().items():
-                    if evaluation.get("editions") and fields.get("edition_id"):
+                    if evaluation.get("editions") and any(
+                            r.get("edition_id") for r in fields.get("results", [fields])):
                         routed = True
                     reviews[key] = {"id": key, "benchmark": evaluation["id"], "fields": fields,
                                     "criteria": CRITERIA_ID, "reader": model, "checked": today.isoformat()}
@@ -305,6 +344,7 @@ def main(argv=None):
     ok = sum(rows.keys() <= completed for _, rows in selected[:attempted])
     stats = dict(attempted=attempted, ok=ok, failed=attempted - ok, reviewed=reviewed, queued=queued, selected=total,
                  remaining=queued - reviewed, waiting=queued - total, incomplete=total - reviewed)
+    stats["unresolved"] = sum(len(reviews[key]["fields"].get("unresolved", [])) for key in completed)
     if reader.stopped.is_set():
         stats["unavailable"] = True
     common.say("RESULT " + json.dumps(stats))

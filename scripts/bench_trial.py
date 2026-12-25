@@ -105,11 +105,11 @@ def progress(*parts):
 
 def record(label, counts, code):
     stats = dict(counts)
-    stats["status"] = "unavailable" if code == 3 else "incomplete" if code or stats.get("remaining") else "done"
+    stats["status"] = "unavailable" if code == 3 else "incomplete" if code or stats.get("remaining") or stats.get("unresolved") else "done"
     path = REPORT / "stages.json"
     common.write_json(path, {**common.read_json(path, {}), label: stats})
     progress(label, stats["status"])
-    if stats["status"] != "done":
+    if stats["status"] != "done" and not (label.endswith("scores") and code != 3):
         raise SystemExit("Review stage incomplete")
 
 

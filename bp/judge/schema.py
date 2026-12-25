@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import math
 import re
-import unicodedata
 
 from bp.common import AREAS, MODES
 from bp.judge import records
@@ -24,7 +23,7 @@ RESULT_FIELDS = {
     "scope": ("overall", "subset", "variant", "unknown"),
     "setting": ("standard_agent", "standard_model", "nonstandard", "unknown"),
 }
-REF_KEYS = ("tasks_count", "highlight", "design", "identity", "edition", "tasks", "verifier", "origin",
+REF_KEYS = ("evaluation", "collection_count", "tasks_count", "highlight", "design", "identity", "edition", "tasks", "verifier", "origin",
             "trajectories", "oracle", "harbor_format")
 
 LIMITS = {"highlight": 160, "why_not": 160, "problem": 160, "design": 300, "note": 200,
@@ -53,7 +52,7 @@ EXAMPLES = {
         "relationship": None, "identity_note": None,
         "edition": {"name": "", "kind": "", "change": "",
                     "compared_to": None, "tasks": "", "environment": "", "grading": ""},
-        "tasks_count": None,
+        "evaluation": None, "tasks_count": None, "collection_count": None,
         "release": {
             "tasks": "", "tasks_url": None, "subsets": [{"name": "", "purpose": "", "size": None, "note": ""}],
             "trajectories": "", "oracle": "", "verifier": [], "verifier_note": None,
@@ -187,16 +186,6 @@ def _subsets(value, problems: list[str]) -> list[dict]:
     return out
 
 
-def number_text(text):
-    plain = unicodedata.normalize("NFKC", text).replace("−", "-")
-    plain = re.sub(r"<(?:th|td)\b[^>]*>", " ", plain)
-    return re.sub(r"(?<=\d),(?=\d{3}\b)|(?<=\d)\s+(?=%)", "", plain)
-
-
-def score_numbers(quote):
-    return [float(n) for n in re.findall(r"(?<![\d.])[+-]?(?:\d+(?:\.\d+)?|\.\d+)", number_text(quote))]
-
-
 def validate_profile(row, text, bench_id=None, *, sections=None):
     """Bind facts to the original passages. Do not infer or rename the evaluation."""
     if not isinstance(row, dict) or row.get("include") not in INCLUDE:
@@ -240,9 +229,11 @@ def validate_profile(row, text, bench_id=None, *, sections=None):
         return None, ["missing exclusion reason"]
     if include != "unreadable" and not (out["design"] or out["problem"]):
         return None, ["missing description"]
-    out["tasks_count"] = _int(row.get("tasks_count"))
-    if row.get("tasks_count") is not None and not out["tasks_count"]:
-        return None, ["tasks_count must be a positive integer or null"]
+    out["evaluation"] = _text(row, "evaluation", 500, problems)
+    for key in ("tasks_count", "collection_count"):
+        out[key] = _int(row.get(key))
+        if row.get(key) is not None and not out[key]:
+            return None, [f"{key} must be a positive integer or null"]
 
     rel = row.get("release") or {}
     if not isinstance(rel, dict):
@@ -253,7 +244,7 @@ def validate_profile(row, text, bench_id=None, *, sections=None):
         problems.append("tasks_url absent from the material")
         tasks_url = None
     release = {"tasks_url": tasks_url, "subsets": _subsets(rel.get("subsets"), problems)}
-    required = set()
+    required = {key for key in ("evaluation", "tasks_count", "collection_count") if out[key]}
     for key, choices in (("tasks", TASKS), ("trajectories", TRAJECTORIES), ("oracle", ORACLE)):
         release[key] = _enum(rel.get(key), choices, "not_stated", problems, key)
         if release[key] != "not_stated":
@@ -266,8 +257,6 @@ def validate_profile(row, text, bench_id=None, *, sections=None):
     names = rel.get("reformed_from")
     release["reformed_from"] = [n for n in names if isinstance(n, str)] if isinstance(names, list) else []
     out["release"] = release
-    if out["tasks_count"]:
-        required.add("tasks_count")
     harbor = _enum(row.get("harbor_format"), HARBOR, "not_stated", problems, "harbor_format")
     if harbor != "not_stated":
         required.add("harbor_format")
