@@ -1,14 +1,14 @@
 name: Isolated review sample
 on:
   push:
-    branches: [trial/bench-pool-review-1225b]
+    branches: [trial/bench-pool-review-1225c]
     paths: [.github/workflows/bench-trial.yml]
 
 permissions:
   contents: read
 
 concurrency:
-  group: isolated-bench-pool-review-1225b
+  group: isolated-bench-pool-review-1225c
   cancel-in-progress: false
 
 jobs:
@@ -46,7 +46,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python -m scripts.bench_trial prepare
-      - name: Read six pilot evaluations
+      - name: Review facts, scores and research value for six evaluations and check the export
         id: pilot
         env: *reader
         run: python -m scripts.bench_trial pilot
@@ -67,13 +67,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/inspect-trial.sh pilot
+      - name: Collect the remaining 24 inputs
+        id: prepare_rest
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m scripts.bench_trial prepare-rest
       - name: Read the other 24 evaluations
         id: rest
         env: *reader
         run: python -m scripts.bench_trial rest
       - name: Seal rest records
         id: seal_rest
-        if: ${{ !cancelled() && steps.rest.outcome != 'skipped' }}
+        if: ${{ !cancelled() && steps.prepare_rest.outcome != 'skipped' }}
         shell: bash
         run: |
           tar -C data/work -czf - trial | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out "$RUNNER_TEMP/rest.cms" scripts/trial.crt
@@ -88,7 +93,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/inspect-trial.sh rest
-      - name: Check external results
+      - name: Check the remaining document and external results
         id: scores
         env: *reader
         run: python -m scripts.bench_trial scores

@@ -25,7 +25,7 @@ from bp import common
 
 RETRY_WAITS = (15, 45, 120, 300, 300)      # seconds; an overloaded endpoint is waited out, not skipped
 RETRY_HTTP = (408, 429, 500, 502, 503, 504, 529)
-EFFORT = "medium"
+EFFORT = "low"
 _usage_lock = threading.Lock()
 QUOTA_WORDS = re.compile(r"quota|credit|balance|billing|insufficient|payment|exceeded your|out of funds|recharge", re.I)
 
@@ -96,7 +96,8 @@ def complete(system: str, user: str | list, timeout: int = 900, waits=None, *, m
     body = {"model": model, "reasoning_effort": EFFORT,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     if os.environ.get("OPENAI_THINKING", "").strip().lower() in ("off", "false", "0", "no"):
-        body["enable_thinking"] = False
+        body.pop("reasoning_effort")
+        body["thinking"] = {"type": "disabled"}
     configured_limit = os.environ.get("OPENAI_MAX_TOKENS", "").strip()
     if configured_limit.isdigit():
         body["max_tokens"] = int(configured_limit)
@@ -147,6 +148,8 @@ def complete(system: str, user: str | list, timeout: int = 900, waits=None, *, m
         if details is None:
             details = {}
         details["finish_reason"] = choice.get("finish_reason")
+        details["effort"] = payload.get("reasoning_effort")
+        details["content_chars"] = len(content) if isinstance(content, str) else 0
         details["max_tokens"] = payload.get("max_tokens")
         if path := os.environ.get("BP_USAGE_FILE"):
             record_usage(path, data, model, **details)

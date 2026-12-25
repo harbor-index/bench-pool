@@ -14,27 +14,6 @@ GOOD = {"screen": schema.is_good_screen, "profile": schema.is_good_profile}
 _lock = threading.Lock()
 
 
-def _separate_subset(body, problems):
-    """Keep a reading of a narrower release without publishing it as the target."""
-    edition = body.pop("edition")
-    name = edition["name"]
-    subsets = body["release"]["subsets"]
-    if edition["url"] and not any(common.norm(s["name"]) == common.norm(name) for s in subsets):
-        subsets.insert(0, {"name": name, "purpose": "other", "size": body["tasks_count"],
-                           "note": edition.get("change")})
-    for field in ("tasks_count", "highlight"):
-        body[field] = None
-        body["quotes"].pop(field, None)
-        body.get("evidence", {}).pop(field, None)
-    for result in [body["best_reported"], *body.get("other_results", [])]:
-        if not result:
-            continue
-        version = result.get("version")
-        if result["scope"] != "variant" and (not version or common.norm(version) == common.norm(name)):
-            result["scope"] = "subset"
-    problems.append(f"separated subset {name} from the requested evaluation")
-
-
 def stamp(task: str, clean: dict, backend: str, model: str | None, version: str, packet: dict,
           *, problems=None) -> dict:
     """A validated answer as a state row. `id`, `input` and `read` come from the packet, never from the model."""
@@ -42,38 +21,8 @@ def stamp(task: str, clean: dict, backend: str, model: str | None, version: str,
     if task == "screen":
         return {**clean, "input": packet["input"], "judged_by": by, "judged_at": common.today().isoformat()}
     body = {k: v for k, v in clean.items() if k != "id"}
-    if problems is None:
-        problems = []
-    # Bind each result to a single source actually read, never a model-supplied URL.
-    sources = schema.source_texts(packet["text"], packet.get("sections", []))
-    for result in [body.get("edition"), body.get("best_reported"), *body.get("other_results", [])]:
-        if result:
-            doc = schema.cited_source(sources, result.get("source"), result["quote"])
-            if doc:
-                result.update(source=doc["kind"], url=doc["url"])
-            else:
-                result.update(source="unknown", url=None)
-                label = "edition" if result is body.get("edition") else f"score {result['score']}"
-                problems.append(f"{label}: citation does not identify one source")
-    edition = body.get("edition")
-    if edition and edition.get("kind") == "subset" and common.norm(edition["name"]) != common.norm(packet["name"]):
-        _separate_subset(body, problems)
-    elif edition and not edition["url"]:
-        del body["edition"]
-    best = body.get("best_reported")
-    if best and best["scope"] in ("subset", "variant"):
-        body.setdefault("other_results", []).insert(0, best)
-        body["best_reported"] = None
     if packet.get("family"):
         body["proposed_parent"] = packet["family"]
-        if (body.get("relationship") == "unrelated"
-                and not (body.get("identity_note") and body.get("evidence", {}).get("identity"))):
-            body["relationship"] = "uncertain"
-            problems.append("unrelated: missing identity evidence or reason, set to uncertain")
-        if body.get("edition") and (body.get("relationship") != "related"
-                                    or common.norm(body["edition"]["name"]) != common.norm(packet["name"])):
-            del body["edition"]
-            problems.append("edition removed: unconfirmed relationship or title mismatch")
         body.setdefault("edition", None)
     return {"id": packet["id"], "judged_at": common.today().isoformat(), "judged_by": by,
             "input": packet["input"], "read": packet["read"], **body}

@@ -42,8 +42,7 @@ def prompt(task: str) -> tuple[str, str]:
         raise ValueError(f"{task}.md must start with a line 'version: ...'")
     rest = rest.replace("{{taxonomy}}", taxonomy.prompt())
     if task == "profile":
-        rest = rest.replace("{{results}}", (PROMPTS / "results.md").read_text().strip())
-        rest = rest.replace("{{example}}", json.dumps(schema.EXAMPLES[task], indent=2))
+        rest = rest.replace("{{example}}", json.dumps(schema.EXAMPLES[task]))
     return first.split(":", 1)[1].strip(), rest.strip() + "\n"
 
 

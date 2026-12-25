@@ -1,23 +1,4 @@
-"""What a judge's answer must look like, for both tasks and both backends.
-
-`validate_screen` and `validate_profile` return `(clean_row, problems)`:
-- `clean_row` is None when the answer cannot be used (the reasons are in `problems`);
-- otherwise `problems` lists what was repaired: a field shortened, an unknown value
-  dropped, a fact downgraded to "not_stated" because its quote is not in the text.
-
-Evidence must occur in the source document. Literal matches normalize Unicode and
-whitespace and preserve numeric boundaries. An ellipsis joins passages in source order.
-
-What happens when a quote is missing or not found:
-    release.tasks         -> "not_stated", tasks_url dropped
-    release.verifier      -> [] and no note        (the list has no "not_stated"; empty means it)
-    release.origin        -> [] and no note, reformed_from []
-    release.trajectories  -> "not_stated"
-    release.oracle        -> "not_stated"
-    harbor_format         -> {"value": "not_stated", "quote": null, "url": null}
-    best_reported         -> null (also when the quote does not contain the number)
-    quotes.highlight      -> the quote is dropped; `include` is a judgement and stays
-"""
+"""Validate response structure and resolve passage IDs against the supplied documents."""
 from __future__ import annotations
 
 import math
@@ -28,7 +9,7 @@ from bp.common import AREAS, MODES
 from bp.judge import records
 
 INCLUDE = ("yes", "no", "unreadable")
-EDITION_KINDS = ("patch", "revision", "track", "subset")
+EDITION_KINDS = ("initial", "patch", "revision", "track", "subset")
 TASKS = ("public", "partial", "not_released", "not_stated")
 SUBSET_PURPOSE = ("domain", "difficulty", "verified", "train", "dev_test", "lite", "language", "capability", "other")
 TRAJECTORIES = ("yes", "no", "not_stated")
@@ -43,8 +24,8 @@ RESULT_FIELDS = {
     "scope": ("overall", "subset", "variant", "unknown"),
     "setting": ("standard_agent", "standard_model", "nonstandard", "unknown"),
 }
-SOURCE_KINDS = ("paper", "abstract", "readme", "card", "page")
-QUOTE_KEYS = ("tasks_count", "highlight", "design", "diagnostic", "limitation", "identity", "tasks", "verifier", "origin", "trajectories", "oracle")
+REF_KEYS = ("tasks_count", "highlight", "design", "identity", "edition", "tasks", "verifier", "origin",
+            "trajectories", "oracle", "harbor_format")
 
 LIMITS = {"highlight": 160, "why_not": 160, "problem": 160, "design": 300, "note": 200,
           "why": 160, "name": 80}
@@ -56,8 +37,8 @@ ENUMS = {
     "profile": {**DOMAIN_ENUMS, "include": list(INCLUDE), "release.tasks": list(TASKS), "release.subsets[].purpose": list(SUBSET_PURPOSE),
                 "release.trajectories": list(TRAJECTORIES), "release.oracle": list(ORACLE),
                 "release.verifier[]": list(VERIFIER), "release.origin[]": list(ORIGIN),
-                "harbor_format.value": list(HARBOR), "edition.kind": list(EDITION_KINDS),
-                "quotes keys": list(QUOTE_KEYS), "result": RESULT_FIELDS},
+                "harbor_format": list(HARBOR), "edition.kind": list(EDITION_KINDS),
+                "refs keys": list(REF_KEYS)},
 }
 
 EXAMPLES = {
@@ -70,73 +51,17 @@ EXAMPLES = {
         "id": "", "include": "", "area": None, "sub": None,
         "highlight": None, "why_not": None, "problem": "", "design": "",
         "relationship": None, "identity_note": None,
-        "edition": {"name": "", "kind": "", "change": "", "source": "s1", "quote": "",
+        "edition": {"name": "", "kind": "", "change": "",
                     "compared_to": None, "tasks": "", "environment": "", "grading": ""},
         "tasks_count": None,
         "release": {
             "tasks": "", "tasks_url": None, "subsets": [{"name": "", "purpose": "", "size": None, "note": ""}],
             "trajectories": "", "oracle": "", "verifier": [], "verifier_note": None,
             "origin": [], "origin_note": None, "reformed_from": []},
-        "harbor_format": {"value": "", "quote": None, "url": None},
-        "best_reported": {"score": None, "scale": None, "metric": "", "model": "", "quote": "",
-                          "scope": "", "measure": "", "unit": "", "denominator": None, "source": "s1",
-                          "setting": "", "agent": None, "reason": "", "direction": "", "protocol": "",
-                          "version": None, "primary": None},
-        "other_results": [],
-        "quotes": {key: None for key in QUOTE_KEYS if key not in ("diagnostic", "limitation")},
+        "harbor_format": "not_stated",
+        "refs": {key: [] for key in REF_KEYS},
     },
 }
-
-
-# ------------------------------------------------------------------ text comparison
-
-def fold(text: str) -> str:
-    """Letters and digits only, case-folded, after Unicode compatibility folding."""
-    text = unicodedata.normalize("NFKC", text or "").casefold()
-    return "".join(ch for ch in text if ch.isalnum())
-
-
-class Text:
-    """The text that was read, prepared once for many quote checks."""
-
-    def __init__(self, text: str, *, literal=False):
-        self.raw = text or ""
-        self.literal = literal
-        # Score citations must preserve decimal points, signs and column boundaries.
-        self.normalize = (lambda s: " ".join(unicodedata.normalize("NFKC", s).split())) if literal else fold
-        self.folded = self.normalize(self.raw)
-
-    def has(self, quote, *, minimum=12) -> bool:
-        """Does `quote` occur? "..." separates parts that must each occur, in order."""
-        if not isinstance(quote, str):
-            return False
-        parts = [self.normalize(p) for p in re.split(r"\[?\s*(?:\.{3,}|…)\s*\]?", quote)]
-        parts = [p for p in parts if p]
-        if not parts or sum(len(p) for p in parts) < minimum:
-            return False
-        at = 0
-        for part in parts:
-            if len(part) < 4 and not (self.literal and re.fullmatch(r"\d+%?", part)):
-                return False
-            if self.literal and (part[0].isdigit() or part[-1].isdigit()):
-                left = r"(?<![\d.+−-])" if part[0].isdigit() else ""
-                right = r"(?!\d|[.,]\d)" if part[-1].isdigit() else ""
-                match = re.compile(left + re.escape(part) + right).search(self.folded, at)
-                if not match:
-                    return False
-                at = match.end()
-                continue
-            found = self.folded.find(part, at)
-            if found < 0:
-                return False
-            at = found + len(part)
-        return True
-
-    def has_url(self, url) -> bool:
-        if not isinstance(url, str) or not re.match(r"https?://\S+$", url.strip()):
-            return False
-        bare = re.sub(r"^https?://(www\.)?", "", url.strip()).rstrip("/.")
-        return bool(bare) and fold(bare) in self.folded
 
 
 def clip(value, limit: int) -> str:
@@ -195,24 +120,6 @@ def _int(value) -> int | None:
         return int(value.replace(",", ""))
     return None
 
-
-def _number(value) -> float | int | None:
-    if isinstance(value, bool):
-        return None
-    if isinstance(value, (int, float)):
-        return value
-    if isinstance(value, str):
-        try:
-            return float(value.strip().rstrip("%"))
-        except ValueError:
-            return None
-    return None
-
-
-CODES = re.compile(r"\b(not_stated|harbor_format|best_reported|tasks_url|real_artifacts|expert_written|llm_judge|state_check|exact_match|[BT]\d{1,2}\b)")
-
-
-# ------------------------------------------------------------------ screen
 
 def validate_screen(row, candidate: dict | None = None) -> tuple[dict | None, list[str]]:
     """A screen answer as a `screen.jsonl` row (without the stamps)."""
@@ -290,265 +197,97 @@ def score_numbers(quote):
     return [float(n) for n in re.findall(r"(?<![\d.])[+-]?(?:\d+(?:\.\d+)?|\.\d+)", number_text(quote))]
 
 
-def cites_total(numbers, score, total):
-    """One occurrence of a perfect score cannot also establish the denominator."""
-    return numbers.count(total) >= (2 if score == total else 1)
+def validate_profile(row, text, bench_id=None, *, sections=None):
+    """Bind facts to the original passages. Do not infer or rename the evaluation."""
+    if not isinstance(row, dict) or row.get("include") not in INCLUDE:
+        return None, ["expected an object with include yes, no or unreadable"]
+    problems = []
+    docs = records.documents(text, sections or [])
+    sources = records.passages(docs)
+    refs = row.get("refs") or {}
+    if not isinstance(refs, dict):
+        return None, ["refs must map facts to passage IDs"]
+    citations = {}
+    for key in REF_KEYS:
+        if refs.get(key):
+            try:
+                citations[key] = records.citation(sources, refs[key])
+            except ValueError as err:
+                return None, [f"{key}: {err}"]
 
-
-def source_texts(text, sections):
-    docs = records.documents(text, sections)
-    for doc in docs.values():
-        doc["text"] = Text(doc["text"], literal=True)
-    return docs
-
-
-def cited_source(sources, ref, quote):
-    """Bind a quote to one document. Never substitute a different explicit source."""
-    if not isinstance(ref, str) or ref.strip().lower() in ("", "unknown"):
-        return None
-    ref = ref.strip()
-    if re.fullmatch(r"s\d+", ref, re.I):
-        doc = sources.get(ref.lower())
-        return doc if doc and doc["text"].has(quote) else None
-    # Older answers used a kind, URL or descriptive title. A title alone identifies nothing.
-    docs = sources.values()
-    if ref.lower() in SOURCE_KINDS:
-        docs = [doc for doc in docs if doc["kind"] == ref.lower()]
-    elif ref.lower().startswith(("https://", "http://")):
-        docs = [doc for doc in docs if doc["url"] == ref]
-    matches = [doc for doc in docs if doc["text"].has(quote)]
-    return matches[0] if len(matches) == 1 else None
-
-
-def result_fields(row, problems):
-    """Fields interpreted by the reader for both publication and external results."""
-    fields = {k: _enum(row.get(k), allowed, "unknown", problems, k) for k, allowed in RESULT_FIELDS.items()}
-    for key in ("metric", "agent", "reason", "protocol", "version"):
-        value = row.get(key)
-        fields[key] = value.strip() if isinstance(value, str) and value.strip() else None
-    scale = _number(row.get("scale"))
-    return {**fields, "scale": scale if scale is not None and math.isfinite(scale) else None,
-            "denominator": _int(row.get("denominator")), "primary": row.get("primary") is True}
-
-
-def validate_profile(row, text: str | Text, bench_id: str | None = None, *, sections=None) -> tuple[dict | None, list[str]]:
-    """A profile answer as the judged part of a `profiles.jsonl` row (without id stamps, `input`, `read`).
-
-    `text` is exactly what the judge was given; every quote is checked against it.
-    """
-    problems: list[str] = []
-    if not isinstance(row, dict):
-        return None, ["answer is not an object"]
-    hay = text if isinstance(text, Text) else Text(text)
-    include = row.get("include")
-    if include not in INCLUDE:
-        return None, [f"include must be yes, no or unreadable, got {str(include)[:30]!r}"]
-
-    score_text = Text(hay.raw, literal=True)
-    quotes_in = row.get("quotes") if isinstance(row.get("quotes"), dict) else {}
-    if row.get("quotes") is not None and not isinstance(row.get("quotes"), dict):
-        problems.append("quotes: not an object, ignored")
-    # A fact needs a single document. The catalogue heading is not a document.
-    sources = source_texts(hay.raw, sections or [])
-    documents = [(doc["url"], doc["text"]) for doc in sources.values()] if sections is not None else [(None, score_text)]
-    evidence = {}
-    quotes: dict[str, str] = {}
-    for key in QUOTE_KEYS:
-        quote = quotes_in.get(key)
-        if quote is None or not str(quote).strip():
-            continue
-        # Compact table cells can contain the whole count and its label.
-        minimum = 4 if key == "tasks_count" else 12
-        urls = {url for url, doc in documents if doc.has(quote, minimum=minimum)}
-        if not urls:
-            problems.append(f"quote for {key} is not in the text of a single source: {clip(quote, 70)!r}")
-            continue
-        if key == "tasks_count" and not any(c.isalpha() for c in quote):
-            problems.append("tasks_count: missing unit in the quoted total")
-            continue
-        evidence[key] = sorted(urls)
-        quotes[key] = quote.strip()
-    for key in quotes_in:
-        if key not in QUOTE_KEYS:
-            problems.append(f"quotes: unknown key {str(key)[:30]!r} dropped")
-
-    out: dict = {"id": bench_id or row.get("id"), "include": include}
-    if include != "unreadable":
-        area = _int(row.get("area"))
-        if area in AREAS:
-            out["area"] = area
-            out["sub"] = _enum(row.get("sub"), AREAS[area][1], None, problems, f"sub for area {area}")
-        else:
-            if row.get("area") is not None or row.get("sub") is not None:
-                problems.append("profile domain missing or invalid, keeping the screen classification")
-            out.update(area=None, sub=None)
-    highlight = _text(row, "highlight", LIMITS["highlight"], problems)
-    why_not = _text(row, "why_not", LIMITS["why_not"], problems)
-    if include == "yes":
-        if not highlight:
-            return None, ["include is yes but there is no highlight"]
-        if why_not:
-            problems.append("why_not removed: include is yes")
-        why_not = None
+    include = row["include"]
+    out = {"id": bench_id or row.get("id"), "include": include,
+           "refs": {k: v["refs"] for k, v in citations.items()},
+           "quotes": {k: v["quote"] for k, v in citations.items()},
+           "evidence": {k: v["urls"] for k, v in citations.items()}}
+    area = _int(row.get("area"))
+    if area in AREAS:
+        out["area"] = area
+        out["sub"] = _enum(row.get("sub"), AREAS[area][1], None, problems, f"sub for area {area}")
     else:
-        if highlight:
-            problems.append("highlight removed: include is not yes")
-        highlight = None
-        quotes.pop("highlight", None)
-        if include == "no" and not why_not:
-            return None, ["include is no but there is no reason in why_not"]
-    out["highlight"], out["why_not"] = highlight, why_not
-    out["problem"] = _text(row, "problem", LIMITS["problem"], problems)
-    out["design"] = _text(row, "design", LIMITS["design"], problems)
-    if include != "unreadable" and not (out["problem"] or out["design"]):
-        return None, ["neither problem nor design is filled"]
-    count = row.get("tasks_count")
-    out["tasks_count"] = _int(count)
-    if out["tasks_count"] is not None:
-        count_text = re.sub(r"(?<=\d),(?=\d{3})", "", quotes.get("tasks_count", ""))
-        if out["tasks_count"] <= 0 or not re.search(rf"(?<![\d.]){out['tasks_count']}(?!\d|\.\d)", count_text):
-            problems.append("tasks_count missing an exact total in its quote, dropped")
-            out["tasks_count"] = None
-            quotes.pop("tasks_count", None)
-    elif count is not None:
-        problems.append(f"tasks_count {str(count)[:30]!r} is not a whole number, set to null")
+        if row.get("area") is not None or row.get("sub") is not None:
+            problems.append("invalid domain")
+        out.update(area=None, sub=None)
+    for key in ("highlight", "why_not", "problem", "design"):
+        out[key] = _text(row, key, LIMITS[key], problems)
+    if include != "yes":
+        out["highlight"] = None
+        for key in ("refs", "quotes", "evidence"):
+            out[key].pop("highlight", None)
+    if include == "yes" and not out["highlight"]:
+        return None, ["missing highlight"]
+    if include == "no" and not out["why_not"]:
+        return None, ["missing exclusion reason"]
+    if include != "unreadable" and not (out["design"] or out["problem"]):
+        return None, ["missing description"]
+    out["tasks_count"] = _int(row.get("tasks_count"))
+    if row.get("tasks_count") is not None and not out["tasks_count"]:
+        return None, ["tasks_count must be a positive integer or null"]
 
-    rel = row.get("release") if isinstance(row.get("release"), dict) else {}
-    if not isinstance(row.get("release"), dict) and include != "unreadable":
-        problems.append("release: missing, every fact set to not stated")
-
-    def fact(key: str, allowed) -> str:
-        value = _enum(rel.get(key), allowed, "not_stated", problems, f"release.{key}")
-        if value != "not_stated" and key not in quotes:
-            problems.append(f"release.{key} was {value!r} without a quote found in the text, set to not_stated")
-            return "not_stated"
-        return value
-
-    tasks = fact("tasks", TASKS)
+    rel = row.get("release") or {}
+    if not isinstance(rel, dict):
+        return None, ["release must be an object"]
     tasks_url = rel.get("tasks_url")
-    if tasks_url is not None:
-        tasks_url = str(tasks_url).strip()
-        if tasks == "not_stated" or not hay.has_url(tasks_url):
-            if tasks != "not_stated":
-                problems.append(f"release.tasks_url {clip(tasks_url, 80)!r} is not in the text that was read, dropped")
-            tasks_url = None
-    verifier = _enum_list(rel.get("verifier"), VERIFIER, problems, "release.verifier")
-    verifier_note = _text(rel, "verifier_note", LIMITS["note"], problems)
-    if verifier and "verifier" not in quotes:
-        problems.append(f"release.verifier was {verifier} without a quote found in the text, emptied")
-        verifier, verifier_note = [], None
-    if not verifier:
-        verifier_note = None
-        quotes.pop("verifier", None)
-    origin = _enum_list(rel.get("origin"), ORIGIN, problems, "release.origin")
-    origin_note = _text(rel, "origin_note", LIMITS["note"], problems)
-    reformed = rel.get("reformed_from")
-    reformed = [clip(n, 60) for n in reformed if isinstance(n, str) and n.strip()][:6] if isinstance(reformed, list) else []
-    if origin and "origin" not in quotes:
-        problems.append(f"release.origin was {origin} without a quote found in the text, emptied")
-        origin, origin_note = [], None
-    if not origin:
-        origin_note = None
-        quotes.pop("origin", None)
-    if "reformed" not in origin:
-        reformed = []
-    trajectories, oracle = fact("trajectories", TRAJECTORIES), fact("oracle", ORACLE)
-    for key, value in (("tasks", tasks), ("trajectories", trajectories), ("oracle", oracle)):
-        if value == "not_stated":
-            quotes.pop(key, None)
-    out["release"] = {"tasks": tasks, "tasks_url": tasks_url, "subsets": _subsets(rel.get("subsets"), problems),
-                      "trajectories": trajectories, "oracle": oracle,
-                      "verifier": verifier, "verifier_note": verifier_note,
-                      "origin": origin, "origin_note": origin_note, "reformed_from": reformed}
-
-    hf = row.get("harbor_format")
-    if isinstance(hf, str):
-        hf = {"value": hf}
-    hf = hf if isinstance(hf, dict) else {}
-    value = _enum(hf.get("value"), HARBOR, "not_stated", problems, "harbor_format.value")
-    quote, url = hf.get("quote"), hf.get("url")
-    if value != "not_stated" and not any(doc.has(quote) for _, doc in documents):
-        problems.append(f"harbor_format was {value!r} but its quote is not in the text that was read"
-                        f"{': ' + repr(clip(quote, 70)) if quote else ''}, set to not_stated")
-        value = "not_stated"
-    if value == "not_stated":
-        quote, url = None, None
-    else:
-        quote = quote.strip()
-        if url is not None and not hay.has_url(str(url)):
-            problems.append(f"harbor_format.url {clip(url, 80)!r} is not in the text that was read, dropped")
-            url = None
-    out["harbor_format"] = {"value": value, "quote": quote, "url": url}
-
-    def result(best):
-        if best is None:
-            return None
-        if not isinstance(best, dict):
-            problems.append("invalid score record")
-            return None
-        score, quote = _number(best.get("score")), best.get("quote")
-        why = None
-        if score is None or not math.isfinite(score):
-            why = "its score is not a number"
-        elif not score_text.has(quote):
-            why = "its quote is absent from the source"
-        else:
-            numbers = score_numbers(quote)
-            if score not in numbers:
-                why = f"its quote does not contain the number {score}"
-        if why:
-            problems.append(f"score {score} dropped: {why}")
-            return None
-        fields = result_fields(best, problems)
-        n = fields["denominator"]
-        if fields["unit"] == "count":
-            supported = cites_total(numbers, score, n)
-            if not supported and n and n == out["tasks_count"] and fields["scope"] == "overall":
-                doc = cited_source(sources, best.get("source"), quote)
-                supported = doc and doc["text"].has(quotes["tasks_count"], minimum=4)
-        else:
-            supported = n in numbers or n == out["tasks_count"]
-        if best.get("denominator") is not None and (not n or not supported):
-            problems.append("score denominator not supported by the quoted evidence")
-            fields["scope"] = "unknown"
-            n = None
-        return {**fields, "score": score, "denominator": n, "model": _text(best, "model", 100, problems),
-                "source": best.get("source"),
-                "quote": quote.strip()}
-
-    out["best_reported"] = result(row.get("best_reported"))
-    others = row.get("other_results")
-    if isinstance(others, list):
-        out["other_results"] = [r for x in others[:8] if (r := result(x))]
-        if len(others) > 8:
-            problems.append(f"other_results: kept the first 8 of {len(others)}")
+    if tasks_url and (not isinstance(tasks_url, str) or not re.fullmatch(r"https?://\S+", tasks_url)
+                      or tasks_url not in text):
+        problems.append("tasks_url absent from the material")
+        tasks_url = None
+    release = {"tasks_url": tasks_url, "subsets": _subsets(rel.get("subsets"), problems)}
+    required = set()
+    for key, choices in (("tasks", TASKS), ("trajectories", TRAJECTORIES), ("oracle", ORACLE)):
+        release[key] = _enum(rel.get(key), choices, "not_stated", problems, key)
+        if release[key] != "not_stated":
+            required.add(key)
+    for key, choices in (("origin", ORIGIN), ("verifier", VERIFIER)):
+        release[key] = _enum_list(rel.get(key), choices, problems, key)
+        release[key + "_note"] = _text(rel, key + "_note", LIMITS["note"], problems)
+        if release[key]:
+            required.add(key)
+    names = rel.get("reformed_from")
+    release["reformed_from"] = [n for n in names if isinstance(n, str)] if isinstance(names, list) else []
+    out["release"] = release
+    if out["tasks_count"]:
+        required.add("tasks_count")
+    harbor = _enum(row.get("harbor_format"), HARBOR, "not_stated", problems, "harbor_format")
+    if harbor != "not_stated":
+        required.add("harbor_format")
+    out["harbor_format"] = {"value": harbor, "quote": out["quotes"].get("harbor_format"),
+                            "url": out["evidence"].get("harbor_format", [None])[0]}
     if row.get("relationship") in ("related", "unrelated", "uncertain"):
         out["relationship"] = row["relationship"]
-    if row.get("identity_note"):
         out["identity_note"] = _text(row, "identity_note", 300, problems)
+        if row["relationship"] == "unrelated":
+            required.add("identity")
     edition = row.get("edition")
-    if edition and isinstance(edition, dict):
-        if (edition.get("kind") in EDITION_KINDS
-                and isinstance(edition.get("name"), str) and edition["name"].strip()
-                and score_text.has(edition.get("quote"))):
-            out["edition"] = {"name": clip(edition["name"], 80), "kind": edition["kind"],
-                              "quote": edition["quote"].strip(), "source": edition.get("source"),
-                              "change": _text(edition, "change", 240, problems)}
-            if compared := _text(edition, "compared_to", 80, problems):
-                out["edition"]["compared_to"] = compared
-                for field in ("tasks", "environment", "grading"):
-                    if edition.get(field) in ("same", "changed", "unknown"):
-                        out["edition"][field] = edition[field]
-        else:
-            problems.append("edition without a supported name, kind or citation")
-    out["quotes"] = quotes
-    if sections is not None:
-        out["evidence"] = {k: urls for k, urls in evidence.items() if k in quotes}
-
-    for key in ("highlight", "why_not", "problem", "design"):
-        found = CODES.search(out.get(key) or "")
-        if found:
-            problems.append(f"{key} uses an internal name or code ({found.group(0)}); kept as written")
+    if edition:
+        if not isinstance(edition, dict) or not edition.get("name") or "edition" not in citations:
+            return None, ["edition needs a name and passage IDs"]
+        doc = docs[refs["edition"][0].partition(".")[0]]
+        out["edition"] = {k: edition[k] for k in ("name", "kind", "change", "compared_to",
+                                                   "tasks", "environment", "grading") if isinstance(edition.get(k), str)}
+        out["edition"].update(quote=out["quotes"]["edition"], source=doc["kind"], url=doc["url"])
+    if missing := required - citations.keys():
+        return None, ["missing passage IDs for " + ", ".join(sorted(missing))]
     return out, problems
 
 

@@ -3,6 +3,7 @@
 import gzip
 import json
 import os
+import textwrap
 import threading
 from pathlib import Path
 
@@ -38,6 +39,33 @@ def documents(text, sections):
     """Keep the source IDs printed in the packet, including gaps for file listings."""
     return {f"s{i}": {"kind": kind, "url": url, "text": text[start:end]}
             for i, (kind, url, start, end) in enumerate(sections, 1) if kind != "files"}
+
+
+def passages(docs):
+    """Give each paragraph or table row an address within the original document."""
+    numbered = {}
+    for source, doc in docs.items():
+        lines = (part for line in doc["text"].splitlines() if line.strip()
+                 for part in textwrap.wrap(line, width=640, break_long_words=False, break_on_hyphens=False,
+                                           replace_whitespace=False, expand_tabs=False))
+        numbered[source] = {"kind": doc["kind"], "url": doc["url"],
+                            "passages": {f"{source}.{n}": text for n, text in enumerate(lines, 1)}}
+    return numbered
+
+
+def citation(sources, refs):
+    """Resolve the cited IDs only. Text and links come from the stored inputs."""
+    if not isinstance(refs, list) or not refs or not all(isinstance(r, str) for r in refs):
+        raise ValueError("expected a list of passage IDs")
+    quotes, urls = [], []
+    for ref in dict.fromkeys(refs):
+        doc = sources.get(ref.partition(".")[0])
+        if not doc or ref not in doc["passages"]:
+            raise ValueError(f"unknown passage {ref}")
+        quotes.append(doc["passages"][ref])
+        if doc["url"] not in urls:
+            urls.append(doc["url"])
+    return {"refs": refs, "quote": " … ".join(quotes), "urls": urls}
 
 
 def save_sources(state, packet):

@@ -3,17 +3,15 @@
 import argparse
 import json
 import re
-from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from bp import common
-from bp.judge import api, packets, queue, records, schema, store
+from bp.judge import api, packets, queue, records, store
 from bp.judge.reader import Reader
 
 SYSTEM = (queue.PROMPTS / "research.md").read_text()
 DAILY_LIMIT = 32
-PREVIEW_CHARS = 24_000
 OPTIONS = {
     "value": ("consequential", "useful", "limited", "uncertain"),
     "measurement": ("supported", "mixed", "broken", "unknown"),
@@ -56,7 +54,7 @@ def fingerprint(target, peer=None, reference=None):
     sources = [{k: target.get(k) for k in ("id", "name", "input")}, peer]
     if reference and reference != peer:
         sources.append(reference)
-    return common.digest(SYSTEM, str(PREVIEW_CHARS), json.dumps(sources, sort_keys=True))
+    return common.digest(SYSTEM, json.dumps(sources, sort_keys=True))
 
 
 def current(st, bench):
@@ -91,27 +89,10 @@ def level(review):
 
 
 def citations(items, sources):
-    """Check only attribution and literal text. Each passage belongs to one document."""
-    if not isinstance(items, list) or not items:
+    if not isinstance(items, dict) or not items:
         raise ValueError("cite the source passages")
-    evidence = {}
-    counts = Counter()
-    texts = {}
-    for item in items:
-        if not isinstance(item, dict) or item.get("role") not in ("design", "verifier", "diagnostic", "limitation"):
-            raise ValueError("invalid citation role")
-        role, quote = item["role"], item.get("quote")
-        ref = item.get("source")
-        if not isinstance(ref, str) or ref not in sources:
-            raise ValueError(f"{role}: unknown cited source")
-        if ref not in texts:
-            texts[ref] = schema.Text(sources[ref]["text"], literal=True)
-        if not texts[ref].has(quote):
-            raise ValueError(f"{role}: quote missing from the cited source")
-        counts[role] += 1
-        key = role if counts[role] == 1 else f"{role} {counts[role]}"
-        evidence[key] = {"quote": quote.strip(), "urls": [sources[ref]["url"]]}
-    return evidence
+    return {role: records.citation(sources, items[role])
+            for role in ("design", "verifier", "diagnostic", "limitation") if items.get(role)}
 
 
 def validate(answer, target, peers, sources, reference=None):
@@ -205,46 +186,28 @@ def assess(bench, st, reader):
         originals = records.save_sources(reader.state, packet)
     reference = reference_for(bench, st)
     peers = peers_for(bench, st, reference)
-    sources = {key: dict(doc, text=packets.paper_excerpt(doc["text"], PREVIEW_CHARS),
-                         abridged=len(doc["text"]) > PREVIEW_CHARS) for key, doc in originals.items()}
+    sources = records.passages(originals)
     read = st["profiles"][bid]["read"]
     request = {"target": {"id": bid, "name": bench["name"]}, "sources": sources, "peers": peers,
                "limits": {key: read[key] for key in ("cut", "missing") if read.get(key)}}
 
     def parse(reply):
-        answer = store.parse_json(reply, dict)
-        if "reread" in answer:
-            key, question = answer["reread"], answer.get("question")
-            if "question" in request or not isinstance(key, str) or not sources.get(key, {}).get("abridged"):
-                raise ValueError("only one abridged source can be expanded once")
-            if not isinstance(question, str) or not question.strip():
-                raise ValueError("specify the fact to check")
-            return {"reread": key, "question": question.strip()}
-        return validate(answer, target, peers, sources, reference)
+        return validate(store.parse_json(reply, dict), target, peers, sources, reference)
 
-    follow_up = bench.get("reread_request")
-    steps = ("reread",) if follow_up else ("verify", "reread")
+    message = json.dumps(request, ensure_ascii=False, sort_keys=True)
+    request_id = records.request_id(SYSTEM, message)
     try:
-        for step in steps:
-            if follow_up:
-                key = follow_up["reread"]
-                sources[key] = dict(originals[key], abridged=False)
-                request.update(follow_up)
-            message = json.dumps(request, ensure_ascii=False, sort_keys=True)
-            request_id = records.request_id(SYSTEM, message)
-            result = reader.ask(f"{step} {bid}", message, parse, benchmark=bid,
-                                source_input=target["input"], request_id=request_id)
-            if "reread" not in result:
-                records.record(reader.state, "verify-checks", benchmark=bid, source_input=target["input"],
-                               request_id=request_id, validated=result, priority=level(result))
-                return {"id": bid, **result}
-            follow_up = result
+        result = reader.ask(f"verify {bid}", message, parse, benchmark=bid,
+                            source_input=target["input"], request_id=request_id)
     except api.Unavailable:
         return None
     except (api.CallError, ValueError) as err:
-        if not reader.defer(dict(bench, reread_request=follow_up), err):
+        if not reader.defer(bench, err):
             common.warn(f"verify {bid}: {err}")
         return None
+    records.record(reader.state, "verify-checks", benchmark=bid, source_input=target["input"],
+                   request_id=request_id, validated=result, priority=level(result))
+    return {"id": bid, **result}
 
 
 def main(argv=None):

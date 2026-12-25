@@ -49,7 +49,7 @@ def assess(s, tasks):
     if n is not None and (type(n) is not int or n <= 0 or (tasks is not None and n != tasks)):
         return None, "conflicting denominator"
     if unit == "count":
-        if n is None or n != tasks or n != scale or int(value) != value:
+        if n is None or n != scale or int(value) != value:
             return None, "unverified denominator"
     elif (unit, scale) not in (("percent", 100), ("fraction", 1)):
         return None, "unknown scale"
@@ -91,8 +91,6 @@ def select(scores, tasks, *, today=None):
             except ValueError:
                 s["raw_date"], s["date"] = s["date"], None
         s["pct"], s["excluded"] = assess(s, tasks)
-        if s.pop("version_unclear", False) and not s["excluded"]:
-            s["pct"], s["excluded"] = None, "edition unclear"
         if today and s.get("date") and s["date"] > today.isoformat():
             s["pct"], s["excluded"] = None, "future date"
         evidence.append(s)

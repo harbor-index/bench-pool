@@ -291,6 +291,9 @@ def mentions(st: dict, today: dt.date | None = None, *, include_scores=True) -> 
 
     if not include_scores:
         return out
+    for bid, profile in st.get("profiles", {}).items():
+        if "refs" in profile and bid in st["by_id"]:
+            out.setdefault(bid, {"cards": [], "boards": [], "scores": []})
     publications = {r["card"]["url"]: r["card"] for r in st.get("release_reports", [])}
     for reports in report_rows(st, today):
         for root, items in reports.items():
@@ -355,18 +358,18 @@ def edition_items(st, root, info):
     profile = st.get("profiles", {}).get(root)
     if not profile:
         return
-    for result in (profile.get("best_reported"), *profile.get("other_results", [])):
-        if not result or not result.get("quote") or not result.get("url"):
-            continue
-        title = match_edition(result.get("version"), st["by_id"][root]["name"], info["editions"])
-        if title:
-            fields = ("model", "score", "metric", "unit", "version", "source", "url", "quote")
-            yield "scores", title, {k: result[k] for k in fields if k in result}
-    for target, rows in external.groups(st, {root: info}):
+    by_id = {bid: title for title, bid in info["editions"].items()}
+    for _, rows in external.groups(st, {root: info}):
         for key, row in rows.items():
             fields = st["score_reviews"].get(key, {}).get("fields", {})
-            if title := match_edition(fields.get("version"), target["name"], info["editions"]):
-                yield "scores", title, row
+            for decision in fields.get("results", [fields]):
+                if decision.get("scope") != "variant" or not (title := by_id.get(decision.get("edition_id"))):
+                    continue
+                if "documents" in row:
+                    keys = ("model", "score", "metric", "unit", "version", "source", "url", "quote")
+                    yield "scores", title, {k: decision[k] for k in keys if k in decision}
+                else:
+                    yield "scores", title, row
 
 
 def bucket(pct: float | None, any_score: bool) -> str:
@@ -490,31 +493,6 @@ def score_edition(row, family, editions):
     return match_edition(head[1], family, editions, short=False) if head else None
 
 
-def scoped_result(row, bench, own, editions, subsets):
-    """An ambiguous family score cannot establish the difficulty of an individual release."""
-    if row.get("via"):
-        return row
-    name = bench["name"]
-    if row.get("scope") != "variant" and match_edition(row.get("version"), name, subsets):
-        return dict(row, scope="subset")
-    if not editions and not own:
-        return row
-    version = row.get("version") or report_title(row.get("label") or "")
-    if bench.get("parent"):
-        # A routed row must still confirm this edition in its own review.
-        valid = any(match_edition(version, "", [n]) for n in [name, *bench.get("aliases", [])])
-    else:
-        base = f"{name} base split"
-        labels = set(editions) | {base}
-        if own:
-            labels.add(own)
-        title = match_edition(version, name, labels)
-        if title in editions:
-            return dict(row, via=title)
-        valid = bool(title)
-    return row if valid else dict(row, version_unclear=True)
-
-
 def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, status: str | None,
            gaps: tuple[dict, set], today: dt.date, *, review=None) -> dict:
     """The priority row for one benchmark. Pure: everything it needs is passed in."""
@@ -586,12 +564,6 @@ def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, stat
             scores.append({**result, "source": result.get("source") or "profile",
                            "date": bench.get("published") if result.get("source") == "paper" else result.get("date")})
     results = scores + ment["scores"]
-    subsets = {s["name"] for s in release.get("subsets", [])
-               if common.norm(s["name"]) != common.norm(bench["name"])}
-    editions = ment.get("editions") or {}
-    own = (profile.get("edition") or {}).get("name")
-    if subsets or editions or own:
-        results = [scoped_result(row, bench, own, editions, subsets) for row in results]
     best, evidence = scoring.select(results, profile.get("tasks_count"), today=today)
     pct = best["pct"] if best else None
     saturation = bucket(pct, bool(evidence))

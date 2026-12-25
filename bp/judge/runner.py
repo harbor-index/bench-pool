@@ -33,11 +33,12 @@ def screen_message(candidates: list[dict]) -> str:
 
 
 def profile_message(packet: dict) -> str:
-    context = ""
-    if family := packet.get("family"):
-        context += f"Catalogue relationship to check: {family}\n"
-    return (f"Benchmark id: {packet['id']}\n{context}\nWHAT WAS READ\n\n{packet['text']}\n\n"
-            "Reply with the one JSON object for this benchmark, as described, and nothing else.")
+    text, sections = packet["text"], packet.get("sections", [])
+    docs = records.documents(text, sections)
+    content = {"id": packet["id"], "name": packet.get("name"), "family": packet.get("family"),
+               "catalogue": text.partition("\n\n## [s")[0],
+               "sources": records.passages(docs)}
+    return json.dumps(content, ensure_ascii=False)
 
 
 def refresh(state_dir: Path, cache: packets.Cache, limit: int = queue.REFRESH_LIMIT, only=None) -> dict:

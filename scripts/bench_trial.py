@@ -66,7 +66,7 @@ LIVE = {"lb-terminalbench4dot1", "lb-terminalbench4dot0", "lb-terminalbenchscien
         "arxiv-2609-25001", "r-5447af3219", "lb-vbench"}
 if FRESH:
     SAMPLE = [(name, rid) for name, rid in SAMPLE if rid in LIVE]
-EDITIONS = {name for name, _ in SAMPLE if name.startswith("Terminal-Bench 4.")}
+EDITIONS = {"lb-terminalbench4dot0", "lb-terminalbench4dot1"}
 
 
 def discover():
@@ -82,14 +82,10 @@ def discover():
     for day in ("2026-09-22", "2026-10-14", "2026-11-05", "2026-11-18"):
         print("Radar", day, radar.get_snapshot(date.fromisoformat(day)))
 
-    packages = {"terminal-bench-science/terminal-bench-science"}
-    if not FRESH:
-        packages.add("handshake-ai/atlas-finance")
-    hub = [row for row in common.read_json(STATE / "harbor.json")["hub"] if row["slug"] in packages]
-    # Scope the normal catalogue rotation to the requested evaluations.
+    names = {common.norm(name.replace(".", "-")) for name, _ in SAMPLE}
+    hub = [row for row in common.read_json(STATE / "harbor.json")["hub"]
+           if common.norm(row["slug"].split("/")[-1]) in names]
     catalogue = boards.evaluations
-    names = {common.norm(name.replace(".", "-")) for name, rid in SAMPLE
-             if FRESH or rid in {"lb-terminalbench4dot0", "lb-terminalbench4dot1", "lb-terminalbenchscience", "arxiv-2611-22085"}}
 
     def within_sample(html):
         urls = catalogue(html)
@@ -119,7 +115,7 @@ def record(label, counts, code):
 
 def screen():
     records = resolve.candidate_file(STATE)
-    selected = [r["rid"] for r in common.read_jsonl(records) if r["title"] in EDITIONS]
+    selected = [r["rid"] for r in common.read_jsonl(records) if r["rid"] in EDITIONS]
     if len(selected) != 2:
         raise SystemExit("Expected two new release leads")
     counts, code = runner.run_screen(STATE, records, 2, selected, True, workers=1, restricted=True)
@@ -147,8 +143,13 @@ def prepare():
     if len(selected) != len(SAMPLE):
         raise SystemExit("Overlapping sample identities")
     common.write_json(ROOT / "sample.json", selected)
+    prepare_pages("fresh" if FRESH else "pilot")
+
+
+def prepare_pages(stage):
+    selected = stage_ids(stage)
     cache = packets.Cache(ROOT / "pages")
-    batch = queue.profile_due(STATE, cache, queue.PROFILE_VERSION, list(selected), restricted=True, backfill=True)
+    batch = queue.profile_due(STATE, cache, queue.PROFILE_VERSION, selected, restricted=True, backfill=True)
     if {b["id"] for b, _ in batch} != set(selected):
         raise SystemExit("Profile scope does not match the sample")
 
@@ -158,7 +159,8 @@ def prepare():
         return {"id": b["id"], "input": doc["input"], "read": doc["read"], "chars": doc["chars"]}
 
     with ThreadPoolExecutor(4) as pool:
-        common.write_json(REPORT / "packets.json", list(pool.map(fetch, batch)))
+        path = REPORT / "packets.json"
+        common.write_json(path, common.read_json(path, []) + list(pool.map(fetch, batch)))
 
 
 def selection():
@@ -168,21 +170,28 @@ def selection():
     return sample
 
 
-def profiles(stage):
+def stage_ids(stage):
     selected = [bid for bid, sample in selection().items() if FRESH or (sample["rid"] in PILOT) == (stage == "pilot")]
     expected = {"pilot": 6, "rest": 24, "fresh": 6}[stage]
     if len(selected) != expected:
         raise SystemExit("Incorrect profile scope")
+    return selected
+
+
+def profiles(stage):
+    selected = stage_ids(stage)
+    expected = len(selected)
     cache = packets.Cache(ROOT / "pages", offline=True)
     counts, code = runner.run_profile(STATE, cache, expected, selected, False, workers=WORKERS,
                                       restricted=True, backfill=True)
     counts["remaining"] = expected - counts["ok"] - counts["fixed"] - counts["unreadable"]
     record(stage, counts, code)
+    return selected
 
 
-def judge(stage, main):
+def judge(stage, main, selected=None):
     ids = ROOT / "selection.ids"
-    ids.write_text("\n".join(selection()))
+    ids.write_text("\n".join(selected or selection()))
     with redirect_stdout(StringIO()) as log:
         code = main(["--state-dir", str(STATE), "--ids-file", str(ids), "--limit", "60" if main == scores.main else "30",
                      "--workers", str(WORKERS), "--apply", "--backfill"])
@@ -191,11 +200,20 @@ def judge(stage, main):
     record(stage, json.loads(summary), code)
 
 
-def snapshot():
+def snapshot(stage):
     out = ROOT / "site"
     priority.main(["--state-dir", str(STATE)])
     export.main(["--state-dir", str(STATE), "--out-dir", str(out)])
-    common.write_json(REPORT / "site.json", site_check.validate(out, STATE))
+    summary = site_check.validate(out, STATE)
+    selected = set(stage_ids("pilot")) if stage == "pilot" else set(selection())
+    priorities = common.by_id(common.read_jsonl(STATE / "priority.jsonl"))
+    details = common.read_json(out / "details.json")
+    rows = {bid: priorities.get(bid) or details.get(bid, {}).get("assessment") for bid in sorted(selected)}
+    common.write_json(REPORT / f"{stage}-assessments.json", rows)
+    missing = [bid for bid, row in rows.items() if not row or not row.get("verification")]
+    common.write_json(REPORT / "site.json", {**summary, "missing_assessments": missing})
+    if stage == "pilot" and missing:
+        raise SystemExit("Incomplete pilot assessments")
 
 
 def repeat(stage):
@@ -222,16 +240,12 @@ def repeat(stage):
 
         def parse(reply):
             answer = store.parse_json(reply, dict)
-            if "reread" in answer:
-                return {"follow_up": answer}
             return verify.validate(answer, verify.material(bench, profile), data["peers"], data["sources"],
                                    verify.reference_for(bench, st))
 
         try:
             result = reader.ask(f"{stage} {bid}", message, parse, benchmark=bid,
                                 source_input=profile["input"], request_id=request_id)
-            if "follow_up" in result:
-                return result
             return {"level": verify.level(result), "validated": result}
         except (api.Unavailable, api.CallError, ValueError) as error:
             return {"error": str(error)}
@@ -242,7 +256,7 @@ def repeat(stage):
               for bid, row in zip(ids, rows)]
     common.write_json(REPORT / f"{stage}.json", checks)
     record(stage, {"attempted": len(ids), "ok": sum("validated" in r for r in rows),
-                   "follow_up": sum("follow_up" in r for r in rows), "failed": sum("error" in r for r in rows)},
+                   "failed": sum("error" in r for r in rows)},
            3 if reader.stopped.is_set() else 0)
 
 
@@ -251,25 +265,32 @@ def run(stage):
         return discover()
     if stage == "prepare":
         return prepare()
+    if stage == "prepare-rest":
+        return prepare_pages("rest")
     if not api.configured():
         raise SystemExit("Missing model configuration")
     os.environ["BP_USAGE_FILE"] = str(ROOT / "usage.jsonl")
     if stage == "screen":
         screen()
-    elif stage in {"pilot", "rest"}:
+    elif stage == "pilot":
+        selected = profiles(stage)
+        judge("pilot-scores", scores.main, selected)
+        judge("pilot-verify", verify.main, selected)
+        snapshot(stage)
+    elif stage == "rest":
         profiles(stage)
     elif stage == "scores":
         judge("scores", scores.main)
     elif stage == "verify":
         judge("verify", verify.main)
-        snapshot()
+        snapshot(stage)
     elif stage in ("repeat-1", "repeat-2"):
         repeat(stage)
     elif stage == "fresh" and FRESH:
         profiles(stage)
         judge("scores", scores.main)
         judge("verify", verify.main)
-        snapshot()
+        snapshot(stage)
     else:
         raise SystemExit("Unexpected stage")
 
