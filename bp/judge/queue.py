@@ -28,6 +28,7 @@ from bp.judge import packets, schema
 TASKS = ("screen", "profile")
 STATE_FILE = {"screen": "screen.jsonl", "profile": "profiles.jsonl"}
 PROMPTS = Path(__file__).resolve().parent / "prompts"
+SCOPE = (PROMPTS / "scope.md").read_text().strip()
 RETRY_UNREADABLE_DAYS = 7
 REFRESH_LIMIT = 40
 RELEASE_DAYS = 3
@@ -42,7 +43,7 @@ def prompt(task: str) -> tuple[str, str]:
         raise ValueError(f"{task}.md must start with a line 'version: ...'")
     rest = rest.replace("{{taxonomy}}", taxonomy.prompt())
     if task == "profile":
-        rest = rest.replace("{{example}}", json.dumps(schema.EXAMPLES[task]))
+        rest = rest.replace("{{scope}}", SCOPE).replace("{{example}}", json.dumps(schema.EXAMPLES[task]))
     return first.split(":", 1)[1].strip(), rest.strip() + "\n"
 
 

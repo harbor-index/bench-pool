@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from bp import common
-from bp.judge import api, packets, queue, records, schema, store
+from bp.judge import api, packets, queue, records, schema, scope, store
 from bp.judge.reader import Reader
 
 SCREEN_BATCH = 20
@@ -32,13 +32,18 @@ def screen_message(candidates: list[dict]) -> str:
             + f"\n\nReply with one JSON array of {len(candidates)} objects, one per record in the order given, and nothing else.")
 
 
-def profile_message(packet: dict) -> str:
+def profile_input(packet: dict):
     text, sections = packet["text"], packet.get("sections", [])
     docs = records.documents(text, sections)
+    sources, values = records.numbered(records.passages(docs))
     content = {"id": packet["id"], "name": packet.get("name"), "family": packet.get("family"),
                "catalogue": text.partition("\n\n## [s")[0],
-               "sources": records.numbered(records.passages(docs))[0]}
-    return json.dumps(content, ensure_ascii=False)
+               "sources": sources}
+    return json.dumps(content, ensure_ascii=False), sources, values
+
+
+def profile_message(packet: dict) -> str:
+    return profile_input(packet)[0]
 
 
 def refresh(state_dir: Path, cache: packets.Cache, limit: int = queue.REFRESH_LIMIT, only=None) -> dict:
@@ -202,10 +207,13 @@ def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: l
         bid = bench["id"]
         try:
             packet["family"] = names.get(bench.get("parent") or bench.get("proposed_parent"))
-            message = profile_message(packet)
+            message, numbered, values = profile_input(packet)
             request_id = records.request_id(system, message)
             answer = reader.ask(f"profile {bid}", message, lambda r: store.parse_json(r, dict),
                                 benchmark=bid, source_input=packet["input"], request_id=request_id)
+            scope_id = None
+            if answer.get("include") == "yes":
+                answer, scope_id = scope.review(reader, packet, numbered, values, answer, request_id)
         except api.Unavailable as err:
             counts.add("refused" if isinstance(err, api.Refused) else "failed")
             counts.add("attempted", -1)
@@ -217,7 +225,8 @@ def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: l
                 return
             counts.add("failed")
             return
-        row, problems = store.profile(state_dir, packet, answer, "api", model, version, system, request_id=request_id)
+        row, problems = store.profile(state_dir, packet, answer, "api", model, version, system,
+                                      request_id=request_id, scope_request_id=scope_id)
         if row is None:
             if reader.defer(item):
                 return

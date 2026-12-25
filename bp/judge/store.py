@@ -28,7 +28,7 @@ def stamp(task: str, clean: dict, backend: str, model: str | None, version: str,
             "input": packet["input"], "read": packet["read"], **body}
 
 
-def profile(state, packet, answer, backend, model, version, instructions, *, request_id=None):
+def profile(state, packet, answer, backend, model, version, instructions, *, request_id=None, scope_request_id=None):
     clean, problems = schema.validate_profile(answer, packet["text"], packet["id"], sections=packet["sections"])
     row = None
     if clean:
@@ -38,7 +38,7 @@ def profile(state, packet, answer, backend, model, version, instructions, *, req
         if row["include"] == "yes":
             records.save_sources(state, packet)
     records.record(state, "profile-checks", benchmark=packet["id"], source_input=packet["input"], request_id=request_id,
-                   answer=answer, problems=problems, validated=row)
+                   scope_request_id=scope_request_id, answer=answer, problems=problems, validated=row)
     return row, problems
 
 

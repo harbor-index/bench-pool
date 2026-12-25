@@ -46,7 +46,7 @@ class Reader:
                    f"{elapsed:.0f}s elapsed, tokens in={self.tokens_in} out={self.tokens_out}, "
                    f"{self.missing_usage} responses without usage")
 
-    def ask(self, label, message, parse, *, retry=True, system=None, **tags):
+    def ask(self, label, message, parse, *, retry=True, system=None, stage=None, **tags):
         system = system or self.system
         start, budget = self.resume.pop(label, (1, None))
         for attempt, delay in enumerate((*self.waits, None) if retry else (None,), start):
@@ -94,6 +94,6 @@ class Reader:
                 if self.state is not None:
                     request = message if isinstance(message, str) else [
                         part for part in message if part["type"] == "text"]
-                    records.record(self.state, self.stage, label=label, system=system, request=request,
+                    records.record(self.state, stage or self.stage, label=label, system=system, request=request,
                                    answer=store.answer_text(reply), error=error, **details)
             time.sleep(delay)
