@@ -33,6 +33,7 @@ def plan(state, cache, profile_limit=0):
     work = score_queue(st, mentions, today)
     work["reused"] = sum(len(rows.keys() & st["score_reviews"].keys()) for _, rows in scores.groups(st, mentions))
     work["criteria"] = scores.CRITERIA_ID
+    work["document_criteria"] = scores.DOCUMENT_CRITERIA_ID
     version = queue.PROFILE_VERSION
     due = queue.profile_due(state, cache, version, today=today)
     selected = queue.select_profiles(due, profile_limit)

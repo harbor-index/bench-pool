@@ -23,7 +23,7 @@ RESULT_FIELDS = {
     "scope": ("overall", "subset", "variant", "unknown"),
     "setting": ("standard_agent", "standard_model", "nonstandard", "unknown"),
 }
-REF_KEYS = ("evaluation", "collection_count", "tasks_count", "highlight", "design", "identity", "edition", "tasks", "verifier", "origin",
+REF_KEYS = ("evaluation", "highlight", "design", "identity", "edition", "tasks", "verifier", "origin",
             "trajectories", "oracle", "harbor_format")
 
 LIMITS = {"highlight": 160, "why_not": 160, "problem": 160, "design": 300, "note": 200,
@@ -52,7 +52,7 @@ EXAMPLES = {
         "relationship": None, "identity_note": None,
         "edition": {"name": "", "kind": "", "change": "",
                     "compared_to": None, "tasks": "", "environment": "", "grading": ""},
-        "evaluation": None, "tasks_count": None, "collection_count": None,
+        "evaluation": None, "other_sources": [], "tasks_count_id": None, "collection_count_id": None,
         "release": {
             "tasks": "", "tasks_url": None, "subsets": [{"name": "", "purpose": "", "size": None, "note": ""}],
             "trajectories": "", "oracle": "", "verifier": [], "verifier_note": None,
@@ -204,6 +204,16 @@ def validate_profile(row, text, bench_id=None, *, sections=None):
             except ValueError as err:
                 return None, [f"{key}: {err}"]
 
+    counts = {}
+    _, values = records.numbered(sources)
+    for key in ("tasks_count", "collection_count"):
+        field = key + "_id"
+        if row.get(field) is not None:
+            try:
+                ref, counts[key] = records.count(row, field, values)
+                citations[key] = records.citation(sources, [ref])
+            except ValueError as err:
+                problems.append(str(err))
     include = row["include"]
     out = {"id": bench_id or row.get("id"), "include": include,
            "refs": {k: v["refs"] for k, v in citations.items()},
@@ -229,11 +239,14 @@ def validate_profile(row, text, bench_id=None, *, sections=None):
         return None, ["missing exclusion reason"]
     if include != "unreadable" and not (out["design"] or out["problem"]):
         return None, ["missing description"]
-    out["evaluation"] = _text(row, "evaluation", 500, problems)
-    for key in ("tasks_count", "collection_count"):
-        out[key] = _int(row.get(key))
-        if row.get(key) is not None and not out[key]:
-            return None, [f"{key} must be a positive integer or null"]
+    out["evaluation"] = str(row.get("evaluation") or "").strip() or None
+    out["tasks_count"] = counts.get("tasks_count")
+    out["collection_count"] = counts.get("collection_count")
+    other = row.get("other_sources") or []
+    if not isinstance(other, list) or not all(isinstance(k, str) and k in sources for k in other):
+        return None, ["other_sources must identify supplied documents"]
+    if other:
+        out["other_sources"] = sorted(set(other))
 
     rel = row.get("release") or {}
     if not isinstance(rel, dict):
@@ -244,7 +257,7 @@ def validate_profile(row, text, bench_id=None, *, sections=None):
         problems.append("tasks_url absent from the material")
         tasks_url = None
     release = {"tasks_url": tasks_url, "subsets": _subsets(rel.get("subsets"), problems)}
-    required = {key for key in ("evaluation", "tasks_count", "collection_count") if out[key]}
+    required = {"evaluation"} if out["evaluation"] else set()
     for key, choices in (("tasks", TASKS), ("trajectories", TRAJECTORIES), ("oracle", ORACLE)):
         release[key] = _enum(rel.get(key), choices, "not_stated", problems, key)
         if release[key] != "not_stated":

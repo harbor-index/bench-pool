@@ -12,8 +12,11 @@ from bp.collect import boards
 from bp.judge import api, queue, records, schema, store
 from bp.judge.reader import Reader
 
-SYSTEM = (queue.PROMPTS / "results.md").read_text()
+COMMON = (queue.PROMPTS / "results.md").read_text()
+SYSTEM = COMMON + "\n" + (queue.PROMPTS / "results-rows.md").read_text()
+DOCUMENT_SYSTEM = COMMON + "\n" + (queue.PROMPTS / "results-documents.md").read_text()
 CRITERIA_ID = common.digest(SYSTEM)
+DOCUMENT_CRITERIA_ID = common.digest(DOCUMENT_SYSTEM)
 BATCH = 16
 
 
@@ -39,9 +42,9 @@ def groups(st, mentions, *, reports_only=False):
         evaluation = comparison(bench, profile)
         if info.get("editions"):
             evaluation["editions"] = dict(sorted(info["editions"].items()))
-        context = common.digest(CRITERIA_ID, json.dumps(evaluation, sort_keys=True))
+        context = json.dumps(evaluation, sort_keys=True)
         if not reports_only and "refs" in profile and profile.get("input"):
-            key = common.digest(context, "sources", profile["input"])
+            key = common.digest(DOCUMENT_CRITERIA_ID, context, profile["input"])
             yield evaluation, {key: {"documents": profile["input"]}}
         rows = {}
         for row in info["scores"]:
@@ -50,7 +53,7 @@ def groups(st, mentions, *, reports_only=False):
             if row.get("via") or not row.get("url") or not row.get("model") or row.get("score") is None:
                 continue
             evidence = json.dumps(row, sort_keys=True)
-            rows[common.digest(context, evidence)] = row
+            rows[common.digest(CRITERIA_ID, context, evidence)] = row
         if rows:
             yield evaluation, rows
 
@@ -140,7 +143,7 @@ def repair(issue, sources, values, payload, reader, label, tags):
         raise ValueError(issue["problem"])
     available = {k: v for k, v in values.items() if v[0] in lines}
     message = json.dumps({"target": payload["target"], "repair": issue, "sources": lines}, ensure_ascii=False)
-    details = dict(tags, parent=tags["request_id"], request_id=records.request_id(SYSTEM, message),
+    details = dict(tags, parent=tags["request_id"], request_id=records.request_id(DOCUMENT_SYSTEM, message),
                    repair=issue["index"])
 
     def parse(reply):
@@ -152,7 +155,7 @@ def repair(issue, sources, values, payload, reader, label, tags):
             raise ValueError("correction cites a passage outside the request")
         return result
 
-    return reader.ask(f"{label}/repair-{issue['index']}", message, parse, retry=False, **details)
+    return reader.ask(f"{label}/repair-{issue['index']}", message, parse, retry=False, system=DOCUMENT_SYSTEM, **details)
 
 
 def batches(st, mentions, today, *, reports_only=False):
@@ -196,7 +199,7 @@ def review(batch, reader):
     bid = target["id"]
     first = next(iter(rows))
     digest = rows[first].get("documents")
-    keys = dict(zip(ascii_uppercase, rows))
+    system = DOCUMENT_SYSTEM if digest else SYSTEM
     payload = {"target": target}
     if digest:
         originals = records.sources(reader.state, digest)
@@ -204,10 +207,11 @@ def review(batch, reader):
             records.record(reader.state, "score-checks", benchmark=bid, source_input=digest, error="sources unavailable")
             common.warn(f"{bid}: saved documents unavailable")
             return {}
-        sources, values = records.passages(originals), {}
-        payload["sources"] = {key: dict(doc, passages=records.mark_numbers(doc["passages"], values))
-                              for key, doc in sources.items()}
+        sources = records.passages(originals)
+        payload["sources"], values = records.numbered(sources)
     else:
+        keys = dict(zip(ascii_uppercase, rows))
+        payload["expected_ids"] = list(keys)
         payload["rows"] = [dict(rows[key], id=ref) for ref, key in keys.items()]
 
     def parse(reply):
@@ -215,10 +219,10 @@ def review(batch, reader):
 
     label = f"{bid}/{first}"
     message = json.dumps(payload, ensure_ascii=False)
-    request_id = records.request_id(SYSTEM, message)
+    request_id = records.request_id(system, message)
     tags = {"benchmark": bid, "request_id": request_id, "source_input": digest, "rows": len(rows)}
     try:
-        answers = reader.ask(label, message, parse, **tags)
+        answers = reader.ask(label, message, parse, system=system, **tags)
     except api.Unavailable:
         return {}
     except (api.CallError, ValueError) as err:
@@ -256,7 +260,11 @@ def review(batch, reader):
     if reader.state is not None:
         records.record(reader.state, "score-checks", benchmark=bid, request_id=request_id, rows=checks)
     if missing:
-        reader.defer((target, missing))
+        # Keep the retry within the number of rows the reader actually covered.
+        width = sum(bool(matches) for matches in by_id.values()) or len(missing)
+        pending = list(missing.items())
+        for start in range(0, len(pending), width):
+            reader.defer((target, dict(pending[start:start + width])))
     return accepted
 
 
@@ -314,7 +322,8 @@ def main(argv=None):
                             r.get("edition_id") for r in fields.get("results", [fields])):
                         routed = True
                     reviews[key] = {"id": key, "benchmark": evaluation["id"], "fields": fields,
-                                    "criteria": CRITERIA_ID, "reader": model, "checked": today.isoformat()}
+                                    "criteria": DOCUMENT_CRITERIA_ID if "results" in fields else CRITERIA_ID,
+                                    "reader": model, "checked": today.isoformat()}
                     completed.add(key)
                     changed = True
             if changed:

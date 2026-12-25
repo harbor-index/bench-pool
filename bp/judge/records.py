@@ -43,6 +43,8 @@ def target(bench, profile):
     for field in ("evaluation", "tasks_count", "collection_count"):
         if profile.get(field) is not None:
             scope[field] = profile[field]
+    if profile.get("other_sources"):
+        scope["other_sources"] = profile["other_sources"]
     if edition := profile.get("edition"):
         scope["edition"] = {k: edition[k] for k in ("name", "kind", "change", "compared_to",
                                                      "tasks", "environment", "grading") if k in edition}
@@ -86,24 +88,36 @@ def mark_numbers(lines, values):
     return marked
 
 
+def numbered(sources):
+    values = {}
+    annotated = {key: dict(doc, passages=mark_numbers(doc["passages"], values))
+                 for key, doc in sources.items()}
+    return annotated, values
+
+
+def selected(row, field, values):
+    key = row.get(field)
+    if not isinstance(key, str) or key not in values:
+        raise ValueError(f"unknown {field}: {key}")
+    return values[key]
+
+
+def count(row, field, values):
+    ref, token = selected(row, field, values)
+    if not token.isdecimal() or int(token) <= 0:
+        raise ValueError(f"{field} must identify a positive integer")
+    return ref, int(token)
+
+
 def measurement(row, values, refs):
     """Only the selected number and total supply values, regardless of citation order."""
-    def selected(field):
-        key = row.get(field)
-        if not isinstance(key, str) or key not in values:
-            raise ValueError(f"unknown {field}: {key}")
-        return values[key]
-
-    ref, value = selected("value_id")
+    ref, value = selected(row, "value_id", values)
     if not isinstance(refs, list) or not all(isinstance(r, str) for r in refs):
         raise ValueError("expected supporting passage IDs")
     cited = [*refs, ref]
     total = None
     if row.get("total_id") is not None:
-        other, token = selected("total_id")
-        if not token.isdecimal() or int(token) <= 0:
-            raise ValueError("total_id must identify a positive integer")
-        total = int(token)
+        other, total = count(row, "total_id", values)
         cited.append(other)
     return ref, value, total, list(dict.fromkeys(cited))
 

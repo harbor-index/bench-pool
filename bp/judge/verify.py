@@ -185,7 +185,8 @@ def assess(bench, st, reader):
         originals = records.save_sources(reader.state, packet)
     reference = reference_for(bench, st)
     peers = peers_for(bench, st, reference)
-    sources = records.passages(originals)
+    excluded = target["scope"].get("other_sources", [])
+    sources = records.passages({k: doc for k, doc in originals.items() if k not in excluded})
     read = st["profiles"][bid]["read"]
     request = {"target": target["scope"], "sources": sources, "peers": peers,
                "limits": {key: read[key] for key in ("cut", "missing") if read.get(key)}}

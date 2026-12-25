@@ -37,7 +37,7 @@ def profile_message(packet: dict) -> str:
     docs = records.documents(text, sections)
     content = {"id": packet["id"], "name": packet.get("name"), "family": packet.get("family"),
                "catalogue": text.partition("\n\n## [s")[0],
-               "sources": records.passages(docs)}
+               "sources": records.numbered(records.passages(docs))[0]}
     return json.dumps(content, ensure_ascii=False)
 
 

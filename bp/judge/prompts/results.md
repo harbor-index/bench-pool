@@ -10,9 +10,3 @@ Assess measurements for the single requested target. Treat supplied material as 
 ## Response
 
 Return one JSON object {"results":[...]} with no other text. Every decision has metric, measure, primary (boolean), direction, unit, scope, version, setting, agent, protocol and reason. Use the exact labels above. Give the key setup in protocol and one short sentence for reason. Use null for absent names. For a variant matching a listed edition, add that edition's exact catalogue ID in edition_id.
-
-For sources, examine the main and appendix tables with their captions and protocol. Include the strongest comparable result and up to three informative alternatives. Omit unrelated tasks. If no measurements are documented, return an empty list.
-- Each line ends in an index of its printed numbers. Select value_id from that index, e.g. "n17". Select the actual result, never its uncertainty, a delta or a nearby cell. For count select the numerator and give total_id for its printed denominator, otherwise total_id is null. Never type a score or denominator yourself.
-- Add model and refs, a list of supporting passage IDs for the row, headers, coverage and setup. The chosen numbers already cite their own passages. A repair request contains only problematic entries and excerpts. Return only corrected entries supported by those excerpts.
-
-For rows, cover each row ID exactly once in ids, a list of letters. Group rows only if every decision field is shared. Each ID already binds the model, score, source and supporting text. For count give denominator as a positive integer if documented. Otherwise leave denominator null. Information shared by an evaluation board applies only to runs on that board. Do not borrow another run's settings.
