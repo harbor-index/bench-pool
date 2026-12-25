@@ -22,8 +22,18 @@ def score_queue(st, mentions, today):
         task = tasks.setdefault(target["id"], {"name": target["name"], "rows": 0, "batches": 0})
         task["rows"] += len(batch)
         task["batches"] += 1
+    reviews = st["score_reviews"]
+    reused = 0
+    unresolved = {}
+    for target, rows in scores.groups(st, mentions):
+        active = rows.keys() & reviews.keys()
+        reused += len(active)
+        for key in active:
+            issues = reviews[key]["fields"].get("unresolved")
+            if issues:
+                unresolved[target["id"]] = {"name": target["name"], "rows": len(issues)}
     return {"queued": sum(t["rows"] for t in tasks.values()), "batches": len(batches),
-            "benchmarks": len(tasks), "items": tasks}
+            "benchmarks": len(tasks), "items": tasks, "reused": reused, "unresolved": unresolved}
 
 
 def plan(state, cache, profile_limit=0):
@@ -31,7 +41,6 @@ def plan(state, cache, profile_limit=0):
     st = priority.load(state)
     mentions = priority.mentions(st, today)
     work = score_queue(st, mentions, today)
-    work["reused"] = sum(len(rows.keys() & st["score_reviews"].keys()) for _, rows in scores.groups(st, mentions))
     work["criteria"] = scores.CRITERIA_ID
     work["document_criteria"] = scores.DOCUMENT_CRITERIA_ID
     version = queue.PROFILE_VERSION

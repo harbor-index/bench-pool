@@ -176,6 +176,14 @@ def hub_sources(state, benches):
     return sources
 
 
+def source_index(state, st):
+    """Reconstruct the profile reader's sources for later stages."""
+    from bp import priority
+
+    return common.by_id(targets(st["benchmarks"], hub_sources(state, st["benchmarks"]),
+                                priority.mentions(st), st["direct"]))
+
+
 def targets(benchmarks, statuses, mentions=None, direct=None):
     """Prefer an edition's own material. Shared documents need an explicit edition match."""
     from bp.collect import boards

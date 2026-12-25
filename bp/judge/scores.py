@@ -124,7 +124,7 @@ def publications(answers, sources, values, payload, reader, label, tags):
         records.record(reader.state, "score-checks", **tags, rejected=issue)
         try:
             accepted.append(repair(issue, sources, values, payload, reader, label, tags))
-        except (api.Unavailable, api.CallError, ValueError) as err:
+        except ValueError as err:
             unresolved.append({"index": i, "problem": str(err)})
     return {"results": accepted, **({"unresolved": unresolved} if unresolved else {})}
 
@@ -194,7 +194,7 @@ def pending_batches(st, mentions, today, *, reports_only=False):
     return [(target, rows) for _, _, _, target, rows in pending]
 
 
-def review(batch, reader):
+def review(batch, reader, bench=None):
     target, rows = batch
     bid = target["id"]
     first = next(iter(rows))
@@ -202,7 +202,7 @@ def review(batch, reader):
     system = DOCUMENT_SYSTEM if digest else SYSTEM
     payload = {"target": target}
     if digest:
-        originals = records.sources(reader.state, digest)
+        originals = records.sources(reader.state, digest, bench)
         if not originals:
             records.record(reader.state, "score-checks", benchmark=bid, source_input=digest, error="sources unavailable")
             common.warn(f"{bid}: saved documents unavailable")
@@ -223,16 +223,16 @@ def review(batch, reader):
     tags = {"benchmark": bid, "request_id": request_id, "source_input": digest, "rows": len(rows)}
     try:
         answers = reader.ask(label, message, parse, system=system, **tags)
+        if digest:
+            result = publications(answers, sources, values, payload, reader, label, tags)
+            records.record(reader.state, "score-checks", **tags, validated=result)
+            return {first: result}
     except api.Unavailable:
         return {}
     except (api.CallError, ValueError) as err:
         common.warn(f"{label}: {err}")
         reader.defer(batch, err)
         return {}
-    if digest:
-        result = publications(answers, sources, values, payload, reader, label, tags)
-        records.record(reader.state, "score-checks", **tags, validated=result)
-        return {first: result}
 
     by_id = {ref: [] for ref in keys}
     for answer in answers:
@@ -303,6 +303,8 @@ def main(argv=None):
     model = api.model_name()
     limit = None if args.all else args.limit
     selected = pending[:limit]
+    needs_docs = any("documents" in row for _, rows in selected for row in rows.values())
+    by_id = queue.source_index(args.state_dir, st) if needs_docs else {}
     completed = set()
     attempted = 0
 
@@ -313,7 +315,7 @@ def main(argv=None):
             group = items[start:start + args.workers]
             if not retry:
                 attempted += len(group)
-            jobs = {pool.submit(review, batch, reader): batch[0] for batch in group}
+            jobs = {pool.submit(review, batch, reader, by_id.get(batch[0]["id"])): batch[0] for batch in group}
             changed = False
             for future in as_completed(jobs):
                 evaluation = jobs[future]

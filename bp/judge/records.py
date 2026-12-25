@@ -10,6 +10,7 @@ import unicodedata
 from pathlib import Path
 
 from bp import common
+from bp.judge import packets
 
 _lock = threading.Lock()
 
@@ -151,11 +152,16 @@ def save_sources(state, packet):
     return docs
 
 
-def sources(state, digest):
+def sources(state, digest, bench=None):
+    """Recover an evicted source packet only from the exact same cached input."""
     if not digest:
         return None
     path = directory(state) / "sources" / (digest + ".json.gz")
-    if not path.is_file():
-        return None
-    with gzip.open(path, "rt", encoding="utf-8") as stream:
-        return json.load(stream)
+    if path.is_file():
+        with gzip.open(path, "rt", encoding="utf-8") as stream:
+            return json.load(stream)
+    if bench:
+        packet = packets.build(bench, packets.Cache(offline=True))
+        if packet["input"] == digest and packets.has_material(packet):
+            return save_sources(state, packet)
+    return None

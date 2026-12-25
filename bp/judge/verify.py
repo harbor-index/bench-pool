@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from bp import common
-from bp.judge import api, packets, queue, records, store
+from bp.judge import api, queue, records, store
 from bp.judge.reader import Reader
 
 SYSTEM = (queue.PROMPTS / "research.md").read_text()
@@ -174,15 +174,12 @@ def peers_for(bench, st, reference=None):
 def assess(bench, st, reader):
     bid = bench["id"]
     target = material(bench, st["profiles"][bid])
-    originals = records.sources(reader.state, target["input"])
+    originals = records.sources(reader.state, target["input"], bench)
     if not originals:
-        packet = packets.build(bench, packets.Cache(offline=True))
-        if packet["input"] != target["input"] or not packets.has_material(packet):
-            common.warn(f"verify {bid}: source packet unavailable for this profile")
-            records.record(reader.state, "verify-checks", benchmark=bid, source_input=target["input"],
-                           error="source packet unavailable")
-            return None
-        originals = records.save_sources(reader.state, packet)
+        common.warn(f"verify {bid}: source packet unavailable for this profile")
+        records.record(reader.state, "verify-checks", benchmark=bid, source_input=target["input"],
+                       error="source packet unavailable")
+        return None
     reference = reference_for(bench, st)
     peers = peers_for(bench, st, reference)
     excluded = target["scope"].get("other_sources", [])
@@ -232,9 +229,7 @@ def main(argv=None):
         return 0
     reader = Reader("verify", SYSTEM, state=args.state_dir, backfill=args.backfill)
     if selected:
-        targets = queue.targets(st["benchmarks"], queue.hub_sources(args.state_dir, st["benchmarks"]),
-                                priority.mentions(st), st["direct"])
-        by_id = common.by_id(targets)
+        by_id = queue.source_index(args.state_dir, st)
         selected = [by_id.get(b["id"], b) for b in selected]
     attempted = ok = 0
     with ThreadPoolExecutor(args.workers) as pool:

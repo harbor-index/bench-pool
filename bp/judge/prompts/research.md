@@ -8,7 +8,7 @@ Identify the work a participant must do, the outcome the evaluation claims to me
 
 Check the strongest case for the measurement against the strongest relevant counterexample. For a change in method, identify what was held fixed, what changed and how the authors separated that effect from other causes. Check the underlying counts and directions before interpreting an aggregate. A small net change can hide offsetting corrections. Distinguish observed failures from possible ones and resolved problems from those still present.
 
-When a source is missing or truncated, say which fact remains unresolved if it affects the decision. Absence from an excerpt is not evidence of a defect.
+Test any proposed deduction against its cited passages alone. They must establish the relevant rule or observed error for the target and explain how it changes credit. A planned improvement or a safeguard in another edition cannot establish that the previous edition misgraded work. Use peer excerpts for comparisons only. If a limitation depends on an unverified assumption, state the uncertainty in gap when it matters and assess only the rule the sources establish.
 
 ## Apply the same standards to every field
 
