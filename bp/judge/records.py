@@ -34,10 +34,15 @@ def record(state, stage, **fields):
             stream.write(event)
 
 
+def documents(text, sections):
+    """Keep the source IDs printed in the packet, including gaps for file listings."""
+    return {f"s{i}": {"kind": kind, "url": url, "text": text[start:end]}
+            for i, (kind, url, start, end) in enumerate(sections, 1) if kind != "files"}
+
+
 def save_sources(state, packet):
     """Keep document boundaries from the exact reading, even if the URL later changes."""
-    docs = {f"s{i}": {"kind": kind, "url": url, "text": packet["text"][start:end]}
-            for i, (kind, url, start, end) in enumerate(packet["sections"], 1) if kind != "files"}
+    docs = documents(packet["text"], packet["sections"])
     path = directory(state) / "sources" / (packet["input"] + ".json.gz")
     with _lock:
         if not path.exists():

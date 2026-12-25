@@ -1,14 +1,14 @@
 name: Isolated review sample
 on:
   push:
-    branches: [trial/bench-pool-review-1225]
+    branches: [trial/bench-pool-review-1225b]
     paths: [.github/workflows/bench-trial.yml]
 
 permissions:
   contents: read
 
 concurrency:
-  group: isolated-bench-pool-review-1225
+  group: isolated-bench-pool-review-1225b
   cancel-in-progress: false
 
 jobs:

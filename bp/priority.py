@@ -490,11 +490,15 @@ def score_edition(row, family, editions):
     return match_edition(head[1], family, editions, short=False) if head else None
 
 
-def scoped_result(row, bench, own, editions):
+def scoped_result(row, bench, own, editions, subsets):
     """An ambiguous family score cannot establish the difficulty of an individual release."""
     if row.get("via"):
         return row
     name = bench["name"]
+    if row.get("scope") != "variant" and match_edition(row.get("version"), name, subsets):
+        return dict(row, scope="subset")
+    if not editions and not own:
+        return row
     version = row.get("version") or report_title(row.get("label") or "")
     if bench.get("parent"):
         # A routed row must still confirm this edition in its own review.
@@ -582,10 +586,12 @@ def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, stat
             scores.append({**result, "source": result.get("source") or "profile",
                            "date": bench.get("published") if result.get("source") == "paper" else result.get("date")})
     results = scores + ment["scores"]
+    subsets = {s["name"] for s in release.get("subsets", [])
+               if common.norm(s["name"]) != common.norm(bench["name"])}
     editions = ment.get("editions") or {}
     own = (profile.get("edition") or {}).get("name")
-    if editions or own:
-        results = [scoped_result(row, bench, own, editions) for row in results]
+    if subsets or editions or own:
+        results = [scoped_result(row, bench, own, editions, subsets) for row in results]
     best, evidence = scoring.select(results, profile.get("tasks_count"), today=today)
     pct = best["pct"] if best else None
     saturation = bucket(pct, bool(evidence))

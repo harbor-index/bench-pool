@@ -110,7 +110,7 @@ def decision(row, answer, problems=None):
     if not isinstance(answer.get("primary"), bool):
         raise ValueError("expected boolean primary")
     for field, choices in schema.RESULT_FIELDS.items():
-        if field != "source" and answer.get(field) not in choices:
+        if answer.get(field) not in choices:
             raise ValueError(f"missing or invalid {field}")
     if problems is None:
         problems = []
@@ -134,12 +134,17 @@ def decision(row, answer, problems=None):
     if row.get("setting") == "nonstandard" and fields["setting"] != "nonstandard":
         problems.append("source identifies a nonstandard protocol")
         fields["setting"] = "nonstandard"
-    if row.get("quote") and row["score"] not in schema.score_numbers(row["quote"]):
+    quote = row.get("quote") or ""
+    numbers = schema.score_numbers(quote)
+    if quote and row["score"] not in numbers:
         problems.append("score missing from source quote, set scope to unknown")
         fields["scope"] = "unknown"
     if (row.get("unit") == "count" or fields["unit"] == "count") and not row.get("denominator"):
-        if fields["denominator"] is not None and fields["denominator"] not in schema.score_numbers(row.get("quote") or ""):
-            problems.append("count denominator missing from source quote")
+        n = fields["denominator"]
+        coverage = fields.get("coverage_quote") if fields["scope"] == "overall" else None
+        separate = coverage and row["score"] in numbers and coverage not in quote and n in schema.score_numbers(coverage)
+        if n and not (schema.cites_total(numbers, row["score"], n) or separate):
+            problems.append("count denominator missing from score and coverage quotes")
             fields["denominator"] = None
     updates = {k: v for k, v in fields.items() if k in ("scope", "primary", "setting", "direction")
                or row.get(k) in (None, "", "unknown")}

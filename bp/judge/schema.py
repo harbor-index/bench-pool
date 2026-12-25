@@ -25,6 +25,7 @@ import re
 import unicodedata
 
 from bp.common import AREAS, MODES
+from bp.judge import records
 
 INCLUDE = ("yes", "no", "unreadable")
 EDITION_KINDS = ("patch", "revision", "track", "subset")
@@ -41,8 +42,8 @@ RESULT_FIELDS = {
     "direction": ("higher_is_better", "lower_is_better", "unknown"),
     "scope": ("overall", "subset", "variant", "unknown"),
     "setting": ("standard_agent", "standard_model", "nonstandard", "unknown"),
-    "source": ("paper", "abstract", "readme", "card", "page", "unknown"),
 }
+SOURCE_KINDS = ("paper", "abstract", "readme", "card", "page")
 QUOTE_KEYS = ("tasks_count", "highlight", "design", "diagnostic", "limitation", "identity", "tasks", "verifier", "origin", "trajectories", "oracle")
 
 LIMITS = {"highlight": 160, "why_not": 160, "problem": 160, "design": 300, "note": 200,
@@ -69,7 +70,7 @@ EXAMPLES = {
         "id": "", "include": "", "area": None, "sub": None,
         "highlight": None, "why_not": None, "problem": "", "design": "",
         "relationship": None, "identity_note": None,
-        "edition": {"name": "", "kind": "", "change": "", "source": "", "quote": "",
+        "edition": {"name": "", "kind": "", "change": "", "source": "s1", "quote": "",
                     "compared_to": None, "tasks": "", "environment": "", "grading": ""},
         "tasks_count": None,
         "release": {
@@ -78,7 +79,7 @@ EXAMPLES = {
             "origin": [], "origin_note": None, "reformed_from": []},
         "harbor_format": {"value": "", "quote": None, "url": None},
         "best_reported": {"score": None, "scale": None, "metric": "", "model": "", "quote": "",
-                          "scope": "", "measure": "", "unit": "", "denominator": None, "source": "",
+                          "scope": "", "measure": "", "unit": "", "denominator": None, "source": "s1",
                           "setting": "", "agent": None, "reason": "", "direction": "", "protocol": "",
                           "version": None, "primary": None},
         "other_results": [],
@@ -289,10 +290,39 @@ def score_numbers(quote):
     return [float(n) for n in re.findall(r"(?<![\d.])[+-]?(?:\d+(?:\.\d+)?|\.\d+)", number_text(quote))]
 
 
+def cites_total(numbers, score, total):
+    """One occurrence of a perfect score cannot also establish the denominator."""
+    return numbers.count(total) >= (2 if score == total else 1)
+
+
+def source_texts(text, sections):
+    docs = records.documents(text, sections)
+    for doc in docs.values():
+        doc["text"] = Text(doc["text"], literal=True)
+    return docs
+
+
+def cited_source(sources, ref, quote):
+    """Bind a quote to one document. Never substitute a different explicit source."""
+    if not isinstance(ref, str) or ref.strip().lower() in ("", "unknown"):
+        return None
+    ref = ref.strip()
+    if re.fullmatch(r"s\d+", ref, re.I):
+        doc = sources.get(ref.lower())
+        return doc if doc and doc["text"].has(quote) else None
+    # Older answers used a kind, URL or descriptive title. A title alone identifies nothing.
+    docs = sources.values()
+    if ref.lower() in SOURCE_KINDS:
+        docs = [doc for doc in docs if doc["kind"] == ref.lower()]
+    elif ref.lower().startswith(("https://", "http://")):
+        docs = [doc for doc in docs if doc["url"] == ref]
+    matches = [doc for doc in docs if doc["text"].has(quote)]
+    return matches[0] if len(matches) == 1 else None
+
+
 def result_fields(row, problems):
     """Fields interpreted by the reader for both publication and external results."""
-    fields = {k: _enum(row.get(k), allowed, "unknown", problems, k)
-              for k, allowed in RESULT_FIELDS.items() if k != "source"}
+    fields = {k: _enum(row.get(k), allowed, "unknown", problems, k) for k, allowed in RESULT_FIELDS.items()}
     for key in ("metric", "agent", "reason", "protocol", "version"):
         value = row.get(key)
         fields[key] = value.strip() if isinstance(value, str) and value.strip() else None
@@ -319,10 +349,8 @@ def validate_profile(row, text: str | Text, bench_id: str | None = None, *, sect
     if row.get("quotes") is not None and not isinstance(row.get("quotes"), dict):
         problems.append("quotes: not an object, ignored")
     # A fact needs a single document. The catalogue heading is not a document.
-    documents = [(url, Text(hay.raw[start:end], literal=True)) for kind, url, start, end in sections or []
-                 if kind != "files"]
-    if sections is None:
-        documents = [(None, score_text)]
+    sources = source_texts(hay.raw, sections or [])
+    documents = [(doc["url"], doc["text"]) for doc in sources.values()] if sections is not None else [(None, score_text)]
     evidence = {}
     quotes: dict[str, str] = {}
     for key in QUOTE_KEYS:
@@ -473,13 +501,19 @@ def validate_profile(row, text: str | Text, bench_id: str | None = None, *, sect
             return None
         fields = result_fields(best, problems)
         n = fields["denominator"]
-        supported = n in numbers or (fields["unit"] != "count" and n == out["tasks_count"])
+        if fields["unit"] == "count":
+            supported = cites_total(numbers, score, n)
+            if not supported and n and n == out["tasks_count"] and fields["scope"] == "overall":
+                doc = cited_source(sources, best.get("source"), quote)
+                supported = doc and doc["text"].has(quotes["tasks_count"], minimum=4)
+        else:
+            supported = n in numbers or n == out["tasks_count"]
         if best.get("denominator") is not None and (not n or not supported):
             problems.append("score denominator not supported by the quoted evidence")
             fields["scope"] = "unknown"
             n = None
         return {**fields, "score": score, "denominator": n, "model": _text(best, "model", 100, problems),
-                "source": _enum(best.get("source"), RESULT_FIELDS["source"], "unknown", problems, "source"),
+                "source": best.get("source"),
                 "quote": quote.strip()}
 
     out["best_reported"] = result(row.get("best_reported"))

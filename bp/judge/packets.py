@@ -557,8 +557,9 @@ def build(bench: dict, cache: Cache | None = None, *, web_age=README_DAYS, repo_
         head.append("\n## DESCRIPTION (from the catalogue)\n" + summary)
     text = "\n".join(head)
     sections, chars = [], {}
-    for kind, heading, body, url in laid:
-        text += f"\n\n## {heading}\n"
+    for i, (kind, heading, body, url) in enumerate(laid, 1):
+        label = f"[s{i}] " if kind != "files" else ""
+        text += f"\n\n## {label}{heading}\n"
         sections.append((kind, url, len(text), len(text) + len(body)))
         text += body
         chars[kind] = chars.get(kind, 0) + len(body)
