@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from bp import common, priority
-from bp.judge import packets, queue, release, scores
+from bp.judge import packets, queue, release, scores, verify
 
 
 def report_queue(st):
@@ -32,8 +32,11 @@ def plan(state, cache, profile_limit=0):
     mentions = priority.mentions(st, today)
     work = score_queue(st, mentions, today)
     work["reused"] = sum(len(rows.keys() & st["score_reviews"].keys()) for _, rows in scores.groups(st, mentions))
-    due = queue.profile_due(state, cache, queue.prompt("profile")[0], today=today)
+    work["criteria"] = scores.CRITERIA_ID
+    version = queue.PROFILE_VERSION
+    due = queue.profile_due(state, cache, version, today=today)
     selected = queue.select_profiles(due, profile_limit)
+    research = verify.pending(st)
     papers = report_queue(st)
     refresh = queue.refresh_plan(state, cache)
     selected_sources = queue.select_refresh(refresh, queue.REFRESH_LIMIT)
@@ -45,8 +48,12 @@ def plan(state, cache, profile_limit=0):
                     "items": [{"id": b["id"], "name": b["name"], "pushed": changed}
                               for b, changed, _, _ in selected_sources]},
         "profiles": {"due": len(due), "selected": len(selected), "reasons": Counter(reason for _, reason in due),
+                     "criteria": queue.PROFILE_CRITERIA, "upgrade_rows": sum(
+                         i in st["by_id"] and queue.needs_backfill(r) for i, r in st["profiles"].items()),
                      "items": [{"id": b["id"], "name": b["name"], "reason": reason} for b, reason in due]},
         "reports": {"queued": len(papers), "items": [{"id": r["id"], **r["card"]} for r in papers]},
+        "research": {"queued": len(research), "selected": min(len(research), verify.DAILY_LIMIT),
+                     "items": [{"id": b["id"], "name": b["name"]} for b in research]},
         "scores": work,
     }
 

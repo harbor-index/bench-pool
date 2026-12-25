@@ -5,11 +5,8 @@
 - otherwise `problems` lists what was repaired: a field shortened, an unknown value
   dropped, a fact downgraded to "not_stated" because its quote is not in the text.
 
-Rules for quotes (docs/design.md): a quote must occur in the text that was read. Text is
-compared after Unicode folding with everything but letters and digits removed, so line
-breaks, ligatures, curly quotes, dashes and the stray spaces of HTML-to-text do not matter.
-Score and task total quotes preserve punctuation and numeric boundaries.
-"..." in a quote means the model left words out; each side must occur, in order.
+Evidence must occur in the source document. Literal matches normalize Unicode and
+whitespace and preserve numeric boundaries. An ellipsis joins passages in source order.
 
 What happens when a quote is missing or not found:
     release.tasks         -> "not_stated", tasks_url dropped
@@ -46,9 +43,9 @@ RESULT_FIELDS = {
     "setting": ("standard_agent", "standard_model", "nonstandard", "unknown"),
     "source": ("paper", "abstract", "readme", "card", "page", "unknown"),
 }
-QUOTE_KEYS = ("tasks_count", "highlight", "tasks", "verifier", "origin", "trajectories", "oracle")
+QUOTE_KEYS = ("tasks_count", "highlight", "design", "diagnostic", "limitation", "identity", "tasks", "verifier", "origin", "trajectories", "oracle")
 
-LIMITS = {"highlight": 160, "why_not": 160, "problem": 160, "design": 300, "quote": 200, "note": 200,
+LIMITS = {"highlight": 160, "why_not": 160, "problem": 160, "design": 300, "note": 200,
           "why": 160, "name": 80}
 
 DOMAIN_ENUMS = {"area": {str(k): v[0] for k, v in AREAS.items()},
@@ -69,34 +66,23 @@ EXAMPLES = {
         {"id": "r-1111111111", "bench": False, "why": "A training method evaluated on existing benchmarks."},
     ],
     "profile": {
-        "id": "bp-000000", "include": "yes", "area": 7, "sub": "Finance & Economics",
-        "highlight": "Tasks are real month-end close files from accounting firms, checked by practising accountants.",
-        "why_not": None,
-        "problem": "Whether an agent can carry out multi-step accounting work on real company files.",
-        "design": "The agent works in a sandbox with spreadsheets and a ledger tool. Each task ends with a state check on the output files; the score is the share of tasks passed.",
-        "same_evaluation": False, "edition": None,
-        "tasks_count": 120,
+        "id": "", "include": "", "area": None, "sub": None,
+        "highlight": None, "why_not": None, "problem": "", "design": "",
+        "relationship": None, "identity_note": None,
+        "edition": {"name": "", "kind": "", "change": "", "source": "", "quote": "",
+                    "compared_to": None, "tasks": "", "environment": "", "grading": ""},
+        "tasks_count": None,
         "release": {
-            "tasks": "partial", "tasks_url": "https://huggingface.co/datasets/example-org/example-bench",
-            "subsets": [{"name": "Public", "purpose": "dev_test", "size": 80, "note": "released"},
-                        {"name": "Held-out", "purpose": "dev_test", "size": 40, "note": "kept private"}],
-            "trajectories": "yes", "oracle": "not_stated",
-            "verifier": ["state_check", "expert_rubric"],
-            "verifier_note": "Scripts compare the output files with expected values; a rubric covers the written memo.",
-            "origin": ["real_artifacts", "expert_written"], "origin_note": "Real close files, turned into tasks by accountants.",
-            "reformed_from": []},
-        "harbor_format": {"value": "authors", "quote": "Tasks are distributed in Harbor format.", "url": None},
-        "best_reported": {"score": 32.5, "scale": 100, "metric": "task pass rate", "model": "Example Model 4",
-                          "quote": "Example Agent with Example Model 4 passes 32.5% of all 120 tasks.", "scope": "overall",
-                          "measure": "task_success", "unit": "percent", "denominator": 120, "source": "paper",
-                          "setting": "standard_agent", "agent": "Example Agent", "reason": "Full evaluation using the default tools.",
-                          "direction": "higher_is_better", "protocol": "standard", "version": "", "primary": True},
+            "tasks": "", "tasks_url": None, "subsets": [{"name": "", "purpose": "", "size": None, "note": ""}],
+            "trajectories": "", "oracle": "", "verifier": [], "verifier_note": None,
+            "origin": [], "origin_note": None, "reformed_from": []},
+        "harbor_format": {"value": "", "quote": None, "url": None},
+        "best_reported": {"score": None, "scale": None, "metric": "", "model": "", "quote": "",
+                          "scope": "", "measure": "", "unit": "", "denominator": None, "source": "",
+                          "setting": "", "agent": None, "reason": "", "direction": "", "protocol": "",
+                          "version": None, "primary": None},
         "other_results": [],
-        "quotes": {"tasks_count": "120 accounting tasks", "highlight": "sourced from the month-end close of 14 firms",
-                   "tasks": "We release 80 tasks ... and keep 40 as a private test set",
-                   "verifier": "each task ships with a script that checks the final state of the workbook",
-                   "origin": "written by practising accountants from real close files",
-                   "trajectories": "we also release all agent trajectories", "oracle": None},
+        "quotes": {key: None for key in QUOTE_KEYS if key not in ("diagnostic", "limitation")},
     },
 }
 
@@ -125,10 +111,12 @@ class Text:
             return False
         parts = [self.normalize(p) for p in re.split(r"\[?\s*(?:\.{3,}|…)\s*\]?", quote)]
         parts = [p for p in parts if p]
-        if not parts or sum(len(p) for p in parts) < minimum or any(len(p) < 4 for p in parts):
+        if not parts or sum(len(p) for p in parts) < minimum:
             return False
         at = 0
         for part in parts:
+            if len(part) < 4 and not (self.literal and re.fullmatch(r"\d+%?", part)):
+                return False
             if self.literal and (part[0].isdigit() or part[-1].isdigit()):
                 left = r"(?<![\d.+−-])" if part[0].isdigit() else ""
                 right = r"(?!\d|[.,]\d)" if part[-1].isdigit() else ""
@@ -305,14 +293,15 @@ def result_fields(row, problems):
     """Fields interpreted by the reader for both publication and external results."""
     fields = {k: _enum(row.get(k), allowed, "unknown", problems, k)
               for k, allowed in RESULT_FIELDS.items() if k != "source"}
-    for key, length in (("metric", 120), ("agent", 100), ("reason", 240), ("protocol", 200), ("version", 80)):
-        fields[key] = _text(row, key, length, problems)
+    for key in ("metric", "agent", "reason", "protocol", "version"):
+        value = row.get(key)
+        fields[key] = value.strip() if isinstance(value, str) and value.strip() else None
     scale = _number(row.get("scale"))
     return {**fields, "scale": scale if scale is not None and math.isfinite(scale) else None,
             "denominator": _int(row.get("denominator")), "primary": row.get("primary") is True}
 
 
-def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tuple[dict | None, list[str]]:
+def validate_profile(row, text: str | Text, bench_id: str | None = None, *, sections=None) -> tuple[dict | None, list[str]]:
     """A profile answer as the judged part of a `profiles.jsonl` row (without id stamps, `input`, `read`).
 
     `text` is exactly what the judge was given; every quote is checked against it.
@@ -329,20 +318,28 @@ def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tupl
     quotes_in = row.get("quotes") if isinstance(row.get("quotes"), dict) else {}
     if row.get("quotes") is not None and not isinstance(row.get("quotes"), dict):
         problems.append("quotes: not an object, ignored")
+    # A fact needs a single document. The catalogue heading is not a document.
+    documents = [(url, Text(hay.raw[start:end], literal=True)) for kind, url, start, end in sections or []
+                 if kind != "files"]
+    if sections is None:
+        documents = [(None, score_text)]
+    evidence = {}
     quotes: dict[str, str] = {}
     for key in QUOTE_KEYS:
         quote = quotes_in.get(key)
         if quote is None or not str(quote).strip():
             continue
         # Compact table cells can contain the whole count and its label.
-        if key == "tasks_count":
-            found = score_text.has(quote, minimum=4) and any(c.isalpha() for c in quote)
-        else:
-            found = hay.has(quote)
-        if found:
-            quotes[key] = clip(quote, LIMITS["quote"]) if len(str(quote)) > LIMITS["quote"] else str(quote).strip()
-        else:
-            problems.append(f"quote for {key} is not in the text that was read: {clip(quote, 70)!r}")
+        minimum = 4 if key == "tasks_count" else 12
+        urls = {url for url, doc in documents if doc.has(quote, minimum=minimum)}
+        if not urls:
+            problems.append(f"quote for {key} is not in the text of a single source: {clip(quote, 70)!r}")
+            continue
+        if key == "tasks_count" and not any(c.isalpha() for c in quote):
+            problems.append("tasks_count: missing unit in the quoted total")
+            continue
+        evidence[key] = sorted(urls)
+        quotes[key] = quote.strip()
     for key in quotes_in:
         if key not in QUOTE_KEYS:
             problems.append(f"quotes: unknown key {str(key)[:30]!r} dropped")
@@ -442,14 +439,14 @@ def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tupl
     hf = hf if isinstance(hf, dict) else {}
     value = _enum(hf.get("value"), HARBOR, "not_stated", problems, "harbor_format.value")
     quote, url = hf.get("quote"), hf.get("url")
-    if value != "not_stated" and not hay.has(quote):
+    if value != "not_stated" and not any(doc.has(quote) for _, doc in documents):
         problems.append(f"harbor_format was {value!r} but its quote is not in the text that was read"
                         f"{': ' + repr(clip(quote, 70)) if quote else ''}, set to not_stated")
         value = "not_stated"
     if value == "not_stated":
         quote, url = None, None
     else:
-        quote = clip(quote, LIMITS["quote"]) if len(quote) > LIMITS["quote"] else quote.strip()
+        quote = quote.strip()
         if url is not None and not hay.has_url(str(url)):
             problems.append(f"harbor_format.url {clip(url, 80)!r} is not in the text that was read, dropped")
             url = None
@@ -465,14 +462,14 @@ def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tupl
         why = None
         if score is None or not math.isfinite(score):
             why = "its score is not a number"
-        elif not isinstance(quote, str) or len(quote) > 1200 or not score_text.has(quote):
-            why = "its quote is too long or absent from the source"
+        elif not score_text.has(quote):
+            why = "its quote is absent from the source"
         else:
             numbers = score_numbers(quote)
             if score not in numbers:
                 why = f"its quote does not contain the number {score}"
         if why:
-            problems.append(f"score dropped: {why}")
+            problems.append(f"score {score} dropped: {why}")
             return None
         fields = result_fields(best, problems)
         n = fields["denominator"]
@@ -489,17 +486,30 @@ def validate_profile(row, text: str | Text, bench_id: str | None = None) -> tupl
     others = row.get("other_results")
     if isinstance(others, list):
         out["other_results"] = [r for x in others[:8] if (r := result(x))]
+        if len(others) > 8:
+            problems.append(f"other_results: kept the first 8 of {len(others)}")
+    if row.get("relationship") in ("related", "unrelated", "uncertain"):
+        out["relationship"] = row["relationship"]
+    if row.get("identity_note"):
+        out["identity_note"] = _text(row, "identity_note", 300, problems)
     edition = row.get("edition")
     if edition and isinstance(edition, dict):
         if (edition.get("kind") in EDITION_KINDS
                 and isinstance(edition.get("name"), str) and edition["name"].strip()
-                and score_text.has(edition.get("quote")) and len(edition["quote"]) <= 300):
+                and score_text.has(edition.get("quote"))):
             out["edition"] = {"name": clip(edition["name"], 80), "kind": edition["kind"],
                               "quote": edition["quote"].strip(), "source": edition.get("source"),
                               "change": _text(edition, "change", 240, problems)}
+            if compared := _text(edition, "compared_to", 80, problems):
+                out["edition"]["compared_to"] = compared
+                for field in ("tasks", "environment", "grading"):
+                    if edition.get(field) in ("same", "changed", "unknown"):
+                        out["edition"][field] = edition[field]
         else:
             problems.append("edition without a supported name, kind or citation")
     out["quotes"] = quotes
+    if sections is not None:
+        out["evidence"] = {k: urls for k, urls in evidence.items() if k in quotes}
 
     for key in ("highlight", "why_not", "problem", "design"):
         found = CODES.search(out.get(key) or "")

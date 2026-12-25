@@ -6,8 +6,10 @@ except where docs/design.md says so, so stages can be built and tested alone.
 from __future__ import annotations
 
 import datetime as dt
+import gzip
 import hashlib
 import http.client
+import io
 import json
 import os
 import re
@@ -17,6 +19,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from pathlib import Path
 
 from bp.taxonomy import AREAS
@@ -101,6 +104,17 @@ def has_profile_source(row: dict | None) -> bool:
     return bool(read.get("paper") or read.get("readme") or read.get("pages"))
 
 
+def apply_relationships(benchmarks, profiles):
+    """A documented split overrides a proposed family link only for that exact pair."""
+    by_id = {b["id"]: b for b in benchmarks}
+    for b in benchmarks:
+        parent = by_id.get(b.get("parent"))
+        p = profiles.get(b["id"], {})
+        if (parent and p.get("relationship") == "unrelated" and p.get("identity_note")
+                and p.get("evidence", {}).get("identity") and p.get("proposed_parent") == parent["name"]):
+            b.update(proposed_parent=parent["id"], parent=None, relation=None)
+
+
 def needs_sources(row: dict) -> bool:
     return row.get("include") == "unreadable" or (row.get("include") == "yes" and not has_profile_source(row))
 
@@ -113,7 +127,7 @@ def keep_good(old: dict | None, new: dict, ok) -> dict:
     """
     if old and ok(old) and not ok(new):
         kept = dict(old)
-        kept["last_attempt"] = {"at": now(), "note": str(new.get("note") or new.get("status") or "no answer")[:200]}
+        kept["last_attempt"] = {"at": now(), "note": str(new.get("note") or new.get("error") or new.get("status") or "no answer")[:200]}
         return kept
     return new
 
@@ -124,10 +138,14 @@ def digest(*parts: str) -> str:
 
 # ------------------------------------------------------------------ names
 
+def name_parts(text: str) -> str:
+    """Keep meaningful punctuation when forming benchmark keys."""
+    text = re.sub(r"(?<=\w)\*(?=\w)", " star ", text)
+    return re.sub(r"(?<=\d)\.(?=\d)", " dot ", text.replace("+", " plus "))
+
+
 def norm(text: str) -> str:
-    """Letters and digits only, lower case: 'SWE Atlas - Test Writing' -> 'sweatlastestwriting', 'MBPP+' -> 'mbppplus'."""
-    # a plus sign is part of the name: MBPP+ is not MBPP, SWE-Bench++ is not SWE-bench
-    return re.sub(r"[^a-z0-9]+", "", (text or "").lower().replace("+", " plus "))
+    return re.sub(r"[^a-z0-9]+", "", name_parts(text or "").lower())
 
 
 # ------------------------------------------------------------------ web
@@ -136,6 +154,20 @@ class FetchError(Exception):
     def __init__(self, url: str, status: int | None, note: str):
         super().__init__(f"{status or 'error'} {url}: {note}")
         self.url, self.status, self.note = url, status, note
+
+
+def http_body(raw: bytes, limit: int = 64 * 1024 * 1024) -> bytes:
+    """Some feeds return gzip even for identity requests. Bound the expanded body."""
+    if not raw.startswith(b"\x1f\x8b"):
+        return raw
+    try:
+        with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+            body = stream.read(limit + 1)
+    except (EOFError, zlib.error) as err:
+        raise OSError("invalid gzip response") from err
+    if len(body) > limit:
+        raise OSError("oversized gzip response")
+    return body
 
 
 def fetch(url: str, headers: dict | None = None, timeout: int = 60, tries: int = 3, data: bytes | None = None,
@@ -149,12 +181,13 @@ def fetch(url: str, headers: dict | None = None, timeout: int = 60, tries: int =
             with urllib.request.urlopen(urllib.request.Request(url, headers=head, data=data), timeout=timeout) as resp:
                 if response_headers is not None:
                     response_headers.update({k.lower(): v for k, v in resp.headers.items()})
-                return resp.read()
+                return http_body(resp.read())
         except urllib.error.HTTPError as err:
             last = FetchError(url, err.code, err.reason or "")
-            if err.code not in (429, 500, 502, 503, 504):
+            if err.code not in (429, 500, 502, 503, 504) or attempt + 1 == tries:
                 raise last from None
-            wait = int(err.headers.get("Retry-After") or 0) or 5 * (attempt + 1) ** 2
+            delay = (err.headers.get("Retry-After") or "").strip()
+            wait = int(delay) if delay.isdecimal() else 5 * (attempt + 1) ** 2
         except (OSError, http.client.HTTPException) as err:   # includes a body cut off mid-download
             last = FetchError(url, None, (str(err) or type(err).__name__)[:120])
             wait = 5 * (attempt + 1)

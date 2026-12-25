@@ -1,0 +1,205 @@
+name: Isolated review sample
+on:
+  push:
+    branches: [trial/bench-pool-review-1225]
+    paths: [.github/workflows/bench-trial.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isolated-bench-pool-review-1225
+  cancel-in-progress: false
+
+jobs:
+  sample:
+    if: github.repository == 'harbor-index/bench-pool' && github.event.created && github.actor == 'Ternura143' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 320
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            bp
+            scripts
+            data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare document reader
+        run: |
+          printf check | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out /dev/null scripts/trial.crt
+          command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+      - name: Discover sources for 30 evaluations
+        id: discover_trial
+        run: python -m scripts.bench_trial discover
+      - name: Screen the two new releases
+        env: &reader
+          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          OPENAI_MAX_TOKENS: ${{ secrets.OPENAI_MAX_TOKENS }}
+          OPENAI_THINKING: ${{ secrets.OPENAI_THINKING }}
+        run: python -m scripts.bench_trial screen
+      - name: Read the selected sources
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m scripts.bench_trial prepare
+      - name: Read six pilot evaluations
+        id: pilot
+        env: *reader
+        run: python -m scripts.bench_trial pilot
+      - name: Seal pilot records
+        id: seal_pilot
+        if: ${{ !cancelled() && steps.discover_trial.outcome != 'skipped' }}
+        shell: bash
+        run: |
+          tar -C data/work -czf - trial | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out "$RUNNER_TEMP/pilot.cms" scripts/trial.crt
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.seal_pilot.outcome == 'success' }}
+        with:
+          name: review-pilot
+          path: ${{ runner.temp }}/pilot.cms
+          retention-days: 3
+          if-no-files-found: error
+      - name: Wait for pilot inspection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/inspect-trial.sh pilot
+      - name: Read the other 24 evaluations
+        id: rest
+        env: *reader
+        run: python -m scripts.bench_trial rest
+      - name: Seal rest records
+        id: seal_rest
+        if: ${{ !cancelled() && steps.rest.outcome != 'skipped' }}
+        shell: bash
+        run: |
+          tar -C data/work -czf - trial | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out "$RUNNER_TEMP/rest.cms" scripts/trial.crt
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.seal_rest.outcome == 'success' }}
+        with:
+          name: review-rest
+          path: ${{ runner.temp }}/rest.cms
+          retention-days: 3
+          if-no-files-found: error
+      - name: Wait for rest inspection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/inspect-trial.sh rest
+      - name: Check external results
+        id: scores
+        env: *reader
+        run: python -m scripts.bench_trial scores
+      - name: Seal scores records
+        id: seal_scores
+        if: ${{ !cancelled() && steps.scores.outcome != 'skipped' }}
+        shell: bash
+        run: |
+          tar -C data/work -czf - trial | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out "$RUNNER_TEMP/scores.cms" scripts/trial.crt
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.seal_scores.outcome == 'success' }}
+        with:
+          name: review-scores
+          path: ${{ runner.temp }}/scores.cms
+          retention-days: 3
+          if-no-files-found: error
+      - name: Wait for scores inspection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/inspect-trial.sh scores
+      - name: Assess research value and check the export
+        id: verify
+        env: *reader
+        run: python -m scripts.bench_trial verify
+      - name: Seal verify records
+        id: seal_verify
+        if: ${{ !cancelled() && steps.verify.outcome != 'skipped' }}
+        shell: bash
+        run: |
+          tar -C data/work -czf - trial | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out "$RUNNER_TEMP/verify.cms" scripts/trial.crt
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.seal_verify.outcome == 'success' }}
+        with:
+          name: review-verify
+          path: ${{ runner.temp }}/verify.cms
+          retention-days: 3
+          if-no-files-found: error
+      - name: Wait for verify inspection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/inspect-trial.sh verify
+      - name: Repeat ten frozen requests
+        id: repeat_1
+        env: *reader
+        run: python -m scripts.bench_trial repeat-1
+      - name: Seal repeat-1 records
+        id: seal_repeat_1
+        if: ${{ !cancelled() && steps.repeat_1.outcome != 'skipped' }}
+        shell: bash
+        run: |
+          tar -C data/work -czf - trial | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out "$RUNNER_TEMP/repeat-1.cms" scripts/trial.crt
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.seal_repeat_1.outcome == 'success' }}
+        with:
+          name: review-repeat-1
+          path: ${{ runner.temp }}/repeat-1.cms
+          retention-days: 3
+          if-no-files-found: error
+      - name: Wait for repeat-1 inspection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/inspect-trial.sh repeat-1
+      - name: Repeat the same ten again
+        id: repeat_2
+        env: *reader
+        run: python -m scripts.bench_trial repeat-2
+      - name: Seal repeat-2 records
+        id: seal_repeat_2
+        if: ${{ !cancelled() && steps.repeat_2.outcome != 'skipped' }}
+        shell: bash
+        run: |
+          tar -C data/work -czf - trial | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out "$RUNNER_TEMP/repeat-2.cms" scripts/trial.crt
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.seal_repeat_2.outcome == 'success' }}
+        with:
+          name: review-repeat-2
+          path: ${{ runner.temp }}/repeat-2.cms
+          retention-days: 3
+          if-no-files-found: error
+      - name: Wait for repeat-2 inspection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/inspect-trial.sh repeat-2
+      - name: Start with an empty source cache
+        run: |
+          mv data/raw "$RUNNER_TEMP/first-raw"
+          echo 'TRIAL_SET=fresh' >> "$GITHUB_ENV"
+      - name: Discover sources for six evaluations
+        id: discover_fresh
+        run: python -m scripts.bench_trial discover
+      - name: Screen the two new releases
+        env: *reader
+        run: python -m scripts.bench_trial screen
+      - name: Read the selected sources
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m scripts.bench_trial prepare
+      - name: Check six from independent discovery to export
+        id: fresh
+        env: *reader
+        run: python -m scripts.bench_trial fresh
+      - name: Seal fresh records
+        id: seal_fresh
+        if: ${{ !cancelled() && steps.discover_fresh.outcome != 'skipped' }}
+        shell: bash
+        run: |
+          tar -C data/work -czf - fresh | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out "$RUNNER_TEMP/fresh.cms" scripts/trial.crt
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.seal_fresh.outcome == 'success' }}
+        with:
+          name: review-fresh
+          path: ${{ runner.temp }}/fresh.cms
+          retention-days: 3
+          if-no-files-found: error

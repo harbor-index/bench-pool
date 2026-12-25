@@ -151,5 +151,6 @@ def complete(system: str, user: str | list, timeout: int = 900, waits=None, *, m
         if path := os.environ.get("BP_USAGE_FILE"):
             record_usage(path, data, model, **details)
         usage = data.get("usage") or {}
-        details.update(input=usage.get("prompt_tokens"), output=usage.get("completion_tokens"))
+        details.update(model=data.get("model") or model,
+                       input=usage.get("prompt_tokens"), output=usage.get("completion_tokens"))
         return content
