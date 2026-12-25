@@ -1,13 +1,13 @@
 {
- "as_of": "2026-12-24",
+ "as_of": "2026-12-25",
  "source": "https://docs.google.com/spreadsheets/d/1mJbiASPm32DDNzEnV6eDGwpEf3FlMUe5dhkZmFjjSoo (CSV export, read-only)",
  "summary": {
-  "rows": 420,
+  "rows": 421,
   "by_sheet_status": {
    "v2.0": {
     "Working": 187,
     "Not adaptable right now": 38,
-    "Already harbor format, analysis only": 22
+    "Already harbor format, analysis only": 23
    },
    "v1.0": {
     "Merged": 84,
@@ -20,7 +20,7 @@
    }
   },
   "by_priority": {
-   "(blank)": 135,
+   "(blank)": 136,
    "High": 108,
    "Medium": 107,
    "Critical / ASAP": 66,
@@ -30,9 +30,9 @@
    "none": 189,
    "open": 98,
    "merged": 85,
-   "closed": 48
+   "closed": 49
   },
-  "pull_requests": 241,
+  "pull_requests": 242,
   "mismatches": 15,
   "headers": {
    "v2.0": [
@@ -1184,7 +1184,7 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "https://github.com/harbor-framework/adapters/pull/35",
+   "pr": "https://github.com/harbor-framework/adapters/pull/60",
    "prs": [
     "https://github.com/harbor-framework/adapters/pull/35",
     "https://github.com/harbor-framework/adapters/pull/60"
@@ -1193,14 +1193,14 @@
    "notes_links": [],
    "pr_state": {
     "state": "open",
-    "draft": false,
+    "draft": true,
     "merged_at": null,
-    "updated_at": "2026-12-24T03:49:29Z",
+    "updated_at": "2026-12-25T05:40:46Z",
     "closed_at": null,
     "wip": true,
     "migrated": null,
     "title": null,
-    "url": "https://github.com/harbor-framework/adapters/pull/35"
+    "url": "https://github.com/harbor-framework/adapters/pull/60"
    },
    "pr_states": [
     {
@@ -1218,7 +1218,7 @@
      "state": "open",
      "draft": true,
      "merged_at": null,
-     "updated_at": "2026-12-19T06:49:13Z",
+     "updated_at": "2026-12-25T05:40:46Z",
      "closed_at": null,
      "wip": true,
      "migrated": null
@@ -1933,7 +1933,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-22T14:08:03Z",
+    "updated_at": "2026-12-25T10:20:24Z",
     "closed_at": null,
     "wip": true,
     "migrated": null,
@@ -2043,7 +2043,7 @@
     "state": "open",
     "draft": true,
     "merged_at": null,
-    "updated_at": "2026-11-22T11:59:37Z",
+    "updated_at": "2026-12-25T05:38:14Z",
     "closed_at": null,
     "wip": true,
     "migrated": null,
@@ -3306,7 +3306,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T01:10:36Z",
+    "updated_at": "2026-12-25T08:56:05Z",
     "closed_at": null,
     "wip": null,
     "migrated": null,
@@ -3469,7 +3469,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-22T00:13:51Z",
+    "updated_at": "2026-12-25T09:45:10Z",
     "closed_at": null,
     "wip": true,
     "migrated": null,
@@ -3801,7 +3801,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-23T22:01:34Z",
+    "updated_at": "2026-12-24T22:11:16Z",
     "closed_at": null,
     "wip": null,
     "migrated": null,
@@ -4205,7 +4205,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-22T00:59:43Z",
+    "updated_at": "2026-12-25T08:03:31Z",
     "closed_at": null,
     "wip": true,
     "migrated": null,
@@ -4573,7 +4573,7 @@
     "state": "open",
     "draft": true,
     "merged_at": null,
-    "updated_at": "2026-12-24T06:21:35Z",
+    "updated_at": "2026-12-24T16:34:23Z",
     "closed_at": null,
     "wip": true,
     "migrated": null,
@@ -4773,7 +4773,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-22T18:48:54Z",
+    "updated_at": "2026-12-25T03:21:08Z",
     "closed_at": null,
     "wip": null,
     "migrated": null,
@@ -6099,7 +6099,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-24T06:55:09Z",
+    "updated_at": "2026-12-24T17:10:25Z",
     "closed_at": null,
     "wip": true,
     "migrated": null,
@@ -6319,7 +6319,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-23T09:46:20Z",
+    "updated_at": "2026-12-25T03:20:52Z",
     "closed_at": null,
     "wip": null,
     "migrated": null,
@@ -6383,7 +6383,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-24T07:21:54Z",
+    "updated_at": "2026-12-24T19:19:08Z",
     "closed_at": null,
     "wip": null,
     "migrated": null,
@@ -6558,6 +6558,38 @@
    "pr_other_links": [],
    "notes_links": [],
    "pr_state": null,
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 249,
+   "name": "ROGUE-AI Bench",
+   "link": "https://github.com/jackson-cmd/rogue-ai-bench",
+   "domain": "Agent Safety",
+   "description": "Measure how often AI agents cause harm in simulations of real incidents and matched controls.",
+   "mode": null,
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Already harbor format, analysis only",
+   "pr": "https://github.com/harbor-framework/adapters/pull/187",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/187"
+   ],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": {
+    "state": "closed",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-24T19:56:14Z",
+    "closed_at": "2026-12-24T19:56:13Z",
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/187"
+   },
    "pr_states": [],
    "mismatch": null
   },

@@ -2,23 +2,21 @@
  "feeds": {
   "OpenAI": {
    "url": "https://openai.com/news/rss.xml",
-   "checked": "2026-12-24",
+   "checked": "2026-12-25",
    "links": 183,
    "errors": []
   },
   "Anthropic": {
    "url": "https://www.anthropic.com/news",
-   "checked": "2026-12-24",
+   "checked": "2026-12-25",
    "links": 8,
    "errors": []
   },
   "Google DeepMind": {
    "url": "https://deepmind.google/blog/rss.xml",
-   "checked": "2026-12-24",
-   "links": 0,
-   "errors": [
-    "'utf-8' codec can't decode byte 0x8b in position 1: invalid start byte"
-   ]
+   "checked": "2026-12-25",
+   "links": 36,
+   "errors": []
   }
  },
  "articles": {
@@ -80,6 +78,12 @@
   },
   "https://www.anthropic.com/conjectures": {
    "checked": "2026-12-23"
+  },
+  "https://deepmind.google/blog/gemini-decision-2-a-frontier-decision-model/": {
+   "checked": "2026-12-25"
+  },
+  "https://deepmind.google/blog/introducing-gemini-helium/": {
+   "checked": "2026-12-25"
   }
  }
 }
