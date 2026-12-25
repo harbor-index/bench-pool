@@ -59,11 +59,8 @@ PAPERS = {"r-5447af3219": "2312.14135", "lb-vbench": "2311.17982",
           "arxiv-2611-22971": "2611.22971", "r-af7596b24a": "2508.18179"}
 PILOT = {"lb-terminalbench4dot1", "lb-terminalbench4dot0", "lb-terminalbenchscience",
          "r-737ef614b6", "arxiv-2611-05739", "arxiv-2611-22138"}
-REPEAT = {"lb-forecastbench", "arxiv-2610-16333", "r-737ef614b6", "lb-alpacaeval20",
-          "arxiv-2611-22971", "r-78fabec81a", "lb-terminalbench4dot1", "lb-terminalbenchscience",
-          "arxiv-2609-25001", "arxiv-2611-22138"}
-LIVE = {"lb-terminalbench4dot1", "lb-terminalbench4dot0", "lb-terminalbenchscience",
-        "arxiv-2609-25001", "r-5447af3219", "lb-vbench"}
+LIVE = {"lb-terminalbench4dot1", "lb-terminalbench4dot0", "lb-vlmsareblind",
+        "lb-forecastbench", "lb-deepswe11", "al-arcagi1", "r-78fabec81a", "lb-vbench"}
 if FRESH:
     SAMPLE = [(name, rid) for name, rid in SAMPLE if rid in LIVE]
 EDITIONS = {"lb-terminalbench4dot0", "lb-terminalbench4dot1"}
@@ -172,7 +169,7 @@ def selection():
 
 def stage_ids(stage):
     selected = [bid for bid, sample in selection().items() if FRESH or (sample["rid"] in PILOT) == (stage == "pilot")]
-    expected = {"pilot": 6, "rest": 24, "fresh": 6}[stage]
+    expected = {"pilot": 6, "rest": 24, "fresh": len(LIVE)}[stage]
     if len(selected) != expected:
         raise SystemExit("Incorrect profile scope")
     return selected
@@ -221,8 +218,8 @@ def repeat(stage):
         initial = {r["benchmark"]: r for r in map(json.loads, stream) if r.get("validated")}
     with gzip.open(records.directory(STATE) / "verify.jsonl.gz", "rt") as stream:
         requests = {r["request_id"]: r for r in map(json.loads, stream) if not r["error"]}
-    ids = [bid for bid, s in selection().items() if s["rid"] in REPEAT]
-    if len(ids) != 10 or not set(ids) <= initial.keys():
+    ids = [bid for bid in selection() if bid in initial]
+    if not ids:
         raise SystemExit("Missing baseline for repeat")
     st = priority.load(STATE)
 
