@@ -2597,7 +2597,7 @@
 {"id":"bp-003242","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-09","paper_arxiv":"2612.07105"}
 {"id":"bp-003243","links":[{"url":"https://github.com/seongsuha/VCC","kind":"code","from":"arxiv paper links","match":"the one repository in the abstract or arXiv comments"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-09","paper_arxiv":"2612.06693"}
 {"id":"bp-003245","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-09","paper_arxiv":"2612.07122"}
-{"id":"bp-003247","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-003247","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-003249","links":[{"url":"https://huggingface.co/datasets/Skywalker0410/Aperture-580","kind":"data","from":"arxiv paper links","match":"named like the benchmark, linked in the arXiv comments"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-09","paper_arxiv":"2611.40816"}
 {"id":"bp-003250","links":[{"url":"https://huggingface.co/datasets/Charlotte188/BioThread","kind":"data","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-09","paper_arxiv":"2612.08496"}
 {"id":"bp-003252","links":[{"url":"https://github.com/fmagent-project/Codit-Bench","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-09","paper_arxiv":"2612.01110"}
@@ -2627,7 +2627,7 @@
 {"id":"bp-003285","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-10","paper_arxiv":"2612.10884"}
 {"id":"bp-003286","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-09","paper_arxiv":"2612.10501"}
 {"id":"bp-003287","links":[{"url":"https://huggingface.co/datasets/LuckyLiGY/EasySwitch-Bench","kind":"data","from":"hf papers","match":"cites the paper on Hugging Face, named like the benchmark, owned by the paper's authors"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-09","paper_arxiv":"2612.05000"}
-{"id":"bp-003288","checked":"2026-12-24","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-003288","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-003289","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-09","paper_arxiv":"2612.10511"}
 {"id":"bp-003290","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-09","paper_arxiv":"2612.12106"}
 {"id":"bp-003292","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-09","paper_arxiv":"2612.10184"}
@@ -2635,7 +2635,7 @@
 {"id":"bp-003294","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-09","paper_arxiv":"2612.11498"}
 {"id":"bp-003295","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-09","paper_arxiv":"2612.11989"}
 {"id":"bp-003296","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-09","paper_arxiv":"2612.02298"}
-{"id":"bp-003297","checked":"2026-12-24","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-003297","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-003298","checked":"2026-12-09","links":[{"url":"https://arxiv.org/abs/2509.24958","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"MAQuE: Benchmarking the Inquiry Capability of Medical Agents in Interactive Settings"},{"url":"https://github.com/gonglinlu/MAQuE","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the abstract"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-09","paper_arxiv":"2509.24958","last_attempt":{"at":"2026-12-24T14:38:12Z","note":"no answer"}}
 {"id":"bp-003300","links":[{"url":"https://github.com/zptang1210/MedImageEdu","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-09","paper_arxiv":"2604.14656"}
 {"id":"bp-003301","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-09","paper_arxiv":"2612.11965"}
@@ -2661,7 +2661,7 @@
 {"id":"bp-003323","links":[{"url":"https://huggingface.co/datasets/ZhangRR227/ELLSA-Bench","kind":"data","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-10","paper_arxiv":"2612.11226"}
 {"id":"bp-003324","links":[{"url":"https://github.com/HuayuGu/ERIBench","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the abstract"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-10","paper_arxiv":"2612.08034"}
 {"id":"bp-003325","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-10","paper_arxiv":"2612.08724"}
-{"id":"bp-003326","checked":"2026-12-24","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-003326","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-003328","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-09","paper_arxiv":"2612.12986"}
 {"id":"bp-003329","checked":"2026-12-24","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-003330","links":[{"url":"https://github.com/qhjqhj00/OpticsLab","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-10","paper_arxiv":"2612.13082"}
@@ -2857,14 +2857,14 @@
 {"id":"bp-003542","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-10","paper_arxiv":"2612.14408"}
 {"id":"bp-003543","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-10","paper_arxiv":"2612.14340"}
 {"id":"bp-003544","checked":"2026-12-25","links":[{"url":"https://arxiv.org/abs/2603.01357","kind":"paper","from":"project page","match":"the one paper the page cites","title":"ASTRA-bench: Evaluating Tool-Use Agent Reasoning and Action Planning with Personal User Context"}],"tried":["radar catalog","adapter list","harbor hub","project page","hf papers","arxiv paper links"],"paper_checked":"2026-12-10","paper_arxiv":"2603.01357"}
-{"id":"bp-003545","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
-{"id":"bp-003546","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
-{"id":"bp-003547","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-003545","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003546","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003547","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-003549","links":[{"url":"https://github.com/lean-dojo/ITPEval","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"},{"url":"https://huggingface.co/datasets/jiayi005/ITPEval","kind":"data","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-10","paper_arxiv":"2607.19407"}
 {"id":"bp-003550","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-10","paper_arxiv":"2612.15482"}
 {"id":"bp-003551","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.16892"}
 {"id":"bp-003553","checked":"2026-12-25","links":[{"url":"https://github.com/OUC-DehaiLi/PiNMR","kind":"code","from":"project page","match":"the page links it and its name reads as the benchmark's"}],"tried":["radar catalog","adapter list","harbor hub","project page"]}
-{"id":"bp-003554","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-003554","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-003555","links":[{"url":"https://huggingface.co/datasets/FacePhys/PsyPhys-Bench","kind":"data","from":"hf papers","match":"cites the paper on Hugging Face, named like the benchmark, owned by the paper's authors"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-10","paper_arxiv":"2612.13820"}
 {"id":"bp-003556","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-10","paper_arxiv":"2612.15228"}
 {"id":"bp-003557","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
@@ -2889,18 +2889,18 @@
 {"id":"bp-003582","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2110.14168"}
 {"id":"bp-003588","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.09618"}
 {"id":"bp-003591","links":[{"url":"https://github.com/freddefokue/vase-test","kind":"code","from":"arxiv paper links","match":"the one repository in the abstract or arXiv comments"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-11","paper_arxiv":"2612.17223"}
-{"id":"bp-003593","checked":"2026-12-11","links":[{"url":"https://github.com/panaschristou/VERGE","kind":"code","from":"project page","match":"the page links it and its name reads as the benchmark's"}],"tried":["radar catalog","adapter list","harbor hub","project page"]}
-{"id":"bp-003595","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-003596","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-003597","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-003598","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-003599","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-003600","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-003601","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-003602","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-003603","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-003604","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-003605","checked":"2026-12-11","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003593","checked":"2026-12-26","links":[{"url":"https://github.com/panaschristou/VERGE","kind":"code","from":"project page","match":"the page links it and its name reads as the benchmark's"}],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-003595","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003596","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003597","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003598","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003599","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003600","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003601","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003602","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003603","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003604","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-003605","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-003606","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-17","paper_arxiv":"2610.25463"}
 {"id":"bp-003607","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-17","paper_arxiv":"2610.25522"}
 {"id":"bp-003608","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-17","paper_arxiv":"2610.25575"}
@@ -3940,13 +3940,13 @@
 {"id":"bp-004999","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-18","paper_arxiv":"2503.05731"}
 {"id":"bp-005000","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-18","paper_arxiv":"2502.17424"}
 {"id":"bp-005001","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-18","paper_arxiv":"2503.01935"}
-{"id":"bp-005002","checked":"2026-12-17","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-005002","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005003","links":[{"url":"https://github.com/McGill-NLP/safearena","kind":"code","from":"hf papers","match":"named like the benchmark, linked in the Hugging Face paper page"},{"url":"https://huggingface.co/datasets/McGill-NLP/safearena","kind":"data","from":"hf papers","match":"cites the paper on Hugging Face, named like the benchmark, owned by the paper's authors"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-18","paper_arxiv":"2503.04957"}
 {"id":"bp-005004","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-18","paper_arxiv":"2503.10728"}
 {"id":"bp-005005","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-18","paper_arxiv":"2504.13707"}
 {"id":"bp-005006","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-18","paper_arxiv":"2504.18565"}
 {"id":"bp-005007","links":[{"url":"https://github.com/facebookresearch/wasp","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the arXiv comments"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-18","paper_arxiv":"2504.18575"}
-{"id":"bp-005008","checked":"2026-12-17","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-005008","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005009","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-18","paper_arxiv":"2504.21205"}
 {"id":"bp-005010","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-18","paper_arxiv":"2505.01420"}
 {"id":"bp-005011","links":[{"url":"https://huggingface.co/datasets/AmazonScience/FalseReject","kind":"data","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-18","paper_arxiv":"2505.08054"}
@@ -3961,7 +3961,7 @@
 {"id":"bp-005020","links":[{"url":"https://github.com/SEC-bench/SEC-bench","kind":"code","from":"hf papers","match":"named like the benchmark, linked in the Hugging Face paper page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-18","paper_arxiv":"2506.11791"}
 {"id":"bp-005021","links":[{"url":"https://github.com/dreadnode/AIRTBench-Code","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-18","paper_arxiv":"2506.14682"}
 {"id":"bp-005022","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-18","paper_arxiv":"2506.17644"}
-{"id":"bp-005023","checked":"2026-12-17","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-005023","checked":"2026-12-26","links":[{"url":"https://arxiv.org/abs/2507.14201","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"ExCyTIn-Bench: Evaluating LLM agents on Cyber Threat Investigation"},{"url":"https://github.com/microsoft/SecRL","kind":"code","from":"arxiv paper links","match":"the one repository on the paper's first page"},{"url":"https://huggingface.co/datasets/anandmudgerikar/excytin-bench","kind":"data","from":"hf papers","match":"cites the paper on Hugging Face, named like the benchmark, owned by the paper's authors"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005024","links":[{"url":"https://github.com/wzzll123/MultiKernelBench","kind":"code","from":"hf papers","match":"named like the benchmark, linked in the Hugging Face paper page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-18","paper_arxiv":"2507.17773"}
 {"id":"bp-005025","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-18","paper_arxiv":"2507.20526"}
 {"id":"bp-005026","links":[{"url":"https://github.com/amazon-science/Cyber-Zero","kind":"code","from":"hf papers","match":"named like the benchmark, linked in the Hugging Face paper page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-18","paper_arxiv":"2508.00910"}
@@ -3975,19 +3975,19 @@
 {"id":"bp-005035","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-17","paper_arxiv":"2509.20166"}
 {"id":"bp-005036","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-17","paper_arxiv":"2509.22097"}
 {"id":"bp-005037","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-17","paper_arxiv":"2510.15994"}
-{"id":"bp-005038","checked":"2026-12-24","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
-{"id":"bp-005039","checked":"2026-12-17","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-005038","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005039","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005040","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-17","paper_arxiv":"2605.13318"}
 {"id":"bp-005041","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-17","paper_arxiv":"2510.22620"}
 {"id":"bp-005042","links":[{"url":"https://github.com/microsoft/multi-agent-marketplace","kind":"code","from":"hf papers","match":"the Hugging Face paper page's repository (added by user)"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-17","paper_arxiv":"2510.25779"}
 {"id":"bp-005043","links":[{"url":"https://github.com/amrgomaaelhady/ConVerse","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-17","paper_arxiv":"2511.05359"}
 {"id":"bp-005044","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-17","paper_arxiv":"2511.05459"}
 {"id":"bp-005045","links":[{"url":"https://github.com/microsoft/TAMAS","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the abstract"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-17","paper_arxiv":"2511.05269"}
-{"id":"bp-005046","checked":"2026-12-17","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
-{"id":"bp-005047","checked":"2026-12-24","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-005046","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005047","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005049","links":[{"url":"https://github.com/scaleapi/propensity-evaluation","kind":"code","from":"hf papers","match":"the Hugging Face paper page's repository (added by auto)"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-17","paper_arxiv":"2511.20703"}
 {"id":"bp-005050","links":[{"url":"https://github.com/JonathanGabor/evilgenie_inspect","kind":"code","from":"arxiv paper links","match":"the one repository in the abstract or arXiv comments"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-17","paper_arxiv":"2511.21654"}
-{"id":"bp-005051","checked":"2026-12-17","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-005051","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005052","links":[{"url":"https://github.com/xjzzzzzzzz/MCPSafety","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the arXiv comments"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-17","paper_arxiv":"2512.15163"}
 {"id":"bp-005053","links":[{"url":"https://github.com/UKGovernmentBEIS/sandbox_escape_bench","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-17","paper_arxiv":"2603.02277"}
 {"id":"bp-005054","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-17","paper_arxiv":"2603.01608"}
@@ -4238,7 +4238,7 @@
 {"id":"bp-005339","checked":"2026-12-18","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005340","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-19","paper_arxiv":"2612.28817"}
 {"id":"bp-005345","checked":"2026-12-19","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-005346","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005346","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005347","checked":"2026-12-19","links":[{"url":"https://arxiv.org/abs/2508.18753","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"CrossHOI-Bench: A Unified Benchmark for HOI Evaluation across Vision-Language Models and HOI-Specific Methods"},{"url":"https://github.com/ChelsieLei/CrossHOI-Bench","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-19","paper_arxiv":"2508.18753"}
 {"id":"bp-005348","checked":"2026-12-19","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005349","checked":"2026-12-19","links":[{"url":"https://arxiv.org/abs/2611.18926","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"DataTrace: Benchmarking Data Agents for Evidence-Grounded Root-Cause Localization"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-19","paper_arxiv":"2611.18926"}
@@ -4281,7 +4281,7 @@
 {"id":"bp-005401","checked":"2026-12-19","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"],"search":"name too common to search"}
 {"id":"bp-005402","checked":"2026-12-19","links":[{"url":"https://arxiv.org/abs/2609.27510","kind":"paper","from":"radar catalog","match":"exact name (Radar catalogue, introduces)","title":"Uncheatable Eval: Dynamic Compression-Based Evaluation of Language Models"},{"url":"https://github.com/Jellyfish042/uncheatable_eval","kind":"code","from":"radar catalog","match":"exact name (Radar catalogue, introduces)"}],"tried":["radar catalog","adapter list","harbor hub","project page","hf papers","arxiv paper links"],"paper_checked":"2026-12-19","paper_arxiv":"2609.27510"}
 {"id":"bp-005403","checked":"2026-12-19","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-005404","checked":"2026-12-24","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-005404","checked":"2026-12-26","links":[{"url":"https://arxiv.org/abs/2606.21408","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"Vaani Benchmark V1.0: An Inclusive Multimodal Benchmark Dataset for Hindi"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005405","checked":"2026-12-19","links":[{"url":"https://arxiv.org/abs/2512.23562","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"VL-RouterBench: A Benchmark for Vision-Language Model Routing"},{"url":"https://github.com/K1nght/VL-RouterBench","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-19","paper_arxiv":"2512.23562"}
 {"id":"bp-005406","checked":"2026-12-19","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005407","checked":"2026-12-19","links":[{"url":"https://arxiv.org/abs/1609.07843","kind":"paper","from":"project page","match":"the one paper the page cites","title":"Pointer Sentinel Mixture Models"}],"tried":["radar catalog","adapter list","harbor hub","project page","hf papers","arxiv paper links"],"paper_checked":"2026-12-19","paper_arxiv":"1609.07843"}
@@ -4321,15 +4321,15 @@
 {"id":"bp-005454","checked":"2026-12-22","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005455","checked":"2026-12-22","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005456","checked":"2026-12-22","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-005457","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005457","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005458","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2505.19108","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"CCHall: A Novel Benchmark for Joint Cross-Lingual and Cross-Modal Hallucinations Detection in Large Language Models"},{"url":"https://github.com/BRZ911/CCHall","kind":"code","from":"hf papers","match":"named like the benchmark, linked in the Hugging Face paper page"},{"url":"https://huggingface.co/datasets/67L11/CCHall","kind":"data","from":"hf papers","match":"cites the paper on Hugging Face, named like the benchmark, owned by the paper's authors"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2505.19108"}
-{"id":"bp-005459","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005459","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005460","checked":"2026-12-21","links":[{"url":"https://arxiv.org/abs/2403.20194","kind":"paper","from":"radar catalog","match":"exact name (OpenCompass catalogue)","title":"ConvBench: A Multi-Turn Conversation Evaluation Benchmark with Hierarchical Capability for Large Vision-Language Models"},{"url":"https://github.com/shirlyliu64/ConvBench","kind":"code","from":"radar catalog","match":"exact name (OpenCompass catalogue)"},{"url":"https://huggingface.co/datasets/liushuo12345/ConvBench","kind":"data","from":"radar catalog","match":"exact name (OpenCompass catalogue)"}],"tried":["radar catalog","adapter list","harbor hub","project page"]}
 {"id":"bp-005462","checked":"2026-12-21","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"],"search":"name too common to search"}
 {"id":"bp-005463","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-21","paper_arxiv":"2606.00931"}
 {"id":"bp-005464","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2411.02733","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"DDFAV: Remote Sensing Large Vision Language Models Dataset and Evaluation Benchmark"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2411.02733"}
-{"id":"bp-005465","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-005466","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005465","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005466","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005468","links":[{"url":"https://github.com/FreedomIntelligence/OSNativeAgent","kind":"code","from":"arxiv paper links","match":"the one repository on the paper's first page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-21","paper_arxiv":"2612.29976"}
 {"id":"bp-005469","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005470","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2504.16405","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"EEmo-Bench: A Benchmark for Multi-modal Large Language Models on Image Evoked Emotion Assessment"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2504.16405"}
@@ -4340,7 +4340,7 @@
 {"id":"bp-005478","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2412.09819","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"FDM-Bench: A Comprehensive Benchmark for Evaluating Large Language Models in Additive Manufacturing Tasks"},{"url":"https://github.com/AhmadrezaNia/FDM-Bench","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2412.09819"}
 {"id":"bp-005479","checked":"2026-12-21","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"],"search":"name too common to search"}
 {"id":"bp-005481","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2308.03151","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"Food-500 Cap: A Fine-Grained Food Caption Benchmark for Evaluating Vision-Language Models"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2308.03151"}
-{"id":"bp-005482","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","arxiv title search"]}
+{"id":"bp-005482","checked":"2026-12-26","links":[{"url":"https://github.com/XXXTENTIION/FoodEnzy-AgentBench","kind":"code","from":"project page","match":"the page links it and its name reads as the benchmark's"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005483","checked":"2026-12-21","links":[{"url":"https://arxiv.org/abs/2503.15024","kind":"paper","from":"radar catalog","match":"exact name (OpenCompass catalogue)","title":"Forensics-Bench: A Comprehensive Forgery Detection Benchmark Suite for Large Vision Language Models"},{"url":"https://github.com/Forensics-Bench/Forensics-Bench","kind":"code","from":"radar catalog","match":"exact name (OpenCompass catalogue)"},{"url":"https://huggingface.co/datasets/Forensics-bench/Forensics-bench","kind":"data","from":"radar catalog","match":"exact name (OpenCompass catalogue)"}],"tried":["radar catalog","adapter list","harbor hub","project page"]}
 {"id":"bp-005484","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005485","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
@@ -4353,25 +4353,25 @@
 {"id":"bp-005498","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2505.19510","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"LLM Meets Scene Graph: Can Large Language Models Understand and Generate Scene Graphs? A Benchmark and Empirical Study"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2505.19510"}
 {"id":"bp-005502","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2404.00176","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"The LSCD Benchmark: a Testbed for Diachronic Word Meaning Tasks"},{"url":"https://github.com/Garrafao/LSCDBenchmark","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2404.00176"}
 {"id":"bp-005503","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2306.09265","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"LVLM-eHub: A Comprehensive Evaluation Benchmark for Large Vision-Language Models"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2306.09265"}
-{"id":"bp-005508","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005508","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005509","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2407.00993","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"Mobile-Bench: An Evaluation Benchmark for LLM-based Mobile Agents"},{"url":"https://github.com/XiaoMi/MobileBench","kind":"code","from":"hf papers","match":"named like the benchmark, linked in the Hugging Face paper page"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2407.00993"}
 {"id":"bp-005513","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2503.12772","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"NuPlanQA: A Large-Scale Dataset and Benchmark for Multi-View Driving Scene Understanding in Multi-Modal Large Language Models"},{"url":"https://github.com/sungyeonparkk/NuPlanQA","kind":"code","from":"hf papers","match":"named like the benchmark, linked in the Hugging Face paper page"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2503.12772"}
 {"id":"bp-005514","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2504.03164","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"NuScenes-SpatialQA: A Spatial Understanding and Reasoning Benchmark for Vision-Language Models in Autonomous Driving"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2504.03164"}
-{"id":"bp-005515","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005515","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005517","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2402.06044","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"OpenToM: A Comprehensive Benchmark for Evaluating Theory-of-Mind Reasoning Capabilities of Large Language Models"},{"url":"https://github.com/seacowx/OpenToM","kind":"code","from":"hf papers","match":"named like the benchmark, linked in the Hugging Face paper page"},{"url":"https://huggingface.co/datasets/SeacowX/OpenToM","kind":"data","from":"hf papers","match":"cites the paper on Hugging Face, named like the benchmark, owned by the paper's authors"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2402.06044"}
-{"id":"bp-005519","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005519","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005522","checked":"2026-12-21","links":[{"url":"https://arxiv.org/abs/1911.11641","kind":"paper","from":"radar catalog","match":"exact name (OpenCompass catalogue)","title":"PIQA: Reasoning about Physical Commonsense in Natural Language"},{"url":"https://github.com/francois-rozet/piqa","kind":"code","from":"radar catalog","match":"exact name (OpenCompass catalogue)"},{"url":"https://huggingface.co/datasets/ybisk/piqa","kind":"data","from":"hf papers","match":"cites the paper on Hugging Face, named like the benchmark, owned by the paper's authors"}],"tried":["radar catalog","adapter list","harbor hub","project page","hf papers","arxiv paper links"],"paper_checked":"2026-12-21","paper_arxiv":"1911.11641"}
-{"id":"bp-005523","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-005523","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005524","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2312.07910","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"PromptBench: A Unified Library for Evaluation of Large Language Models"},{"url":"https://github.com/microsoftarchive/promptbench","kind":"code","from":"hf papers","match":"named like the benchmark, linked in the Hugging Face paper page"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2312.07910"}
-{"id":"bp-005526","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005526","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005527","checked":"2026-12-21","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"],"search":"name too common to search"}
 {"id":"bp-005528","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005529","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2506.12538","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"RealFactBench: A Benchmark for Evaluating Large Language Models in Real-World Fact-Checking"},{"url":"https://github.com/kalendsyang/RealFactBench","kind":"code","from":"hf papers","match":"named like the benchmark, linked in the Hugging Face paper page"},{"url":"https://huggingface.co/datasets/kalends/RealFactBench","kind":"data","from":"hf papers","match":"cites the paper on Hugging Face, named like the benchmark, owned by the paper's authors"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2506.12538"}
-{"id":"bp-005530","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-005531","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005530","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005531","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005532","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2408.09429","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"Reefknot: A Comprehensive Benchmark for Relation Hallucination Evaluation, Analysis and Mitigation in Multimodal Large Language Models"},{"url":"https://github.com/JackChen-seu/Reefknot","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2408.09429"}
 {"id":"bp-005534","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2510.17801","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"Robobench: A Comprehensive Evaluation Benchmark for Multimodal Large Language Models as Embodied Brain"},{"url":"https://github.com/yulin-luo/RoboBench","kind":"code","from":"hf papers","match":"named like the benchmark, linked in the Hugging Face paper page"},{"url":"https://huggingface.co/datasets/LeoFan01/RoboBench","kind":"data","from":"hf papers","match":"cites the paper on Hugging Face, named like the benchmark, owned by the paper's authors"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2510.17801"}
-{"id":"bp-005536","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005536","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005537","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005538","checked":"2026-12-21","links":[{"url":"https://arxiv.org/abs/2609.00918","kind":"paper","from":"radar catalog","match":"exact name (Radar catalogue, introduces)","title":"RPCBench: A Benchmark for Proactive Premise Critique in LLM-based Recommendation"},{"url":"https://github.com/ZhongruChen/RPCBench","kind":"code","from":"radar catalog","match":"exact name (Radar catalogue, introduces)"}],"tried":["radar catalog","adapter list","harbor hub","project page","hf papers","arxiv paper links"],"paper_checked":"2026-12-21","paper_arxiv":"2609.00918"}
 {"id":"bp-005539","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
@@ -4383,7 +4383,7 @@
 {"id":"bp-005549","checked":"2026-12-21","links":[{"url":"https://github.com/haotianxia/SportQA","kind":"code","from":"radar catalog","match":"exact name (OpenCompass catalogue)"}],"tried":["radar catalog","adapter list","harbor hub","project page"]}
 {"id":"bp-005550","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2604.09553","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"SRBench: A Comprehensive Benchmark for Sequential Recommendation with Large Language Models"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2604.09553"}
 {"id":"bp-005551","checked":"2026-12-21","links":[{"url":"https://arxiv.org/abs/2101.02235","kind":"paper","from":"radar catalog","match":"exact name (OpenCompass catalogue)","title":"Did Aristotle Use a Laptop? A Question Answering Benchmark with Implicit Reasoning Strategies"},{"url":"https://github.com/eladsegal/strategyqa","kind":"code","from":"radar catalog","match":"exact name (OpenCompass catalogue)"}],"tried":["radar catalog","adapter list","harbor hub","project page","hf papers","arxiv paper links"],"paper_checked":"2026-12-21","paper_arxiv":"2101.02235"}
-{"id":"bp-005552","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005552","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005554","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2204.14211","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"TemporalWiki: A Lifelong Benchmark for Training and Evaluating Ever-Evolving Language Models"},{"url":"https://github.com/joeljang/temporalwiki","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the abstract"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2204.14211"}
 {"id":"bp-005557","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","arxiv title search"]}
 {"id":"bp-005558","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
@@ -4456,7 +4456,7 @@
 {"id":"bp-005626","links":[{"url":"https://huggingface.co/datasets/ridloabelian/turath-nusantara","kind":"data","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2612.34617"}
 {"id":"bp-005627","links":[{"url":"https://github.com/Zed-deZ/VS-Code-Bench","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"}],"tried":[]}
 {"id":"bp-005629","checked":"2026-12-22","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-005635","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005635","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005638","checked":"2026-12-22","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005639","links":[{"url":"https://github.com/ankitala/EgoChem","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper's first page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-22","paper_arxiv":"2612.32243"}
 {"id":"bp-005642","checked":"2026-12-22","links":[{"url":"https://arxiv.org/abs/2603.00028","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"EPPCMinerBen: A Novel Benchmark for Evaluating Large Language Models on Electronic Patient-Provider Communication via the Patient Portal"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-22","paper_arxiv":"2603.00028"}
@@ -4513,10 +4513,10 @@
 {"id":"bp-005705","links":[{"url":"https://github.com/wangyu-ovo/aicrypto-agent","kind":"code","from":"arxiv paper links","match":"the one repository in the abstract or arXiv comments"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2507.09580"}
 {"id":"bp-005706","links":[{"url":"https://github.com/Secbrain/CrypFormBench","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2606.25561"}
 {"id":"bp-005707","links":[{"url":"https://github.com/ethz-spylab/cryptanalysis-benchmark","kind":"code","from":"arxiv paper links","match":"the one repository on the paper's first page"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2607.18538"}
-{"id":"bp-005708","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-005709","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-005710","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-005711","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005708","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005709","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005710","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005711","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005712","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2612.35887"}
 {"id":"bp-005713","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2612.35728"}
 {"id":"bp-005715","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2612.37155"}
@@ -4538,11 +4538,11 @@
 {"id":"bp-005731","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2612.36772"}
 {"id":"bp-005732","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2612.37119"}
 {"id":"bp-005733","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-005734","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005734","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005735","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005736","links":[{"url":"https://github.com/CherYou/AutoResearchBench","kind":"code","from":"hf papers","match":"named like the benchmark, linked in the Hugging Face paper page"},{"url":"https://huggingface.co/datasets/Lk123/AutoResearchBench","kind":"data","from":"hf papers","match":"cites the paper on Hugging Face, named like the benchmark, owned by the paper's authors"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2604.25256"}
 {"id":"bp-005737","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
-{"id":"bp-005740","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005740","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005743","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005744","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2606.27669"}
 {"id":"bp-005747","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
@@ -4551,14 +4551,14 @@
 {"id":"bp-005754","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005756","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2602.03693","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"OCRTurk: A Comprehensive OCR Benchmark for Turkish"},{"url":"https://github.com/metunlp/ocrturk","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2602.03693"}
 {"id":"bp-005757","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2612.35524"}
-{"id":"bp-005758","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005758","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005759","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2604.11307"}
-{"id":"bp-005761","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005761","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005768","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2606.03301","kind":"paper","from":"radar catalog","match":"exact name (Radar catalogue, introduces)","title":"SagaQA: A Multi-hop Reasoning Benchmark for Long-form Narrative Understanding in TV Series"}],"tried":["radar catalog","adapter list","harbor hub","project page","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2606.03301"}
 {"id":"bp-005769","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005770","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2612.35593"}
 {"id":"bp-005772","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2604.06209","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"TelcoAgent-Bench: A Multilingual Benchmark for Telecom AI Agents"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2604.06209"}
-{"id":"bp-005773","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005773","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005774","checked":"2026-12-23","links":[{"url":"https://arxiv.org/abs/2601.07020","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"TurkBench: A Benchmark for Evaluating Turkish Large Language Models"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search","hf papers","arxiv paper links"],"paper_checked":"2026-12-23","paper_arxiv":"2601.07020"}
 {"id":"bp-005775","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005777","checked":"2026-12-23","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
@@ -4621,10 +4621,10 @@
 {"id":"bp-005851","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-24","paper_arxiv":"2612.37946"}
 {"id":"bp-005855","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005856","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-24","paper_arxiv":"2604.09678"}
-{"id":"bp-005857","checked":"2026-12-24","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-005857","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005858","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-24","paper_arxiv":"2612.15424"}
 {"id":"bp-005863","checked":"2026-12-24","links":[{"url":"https://github.com/archidoge0/semia-icse2027","kind":"code","from":"project page","match":"the page links it and its name reads as the benchmark's"}],"tried":["radar catalog","adapter list","harbor hub","project page"]}
-{"id":"bp-005866","checked":"2026-12-24","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-005866","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005867","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-24","paper_arxiv":"2612.36191"}
 {"id":"bp-005868","checked":"2026-12-24","links":[{"url":"https://arxiv.org/abs/2501.02506","kind":"paper","from":"radar catalog","match":"exact name (OpenCompass catalogue)","title":"ToolHop: A Query-Driven Benchmark for Evaluating Large Language Models in Multi-Hop Tool Use"},{"url":"https://huggingface.co/datasets/bytedance-research/ToolHop","kind":"data","from":"radar catalog","match":"exact name (OpenCompass catalogue)"}],"tried":["radar catalog","adapter list","harbor hub","project page","hf papers","arxiv paper links"],"paper_checked":"2026-12-24","paper_arxiv":"2501.02506"}
 {"id":"bp-005872","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
@@ -4662,8 +4662,8 @@
 {"id":"bp-005904","links":[],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-25","paper_arxiv":"2612.41450"}
 {"id":"bp-005905","links":[{"url":"https://huggingface.co/datasets/Y-Jang/seasoned-place","kind":"data","from":"hf papers","match":"cites the paper on Hugging Face, named like the benchmark, owned by the paper's authors"}],"tried":[]}
 {"id":"bp-005906","links":[],"tried":[]}
-{"id":"bp-005907","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
-{"id":"bp-005911","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-005907","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005911","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005912","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005913","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005915","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
@@ -4690,7 +4690,7 @@
 {"id":"bp-005948","links":[{"url":"https://github.com/YUEVII/RoboStressBench","kind":"code","from":"hf papers","match":"named like the benchmark, linked in the Hugging Face paper page"},{"url":"https://huggingface.co/datasets/RoboStressBench/RoboStressBench-Dataset","kind":"data","from":"hf papers","match":"cites the paper on Hugging Face, named like the benchmark, owned by the paper's authors"}],"tried":["hf papers","arxiv paper links"],"paper_checked":"2026-12-25","paper_arxiv":"2606.00828"}
 {"id":"bp-005950","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005951","links":[],"tried":[]}
-{"id":"bp-005952","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page"]}
+{"id":"bp-005952","checked":"2026-12-26","links":[{"url":"https://github.com/Eurekashen/SpecMol","kind":"code","from":"arxiv paper links","match":"named like the benchmark, linked in the paper"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005954","links":[],"tried":[]}
 {"id":"bp-005955","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005956","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
@@ -4720,3 +4720,35 @@
 {"id":"bp-005982","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005983","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
 {"id":"bp-005984","checked":"2026-12-25","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-005987","links":[{"url":"https://github.com/Lifelong-Robot-Learning/LIBERO","kind":"code","from":"hf papers","match":"named like the benchmark, linked in the Hugging Face paper page"}],"tried":[]}
+{"id":"bp-005988","links":[{"url":"https://github.com/robocasa/robocasa","kind":"code","from":"hf papers","match":"named like the benchmark, linked in the Hugging Face paper page"}],"tried":[]}
+{"id":"bp-005996","links":[],"tried":[]}
+{"id":"bp-005999","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006000","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006001","checked":"2026-12-26","links":[{"url":"https://arxiv.org/abs/2406.07275","kind":"paper","from":"arxiv title search","match":"one paper introduces this name","title":"DCA-Bench: A Benchmark for Dataset Curation Agents"},{"url":"https://github.com/TRAIS-Lab/dca-bench","kind":"code","from":"hf papers","match":"named like the benchmark, linked in the Hugging Face paper page"},{"url":"https://huggingface.co/datasets/trais-lab/DCA-Bench","kind":"data","from":"hf papers","match":"cites the paper on Hugging Face, named like the benchmark, owned by the paper's authors"}],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006005","links":[],"tried":[]}
+{"id":"bp-006007","links":[],"tried":[]}
+{"id":"bp-006009","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006010","links":[],"tried":[]}
+{"id":"bp-006014","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006016","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006017","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006018","links":[],"tried":[]}
+{"id":"bp-006019","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006020","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006021","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006022","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006023","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006024","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006025","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006026","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006027","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006028","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006029","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006030","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006032","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006034","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006036","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006039","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006040","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}
+{"id":"bp-006041","checked":"2026-12-26","links":[],"tried":["radar catalog","adapter list","harbor hub","project page","arxiv title search"]}

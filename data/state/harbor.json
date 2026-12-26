@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-25",
+ "as_of": "2026-12-26",
  "registry": [
   {
    "name": "ade-bench",
@@ -1364,6 +1364,33 @@
    "tasks": 100,
    "description": "TermGrade 100 evaluation benchmark tasks",
    "published": "2026-11-11",
+   "links": []
+  },
+  {
+   "slug": "chenyuan99/taxcalcbench",
+   "title": "taxcalcbench",
+   "version": "1.0.1",
+   "tasks": 51,
+   "description": "TaxCalcBench TY2024. 51 synthetic U.S. federal returns from Column Tax, adapted for strict 19-line Form 1040 evaluation. Evaluation only. No training or RL.",
+   "published": "2026-12-26",
+   "links": []
+  },
+  {
+   "slug": "chenyuan99/taxcalcbench-ty25",
+   "title": "taxcalcbench-ty25",
+   "version": "1.0.1",
+   "tasks": 50,
+   "description": "TaxCalcBench TY2025 from Column Tax. 50 PDF-based federal and state return tasks. Strict whole-return accuracy. Evaluation only. No training or RL.",
+   "published": "2026-12-26",
+   "links": []
+  },
+  {
+   "slug": "chenyuan99/taxfront-skill",
+   "title": "taxfront-skill",
+   "version": "1.0.0",
+   "tasks": 10,
+   "description": "Ten offline synthetic tasks for the TaxFront skill. Evaluate federal, self-employment and New Jersey estimates, audit discrepancies, missing inputs, privacy and worksheet conversion.",
+   "published": "2026-12-26",
    "links": []
   },
   {
@@ -2931,6 +2958,42 @@
    "links": []
   },
   {
+   "slug": "netbench/netbench-40",
+   "title": "netbench-40",
+   "version": "1.0.2",
+   "tasks": 40,
+   "description": "NetBench 1.0 containerized benchmark suite: 40 real-systems networking tasks across 10 subdomains (35 CPU + 5 NVIDIA CUDA GPU).",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "netbench/netbench-cpu35",
+   "title": "netbench-cpu35",
+   "version": "1.0.2",
+   "tasks": 35,
+   "description": "NetBench 1.0 CPU-only track: 35 real-systems networking tasks across Linux netstack, eBPF/DPDK, P4_16/BMv2, and ns-3.",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "netbench/netbench-gpu5",
+   "title": "netbench-gpu5",
+   "version": "1.0.2",
+   "tasks": 5,
+   "description": "NetBench 1.0 NVIDIA GPU networking track: 5 real-systems tasks combining live Linux netns with CUDA GPU RDMA, collectives, KV-cache, and 5G MEC.",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "netbench/netbench-tofino5",
+   "title": "netbench-tofino5",
+   "version": "1.0.2",
+   "tasks": 5,
+   "description": "NetBench 1.0 hardware programmable switch track: 5 P4_16/TNA tasks compiled with Intel Barefoot SDE 9.6.0 and replayed on a physical Tofino 1 ASIC.",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
    "slug": "newmeasure/c2a-bench",
    "title": "c2a-bench",
    "version": "1.0.1",
@@ -4305,6 +4368,15 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/adversarial-detection-engineering",
+   "title": "adversarial-detection-engineering",
+   "version": "2.0.0",
+   "tasks": 100,
+   "description": "100 defensive detection engineering and adaptive mitigation tasks across 12 simulated enterprise security environments, graded deterministically in isolated offline containers.",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/algorithm-theory-proofs",
    "title": "algorithm-theory-proofs",
    "version": "1.1.0",
@@ -4314,39 +4386,30 @@
    "links": []
   },
   {
-   "slug": "reactive-labs/algorithmic-trading-microstructure",
-   "title": "algorithmic-trading-microstructure",
-   "version": "1.0.0",
-   "tasks": 100,
-   "description": "100 offline market-microstructure, matching-engine, optimal-execution, options-hedging, and exchange-risk tasks across twelve shared trading worlds: limit order books, auction clearing, Almgren-Chriss/VWAP execution, Avellaneda-Stoikov market making, ETF arbitrage, fixed-income/yield curves, options",
-   "published": "2026-12-25",
-   "links": []
-  },
-  {
-   "slug": "reactive-labs/autonomous-drone-swarm",
-   "title": "autonomous-drone-swarm",
-   "version": "1.0.0",
-   "tasks": 100,
-   "description": "One hundred deterministic 3D autonomous UAV swarm engineering tasks across twelve flight-operations domains with hidden multi-tier perturbation verifiers.",
-   "published": "2026-12-25",
-   "links": []
-  },
-  {
-   "slug": "reactive-labs/autonomous-robot-control",
-   "title": "autonomous-robot-control",
-   "version": "1.0.0",
-   "tasks": 100,
-   "description": "100 closed-loop robotics control and state-estimation tasks across 12 unique physics worlds.",
-   "published": "2026-12-25",
-   "links": []
-  },
-  {
    "slug": "reactive-labs/binary-analysis",
    "title": "binary-analysis",
    "version": "2.0.0",
    "tasks": 45,
    "description": "45 tasks on stripped programs, firmware images and data files of six invented products: recover file formats and settings, or write a Python decoder that a separate grader runs on hidden files.",
    "published": "2026-12-23",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/bioinformatics-systems-engineering",
+   "title": "bioinformatics-systems-engineering",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline bioinformatics and computational-biology systems engineering tasks across 20 shared lab repositories covering single-cell RNA-seq, protein geometry, CRISPR off-targets, clinical VCF/ACMG, metagenomics, FBA, PK/PD, cryo-EM, phylogenetics, proteomics, antibodies, CHO bioreactors, clinical ",
+   "published": "2026-12-26",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/blender-studio-production",
+   "title": "blender-studio-production",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 Blender 4.0.2 studio production tasks across 20 shared 3D worlds covering mesh repair, photometric Cycles lighting, PBR shaders, camera animation, and glTF LOD pipelines.",
+   "published": "2026-12-26",
    "links": []
   },
   {
@@ -4413,15 +4476,6 @@
    "links": []
   },
   {
-   "slug": "reactive-labs/compiler-kernel-optimization",
-   "title": "compiler-kernel-optimization",
-   "version": "1.0.0",
-   "tasks": 100,
-   "description": "100 compiler-pass, C11/AVX2 kernel, ML fusion, quantization, sparse/DSP, polyhedral, VM/JIT, coherence, and branchless optimization tasks across 12 unique worlds.",
-   "published": "2026-12-25",
-   "links": []
-  },
-  {
    "slug": "reactive-labs/computational-biology",
    "title": "computational-biology",
    "version": "1.0.0",
@@ -4440,30 +4494,12 @@
    "links": []
   },
   {
-   "slug": "reactive-labs/cryptographic-protocol-verification",
-   "title": "cryptographic-protocol-verification",
-   "version": "1.0.0",
-   "tasks": 100,
-   "description": "100 defensive cryptographic protocol implementation and verification tasks across 12 workspaces with deterministic offline verifiers.",
-   "published": "2026-12-25",
-   "links": []
-  },
-  {
    "slug": "reactive-labs/dafny-verification",
    "title": "dafny-verification",
    "version": "2.0.0",
    "tasks": 41,
    "description": "28 Dafny tasks on five libraries written for this set: text search, payments arithmetic, memory allocators, an ordered index and graph routines for routing. The grader rejects assumptions and verifies each project together with callers that rely on its contracts.",
    "published": "2026-12-23",
-   "links": []
-  },
-  {
-   "slug": "reactive-labs/database-internals-engineering",
-   "title": "database-internals-engineering",
-   "version": "1.0.0",
-   "tasks": 100,
-   "description": "100 deterministic database internals engineering tasks across 12 storage, query, concurrency, recovery, vector, and search subsystems.",
-   "published": "2026-12-25",
    "links": []
   },
   {
@@ -4485,12 +4521,21 @@
    "links": []
   },
   {
-   "slug": "reactive-labs/distributed-systems-verification",
-   "title": "distributed-systems-verification",
+   "slug": "reactive-labs/dexterous-manipulation-control",
+   "title": "dexterous-manipulation-control",
    "version": "1.0.0",
    "tasks": 100,
-   "description": "100 deterministic distributed-systems engineering tasks across 12 isolated simulation worlds.",
+   "description": "One hundred deterministic dexterous manipulation and contact-rich control tasks across twelve physical workcell domains with hidden multi-tier perturbation verifiers.",
    "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/dexterous-robot-manipulation",
+   "title": "dexterous-robot-manipulation",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline dexterous manipulation and robotics engineering tasks across 20 shared studio and factory repositories covering five-fingered grasping, bimanual handoffs, peg-in-hole admittance, cable routing, tactile slip control, hand-eye calibration, bin picking, articulated mechanisms, planar pushin",
+   "published": "2026-12-26",
    "links": []
   },
   {
@@ -4593,21 +4638,12 @@
    "links": []
   },
   {
-   "slug": "reactive-labs/fuzzing-vulnerability-discovery",
-   "title": "fuzzing-vulnerability-discovery",
-   "version": "1.0.0",
-   "tasks": 100,
-   "description": "100 offline defensive C, C++, and Rust/C FFI memory-safety, sanitizer hardening, libFuzzer harness authoring, and crash-triage tasks across twelve self-contained systems libraries.",
-   "published": "2026-12-25",
-   "links": []
-  },
-  {
    "slug": "reactive-labs/game-engine-engineering",
    "title": "game-engine-engineering",
-   "version": "1.0.0",
+   "version": "2.0.0",
    "tasks": 100,
-   "description": "100 offline game-engine engineering tasks across twelve engine worlds: rigid-body physics, rollback netcode, ECS architecture, navmesh pathfinding, PCG solvability, software rasterization, skeletal animation, spatial audio DSP, combat and economy simulation, binary save serialization, tilemap lighti",
-   "published": "2026-12-25",
+   "description": "100 game-engine engineering tasks across 20 shared Python 3.12 studio repositories covering pathfinding, physics, rollback netcode, ECS, RTS flow-fields, voxels, vehicle dynamics, BVH, procedural dungeons, stealth, render graphs, skeletal IK, spatial audio, MMO AOI, card rules, cloth/fracture, facto",
+   "published": "2026-12-26",
    "links": []
   },
   {
@@ -4728,30 +4764,12 @@
    "links": []
   },
   {
-   "slug": "reactive-labs/media-3d-blender",
-   "title": "media-3d-blender",
-   "version": "1.0.0",
-   "tasks": 100,
-   "description": "100 offline programmatic 3D, CAD, Blender, animation, and rendering tasks across twelve shared worlds: parametric OpenSCAD enclosures, studio staging, mesh topology repair, BIM extrusion, mechanical gears, glTF asset pipelines, cinematography, kinematic rigs, Cycles lookdev, procedural terrain gradi",
-   "published": "2026-12-25",
-   "links": []
-  },
-  {
    "slug": "reactive-labs/model-checking",
    "title": "model-checking",
    "version": "2.0.0",
    "tasks": 41,
    "description": "Twenty-eight tasks on model checking concurrent, distributed and hardware designs in TLA+, SPIN and Yosys: write properties that separate correct designs from faulty ones, rebuild an incident as a trace, repair a design, or find an inductive invariant.",
    "published": "2026-12-23",
-   "links": []
-  },
-  {
-   "slug": "reactive-labs/network-protocol-verification",
-   "title": "network-protocol-verification",
-   "version": "1.0.0",
-   "tasks": 100,
-   "description": "100 deterministic network protocol verification tasks across 12 domains: BGP RPKI/ASPA, TCP, QUIC/HTTP3, DNSSEC, OSPF/TI-LFA, WireGuard, P4/SDN, HTTP/2, firewall conntrack, TLS 1.3, EVPN/VXLAN, and DoS mitigation.",
-   "published": "2026-12-25",
    "links": []
   },
   {
@@ -4791,12 +4809,12 @@
    "links": []
   },
   {
-   "slug": "reactive-labs/parametric-cad-engineering",
-   "title": "parametric-cad-engineering",
+   "slug": "reactive-labs/production-appsec-remediation",
+   "title": "production-appsec-remediation",
    "version": "1.0.0",
    "tasks": 100,
-   "description": "100 offline parametric CAD, watertight STL geometry, GD&T tolerance stackup, CMM forensics, BOM reconciliation, and DFM manufacturing tasks across twelve shared mechanical engineering worlds. Graded deterministically with exact mesh topology, ray-cast feature checks, and engineering tolerances.",
-   "published": "2026-12-25",
+   "description": "100 application security remediation tasks across 20 shared Python 3.12 microservice codebases covering auth, SSRF, SQL injection, path traversal, race conditions, and access control, graded deterministically in offline containers.",
+   "published": "2026-12-26",
    "links": []
   },
   {
@@ -4806,15 +4824,6 @@
    "tasks": 100,
    "description": "100 structural biology and protein engineering tasks across twelve shared worlds: PDB QC, antibody developability, enzyme active sites, protein-ligand interfaces, biophysics assays, cryo-EM validation, membrane GPCRs, de-novo binders, glycans, peptide-MHC-TCR, protein-nucleic acids, and biologics fo",
    "published": "2026-12-24",
-   "links": []
-  },
-  {
-   "slug": "reactive-labs/quantum-circuit-optimization",
-   "title": "quantum-circuit-optimization",
-   "version": "1.0.0",
-   "tasks": 100,
-   "description": "100 Harbor tasks across 12 quantum circuit optimization, compilation, and fault-tolerant QEC domains with deterministic pure-stdlib verifiers.",
-   "published": "2026-12-25",
    "links": []
   },
   {
@@ -4908,6 +4917,15 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/robot-workcell-engineering",
+   "title": "robot-workcell-engineering",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 robotics workcell engineering tasks across 20 shared physical cells covering kinematics, collision arbitration, hand-eye calibration, impedance control, and safety-PLC auditing.",
+   "published": "2026-12-26",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/rust-verification",
    "title": "rust-verification",
    "version": "3.0.0",
@@ -4932,15 +4950,6 @@
    "tasks": 12,
    "description": "12 tasks in which the agent writes an analysis program for a laboratory's raw instrument data from its procedures, logbooks and records. The program runs isolated on hidden datasets with known true values, scored per quantity against tolerance bands stated in the task.",
    "published": "2026-12-02",
-   "links": []
-  },
-  {
-   "slug": "reactive-labs/scientific-pde-simulation",
-   "title": "scientific-pde-simulation",
-   "version": "1.0.0",
-   "tasks": 100,
-   "description": "One hundred deterministic numerical PDE simulation tasks across twelve computational physics domains with pure-Python stdlib verifiers.",
-   "published": "2026-12-25",
    "links": []
   },
   {
@@ -4971,15 +4980,6 @@
    "links": []
   },
   {
-   "slug": "reactive-labs/small-molecule-drug-design",
-   "title": "small-molecule-drug-design",
-   "version": "1.0.0",
-   "tasks": 100,
-   "description": "100 small-molecule medicinal chemistry, cheminformatics, ADMET, and retrosynthesis tasks across 12 pharmaceutical discovery worlds with deterministic offline RDKit verifiers.",
-   "published": "2026-12-25",
-   "links": []
-  },
-  {
    "slug": "reactive-labs/smart-contract-verification",
    "title": "smart-contract-verification",
    "version": "1.0.0",
@@ -5007,6 +5007,15 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/systems-formal-verification",
+   "title": "systems-formal-verification",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 deterministic Harbor tasks across 20 formal systems-verification repositories: Raft, Multi-Paxos, PBFT, 2PC/XA, LSM/WAL, MVCC/SSI, lock-free memory models, MESI cache coherence, TLS 1.3, QUIC, SSA compilers, eBPF, tri-color GC, CRDTs, leases, RTOS scheduling, sharded KV, journaling filesystems, ",
+   "published": "2026-12-26",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/threat-hunting",
    "title": "threat-hunting",
    "version": "1.0.0",
@@ -5022,15 +5031,6 @@
    "tasks": 15,
    "description": "15 tasks in which the agent, within a fixed session time, writes an analysis program for an instrument group's raw data from its procedures and logs. The program runs isolated under a per-dataset compute limit on further datasets with known true values.",
    "published": "2026-12-02",
-   "links": []
-  },
-  {
-   "slug": "reactive-labs/video-audio-production",
-   "title": "video-audio-production",
-   "version": "1.0.0",
-   "tasks": 100,
-   "description": "100 video and audio post-production tasks across 12 studio worlds with deterministic signal-level verifiers.",
-   "published": "2026-12-25",
    "links": []
   },
   {
@@ -5157,6 +5157,141 @@
    "tasks": 337,
    "description": "Red Hat SWE-bench - 337 tasks from 24 RH ecosystem repos",
    "published": "2026-10-01",
+   "links": []
+  },
+  {
+   "slug": "rsi-bench/RSIBench",
+   "title": "RSIBench",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "Can AI agents improve their own harnesses? 100 verifier-backed tasks across Terminal, Environment Learning, SWE, and Science.",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "rsi-bench/RSIBench-test",
+   "title": "RSIBench-test",
+   "version": "1.0.0",
+   "tasks": 50,
+   "description": "Frozen held-out test split of RSIBench: 50 tasks across Terminal (15), Environment Learning (15), SWE (8), and Science (12).",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "rsi-bench/RSIBench-train",
+   "title": "RSIBench-train",
+   "version": "1.0.0",
+   "tasks": 50,
+   "description": "Frozen training split of RSIBench: 50 tasks across Terminal (15), Environment Learning (15), SWE (8), and Science (12).",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "rsi-bench/rsibench-crafted-swe",
+   "title": "rsibench-crafted-swe",
+   "version": "1.0.0",
+   "tasks": 16,
+   "description": "RSIBench Software Engineering domain (16 tasks: 8 train, 8 test) drawn from DeepSWE with repository-disjoint splits.",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "rsi-bench/rsibench-crafted-swe-test",
+   "title": "rsibench-crafted-swe-test",
+   "version": "1.0.0",
+   "tasks": 8,
+   "description": "Frozen held-out test split (8 tasks) of RSIBench Software Engineering (SWE) (DeepSWE).",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "rsi-bench/rsibench-crafted-swe-train",
+   "title": "rsibench-crafted-swe-train",
+   "version": "1.0.0",
+   "tasks": 8,
+   "description": "Frozen training split (8 tasks) of RSIBench Software Engineering (SWE) (DeepSWE).",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "rsi-bench/rsibench-environment-learning",
+   "title": "rsibench-environment-learning",
+   "version": "1.0.0",
+   "tasks": 30,
+   "description": "RSIBench Environment Learning domain (30 tasks: 15 train, 15 test) adapted from EdgeBench to Harbor 1.4 separate verifiers.",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "rsi-bench/rsibench-environment-learning-test",
+   "title": "rsibench-environment-learning-test",
+   "version": "1.0.0",
+   "tasks": 15,
+   "description": "Frozen held-out test split (15 tasks) of RSIBench Environment Learning (EdgeBench).",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "rsi-bench/rsibench-environment-learning-train",
+   "title": "rsibench-environment-learning-train",
+   "version": "1.0.0",
+   "tasks": 15,
+   "description": "Frozen training split (15 tasks) of RSIBench Environment Learning (EdgeBench).",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "rsi-bench/rsibench-science",
+   "title": "rsibench-science",
+   "version": "1.0.0",
+   "tasks": 24,
+   "description": "RSIBench Science domain (24 tasks: 12 train, 12 test) drawn from ScienceAgentBench.",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "rsi-bench/rsibench-science-test",
+   "title": "rsibench-science-test",
+   "version": "1.0.0",
+   "tasks": 12,
+   "description": "Frozen held-out test split (12 tasks) of RSIBench Science (ScienceAgentBench).",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "rsi-bench/rsibench-science-train",
+   "title": "rsibench-science-train",
+   "version": "1.0.0",
+   "tasks": 12,
+   "description": "Frozen training split (12 tasks) of RSIBench Science (ScienceAgentBench).",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "rsi-bench/rsibench-terminal",
+   "title": "rsibench-terminal",
+   "version": "1.0.0",
+   "tasks": 30,
+   "description": "RSIBench Terminal domain (30 tasks: 15 train, 15 test) drawn from Terminal-Bench 2.1.",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "rsi-bench/rsibench-terminal-test",
+   "title": "rsibench-terminal-test",
+   "version": "1.0.0",
+   "tasks": 15,
+   "description": "Frozen held-out test split (15 tasks) of RSIBench Terminal (Terminal-Bench 2.1).",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "rsi-bench/rsibench-terminal-train",
+   "title": "rsibench-terminal-train",
+   "version": "1.0.0",
+   "tasks": 15,
+   "description": "Frozen training split (15 tasks) of RSIBench Terminal (Terminal-Bench 2.1).",
+   "published": "2026-12-25",
    "links": []
   },
   {
@@ -5609,10 +5744,10 @@
   {
    "slug": "tanweiping/anticipate-window",
    "title": "anticipate-window",
-   "version": "3.0.2",
+   "version": "3.0.3",
    "tasks": 16,
    "description": "Personal Agent 预见性辅助评测集：16 道中文题（10 道需介入 + 6 道不打扰），满分 82 分。",
-   "published": "2026-12-25",
+   "published": "2026-12-26",
    "links": []
   },
   {
@@ -6270,10 +6405,28 @@
   {
    "slug": "zeredy879/syz-pulse-bench",
    "title": "syz-pulse-bench",
-   "version": "14.0.0",
-   "tasks": 123,
-   "description": "Syz Pulse Bench runtime snapshot a7094958005dabec",
-   "published": "2026-12-24",
+   "version": "15.0.0",
+   "tasks": 138,
+   "description": "Syz Pulse Bench runtime snapshot 2f2164f0e374e036",
+   "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "zhoubay/protein-recovery-demo",
+   "title": "protein-recovery-demo",
+   "version": "1.0.1",
+   "tasks": 18,
+   "description": "Paired single-turn protein recovery with JSON answers. Use these three examples to test the evaluation software. Sequencing dates are unverified.",
+   "published": "2026-12-26",
+   "links": []
+  },
+  {
+   "slug": "zhoubay/protein-recovery-pilot",
+   "title": "protein-recovery-pilot",
+   "version": "1.0.1",
+   "tasks": 30,
+   "description": "Paired single-turn protein recovery with JSON answers. Use these five date-screened proteins to test model integration and estimate cost.",
+   "published": "2026-12-26",
    "links": []
   }
  ]

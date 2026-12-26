@@ -2,21 +2,23 @@
  "feeds": {
   "OpenAI": {
    "url": "https://openai.com/news/rss.xml",
-   "checked": "2026-12-25",
+   "checked": "2026-12-26",
    "links": 183,
    "errors": []
   },
   "Anthropic": {
    "url": "https://www.anthropic.com/news",
-   "checked": "2026-12-25",
+   "checked": "2026-12-26",
    "links": 8,
    "errors": []
   },
   "Google DeepMind": {
    "url": "https://deepmind.google/blog/rss.xml",
-   "checked": "2026-12-25",
-   "links": 36,
-   "errors": []
+   "checked": "2026-12-26",
+   "links": 0,
+   "errors": [
+    "'utf-8' codec can't decode byte 0x8b in position 1: invalid start byte"
+   ]
   }
  },
  "articles": {
