@@ -581,6 +581,7 @@ def main(argv=None) -> int:
     counts = {"candidates": len(out["candidates.json"]), "index": len(out["index.json"]),
               "new_7": len(out["new.json"]["last_7"]), "new_30": len(out["new.json"]["last_30"]),
               "adapter_rows": len(out["adapter.json"]["rows"]), "suggested": len(out["adapter.json"]["suggested"]),
+              "edition_suggestions": len(out["adapter.json"]["edition_suggestions"]),
               "levels": meta["funnel"]["levels"]}
     common.say("RESULT " + json.dumps({"attempted": len(sizes), "ok": len(sizes), "failed": 0, **counts, "bytes": sizes}))
     return 0

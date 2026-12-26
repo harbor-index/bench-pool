@@ -181,7 +181,7 @@ def main(argv=None):
             raise SystemExit(f"{len(pending)} profiles pending: {', '.join(pending[:10])}")
         return code
     if stage == "verify":
-        return run("judge.verify", *local, "--apply", "--backfill", "--ids-file", chosen,
+        return run("judge.verify", *local, "--apply", "--backfill", "--all", "--ids-file", chosen,
                    "--workers", args.workers or 4)
     boards = common.read_json(state / "leaderboards.json")["benchmarks"]
     if any(b.get("top") and "scores" not in b for b in boards):

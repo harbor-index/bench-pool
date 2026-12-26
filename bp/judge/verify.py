@@ -65,8 +65,14 @@ def pending(st, ids=None):
     order = {i: n for n, i in enumerate(ids or ())}
     items = [b for b in st["benchmarks"]
              if (ids is None or b["id"] in order) and series.eligible(b, st) and not current(st, b)]
-    items.sort(key=lambda b: (order.get(b["id"], 0), st["profiles"][b["id"]].get("judged_at", ""), b["id"]))
-    return items + [job for job, saved in series.comparisons(st, order if ids is not None else None) if saved is None]
+    items.extend(job for job, saved in series.comparisons(st, order if ids is not None else None) if saved is None)
+
+    def position(item):
+        members = item.get("members") or [item["id"]]
+        ready = max(st["profiles"][bid].get("judged_at", "") for bid in members)
+        return order.get(item["id"], len(order)), ready, "members" in item, item["id"]
+
+    return sorted(items, key=position)
 
 
 def compare(job, reader):
@@ -128,7 +134,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state-dir", type=Path, default=common.STATE)
     parser.add_argument("--ids-file", type=Path)
-    parser.add_argument("--limit", type=int)
+    size = parser.add_mutually_exclusive_group()
+    size.add_argument("--limit", type=int, default=DAILY_LIMIT)
+    size.add_argument("--all", action="store_true", help="include every pending rating and comparison in scope")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--backfill", action="store_true")
     parser.add_argument("--apply", action="store_true")
@@ -137,8 +145,7 @@ def main(argv=None):
     today = common.today()
     priority.prepare_scores(st, priority.mentions(st, today), today)
     due = pending(st, queue.read_ids(None, args.ids_file) if args.ids_file else None)
-    limit = DAILY_LIMIT if args.limit is None and not args.backfill else args.limit
-    selected = due[:limit]
+    selected = due if args.all else due[:args.limit]
     if not args.apply:
         for b in selected:
             common.say(f"{b['id']} {b['name']}")
@@ -155,13 +162,16 @@ def main(argv=None):
                 group = items[start:start + 32]
                 if not reader.retrying:
                     attempted += len(group)
-                saved = [r for r in pool.map(lambda b: assess(b, st, reader), group) if r]
-                for key, filename in (("reviews", "verification.jsonl"), ("series", "series.jsonl")):
-                    rows = [r for r in saved if ("editions" in r) == (key == "series")]
-                    if rows:
-                        st[key].update(common.by_id(rows))
-                        common.write_jsonl(args.state_dir / filename, list(st[key].values()))
-                ok += len(saved)
+                changed = set()
+                for row in pool.map(lambda b: assess(b, st, reader), group):
+                    if row:
+                        key = "series" if "editions" in row else "reviews"
+                        st[key][row["id"]] = row
+                        changed.add(key)
+                        ok += 1
+                for key in changed:
+                    filename = "series.jsonl" if key == "series" else "verification.jsonl"
+                    common.write_jsonl(args.state_dir / filename, list(st[key].values()))
                 reader.progress(ok, len(due))
                 if reader.stopped.is_set():
                     break

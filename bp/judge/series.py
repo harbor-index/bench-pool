@@ -31,7 +31,9 @@ def comparisons(st, ids=None):
         if eligible(bench, st):
             families[top_of(bench["id"], st["by_id"])].append(bench)
     for root, benches in families.items():
-        if len(benches) < 2 or ids is not None and not any(b["id"] in ids for b in benches):
+        if len(benches) < 2:
+            continue
+        if ids is not None and root not in ids and not any(b["id"] in ids for b in benches):
             continue
         members = {b["id"]: member(b, st) for b in benches}
         message = json.dumps(members, ensure_ascii=False, sort_keys=True)
