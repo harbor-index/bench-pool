@@ -24,7 +24,7 @@ from zlib import crc32
 from .collect import boards as direct_boards
 from . import common
 from . import plan
-from .judge import queue, scores
+from .judge import queue, series, verify
 from . import priority as prio
 from .judge.release import review_rows as ai_rows
 from .collect.adapter import canonical
@@ -43,6 +43,13 @@ CREDITS = [
 EPOCH_CREDIT = {"name": "Epoch AI", "license": "CC BY 4.0", "use": "benchmark leaderboard"}
 
 
+def evaluation_scope(profile):
+    evidence = profile.get("evidence") or {}
+    keys = ("evaluation", "tasks_count", "collection_count")
+    urls = dict.fromkeys(url for key in keys for url in evidence.get(key, []))
+    return {**{key: profile.get(key) for key in keys}, "scope_sources": list(urls)}
+
+
 def split_evidence(candidates: list[dict]) -> dict:
     """Keep search, comparison and spotlight fields in the first load."""
     files = {}
@@ -50,6 +57,9 @@ def split_evidence(candidates: list[dict]) -> dict:
         name = EVIDENCE_FILES[crc32(c["id"].encode()) % len(EVIDENCE_FILES)]
         c["detail_file"] = name
         detail = {k: c.pop(k) for k in ("score_evidence", "best", "best_reported", "links", "quotes", "release")}
+        for key in ("verification", "scope_sources"):
+            if key in c:
+                detail[key] = c.pop(key)
         files.setdefault(name, {})[c["id"]] = detail
         if any(r["excluded"] == "unreviewed" for r in detail["score_evidence"]):
             c["pending_review"] = True
@@ -91,7 +101,7 @@ def state_of(b: dict, prof: dict | None) -> str:
 def reviewed_priorities(rows: dict, states: dict, history: dict) -> dict:
     effective = {}
     for bid, row in rows.items():
-        if states.get(bid) != "candidate" or row.get("level") not in LEVEL_RANK:
+        if states.get(bid) != "candidate" or row.get("level") is not None and row["level"] not in LEVEL_RANK:
             continue
         events = history.get(bid)
         if events and events[-1]["mode"] == "manual" and events[-1]["to"] in LEVEL_RANK:
@@ -173,9 +183,9 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     ment = prio.mentions(st, today)
     score_work = plan.score_queue(st, ment, today)
     to_read = [{"id": b["id"], "name": b["name"], "family": by_id[b["parent"]]["name"]}
-               for b in queue.targets(st["benchmarks"], st["harbor_status"], ment)
+               for b in queue.targets(st["benchmarks"], st["harbor_status"], ment, st["direct"])
                if queue.needs_edition(b, profiles.get(b["id"]), today)]
-    scores.apply_reviews(st, ment)
+    prio.prepare_scores(st, ment, today)
     editions = prio.edition_rows(st, ment, today)
     leads, readings = prio.report_rows(st, today)
     reports = st["release_reports"]
@@ -223,7 +233,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
             "id": b["id"], "name": b.get("name"), **domain(b), "mode": b.get("mode"), "mm": b.get("mm"),
             "published": b.get("published"), "first_seen": b.get("first_seen"), "new": p.get("new"),
             "links": b.get("links") or [], "problem": prof.get("problem"), "highlight": prof.get("highlight"),
-            "design": prof.get("design"), "tasks_count": prof.get("tasks_count"), "release": prof.get("release"),
+            "design": prof.get("design"), "release": prof.get("release"), **evaluation_scope(prof),
             "read_at": prof.get("judged_at"),
             "harbor_format": hf.get("value"), "harbor_format_url": hf.get("url"),
             "saturation": p.get("saturation"), "best": p.get("best"), "score_pct": p.get("score_pct"),
@@ -417,10 +427,12 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
              "relation": b.get("relation"), "packaged_by": hs.get("packaged_by"),
              "adapter_prs": hs.get("adapter_prs") if not hs.get("adapter_row") else None,
              "why_not": prof.get("why_not") if prof.get("include") in ("no", "unreadable") else None,
-             "read_at": prof.get("judged_at")}
+             "identity_note": prof.get("identity_note"), "read_at": prof.get("judged_at")}
         if b["id"] in editions:
             d.update(assessment=editions[b["id"]], edition=prof["edition"], release=prof["release"],
-                     tasks_count=prof["tasks_count"], design=prof["design"])
+                     design=prof["design"], **evaluation_scope(prof))
+        elif b["id"] in score_work["unconfirmed_editions"]:
+            d.update(unconfirmed=True, **evaluation_scope(prof))
         details[b["id"]] = {k: v for k, v in d.items() if v}
 
     # ---- meta (sizes are added by main)
@@ -460,6 +472,8 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
             screened = result.get("screened")
     uses_epoch = any(e.get("source") == "Epoch AI" for e in boards.get("benchmarks") or [])
     report_work = [r["card"] for r in plan.report_queue(st)]
+    unresolved = sum(1 for r in (*prow.values(), *editions.values()) if not r["level"]
+                     and (r.get("verification") or not series.eligible(st["by_id"][r["id"]], st)))
     meta = {"generated_at": common.now(), "today": today.isoformat(),
             "funnel": {"records": len(ids.get("by_record") or {}) or None,
                        "candidates": collected,
@@ -472,11 +486,12 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                        "excluded": counts["excluded"],
                        "unreadable": counts["unreadable"],
                        "levels": {lv: sum(1 for r in prow.values() if r["level"] == lv) for lv in prio.LEVELS},
+                       "unrated": sum(not c["level"] for c in cands),
                        "done": sum(1 for r in prow.values() if r.get("done"))},
             "sources": sources, "last_run": last_run,
             "edition_review": to_read,
-            "score_review": {**score_work, "follow_up": sum(bool(c.get("follow_up")) for c in cands),
-                             "reread": len(list(queue.follow_ups(prow.values(), profiles, today)))},
+            "research_review": {"queued": len(verify.pending(st)), "unresolved": unresolved},
+            "score_review": {**score_work, "follow_up": sum(bool(c.get("follow_up")) for c in cands)},
             "report_review": {"reports": len(reports), "queued": len(report_work), "items": report_work,
                               "tables": sum(bool(r.get("cells")) and not r.get("last_error") for r in reports),
                               "readings": sum(len(c.get("report_readings", [])) for c in cands),

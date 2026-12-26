@@ -29,42 +29,49 @@ import sys
 import time
 from pathlib import Path
 
-from . import common
+from . import common, resolve
+from .judge import queue, verify
 
 TAIL = 25
-STOPPING = {"resolve", "resolve2", "resolve3", "link", "priority", "rerank", "export"}
+STOPPING = {"resolve", "resolve2", "resolve3", "link", "priority", "export"}
 MODEL = {"screen", "profile", "verify", "read-reports", "review-scores"}
+
+
+def catalogue_steps(state_dir):
+    """Use the same discovery and source recovery in daily and migration workspaces."""
+    state = ["--state-dir", str(state_dir)]
+    candidates = str(resolve.candidate_file(state_dir))
+    return [
+        ("resolve", ["bp.resolve", *state]),
+        ("screen", ["bp.judge", "run", "--task", "screen", *state, "--candidates", candidates]),
+        ("resolve2", ["bp.resolve", *state]),
+        ("links", ["bp.links", *state]),
+        ("resolve3", ["bp.resolve", *state]),
+    ]
 
 
 def steps(args) -> list[tuple[str, list[str]]]:
     """(label, module and arguments). `--state-dir`/`--out-dir` go only to the stages built to take them."""
     state = ["--state-dir", str(args.state_dir)]
+    scope = ["--ids-file", str(args.ids_file)] if args.ids_file else []
     out = ["--out-dir", str(args.out_dir)]
-    verify = []
-    if args.verify_limit > 0 and not args.skip_model:
-        verify = [("verify", ["bp.judge.verify", "--apply", "--limit", str(args.verify_limit), *state]),
-                  ("rerank", ["bp.priority", *state])]
     return [
-        ("collect-radar", ["bp.collect.radar"]),
+        ("collect-radar", ["bp.collect.radar", *state]),
         ("collect-sources", ["bp.collect.sources"]),
-        ("collect-adapter", ["bp.collect.adapter"]),
-        ("collect-harbor", ["bp.collect.harbor"]),
+        ("collect-adapter", ["bp.collect.adapter", *state]),
+        ("collect-harbor", ["bp.collect.harbor", *state]),
         ("collect-boards", ["bp.collect.boards", *state]),
-        ("resolve", ["bp.resolve"]),
-        ("screen", ["bp.judge", "run", "--task", "screen", *state]),
-        ("resolve2", ["bp.resolve"]),
-        ("links", ["bp.links", *state]),
-        ("resolve3", ["bp.resolve"]),
-        ("signals", ["bp.signals", *state]),
         ("collect-reports", ["bp.collect.reports", "--discover", *state]),
-        ("profile", ["bp.judge", "run", "--task", "profile", "--limit", str(args.profile_limit), "--workers", "10", *state]),
-        ("link", ["bp.link"]),
         ("read-reports", ["bp.judge.release", "--apply", "--charts", "--limit", str(args.report_limit), *state]),
-        ("review-scores", ["bp.judge.scores", "--apply", "--workers", "4", "--limit", str(args.score_limit), *state]),
+        *catalogue_steps(args.state_dir),
+        ("signals", ["bp.signals", *state]),
+        ("profile", ["bp.judge", "run", "--task", "profile", "--limit", str(args.profile_limit), "--workers", "10", *state, *scope]),
+        ("link", ["bp.link", "--state", str(args.state_dir), *(["--scan-limit", "0"] if scope else [])]),
+        ("review-scores", ["bp.judge.scores", "--apply", "--workers", "4", "--limit", str(args.score_limit), *state, *scope]),
+        ("verify", ["bp.judge.verify", "--apply", "--limit", str(args.verify_limit), *state, *scope]),
         ("priority", ["bp.priority", *state]),
-        *verify,
         ("export", ["bp.export", *state, *out]),
-        ("check", ["bp.check", *state]),
+        ("check", ["bp.check", *state, *(["--sample-out", str(args.out_dir)] if scope else [])]),
         ("health", ["bp.health", *state, *out]),
     ]
 
@@ -73,7 +80,8 @@ def parse_result(lines: list[str]) -> dict | None:
     for line in reversed(lines):
         if line.startswith("RESULT "):
             try:
-                return json.loads(line[7:])
+                result = json.loads(line[7:])
+                return result if isinstance(result, dict) else None
             except ValueError:
                 return None
     return None
@@ -124,14 +132,24 @@ def main(argv=None) -> int:
     parser.add_argument("--from", dest="start", metavar="STAGE", help="start at this stage")
     parser.add_argument("--only", metavar="STAGE", help="run only this stage (and health)")
     parser.add_argument("--profile-limit", type=int, default=0, help="profile budget, 0 uses the daily schedule")
-    parser.add_argument("--verify-limit", type=int, default=0, help="extra model checks on cached evidence, off by default")
+    parser.add_argument("--verify-limit", type=int, default=verify.DAILY_LIMIT, help="research reviews per run (0 disables)")
     parser.add_argument("--report-limit", type=int, default=2, help="AI report calls per run (0 disables)")
     parser.add_argument("--score-limit", type=int, default=10, help="external score review batches per run (0 disables)")
     parser.add_argument("--skip-model", action="store_true", help="skip all model stages")
+    parser.add_argument("--ids-file", type=Path, help="resume at profile for these IDs, skip unrelated scans and model calls")
     parser.add_argument("--state-dir", type=Path, default=common.STATE)
     parser.add_argument("--out-dir", type=Path, default=common.WEB_DATA)
     parser.add_argument("--logs", type=Path, default=common.WORK / "logs")
     args = parser.parse_args(argv)
+    if args.ids_file:
+        if not args.ids_file.is_file() or args.start or args.only:
+            parser.error("--ids-file requires a readable file and runs from profile")
+        requested = set(queue.read_ids(None, args.ids_file))
+        known = common.by_id(common.read_jsonl(args.state_dir / "benchmarks.jsonl"))
+        if not requested or requested - known.keys():
+            parser.error(f"Expected benchmark IDs from this catalogue. Unknown IDs: {sorted(requested - known.keys())}")
+        args.start = "profile"
+        args.report_limit = 0
 
     plan = steps(args)
     labels = [label for label, _ in plan]
@@ -146,8 +164,15 @@ def main(argv=None) -> int:
     selected.add("health")
     if args.skip_model:
         selected -= MODEL
+    if args.verify_limit <= 0:
+        selected.discard("verify")
     if args.score_limit <= 0:
         selected.discard("review-scores")
+    if args.report_limit <= 0:
+        selected.discard("read-reports")
+
+    if args.state_dir.resolve() != common.STATE.resolve() and "collect-sources" in selected:
+        parser.error("Discovery uses checkout-wide files. Run it in a separate checkout or start after resolution.")
 
     if args.dry_run:
         for i, (label, cmd) in enumerate(plan, 1):
@@ -159,8 +184,9 @@ def main(argv=None) -> int:
     run_id = common.now().replace(":", "")
     logs = args.logs / run_id
     record = {"run": run_id, "started": common.now(), "partial": bool(args.start or args.only),
-              "options": {"from": args.start, "only": args.only, "skip_model": args.skip_model, "profile_limit": args.profile_limit,
-                          "report_limit": args.report_limit, "score_limit": args.score_limit},
+              "options": {"sample": bool(args.ids_file), "from": args.start, "only": args.only, "skip_model": args.skip_model, "profile_limit": args.profile_limit,
+                          "report_limit": args.report_limit, "score_limit": args.score_limit,
+                          "verify_limit": args.verify_limit},
               "stopped": None, "stages": []}
     record_path = logs / "run.json"
     for label, cmd in plan:
@@ -176,7 +202,11 @@ def main(argv=None) -> int:
         row = run_stage(label, cmd, logs / f"{label}.log")
         record["stages"].append(row)
         code = row["exit"]
-        verdict = "ok"
+        result = row["result"] or {}
+        verdict = "ok" if result else "missing result"
+        problems = ("failed", "source_errors", "feed_errors", "scan_errors", "incomplete", "rejected")
+        if any(result.get(k) for k in problems) or (result.get("papers") or {}).get("incomplete"):
+            verdict = "partial"
         if code != 0:
             if label in MODEL and code == 3:
                 verdict = "model unavailable; continuing"
@@ -186,7 +216,7 @@ def main(argv=None) -> int:
             else:
                 verdict = "failed; continuing"
         common.say(f"==== {label}: exit {code} in {row['seconds']}s, {verdict}; RESULT {json.dumps(row['result'])[:300]}")
-        if label == "profile" and code == 0 and not args.profile_limit and (row["result"] or {}).get("deferred") and os.environ.get("GITHUB_OUTPUT"):
+        if label == "profile" and code == 0 and not args.ids_file and not args.profile_limit and (row["result"] or {}).get("deferred") and os.environ.get("GITHUB_OUTPUT"):
             with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
                 fh.write("resume=true\n")
 
@@ -195,7 +225,7 @@ def main(argv=None) -> int:
     common.write_json(record_path, record)
     health_cmd = dict(plan)["health"] + ["--record", str(record_path)]
     row = run_stage("health", health_cmd, logs / "health.log")
-    if (row["result"] or {}).get("publishable") and os.environ.get("GITHUB_OUTPUT"):
+    if row["exit"] == 0 and (row["result"] or {}).get("publishable") and os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
             fh.write("exported=true\n")
     common.say(f"==== health: exit {row['exit']}")

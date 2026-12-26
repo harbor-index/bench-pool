@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 from pathlib import Path
 import re
 
@@ -18,14 +19,20 @@ def evaluations(html):
 
 
 def project_links(html, *names):
-    """Accept a single matching project site and repository. Ignore harnesses and example tasks."""
+    """A release page may point at a shared repository and a versioned announcement."""
     keys = {common.norm(name) for name in names}
+    slugs = {common.norm(name.replace(".", "-")) for name in names}
+    keys.update(common.norm(re.sub(r"[\s_-]+v?\d+(?:\.\d+)*$", "", name, flags=re.I)) for name in names)
     links = []
     for pattern in (r'https://(?:www\.)?([\w-]+)\.[a-z]+', r'https://github\.com/[\w.-]+/([\w.-]+)'):
         found = {url for url, name in re.findall(r'href="(' + pattern + r')/?"', html)
                  if common.norm(name) in keys}
         if len(found) == 1:
             links.extend(found)
+    articles = {url for url, slug in re.findall(r'href="(https://[\w.-]+/[\w./-]+/([\w.-]+))/?\"', html)
+                if common.norm(slug) in slugs and not url.startswith(("https://github.com/", AA + "/"))}
+    if len(articles) == 1:
+        links.extend(articles)
     return links
 
 
@@ -33,22 +40,45 @@ def artificial_analysis(url, html):
     """Use the labeled headline and the methodology for that evaluation, never cost or token rankings."""
     text = html_to_text(html)
     result = re.search(r"(?m)^ *(.{1,140}?) scores the highest on (.+?) with a score of (\d+(?:,\d{3})*(?:\.\d+)?)(%?)(?=[,.\s]|$)", text)
-    if not result:
-        raise ValueError("no labeled leading result")
-    model, title, number, suffix = result.groups()
+    scores = []
+    if result:
+        model, title, number, suffix = result.groups()
+        row = {"model": model, "score": float(number.replace(",", "")), "quote": result[0].strip()}
+        if suffix:
+            row.update(unit="percent", scale=100)
+        scores.append(row)
+    else:
+        # Some evaluations describe several measures without naming an overall leader.
+        heading = re.search(r"<h1\b[^>]*>(.*?)</h1>", html, re.I | re.S)
+        if not heading or "Methodology" not in text:
+            raise ValueError("no evaluation heading or labeled leading result")
+        title = html_to_text(heading[1]).split(":", 1)[0].strip()
     context = text.partition("Background")[2].partition("Methodology")[0].strip()
-    row = {"model": model, "score": float(number.replace(",", "")), "quote": result[0].strip()}
-    if suffix:
-        row.update(unit="percent", scale=100)
+    if not context and not scores:
+        context = text.partition("Methodology")[2].strip()
     slug = url.rsplit("/", 1)[1]
     return {"source": "Artificial Analysis", "name": title, "url": url, "aliases": [slug],
-            "links": project_links(html, title, slug), "context": context[:3000], "scores": [row]}
+            "links": project_links(html, title, slug), "context": context[:3000], "scores": scores}
 
 
 def hub_names(slug, html):
     org, name = slug.split("/")
     path = f"/orgs/{org}/datasets/{name}/latest/leaderboards/"
     return sorted(set(re.findall(r'href="' + re.escape(path) + r'([\w.-]+)(?:/|")', html)))
+
+
+def hub_url(slug, name):
+    org, dataset = slug.split("/")
+    return f"https://hub.harborframework.com/orgs/{org}/datasets/{dataset}/latest/leaderboards/{name}"
+
+
+def hub_label(meta, key):
+    display = meta.get(key + "_display")
+    if isinstance(display, dict):
+        display = display.get("label")
+    for value in (display, meta.get(key)):
+        if isinstance(value, str) and value.strip():
+            return value.strip()
 
 
 def hub_board(slug, name):
@@ -60,7 +90,7 @@ def hub_board(slug, name):
         reply = common.fetch_json(HUB_READ, headers={"Content-Type": "application/json"},
                                   data=json.dumps(query).encode(), timeout=20, tries=2)
         board = reply["leaderboard"]
-        if board["package"] != slug or board["name"] != name:
+        if not isinstance(board, dict) or board.get("package") != slug or board.get("name") != name:
             raise ValueError("unexpected leaderboard")
         rows.extend(reply["rows"])
         if page >= reply["pagination"]["total_pages"]:
@@ -76,21 +106,22 @@ def hub_entry(board, rows):
     if not column or not field.startswith("metrics."):
         raise ValueError("no numeric ranking column")
     metric = column["header"]
-    org, dataset = board["package"].split("/")
-    url = f"https://hub.harborframework.com/orgs/{org}/datasets/{dataset}/latest/leaderboards/{board['name']}"
+    url = hub_url(board["package"], board["name"])
     scores = []
     for item in rows:
-        if item["status"] != "display":
+        if not isinstance(item, dict) or item.get("status") != "display" or not item.get("id"):
             continue
-        meta, metrics = item["metadata"], item["metrics"]
-        model = (meta.get("model_display") or {}).get("label") or meta.get("model")
-        agent = (meta.get("agent_display") or {}).get("label") or meta.get("agent")
+        meta, metrics = item.get("metadata"), item.get("metrics")
+        if not isinstance(meta, dict) or not isinstance(metrics, dict):
+            continue
+        model, agent = hub_label(meta, "model"), hub_label(meta, "agent")
         score = metrics.get(field.split(".")[1])
-        if not isinstance(model, str) or type(score) not in (float, int):
+        if not model or type(score) not in (float, int) or not math.isfinite(score):
             continue
         display = metrics.get((column.get("display_accessor") or "").removeprefix("metrics.")) or ""
+        created = item.get("created_at")
         row = {"model": model, "agent": agent, "score": score, "trials": item.get("n_trials"),
-               "effort": meta.get("reasoning_effort"), "date": (item.get("created_at") or "")[:10] or None,
+               "effort": meta.get("reasoning_effort"), "date": created[:10] if isinstance(created, str) and created else None,
                "url": f"{url}/entries/{item['id']}", "quote": f"{model} | {agent or ''} | {metric}: {score} {display}".strip()}
         if ranking.get("direction") == "asc":
             row["lower_is_better"] = True
@@ -100,7 +131,7 @@ def hub_entry(board, rows):
         scores.append(row)
     if not scores:
         raise ValueError("no public model results")
-    return {"name": dataset, "source": "Harbor Hub", "url": url, "metric": metric, "scores": scores,
+    return {"name": board["package"].split("/")[1], "source": "Harbor Hub", "url": url, "metric": metric, "scores": scores,
             "context": f"{board['title']}. {board.get('description') or ''} Trials count runs, including repeats."}
 
 
@@ -108,36 +139,67 @@ def refresh(previous, hub, today, *, limit=20, known=()):
     """Rotate through the catalogue. Preserve each last successful reading on a failed fetch."""
     pages = dict(previous.get("pages", {}))
     stamp = today.isoformat()
-    attempted = failed = 0
+    attempted = failed = reused = 0
 
-    def check(url, read):
-        nonlocal attempted, failed
-        attempted += 1
+    def check(url, read, field="data"):
+        nonlocal attempted, failed, reused
         old = pages.get(url, {})
+        if old.get("success") == stamp and field in old and not old.get("error"):
+            reused += 1
+            return old[field]
+        attempted += 1
         try:
-            data = read(common.fetch_text(url, timeout=20, tries=2))
-            if not data and (url == AA or old.get("data")):
+            data = read()
+            if not data and (url == AA or old.get(field) or old.get("data")):
                 raise ValueError("previously visible entries missing")
-            pages[url] = {"checked": stamp, "success": stamp, "data": data}
-        except (common.FetchError, ValueError, KeyError, IndexError) as err:
+            pages[url] = {"checked": stamp, "success": stamp, field: data}
+            return data
+        except Exception as err:  # A malformed response must not discard other sources' readings.
             failed += 1
             pages[url] = {**old, "checked": stamp, "error": str(err)[:160]}
             common.warn(f"{url}: {err}")
 
-    check(AA, evaluations)
+    def fetch(url):
+        return common.fetch_text(url, timeout=20, tries=2)
+
+    catalog = check(AA, lambda: evaluations(fetch(AA)))
+    if catalog:
+        for url in set(previous.get("pages", {}).get(AA, {}).get("data", [])) - set(catalog):
+            pages.pop(url, None)
 
     def rotate(urls):
         return sorted(urls, key=lambda u: pages.get(u, {}).get("checked", ""))[:limit]
 
     for url in rotate(pages[AA].get("data", [])):
-        check(url, lambda html: [artificial_analysis(url, html)])
-    candidates = {f"{HUB_PAGE}/{h['slug']}": h["slug"] for h in hub}
+        check(url, lambda: [artificial_analysis(url, fetch(url))])
+    candidates = {}
+    for package in hub:
+        slug = package.get("slug") if isinstance(package, dict) else None
+        if not isinstance(slug, str) or not re.fullmatch(r"[^/\s]+/[^/\s]+", slug):
+            attempted += 1
+            failed += 1
+            common.warn("Hub catalogue: invalid package slug")
+            continue
+        candidates[f"{HUB_PAGE}/{slug}"] = slug
     # Revisit active boards ahead of packages with no leaderboard.
-    active = [u for u in candidates if pages.get(u, {}).get("data") or (u in known and u not in pages)]
+    active = [u for u in candidates if pages.get(u, {}).get("boards") or pages.get(u, {}).get("data")
+              or (u in known and not pages.get(u, {}).get("success"))]
     for url in rotate(active) + rotate([u for u in candidates if u not in active]):
         slug = candidates[url]
-        check(url, lambda html: [hub_board(slug, name) for name in hub_names(slug, html)])
-    return {"pages": pages}, {"attempted": attempted, "ok": attempted - failed, "failed": failed}
+        old = pages.get(url, {})
+        names = check(url, lambda: hub_names(slug, fetch(url)), "boards")
+        if not names:
+            continue
+        # Each board has its own last good response and observation date.
+        current = {hub_url(slug, name): name for name in names}
+        for entry in old.get("data", []):  # previously grouped by package
+            if entry["url"] in current:
+                pages[entry["url"]] = {**old, "data": [entry]}
+        for board_url, name in current.items():
+            check(board_url, lambda: [hub_board(slug, name)])
+        for name in set(old.get("boards", [])) - set(names):
+            pages.pop(hub_url(slug, name), None)
+    return {"pages": pages}, {"attempted": attempted, "ok": attempted - failed, "failed": failed, "reused": reused}
 
 
 def summary(state):
@@ -166,15 +228,17 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state-dir", type=Path, default=common.STATE)
     parser.add_argument("--limit", type=int, default=20, help="pages per rotation")
+    parser.add_argument("--all", action="store_true", help="read the complete board catalogue")
     args = parser.parse_args(argv)
     path = args.state_dir / "boards.json"
     hub = common.read_json(args.state_dir / "harbor.json", {}).get("hub", [])
     known = {r["url"].rstrip("/") for p in common.read_jsonl(args.state_dir / "profiles.jsonl")
              for r in (p.get("best_reported"), *p.get("other_results", [])) if r and r.get("url")}
-    state, stats = refresh(common.read_json(path, {}), hub, common.today(), limit=args.limit, known=known)
+    state, stats = refresh(common.read_json(path, {}), hub, common.today(),
+                           limit=None if args.all else args.limit, known=known)
     common.write_json(path, state)
     common.say("RESULT " + json.dumps(dict(stats, boards=sum(1 for _ in entries(state)))))
-    return int(not stats["ok"])
+    return int(bool(stats["attempted"]) and not stats["ok"])
 
 
 if __name__ == "__main__":

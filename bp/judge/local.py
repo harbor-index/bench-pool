@@ -6,7 +6,7 @@ export  writes `<work>/<task>/batch-NNN.json`, each self-contained:
         A benchmark with nothing to read is stored as `unreadable` at once, without a batch.
         Ids already waiting in an unanswered batch are not exported again.
 ingest  reads every `batch-NNN.out.json` = {"model": "...", "results": [row, ...]}, validates each
-        row against the text in the batch file (the quote check), stamps and merges the good ones,
+        row against the numbered material in the batch file, stamps and merges the good ones,
         and moves both files to `<work>/<task>/done/`. Rejected items stay due.
 """
 from __future__ import annotations
@@ -17,14 +17,14 @@ import shutil
 from pathlib import Path
 
 from bp import common
-from bp.judge import packets, queue, schema, scores, store
-from bp.judge.runner import Counter, refresh, screen_text
+from bp.judge import packets, queue, schema, store
+from bp.judge.runner import Counter, profile_message, refresh
 
 WORK = common.WORK / "judge"
 BATCH_CHARS = 350_000      # text of the items; the prompt and JSON escaping add the rest
 DEFAULT_BATCH = {"screen": 20, "profile": 8}
 
-HOW_TO_ANSWER = """You are the judge for this batch. Read `instructions` and follow them exactly. For every entry of `items`, read its `text` (that is everything there is to read; do not look anything up) and write one answer object in the shape of `output_schema.example`, with `id` copied from the item. Copy every quote character for character from the item's `text`: a program checks each quote against that text and throws away facts whose quote it cannot find.
+HOW_TO_ANSWER = """You are the judge for this batch. Read `instructions` and follow them exactly. For every entry of `items`, read its numbered reading for a profile or text for a screen and write one answer object in the shape of `output_schema.example`, with `id` copied from the item. Cite only the supplied passage IDs.
 
 Write the answers to the file named in `answer_file` (same folder as this file), as JSON:
 {"model": "<the name of the model you are>", "results": [<one object per item, in any order>]}
@@ -84,21 +84,22 @@ def _write_batches(task: str, work: Path, items: list[dict], size: int) -> list[
 
 
 def export(task: str, state_dir: Path, work: Path, cache: packets.Cache, candidates: Path,
-           limit: int | None, size: int | None, ids: list[str], force: bool) -> tuple[Counter, int]:
+           limit: int | None, size: int | None, ids: list[str], force: bool, *, restricted=False) -> tuple[Counter, int]:
     counts = Counter()
     size = size or DEFAULT_BATCH[task]
     waiting = pending_ids(work, task)
     version, _ = queue.prompt(task)
     items: list[dict] = []
     if task == "screen":
-        due = [c for c in queue.screen_due(candidates, state_dir, ids, force) if c["rid"] not in waiting][: limit or None]
+        due = [c for c in queue.screen_due(candidates, state_dir, ids, force, restricted=restricted) if c["rid"] not in waiting][: limit or None]
         for cand in due:
-            text = screen_text(cand)
+            text = queue.screen_text(cand)
             items.append({"id": cand["rid"], "name": cand.get("title") or "", "text": text, "input": common.digest(text),
                           "origin": cand.get("origin") or ""})
     else:
-        refresh(state_dir, cache)
-        pending = [(b, r) for b, r in queue.profile_due(state_dir, cache, version, ids, force) if b["id"] not in waiting]
+        counts.update(refresh(state_dir, cache, only=set(ids) if restricted else None))
+        pending = [(b, r) for b, r in queue.profile_due(state_dir, cache, version, ids, force, restricted=restricted)
+                   if b["id"] not in waiting]
         due = queue.select_profiles(pending, limit, ids)
         existing = common.by_id(common.read_jsonl(state_dir / "profiles.jsonl"))
         names = {b["id"]: b["name"] for b in common.read_jsonl(state_dir / "benchmarks.jsonl")}
@@ -125,12 +126,9 @@ def export(task: str, state_dir: Path, work: Path, cache: packets.Cache, candida
                 common.say(f"profile {bench['id']}: missing {lost or 'source material'}")
                 continue
             item = {k: packet[k] for k in ("id", "name", "text", "input", "read", "sections")}
-            if bench.get("parent"):
-                item["family"] = names.get(bench["parent"])
-            if old and old["include"] == "yes":
-                item["previous"] = scores.comparison(bench, old)
-            if why_due == "evidence":
-                item["follow_up"] = True
+            if parent := bench.get("parent") or bench.get("proposed_parent"):
+                item["family"] = names.get(parent)
+            item["reading"] = profile_message(item)
             items.append(item)
     counts.add("attempted", len(items))
     for path in _write_batches(task, work, items, size):
@@ -143,9 +141,6 @@ def export(task: str, state_dir: Path, work: Path, cache: packets.Cache, candida
 def ingest(task: str, state_dir: Path, work: Path) -> tuple[Counter, int]:
     counts = Counter()
     done_dir = task_dir(work, task) / "done"
-    if task == "profile":
-        existing = common.by_id(common.read_jsonl(state_dir / "profiles.jsonl"))
-        benchmarks = common.by_id(common.read_jsonl(state_dir / "benchmarks.jsonl"))
     version_now, _ = queue.prompt(task)
     for path in batch_files(work, task):
         out_path = path.with_name(path.name.replace(".json", ".out.json"))
@@ -173,8 +168,10 @@ def ingest(task: str, state_dir: Path, work: Path) -> tuple[Counter, int]:
                 clean, problems = None, ["no answer for this id"]
             elif task == "screen":
                 clean, problems = schema.validate_screen(row, {"rid": item["id"], "origin": item.get("origin"), "title": item.get("name")})
+                if clean:
+                    clean = store.stamp(task, clean, "local", model, version, item)
             else:
-                clean, problems = schema.validate_profile(row, item["text"], item["id"])
+                clean, problems = store.profile(state_dir, item, row, "local", model, version, batch.get("instructions"))
             if clean is None:
                 tally["rejected"] += 1
                 counts.add("rejected")
@@ -184,15 +181,7 @@ def ingest(task: str, state_dir: Path, work: Path) -> tuple[Counter, int]:
             counts.add("fixed" if problems else "ok")
             if problems:
                 reasons.append(f"  {item['id']} fixed: {'; '.join(problems)}")
-            stamped = store.stamp(task, clean, "local", model, version, item)
-            if item.get("follow_up"):
-                stamped["evidence_checked"] = item["input"]
-            if task == "profile" and item["id"] in existing:
-                bench, old = benchmarks.get(item["id"]), existing.get(item["id"])
-                if bench and old.get("include") == "yes":
-                    same = item.get("previous") == scores.comparison(bench, old) and row.get("same_evaluation")
-                    scores.carry_context(bench, old, stamped, same)
-            rows.append(stamped)
+            rows.append(clean)
         merged = store.merge(task, state_dir, rows)
         done_dir.mkdir(parents=True, exist_ok=True)
         shutil.move(str(path), done_dir / path.name)

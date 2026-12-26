@@ -42,7 +42,9 @@ def validate(out: Path, state: Path) -> dict:
     priorities = common.by_id(common.read_jsonl(state / "priority.jsonl"))
     if not rows or len(rows) != len(priorities) or {c["id"] for c in rows} != set(priorities):
         raise ValueError("Candidate IDs disagree with priority state")
-    if collections.Counter(c["level"] for c in rows) != collections.Counter(meta["funnel"]["levels"]):
+    totals = collections.Counter(meta["funnel"]["levels"])
+    totals[None] = meta["funnel"].get("unrated", 0)
+    if collections.Counter(c["level"] for c in rows) != totals:
         raise ValueError("Priority totals disagree with candidates")
     suggested = files["adapter.json"]["suggested"]
     if [c["id"] for c in suggested] != [
@@ -64,7 +66,7 @@ def validate(out: Path, state: Path) -> dict:
         p = priorities[c["id"]]
         if evidence or "detail_file" in c:
             detail = files.get(c.get("detail_file"), {}).get(c["id"])
-            if not detail or any(detail[k] != p.get(k) for k in ("score_evidence", "best")):
+            if not detail or any(detail.get(k) != p.get(k) for k in ("score_evidence", "best", "verification")):
                 raise ValueError(f"Candidate evidence mismatch for {c['id']}")
         if c.get("auto_level", c["level"]) != p["level"] or any(
             c.get(k) != p.get(k) for k in ("saturation", "score_pct", "task_scope")

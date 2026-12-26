@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from bp import common, priority
-from bp.judge import packets, queue, release, scores
+from bp.judge import packets, queue, release, scores, verify
 
 
 def report_queue(st):
@@ -22,8 +22,25 @@ def score_queue(st, mentions, today):
         task = tasks.setdefault(target["id"], {"name": target["name"], "rows": 0, "batches": 0})
         task["rows"] += len(batch)
         task["batches"] += 1
+    reviews = st["score_reviews"]
+    reused = 0
+    unresolved = {}
+    for target, rows in scores.groups(st, mentions):
+        active = rows.keys() & reviews.keys()
+        reused += len(active)
+        for key in active:
+            issues = reviews[key]["fields"].get("unresolved")
+            if issues:
+                unresolved[target["id"]] = {"name": target["name"], "rows": len(issues)}
+    unconfirmed = {}
+    for bid, profile in st["profiles"].items():
+        bench = st["by_id"].get(bid)
+        if (bench and bench.get("parent") and queue.reviewed(profile)
+                and "edition" in profile and profile["edition"] is None):
+            unconfirmed[bid] = {"name": bench["name"], "rows": len(mentions.get(bid, {}).get("scores", []))}
     return {"queued": sum(t["rows"] for t in tasks.values()), "batches": len(batches),
-            "benchmarks": len(tasks), "items": tasks}
+            "benchmarks": len(tasks), "items": tasks, "reused": reused, "unresolved": unresolved,
+            "unconfirmed_editions": unconfirmed}
 
 
 def plan(state, cache, profile_limit=0):
@@ -31,9 +48,13 @@ def plan(state, cache, profile_limit=0):
     st = priority.load(state)
     mentions = priority.mentions(st, today)
     work = score_queue(st, mentions, today)
-    work["reused"] = sum(len(rows.keys() & st["score_reviews"].keys()) for _, rows in scores.groups(st, mentions))
-    due = queue.profile_due(state, cache, queue.prompt("profile")[0], today=today)
+    work["criteria"] = scores.CRITERIA_ID
+    work["document_criteria"] = scores.DOCUMENT_CRITERIA_ID
+    version = queue.PROFILE_VERSION
+    due = queue.profile_due(state, cache, version, today=today)
     selected = queue.select_profiles(due, profile_limit)
+    priority.prepare_scores(st, mentions, today)
+    research = verify.pending(st)
     papers = report_queue(st)
     refresh = queue.refresh_plan(state, cache)
     selected_sources = queue.select_refresh(refresh, queue.REFRESH_LIMIT)
@@ -45,8 +66,12 @@ def plan(state, cache, profile_limit=0):
                     "items": [{"id": b["id"], "name": b["name"], "pushed": changed}
                               for b, changed, _, _ in selected_sources]},
         "profiles": {"due": len(due), "selected": len(selected), "reasons": Counter(reason for _, reason in due),
+                     "criteria": queue.PROFILE_CRITERIA, "upgrade_rows": sum(
+                         i in st["by_id"] and queue.needs_backfill(r) for i, r in st["profiles"].items()),
                      "items": [{"id": b["id"], "name": b["name"], "reason": reason} for b, reason in due]},
         "reports": {"queued": len(papers), "items": [{"id": r["id"], **r["card"]} for r in papers]},
+        "research": {"queued": len(research), "selected": min(len(research), verify.DAILY_LIMIT),
+                     "items": [{"id": b["id"], "name": b["name"]} for b in research]},
         "scores": work,
     }
 

@@ -1,0 +1,75 @@
+name: Isolated edition and priority review
+on:
+  push:
+    branches: [trial/bench-pool-family-1226]
+    paths: [.github/workflows/bench-trial.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isolated-family-1226
+
+jobs:
+  sample:
+    if: github.repository == 'harbor-index/bench-pool' && github.event.created && github.actor == 'Ternura143' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            bp
+            scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Create one-time input certificate
+        run: |
+          cd "$RUNNER_TEMP"
+          openssl req -newkey rsa:3072 -nodes -x509 -days 1 -subj /CN=trial-input -keyout input.key -out input.crt 2>/dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: input-certificate
+          path: ${{ runner.temp }}/input.crt
+          retention-days: 1
+      - name: Receive sealed source packets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          for attempt in {1..60}; do
+            if blob=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/input.id?ref=$GITHUB_REF_NAME" 2>/dev/null); then
+              [[ "$blob" =~ ^[0-9a-f]{40}$ ]] && break
+            fi
+            sleep 15
+          done
+          [[ "$blob" =~ ^[0-9a-f]{40}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/$blob" --jq '.content' | base64 -d > "$RUNNER_TEMP/in.cms"
+          openssl cms -decrypt -binary -inform DER -in "$RUNNER_TEMP/in.cms" -inkey "$RUNNER_TEMP/input.key" -out "$RUNNER_TEMP/fixed.tar.gz"
+          echo "$(cat scripts/packet.sha256)  $RUNNER_TEMP/fixed.tar.gz" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/trial"
+      - name: Review eight evaluations and one family three times
+        id: read
+        env:
+          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          OPENAI_MAX_TOKENS: ${{ secrets.OPENAI_MAX_TOKENS }}
+          OPENAI_THINKING: ${{ secrets.OPENAI_THINKING }}
+          BP_USAGE_FILE: ${{ runner.temp }}/trial/usage.jsonl
+        run: python -m scripts.bench_trial > "$RUNNER_TEMP/trial/log.txt" 2>&1
+      - name: Seal readings and counters
+        id: seal
+        if: ${{ !cancelled() && steps.read.outcome != 'skipped' }}
+        shell: bash
+        run: |
+          tar -C "$RUNNER_TEMP" --exclude="*/reviews/sources" --exclude="*/state/*.json" --exclude="*/benchmarks.jsonl" --exclude="*/profiles.jsonl" --exclude="*/release*.jsonl" --exclude="*/score_reviews.jsonl" -czf - trial | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out "$RUNNER_TEMP/readings.cms" scripts/trial.crt
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.seal.outcome == 'success' }}
+        with:
+          name: sealed-readings
+          path: ${{ runner.temp }}/readings.cms
+          retention-days: 3
+          if-no-files-found: error

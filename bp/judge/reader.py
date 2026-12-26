@@ -4,12 +4,13 @@ import threading
 import time
 
 from bp import common
-from bp.judge import api
+from bp.judge import api, records, store
 
 
 class Reader:
-    def __init__(self, stage, system, *, backfill=False, deadline=float("inf"), waits=None):
+    def __init__(self, stage, system, *, state=None, backfill=False, deadline=float("inf"), waits=None):
         self.stage = stage
+        self.state = state
         self.system = system
         self.deadline = deadline
         waits = (10, 30) if waits is None else waits
@@ -45,15 +46,17 @@ class Reader:
                    f"{elapsed:.0f}s elapsed, tokens in={self.tokens_in} out={self.tokens_out}, "
                    f"{self.missing_usage} responses without usage")
 
-    def ask(self, label, message, parse, **tags):
+    def ask(self, label, message, parse, *, retry=True, system=None, stage=None, **tags):
+        system = system or self.system
         start, budget = self.resume.pop(label, (1, None))
-        for attempt, delay in enumerate((*self.waits, None), start):
+        for attempt, delay in enumerate((*self.waits, None) if retry else (None,), start):
             if self.stopped.is_set() or time.time() >= self.deadline:
                 raise api.CallError("review stopped or deadline reached", retryable=False)
             started = time.monotonic()
             details = dict(tags, attempt=attempt, catch_up=self.retrying)
+            reply, error = None, None
             try:
-                reply = api.complete(self.system, message, timeout=240, waits=[], max_tokens=budget, details=details)
+                reply = api.complete(system, message, timeout=240, waits=[], max_tokens=budget, details=details)
                 with self.lock:
                     self.tokens_in += details.get("input") or 0
                     self.tokens_out += details.get("output") or 0
@@ -70,10 +73,12 @@ class Reader:
                 self.stopped.set()
                 status = details.get("http_status")
                 reason = "access or quota refused" if isinstance(err, api.Refused) else "model unavailable"
+                error = reason
                 common.warn(f"{label}: {reason}" + (f" (HTTP {status})" if status else ""))
                 raise
             except (api.CallError, ValueError) as err:
                 reason = details.get("network_error") or str(err)
+                error = reason
                 note = f"attempt {attempt} after {time.monotonic() - started:.1f}s: {reason}"
                 if details.get("finish_reason"):
                     note += f" (finish_reason={details['finish_reason']})"
@@ -85,4 +90,10 @@ class Reader:
                         raise ValueError(note) from None
                     raise api.CallError(note, retryable=retryable) from None
                 common.warn(f"{label} {note}, retrying in {delay}s")
-                time.sleep(delay)
+            finally:
+                if self.state is not None:
+                    request = message if isinstance(message, str) else [
+                        part for part in message if part["type"] == "text"]
+                    records.record(self.state, stage or self.stage, label=label, system=system, request=request,
+                                   answer=store.answer_text(reply), error=error, **details)
+            time.sleep(delay)

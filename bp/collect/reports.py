@@ -15,6 +15,7 @@ import unicodedata
 import http.client
 import urllib.parse
 import urllib.request
+import zlib
 
 from bp import common
 
@@ -154,25 +155,36 @@ def cache_path(url):
 
 
 def due(previous, today):
-    # A new runner may restore the committed metadata without the raw report.
-    # Refill the cache using the normal request budget, but honour error backoff.
-    return previous["retry"] <= today.isoformat() or (
-        not previous.get("last_error") and not cache_path(previous["card"]["url"]).is_file()
-    )
+    # A restored cache can be missing or older than the committed metadata.
+    # Refill it under the normal request budget, honouring error backoff.
+    if previous["retry"] <= today.isoformat():
+        return True
+    if previous.get("last_error"):
+        return False
+    url = previous["card"]["url"]
+    if not previous.get("sha256"):
+        return not cache_path(url).is_file()
+    try:
+        return hashlib.sha256(read(url, offline=True)).hexdigest() != previous["sha256"]
+    except (OSError, ValueError, EOFError):
+        return True
 
 
 def read(url, offline):
     p = cache_path(url)
     if offline:
-        with gzip.open(p, "rb") as f:
-            raw = f.read(MAX_BYTES + 1)
+        try:
+            with gzip.open(p, "rb") as f:
+                raw = f.read(MAX_BYTES + 1)
+        except zlib.error as err:
+            raise OSError("invalid cached report") from err
     else:
         if urllib.parse.urlsplit(url).scheme != "https":
             raise ValueError("https required")
         with urllib.request.urlopen(
             urllib.request.Request(url, headers={"User-Agent": common.UA}), timeout=16
         ) as r:
-            raw = r.read(MAX_BYTES + 1)
+            raw = common.http_body(r.read(MAX_BYTES + 1), MAX_BYTES)
     if not raw or len(raw) > MAX_BYTES:
         raise ValueError("empty or oversized")
     if not offline:
