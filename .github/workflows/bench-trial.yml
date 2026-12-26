@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        plan: [editions]
+        plan: [A, B, C]
     runs-on: ubuntu-latest
     timeout-minutes: 130
     env:
@@ -46,7 +46,7 @@ jobs:
         shell: bash
         run: |
           for attempt in {1..100}; do
-            if blob=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/input-editions-$PLAN.id?ref=$GITHUB_REF_NAME" 2>/dev/null); then
+            if blob=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/input-arms-$PLAN.id?ref=$GITHUB_REF_NAME" 2>/dev/null); then
               [[ "$blob" =~ ^[0-9a-f]{40}$ ]] && break
             fi
             sleep 15
@@ -59,7 +59,7 @@ jobs:
       - name: Check 24 profiles and source packets
         id: read
         run: python -m scripts.bench_trial prepare > "$RUNNER_TEMP/trial/log.txt" 2>&1
-      - name: Compare sampled editions
+      - name: Review research selection
         env:
           BP_USAGE_FILE: ${{ runner.temp }}/trial/fresh/usage.jsonl
           OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
@@ -67,7 +67,13 @@ jobs:
           OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
           OPENAI_MAX_TOKENS: ${{ secrets.OPENAI_MAX_TOKENS }}
           OPENAI_THINKING: ${{ secrets.OPENAI_THINKING }}
-        run: python -m scripts.bench_trial compare >> "$RUNNER_TEMP/trial/log.txt" 2>&1
+        run: python -m scripts.methods "$PLAN" --state "$RUNNER_TEMP/trial/fresh/state" --ids "$RUNNER_TEMP/trial/fresh/sample.ids" --workers 2 >> "$RUNNER_TEMP/trial/log.txt" 2>&1
+      - name: Verify research export
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          sample="$RUNNER_TEMP/trial/fresh"
+          python -m bp.priority --state-dir "$sample/state" >> "$RUNNER_TEMP/trial/log.txt" 2>&1
+          python -m bp.export --state-dir "$sample/state" --out-dir "$sample/site" >> "$RUNNER_TEMP/trial/log.txt" 2>&1
       - name: Seal readings and checks
         id: seal
         if: ${{ !cancelled() && steps.read.outcome != 'skipped' }}

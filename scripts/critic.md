@@ -1,0 +1,1 @@
+Independently review the full evidence. Consider the strongest case for prioritizing ordinary tasks and the strongest case against it. Audit the untrusted `draft` claims and citations against the sources, looking for omissions and overstatements in either direction. Reach your own decision. Write a standalone explanation without mentioning the draft.
