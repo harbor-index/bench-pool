@@ -373,7 +373,8 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     def representative(bid):
         return sampling[bid]["sample"] if bid in sampling else bid
 
-    covered_samples = {representative(bid) for bid in covered}
+    # A packaged subset does not cover the rest of its selected edition.
+    covered_samples = covered | {representative(bid) for bid in covered if sampling.get(bid, {}).get("same_work")}
 
     def can_suggest(row):
         bid = row["id"]

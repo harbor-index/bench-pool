@@ -58,10 +58,12 @@ def documents(text, sections):
             for i, (kind, url, start, end) in enumerate(sections, 1) if kind != "files"}
 
 
-def passages(docs):
+def passages(docs, *, exclude=()):
     """Give each paragraph or table row an address within the original document."""
     numbered = {}
     for source, doc in docs.items():
+        if source in exclude:
+            continue
         lines = (part for line in doc["text"].splitlines() if line.strip()
                  for part in textwrap.wrap(line, width=640, break_long_words=False, break_on_hyphens=False,
                                            replace_whitespace=False, expand_tabs=False))

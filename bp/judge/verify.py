@@ -109,10 +109,9 @@ def rate(bench, st, reader):
         records.record(reader.state, "verify-checks", benchmark=bid, source_input=target["input"],
                        error="source packet unavailable")
         return None
-    excluded = target["scope"].get("other_sources", [])
-    sources = records.passages({k: doc for k, doc in originals.items() if k not in excluded})
+    sources = records.passages(originals, exclude=target["scope"].get("other_sources", ()))
     read = st["profiles"][bid]["read"]
-    request = {"target": target["scope"], "sources": sources,
+    request = {"as_of": common.today().isoformat(), "target": target["scope"], "sources": sources,
                "grading": target["grading"], "best": target["best"],
                "limits": {key: read[key] for key in ("cut", "missing") if read.get(key)}}
 

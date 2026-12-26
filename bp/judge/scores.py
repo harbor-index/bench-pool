@@ -207,7 +207,7 @@ def review(batch, reader, bench=None):
             records.record(reader.state, "score-checks", benchmark=bid, source_input=digest, error="sources unavailable")
             common.warn(f"{bid}: saved documents unavailable")
             return {}
-        sources = records.passages(originals)
+        sources = records.passages(originals, exclude=target.get("other_sources", ()))
         payload["sources"], values = records.numbered(sources)
     else:
         keys = dict(zip(ascii_uppercase, rows))

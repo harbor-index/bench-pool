@@ -9,4 +9,8 @@ For each entry, choose a sample:
 
 Keep each result with its original edition. An older edition can lack recent runs because testing moved elsewhere. Do not infer difficulty from that absence. Compare results only when the work, scoring rule, agent, model and conditions support the comparison. A change in the best score alone cannot show that one edition is harder. Never transfer a score between editions.
 
-Return one JSON object with an `editions` object keyed by every supplied evaluation ID. Each value has `sample` (an ID or null) and `reason` (one or two concrete English sentences explaining the decision, including the relevant difference or uncertainty). Every ID selected as a sample must select itself. Refer to editions by name in prose. Do not assign stars.
+Return one JSON object with an `editions` object keyed by every supplied evaluation ID. Each value has:
+
+- `sample`: an ID or null. Every selected sample must select itself.
+- `same_work`: when pointing to another ID, would having this edition already cover all the work in the selected one? Use true for identical work with corrected grading, false for a subset of a broader evaluation.
+- `reason`: one or two English sentences explaining the difference or uncertainty. Refer to editions by name and leave out ratings.

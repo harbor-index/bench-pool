@@ -26,7 +26,7 @@ RESULT_FIELDS = {
 REF_KEYS = ("evaluation", "highlight", "design", "identity", "edition", "tasks", "verifier", "origin",
             "trajectories", "oracle", "harbor_format")
 
-LIMITS = {"highlight": 160, "why_not": 160, "problem": 160, "design": 300, "note": 200,
+LIMITS = {"highlight": 160, "why_not": 160, "problem": 160, "design": 300,
           "why": 160, "name": 80}
 
 DOMAIN_ENUMS = {"area": {str(k): v[0] for k, v in AREAS.items()},
@@ -264,7 +264,7 @@ def validate_profile(row, text, bench_id=None, *, sections=None):
             required.add(key)
     for key, choices in (("origin", ORIGIN), ("verifier", VERIFIER)):
         release[key] = _enum_list(rel.get(key), choices, problems, key)
-        release[key + "_note"] = _text(rel, key + "_note", LIMITS["note"], problems)
+        release[key + "_note"] = str(rel.get(key + "_note") or "").strip() or None
         if release[key]:
             required.add(key)
     names = rel.get("reformed_from")

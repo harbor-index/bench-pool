@@ -1,4 +1,4 @@
-name: Isolated sampling and adapter check
+name: Isolated rating and edition validation
 on:
   push:
     branches: [trial/bench-pool-family-1226]
@@ -9,13 +9,12 @@ permissions:
 
 concurrency:
   group: isolated-family-1226
-  cancel-in-progress: false
 
 jobs:
   sample:
     if: github.repository == 'harbor-index/bench-pool' && github.actor == 'Ternura143' && github.run_attempt == 1
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,65 +22,54 @@ jobs:
           sparse-checkout: |
             bp
             scripts
-            data
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Prepare document reader
+      - name: Create one-time input certificate
         run: |
-          printf check | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out /dev/null scripts/trial.crt
-          command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
-      - name: Include the first source snapshot for each sampled record
-        id: discover_fresh
-        run: python -m scripts.bench_trial discover
-      - name: Screen the two new releases
+          cd "$RUNNER_TEMP"
+          openssl req -newkey rsa:3072 -nodes -x509 -days 1 -subj /CN=trial-input -keyout input.key -out input.crt 2>/dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: input-certificate
+          path: ${{ runner.temp }}/input.crt
+          retention-days: 1
+      - name: Receive sealed source packets
         env:
-          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
-          OPENAI_MAX_TOKENS: ${{ secrets.OPENAI_MAX_TOKENS }}
-          OPENAI_THINKING: ${{ secrets.OPENAI_THINKING }}
-        run: python -m scripts.bench_trial screen
-      - name: Read the selected sources
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: python -m scripts.bench_trial prepare
-      - name: Read the task descriptions and evaluation boundaries
-        env:
-          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
-          OPENAI_MAX_TOKENS: ${{ secrets.OPENAI_MAX_TOKENS }}
-          OPENAI_THINKING: ${{ secrets.OPENAI_THINKING }}
-        run: python -m scripts.bench_trial profiles
-      - name: Check external measurements
-        env:
-          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
-          OPENAI_MAX_TOKENS: ${{ secrets.OPENAI_MAX_TOKENS }}
-          OPENAI_THINKING: ${{ secrets.OPENAI_THINKING }}
-        run: python -m scripts.bench_trial scores
-      - name: Review research priority and edition overlap
-        env:
-          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
-          OPENAI_MAX_TOKENS: ${{ secrets.OPENAI_MAX_TOKENS }}
-          OPENAI_THINKING: ${{ secrets.OPENAI_THINKING }}
-        run: python -m scripts.bench_trial verify
-      - name: Link adapters and check the offline export
-        run: python -m scripts.bench_trial export
-      - name: Seal fresh records
-        id: seal_fresh
-        if: ${{ !cancelled() && steps.discover_fresh.outcome != 'skipped' }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          tar -C data/work -czf - fresh | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out "$RUNNER_TEMP/fresh.cms" scripts/trial.crt
+          for attempt in {1..60}; do
+            if blob=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/input-3.id?ref=$GITHUB_REF_NAME" 2>/dev/null); then
+              [[ "$blob" =~ ^[0-9a-f]{40}$ ]] && break
+            fi
+            sleep 15
+          done
+          [[ "$blob" =~ ^[0-9a-f]{40}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/$blob" --jq '.content' | base64 -d > "$RUNNER_TEMP/in.cms"
+          openssl cms -decrypt -binary -inform DER -in "$RUNNER_TEMP/in.cms" -inkey "$RUNNER_TEMP/input.key" -out "$RUNNER_TEMP/fixed.tar.gz"
+          echo "$(cat scripts/packet.sha256)  $RUNNER_TEMP/fixed.tar.gz" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/trial"
+      - name: Review fixed evidence and edition choices three times
+        id: read
+        env:
+          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          OPENAI_MAX_TOKENS: ${{ secrets.OPENAI_MAX_TOKENS }}
+          OPENAI_THINKING: ${{ secrets.OPENAI_THINKING }}
+          BP_USAGE_FILE: ${{ runner.temp }}/trial/usage.jsonl
+        run: python -m scripts.bench_trial > "$RUNNER_TEMP/trial/log.txt" 2>&1
+      - name: Seal readings and counters
+        id: seal
+        if: ${{ !cancelled() && steps.read.outcome != 'skipped' }}
+        shell: bash
+        run: |
+          tar -C "$RUNNER_TEMP" --exclude="*/reviews/sources" --exclude="*/state/*.json" --exclude="*/benchmarks.jsonl" --exclude="*/profiles.jsonl" --exclude="*/release*.jsonl" --exclude="*/score_reviews.jsonl" -czf - trial | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out "$RUNNER_TEMP/readings.cms" scripts/trial.crt
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() && steps.seal_fresh.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.seal.outcome == 'success' }}
         with:
-          name: review-fresh
-          path: ${{ runner.temp }}/fresh.cms
+          name: sealed-readings
+          path: ${{ runner.temp }}/readings.cms
           retention-days: 3
           if-no-files-found: error

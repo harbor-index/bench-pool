@@ -66,6 +66,10 @@ def validate(answer, members):
         if not isinstance(reason, str) or not reason.strip():
             raise ValueError("explain each sampling decision")
         result[bid] = {"sample": row["sample"], "reason": reason.strip()}
+        if row["sample"] not in (None, bid):
+            if not isinstance(row.get("same_work"), bool):
+                raise ValueError("when selecting a different edition, supply same_work as a boolean")
+            result[bid]["same_work"] = row["same_work"]
     for row in result.values():
         sample = row["sample"]
         if sample is not None and result[sample]["sample"] != sample:
