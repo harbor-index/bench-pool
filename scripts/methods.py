@@ -40,18 +40,6 @@ def intrinsic_request(profile, sources, limits):
     return {"task_sketch": sketch, "limits": {k: True for k in limits}}
 
 
-def validate_work(answer, sketch, sources):
-    note, fields = answer.get("note"), answer.get("facts")
-    if not isinstance(note, str) or not note.strip():
-        raise ValueError("explain the work in words")
-    if (not isinstance(fields, list) or (sketch and not fields)
-            or any(not isinstance(key, str) or key not in sketch for key in fields)):
-        raise ValueError("identify the supplied task facts used")
-    refs = {k: sketch[k]["refs"] for k in fields if sketch[k]["refs"]}
-    return {"note": note.strip(), "facts": fields, "evidence": verify.citations(refs, sources) if refs else {},
-            "model": api.model_name(), "checked": common.now()}
-
-
 def ask(reader, stage, system, target, request, validate):
     message = json.dumps(request, ensure_ascii=False)
     bid = target["scope"]["id"]
@@ -92,18 +80,16 @@ def rate(arm, bench, st, reader):
 
     if arm == "B":
         sketch = intrinsic_request(profile, sources, limits)
-        first = ask(reader, "intrinsic", INTRINSIC, target, sketch,
-                    lambda answer: validate_work(answer, sketch["task_sketch"], sources))
-        key = "work_note"
+        saved = st["initial"][bid]
+        if saved["request_id"] != records.request_id(INTRINSIC, json.dumps(sketch, ensure_ascii=False)):
+            raise ValueError("the task sketch has changed")
+        request["work_note"] = saved["reading"]
     else:
         def draft(answer):
             return dict(decision(answer), fingerprint=records.request_id(RESEARCH, target))
 
         first = ask(reader, "draft", RESEARCH, target, request, draft)
-        key = "draft"
-
-    # Preserve the full first judgment privately. The second reader sees no vote.
-    request[key] = {"note": first["note"], "evidence": {k: v["refs"] for k, v in first["evidence"].items()}}
+        request["draft"] = {"note": first["note"], "evidence": {k: v["refs"] for k, v in first["evidence"].items()}}
     result = ask(reader, "verify", verify.SYSTEM, target, request, decision)
     return {"id": bid, **result}
 
@@ -119,6 +105,8 @@ def main(argv=None):
     if not ids or args.workers < 1:
         parser.error("supply a nonempty list of IDs and at least one worker")
     st = priority.load(args.state)
+    if args.arm == "B":
+        st["initial"] = common.read_json(args.state / "initial.json")
     invalid = [i for i in ids if i not in st["by_id"] or not series.eligible(st["by_id"][i], st)]
     if invalid:
         parser.error("unknown or ineligible IDs: " + ", ".join(invalid))
