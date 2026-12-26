@@ -12,11 +12,7 @@ from bp.judge.reader import Reader
 
 SYSTEM = (queue.PROMPTS / "research.md").read_text()
 DAILY_LIMIT = 32
-OPTIONS = {
-    "value": ("consequential", "useful", "limited", "uncertain"),
-    "measurement": ("supported", "mixed", "broken", "unknown"),
-    "contribution": ("comparison", "diagnostic", "coverage", "unknown"),
-}
+LEVELS = {1: "low", 2: "medium", 3: "high", 4: "critical", None: None}
 
 
 def evidence(profile):
@@ -31,6 +27,15 @@ def evidence(profile):
 def material(bench, profile):
     return {"id": bench["id"], "name": bench["name"], "input": profile.get("input"),
             "scope": records.target(bench, profile), "evidence": evidence(profile)}
+
+
+def target_for(bench, st):
+    bid = bench["id"]
+    profile = st["profiles"][bid]
+    target = material(bench, profile)
+    target["grading"] = (profile.get("release") or {}).get("verifier_note")
+    target["best"] = st.get("best_results", {}).get(bid)
+    return target
 
 
 def reference_for(bench, st):
@@ -50,7 +55,7 @@ def reference_for(bench, st):
 
 
 def fingerprint(target, peer=None, reference=None):
-    sources = [target.get("scope"), target.get("input"), peer]
+    sources = [target.get("scope"), target.get("input"), target.get("grading"), target.get("best"), peer]
     if reference and reference != peer:
         sources.append(reference)
     return common.digest(SYSTEM, json.dumps(sources, sort_keys=True))
@@ -66,72 +71,42 @@ def current(st, bench):
         if not other or not eligible(other, st):
             return None
         peer = material(other, st["profiles"][other["id"]])
-    target = material(bench, st["profiles"][bench["id"]])
+    target = target_for(bench, st)
     if review.get("fingerprint") == fingerprint(target, peer, reference_for(bench, st)):
         return review
 
 
 def level(review):
-    """Only documented limitations lower priority. Missing evidence leaves a question open."""
-    if not review:
-        return None
-    value, measurement = review["value"], review["measurement"]
-    if value == "limited" or measurement == "broken":
-        return "low"
-    if value == "uncertain" or measurement == "unknown":
-        return None
-    if measurement == "mixed":
-        return "medium"
-    if value == "consequential" and review["contribution"] in ("diagnostic", "comparison"):
-        return "critical"
-    return "high"
+    return LEVELS[review.get("stars")] if review else None
 
 
 def citations(items, sources):
     if not isinstance(items, dict) or not items:
         raise ValueError("cite the source passages")
-    return {role: records.citation(sources, items[role])
-            for role in ("design", "verifier", "diagnostic", "limitation") if items.get(role)}
+    return {role: records.citation(sources, refs) for role, refs in items.items()}
 
 
 def validate(answer, target, peers, sources, reference=None):
-    for key, choices in OPTIONS.items():
-        if answer.get(key) not in choices:
-            raise ValueError(f"missing or invalid {key}")
-    cited = citations(answer.get("evidence"), sources)
-    if (answer["value"] != "uncertain" or answer["contribution"] == "comparison") and "design" not in cited:
-        raise ValueError("cite the task or design that establishes value")
-    adverse = answer["value"] == "limited" or answer["measurement"] in ("mixed", "broken")
-    if adverse and "limitation" not in cited:
-        raise ValueError("cite the documented limitation")
-    impact = answer.get("impact")
-    if adverse and not (isinstance(impact, str) and impact.strip()):
-        raise ValueError("explain the limitation's effect on the current evaluation")
-    if answer["measurement"] != "unknown" and "verifier" not in cited:
-        raise ValueError("measurement needs grading evidence")
-    if answer["contribution"] == "diagnostic" and "diagnostic" not in cited:
-        raise ValueError("diagnostic needs supporting evidence")
-    peer = next((p for p in peers if p["id"] == answer.get("peer_id")), None)
-    diff = answer.get("difference")
-    comparison = answer["contribution"] == "comparison"
-    peer_key = answer.get("peer_evidence")
-    if comparison:
-        if not peer or not isinstance(diff, str) or not diff.strip():
-            raise ValueError("comparison needs a supplied peer and a concrete difference")
-        if not isinstance(peer_key, str) or peer_key not in peer["evidence"]:
-            raise ValueError("cite the peer evidence for the difference")
-    note = answer.get("note")
-    gap = answer.get("gap")
+    stars = answer.get("stars")
+    if "stars" not in answer or (stars is not None and type(stars) is not int) or stars not in LEVELS:
+        raise ValueError("expected one to four stars or null")
+    note, gap = answer.get("note"), answer.get("gap")
     if not isinstance(note, str) or not note.strip() or (gap is not None and not isinstance(gap, str)):
-        raise ValueError("explain the decision in words")
-    if (answer["value"] == "uncertain" or answer["measurement"] == "unknown") and not (gap or "").strip():
+        raise ValueError("explain the priority in words")
+    if stars is None and not (gap or "").strip():
         raise ValueError("identify the missing evidence")
-    peer = peer if comparison else None
-    return {**{k: answer[k] for k in OPTIONS}, "evidence": cited,
-            "peer": {"id": peer["id"], "name": peer["name"],
-                     "evidence": {peer_key: peer["evidence"][peer_key]}} if peer else None,
-            "difference": diff.strip() if peer else None, "impact": impact.strip() if adverse else None,
-            "note": note.strip(), "gap": gap.strip() if gap else None,
+    cited = citations(answer.get("evidence"), sources)
+    peer = comparison = None
+    if answer.get("peer_id") is not None:
+        peer = next((p for p in peers if p["id"] == answer["peer_id"]), None)
+        if not peer:
+            raise ValueError("cite a supplied peer")
+        key = answer.get("peer_evidence")
+        if not isinstance(key, str) or key not in peer["evidence"]:
+            raise ValueError("cite the peer evidence for the difference")
+        comparison = {"id": peer["id"], "name": peer["name"], "evidence": {key: peer["evidence"][key]}}
+    return {"stars": stars, "note": note.strip(), "gap": gap.strip() if gap else None,
+            "evidence": cited, "peer": comparison,
             "fingerprint": fingerprint(target, peer, reference), "model": api.model_name(), "checked": common.now()}
 
 
@@ -173,7 +148,7 @@ def peers_for(bench, st, reference=None):
 
 def assess(bench, st, reader):
     bid = bench["id"]
-    target = material(bench, st["profiles"][bid])
+    target = target_for(bench, st)
     originals = records.sources(reader.state, target["input"], bench)
     if not originals:
         common.warn(f"verify {bid}: source packet unavailable for this profile")
@@ -186,6 +161,7 @@ def assess(bench, st, reader):
     sources = records.passages({k: doc for k, doc in originals.items() if k not in excluded})
     read = st["profiles"][bid]["read"]
     request = {"target": target["scope"], "sources": sources, "peers": peers,
+               "grading": target["grading"], "best": target["best"],
                "limits": {key: read[key] for key in ("cut", "missing") if read.get(key)}}
 
     def parse(reply):
@@ -219,6 +195,8 @@ def main(argv=None):
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args(argv)
     st = priority.load(args.state_dir)
+    today = common.today()
+    priority.prepare_scores(st, priority.mentions(st, today), today)
     path = args.state_dir / "verification.jsonl"
     due = pending(st, queue.read_ids(None, args.ids_file) if args.ids_file else None)
     selected = due[:args.limit]

@@ -18,7 +18,7 @@ Source rules
   - TRACKING_BOARDS are maintained and date their own scores; being on one is a reason.
   - SCORE_ONLY_BOARDS contribute results without contributing adoption signals.
   - Other boards are ignored for ranking. Benchmark Saturation is used only for discovery.
-One research priority feeds Index v2 and adapter work. Saturation is for reference only.
+The research reader sees the same verified outcome that the index displays.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ from . import common, scoring, taxonomy
 from .collect.reports import key as result_key, review_rows as table_rows
 from .judge.release import review_rows as ai_rows
 from .judge import scores as external
-from .judge import verify
+from .judge import queue, verify
 from .collect import announcements, boards
 
 # ------------------------------------------------------------------ thresholds
@@ -493,6 +493,30 @@ def score_edition(row, family, editions):
     return match_edition(head[1], family, editions, short=False) if head else None
 
 
+def select_scores(bench, profile, ment, today):
+    # A report excerpt may identify the edition. Only its score review establishes comparability.
+    report_urls = {r["url"] for r in ment["scores"] if r.get("source") == "release report" and r.get("url")}
+    scores = []
+    for result in [profile.get("best_reported"), *(profile.get("other_results") or [])]:
+        if result and result.get("url") not in report_urls:
+            scores.append({**result, "source": result.get("source") or "profile",
+                           "date": bench.get("published") if result.get("source") == "paper" else result.get("date")})
+    results = scores + ment["scores"]
+    return scoring.select(results, profile.get("tasks_count"), today=today)
+
+
+def prepare_scores(st, ment, today):
+    """Share the best comparable outcome with research review without using prior ratings."""
+    external.apply_reviews(st, ment)
+    st["best_results"] = {}
+    for bid, profile in st["profiles"].items():
+        if bid not in st["by_id"] or not queue.reviewed(profile):
+            continue
+        best, _ = select_scores(st["by_id"][bid], profile, ment.get(bid, {"scores": []}), today)
+        if best:
+            st["best_results"][bid] = {k: best[k] for k in ("pct", "metric", "date", "protocol", "url") if best.get(k) is not None}
+
+
 def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, status: str | None,
            gaps: tuple[dict, set], today: dt.date, *, review=None) -> dict:
     """The priority row for one benchmark. Pure: everything it needs is passed in."""
@@ -556,15 +580,7 @@ def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, stat
             reasons.append(f"First seen {days_ago(seen, today)}")
 
     review = review or {}
-    # A report excerpt may identify the edition. Only its score review establishes comparability.
-    report_urls = {r["url"] for r in ment["scores"] if r.get("source") == "release report" and r.get("url")}
-    scores = []
-    for result in [profile.get("best_reported"), *(profile.get("other_results") or [])]:
-        if result and result.get("url") not in report_urls:
-            scores.append({**result, "source": result.get("source") or "profile",
-                           "date": bench.get("published") if result.get("source") == "paper" else result.get("date")})
-    results = scores + ment["scores"]
-    best, evidence = scoring.select(results, profile.get("tasks_count"), today=today)
+    best, evidence = select_scores(bench, profile, ment, today)
     pct = best["pct"] if best else None
     saturation = bucket(pct, bool(evidence))
     # ready
@@ -615,20 +631,16 @@ def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, stat
     method = bool(quotes.get("verifier") and set(release.get("verifier") or []) - {"other", "not_stated"})
     grounded = bool(quotes.get("origin") and set(release.get("origin") or []) & {"real_artifacts", "expert_written"})
     reuse = any(quotes.get(k) and release.get(k) in ("yes", "partial") for k in ("oracle", "trajectories"))
-    actionable = available and method and scope.get("access") != "samples" and review.get("measurement") != "broken"
+    actionable = available and method and scope.get("access") != "samples"
     level = verify.level(review)
     waiting = "Research assessment pending" if profile.get("input") else "Source review pending"
     reasons.insert(0, review.get("note") or waiting)
-    if review.get("impact"):
-        reasons.append(review["impact"])
     if review.get("gap"):
         reasons.append(review["gap"])
     if grounded:
         reasons.append("Real artifacts or expert-written tasks")
     if reuse:
         reasons.append("Reference answers or trajectories documented")
-    if review.get("difference"):
-        reasons.append(review["difference"])
     if not method:
         reasons.append("Grading method needs review")
     if not available and tasks != "not_released":
@@ -671,7 +683,7 @@ def edition_rows(st, ment, today):
 
 def compute(st: dict, today: dt.date) -> list[dict]:
     ment = mentions(st, today)
-    external.apply_reviews(st, ment)
+    prepare_scores(st, ment, today)
     return list(assessments(st, ment, today, children=False))
 
 
