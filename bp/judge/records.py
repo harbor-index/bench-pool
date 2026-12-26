@@ -72,7 +72,7 @@ def passages(docs, *, exclude=()):
     return numbered
 
 
-_NUMBER = re.compile(r"[+-]?(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?%?|[+-]?\.\d+%?")
+_NUMBER = re.compile(r"[+-]?(?:(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?|\.\d+)(?:%|[kKmMbBtT]\b)?")
 
 
 def mark_numbers(lines, values):
@@ -84,6 +84,8 @@ def mark_numbers(lines, values):
         plain = re.sub(r"(?<=\d)\s+(?=%)", "", plain)
         labels = []
         for token in _NUMBER.findall(plain):
+            if token[-1].isalpha():  # A magnitude abbreviation is not an exact numeric cell.
+                continue
             key = f"n{len(values) + 1}"
             values[key] = (ref, token.replace(",", ""))
             labels.append(f"{key}={token}")

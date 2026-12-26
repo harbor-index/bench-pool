@@ -17,8 +17,9 @@ def member(bench, st):
     bid = bench["id"]
     profile = st["profiles"][bid]
     quotes = profile.get("quotes", {})
-    evidence = {k: quotes[k] for k in ("design", "evaluation", "edition", "verifier") if quotes.get(k)}
-    return {"target": records.target(bench, profile), "evidence": evidence,
+    evidence = {k: quotes[k] for k in ("identity", "design", "evaluation", "tasks_count", "edition", "verifier")
+                if quotes.get(k)}
+    return {"target": records.target(bench, profile), "family_entry": not bench.get("parent"), "evidence": evidence,
             "best": st.get("best_results", {}).get(bid)}
 
 
