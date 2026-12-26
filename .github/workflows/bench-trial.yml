@@ -40,7 +40,7 @@ jobs:
         shell: bash
         run: |
           for attempt in {1..60}; do
-            if blob=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/input-4.id?ref=$GITHUB_REF_NAME" 2>/dev/null); then
+            if blob=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/input-5.id?ref=$GITHUB_REF_NAME" 2>/dev/null); then
               [[ "$blob" =~ ^[0-9a-f]{40}$ ]] && break
             fi
             sleep 15

@@ -4,9 +4,9 @@ Start with the requested edition, track or split when named. For an unqualified 
 
 A later release, third-party adaptation, paper revision or software build does not silently replace the target. Cite the passage that distinguishes the chosen population from the closest alternative. When the choice genuinely remains open, describe the alternatives and leave the disputed facts unknown.
 
-Read the methods and table headings together. Check every fact against that exact release, split, unit, grader and aggregation rule. When a passage covers several protocols, use only the clause for the target. Keep the selected edition's name and scoring rule together. Describe changes relative to another edition only in the comparison. Do not invent a version label.
+Read the methods and table headings together. Define the evaluation by its release, split, work unit, participant-visible rules, grader and outcome. Keep one system's configuration out of that definition unless the benchmark requires it. Distinguish averaging independent attempts from giving credit for the best of several tries. Never infer a mandatory agent, tool or repeat count from the way one leaderboard runs the evaluation.
 
-Use a printed number ID for each exact size. Trace it back to the matching row and column. If the only size is rounded or abbreviated, keep the author's wording in the description and leave the exact count null.
+Use the printed number ID (such as "n17") for each exact size. Trace it back to the matching row and column. If the only size is rounded or abbreviated, keep the author's wording in the description and leave the exact count null.
 - tasks_count_id counts distinct problems or items in the scored population. Exclude reruns, observations, annotations, systems, dataset or category counts and results from another split. Leave it null if there is no single supported item count.
 - collection_count_id counts the entire broader collection in the same item unit when separately documented. A different edition, one component, a sampling pool in another unit, a lower bound or a rounded estimate cannot supply this total. Otherwise use null.
 - Use null whenever a total depends on a choice the sources leave open. Do not add counts. Explain relevant sizes and units in ordinary words using actual numbers. Keep all internal IDs out of prose.

@@ -101,10 +101,12 @@ def numbered(sources):
 
 
 def selected(row, field, values):
-    key = row.get(field)
-    if not isinstance(key, str) or key not in values:
-        raise ValueError(f"unknown {field}: {key}")
-    return values[key]
+    label = row.get(field)
+    if isinstance(label, str):
+        passage, _, key = label.rpartition(":")
+        if key in values and (key == label or passage == values[key][0]):
+            return values[key]
+    raise ValueError(f"unknown {field}: {label}")
 
 
 def count(row, field, values):

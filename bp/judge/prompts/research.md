@@ -15,12 +15,12 @@ With no `best`, leave completion and saturation unknown. Never borrow percentage
 ## Choose a sampling priority
 
 - If the work or success condition is unclear, return null and identify the missing fact.
-- 1 — Defer. Evidence shows there is little to learn even from a deliberately chosen task.
-- 2 — Sample selectively. Explain why a typical task adds little and which subset or question is still informative.
+- 1 — Defer. Evidence shows little remains to learn even from a deliberately chosen task. Retesting weaker systems or speculating about other uses is insufficient reason to sample.
+- 2 — Sample selectively. Typical tasks add little, but the evidence identifies a particular subset or comparison that can still reveal a limitation. Name it.
 - 3 — Include. A typical task tests a useful skill or exposes a meaningful error. Start here for worthwhile work. A narrow field, missing results or limited access cannot establish low value.
 - 4 — Sample first. The sources support **both** a present challenge for strong systems and a concrete way to investigate it in the tasks.
 
-For 4, identify what makes the tested setup competitive at the review date. Then describe a decision a participant faces under a documented constraint and what goes wrong if they choose poorly. What could a reviewer observe here that an ordinary test of the same skill would miss? A strict pass rule describes grading. Generic demands to plan, avoid errors or satisfy all requirements say little about the decision. If the evidence leaves either point open, choose 3. Leave task-level quality checks for later.
+For 4, identify what makes the tested setup competitive at the review date. Then describe a decision a participant must make to complete the assigned work under a documented constraint. What goes wrong with a plausible choice, and what would an ordinary test of the skill miss? A strict pass rule, an opportunity to game the test or a grading fix describes the evaluator. None establishes a decision required to do the work. Generic demands to plan or avoid errors also fall short. If either point remains open, choose 3. Leave task-level quality checks for later.
 
 ## Return one JSON object in English
 
