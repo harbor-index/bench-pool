@@ -241,7 +241,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
             "design": prof.get("design"), "release": prof.get("release"), **evaluation_scope(prof),
             "read_at": prof.get("judged_at"),
             "harbor_format": hf.get("value"), "harbor_format_url": hf.get("url"),
-            "saturation": p.get("saturation"), "best": p.get("best"), "score_pct": p.get("score_pct"),
+            "best": p.get("best"), "score_pct": p.get("score_pct"),
             "verification": p.get("verification"), "direct_vendors": p.get("direct_vendors", []),
             "direct_boards": p.get("direct_boards", []), "adapter_eligible": bool(p.get("adapter_eligible")),
             **({"report_readings": excerpts(readings[b["id"]])} if b["id"] in readings else {}),
@@ -370,16 +370,32 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                        or any(pr["state"] in ("open", "merged") and not pr.get("migrated")
                               for pr in hs.get("adapter_prs", []))))
 
-    def representative(bid):
-        return sampling[bid]["sample"] if bid in sampling else bid
-
     # A packaged subset does not cover the rest of its selected edition.
-    covered_samples = covered | {representative(bid) for bid in covered if sampling.get(bid, {}).get("same_work")}
+    covered_by = {sampling[bid]["sample"]: bid for bid in sorted(covered)
+                  if sampling.get(bid, {}).get("same_work")}
 
-    def can_suggest(row):
+    def disposition(row):
         bid = row["id"]
-        return (row["adapter_eligible"] and representative(bid) == bid and bid not in covered_samples
-                and st["harbor_status"].get(bid, {}).get("status", "none") == "none" and not row.get("done"))
+        hs = st["harbor_status"].get(bid, {})
+        status = hs.get("status", "none")
+        if bid in sampling and sampling[bid]["sample"] != bid:
+            return "duplicate" if sampling[bid]["sample"] else "undecided"
+        if status in prio.DONE_STATUSES + HARBOR_FORMAT or hs.get("packaged_by") in ("authors", "third_party"):
+            return "ready"
+        if bid in covered or status != "none":
+            return "underway"
+        if bid in covered_by:
+            row["covered_by"] = covered_by[bid]
+            return "covered"
+        if row["adapter_eligible"]:
+            return "adapt"
+        return "grading" if (prow.get(bid) or row).get("tasks_accessible") else "access"
+
+    for row in [*cands, *editions.values()]:
+        row["next_step"] = disposition(row)
+        row["can_suggest"] = row["next_step"] == "adapt"
+        if not row.get("level") and row.get("verification"):
+            row["needs_evidence"] = True
 
     # A shared paper or codebase warrants a cross-link, not a shared status.
     related = collections.defaultdict(set)
@@ -388,7 +404,6 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
             if key[0] in ("repo", "arxiv", "hf"):
                 related[key].add(bid)
     for c in cands:
-        c["can_suggest"] = can_suggest(c)
         if c["can_suggest"]:
             other = {i for k in bench_link_keys(by_id[c["id"]]) for i in related.get(k, ())}
             if other:
@@ -397,7 +412,6 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                  for c in cands if c["can_suggest"] and c["level"] in ("critical", "high")]
     edition_suggestions = []
     for bid, row in editions.items():
-        row["can_suggest"] = can_suggest(row)
         if bid in sampling:
             row["sampling"] = sampling[bid]
         if row["can_suggest"] and row["level"] in ("critical", "high"):
@@ -430,7 +444,11 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
         hs = (st["harbor_status"].get(b["id"]) or {}).get("status")
         source = sources.get(b["id"], {})
         p = prow.get(b["id"]) or editions.get(b["id"]) or {}
+        edition = editions.get(b["id"], {})
+        routing = {k: edition[k] for k in ("next_step", "covered_by", "can_suggest", "adapter_eligible",
+                                           "needs_evidence", "sampling", "score_pct") if k in edition}
         return {"id": b["id"], "name": b.get("name"), **domain(b), "mode": b.get("mode"), "published": b.get("published"),
+                **routing,
                 "state": states[b["id"]], **({"parent": b["parent"]} if b.get("parent") else {}),
                 **({"level": p["level"]} if p else {}), **({"auto_level": p["auto_level"]} if "auto_level" in p else {}),
                 **({"first_seen": b["first_seen"]} if b.get("first_seen") else {}),

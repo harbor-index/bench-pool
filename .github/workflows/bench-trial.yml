@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        plan: [shared]
+        plan: [editions]
     runs-on: ubuntu-latest
     timeout-minutes: 130
     env:
@@ -46,7 +46,7 @@ jobs:
         shell: bash
         run: |
           for attempt in {1..100}; do
-            if blob=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/input-shared-$PLAN.id?ref=$GITHUB_REF_NAME" 2>/dev/null); then
+            if blob=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/input-editions-$PLAN.id?ref=$GITHUB_REF_NAME" 2>/dev/null); then
               [[ "$blob" =~ ^[0-9a-f]{40}$ ]] && break
             fi
             sleep 15
@@ -59,15 +59,6 @@ jobs:
       - name: Check 24 profiles and source packets
         id: read
         run: python -m scripts.bench_trial prepare > "$RUNNER_TEMP/trial/log.txt" 2>&1
-      - name: Read score evidence
-        env:
-          BP_USAGE_FILE: ${{ runner.temp }}/trial/fresh/usage.jsonl
-          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
-          OPENAI_MAX_TOKENS: ${{ secrets.OPENAI_MAX_TOKENS }}
-          OPENAI_THINKING: ${{ secrets.OPENAI_THINKING }}
-        run: python -m scripts.bench_trial scores >> "$RUNNER_TEMP/trial/log.txt" 2>&1
       - name: Compare sampled editions
         env:
           BP_USAGE_FILE: ${{ runner.temp }}/trial/fresh/usage.jsonl

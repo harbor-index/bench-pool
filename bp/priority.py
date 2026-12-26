@@ -8,10 +8,7 @@ Writes data/state/priority.jsonl, one line per top-level benchmark whose profile
     python3 -m bp priority
     python3 -m bp priority --state-dir tests/fixtures/state --today 2026-12-05 --out /tmp/priority.jsonl
 
-Mentions on model cards and leaderboards are counted for the top-level benchmark even when they name
-one of its versions, subsets or ports; the reason then says which. Scores are not shared that way: the
-best known score, and so saturation, comes only from scores reported for the benchmark itself, because
-MBPP being solved says nothing about MBPP+, and one easy subset does not make the whole benchmark solved.
+Family mentions can describe adoption. Results stay with the specific evaluation they measured.
 
 Source rules
   - Model cards count when a frontier lab published them in the last CARD_MONTHS months.
@@ -380,18 +377,6 @@ def edition_items(st, root, info):
                     yield "scores", title, row
 
 
-def bucket(pct: float | None, any_score: bool) -> str:
-    if pct is None:
-        return "Hard to Define" if any_score else "Unknown"
-    if pct < 20:
-        return "No (<20)"
-    if pct < 50:
-        return "Somewhat (20-50)"
-    if pct <= 80:
-        return "Almost (50-80)"
-    return "Yes (>80)"
-
-
 # ------------------------------------------------------------------ attention
 
 def growth(history: list[dict], field: str) -> tuple[int, int] | None:
@@ -515,7 +500,7 @@ def select_scores(bench, profile, ment, today):
 
 def prepare_scores(st, ment, today):
     """Keep the best comparable result separate from unresolved evidence."""
-    external.apply_reviews(st, ment)
+    st["pending_scores"] = external.apply_reviews(st, ment, today)
     st["best_results"] = {}
     st["score_questions"] = {}
     for bid, profile in st["profiles"].items():
@@ -594,7 +579,6 @@ def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, stat
     review = review or {}
     best, evidence = select_scores(bench, profile, ment, today)
     pct = best["pct"] if best else None
-    saturation = bucket(pct, bool(evidence))
     # ready
     if tasks == "public":
         reasons.append("Tasks are public")
@@ -643,7 +627,7 @@ def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, stat
     method = bool(quotes.get("verifier") and set(release.get("verifier") or []) - {"other", "not_stated"})
     grounded = bool(quotes.get("origin") and set(release.get("origin") or []) & {"real_artifacts", "expert_written"})
     reuse = any(quotes.get(k) and release.get(k) in ("yes", "partial") for k in ("oracle", "trajectories"))
-    actionable = available and method and scope.get("access") != "samples"
+    accessible = available and scope.get("access") != "samples"
     level = verify.level(review)
     waiting = "Research assessment pending" if profile.get("input") else "Source review pending"
     reasons.insert(0, review.get("note") or waiting)
@@ -657,8 +641,9 @@ def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, stat
         reasons.append("Grading method needs review")
     if not available and tasks != "not_released":
         reasons.append("Task availability needs review")
-    row = {"id": bench["id"], "level": level, "reasons": reasons, "saturation": saturation, "best": best, "score_pct": pct,
-           "score_evidence": evidence, "verification": review or None, "adapter_eligible": actionable,
+    row = {"id": bench["id"], "level": level, "reasons": reasons, "best": best, "score_pct": pct,
+           "score_evidence": evidence, "verification": review or None,
+           "tasks_accessible": accessible, "adapter_eligible": accessible and method,
            "direct_vendors": sorted(vendors), "direct_boards": sorted(boards), "new": is_new}
     if reports:
         row["reports"] = [{k: r[k] for k in ("vendor", "url", "published", "label")} for r in reports]
@@ -718,8 +703,7 @@ def main(argv=None) -> int:
         name = st["by_id"][r["id"]].get("name")
         common.say(f"  {r['level'] or 'pending':8} {r['id']} {name}{' (done)' if r.get('done') else ''}: {'; '.join(r['reasons'][:4])}")
     result = {"attempted": len(rows), "ok": len(rows), "failed": 0, "levels": levels, "pending": len(rows) - sum(levels.values()),
-              "done": sum(1 for r in rows if r.get("done")),
-              "saturation": {s: sum(1 for r in rows if r["saturation"] == s) for s in sorted({r["saturation"] for r in rows})}}
+              "done": sum(1 for r in rows if r.get("done"))}
     common.say("RESULT " + json.dumps(result))
     return 0
 

@@ -75,7 +75,7 @@ def validate(out: Path, state: Path) -> dict:
             if not detail or any(detail.get(k) != p.get(k) for k in ("score_evidence", "best", "verification")):
                 raise ValueError(f"Candidate evidence mismatch for {c['id']}")
         if c.get("auto_level", c["level"]) != p["level"] or any(
-            c.get(k) != p.get(k) for k in ("saturation", "score_pct", "task_scope")
+            c.get(k) != p.get(k) for k in ("score_pct", "task_scope")
         ):
             raise ValueError(f"Priority mismatch for {c['id']}")
         if c["can_suggest"] and (

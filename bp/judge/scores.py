@@ -60,7 +60,10 @@ def groups(st, mentions, *, reports_only=False):
             yield evaluation, rows
 
 
-def apply_reviews(st, mentions):
+def apply_reviews(st, mentions, today=None):
+    """Attach saved readings and identify evaluations still waiting for results."""
+    through = (today or common.today()).isoformat()
+    waiting = set()
     checked = {entry["url"]: page.get("success") for page in st.get("direct", {}).get("pages", {}).values()
                for entry in page.get("data", []) if isinstance(entry, dict)}
     publications = []
@@ -71,10 +74,13 @@ def apply_reviews(st, mentions):
                 publications.append((target["id"], key, review["fields"]["results"]))
             elif review:
                 row.update(review["fields"], review_id=key)
+            elif (row.get("date") or "") <= through:
+                waiting.add(target["id"])
             if date := checked.get(row.get("context_url")):
                 row["observed"] = date
     for bid, key, results in publications:
         mentions[bid]["scores"].extend(dict(r, review_id=key) for r in results)
+    return waiting
 
 
 def cited_version(row, version, edition):
@@ -326,13 +332,16 @@ def review(batch, reader, bench=None):
 
     by_id = {ref: [] for ref in keys}
     for answer in answers:
-        ids = answer.get("ids") if isinstance(answer, dict) else None
-        if isinstance(ids, list):
-            for ref in ids:
-                if isinstance(ref, str) and ref in keys:
-                    by_id[ref].append(answer)
-                else:
-                    common.warn(f"{label}: unknown ID {ref}")
+        if not isinstance(answer, dict):
+            continue
+        ids = answer.get("ids", answer.get("id"))
+        if ids is None and len(keys) == len(answers) == 1:
+            ids = list(keys)
+        for ref in ids if isinstance(ids, list) else [ids]:
+            if isinstance(ref, str) and ref in keys:
+                by_id[ref].append(answer)
+            elif ref is not None:
+                common.warn(f"{label}: unknown ID {ref}")
 
     accepted, missing, checks = {}, {}, {}
     for ref, key in keys.items():

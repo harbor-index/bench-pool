@@ -66,9 +66,12 @@ def validate(answer, target, sources):
 
 def pending(st, ids=None):
     order = {i: n for n, i in enumerate(ids or ())}
+    waiting = st.get("pending_scores", set())
     items = [b for b in st["benchmarks"]
-             if (ids is None or b["id"] in order) and series.eligible(b, st) and not current(st, b)]
-    items.extend(job for job, saved in series.comparisons(st, order if ids is not None else None) if saved is None)
+             if b["id"] not in waiting and (ids is None or b["id"] in order)
+             and series.eligible(b, st) and not current(st, b)]
+    items.extend(job for job, saved in series.comparisons(st, order if ids is not None else None)
+                 if saved is None and waiting.isdisjoint(job["members"]))
 
     def position(item):
         members = item.get("members") or [item["id"]]
