@@ -56,7 +56,10 @@ def discover():
                  "model_cards.json", "leaderboards.json", "release_reports.jsonl", "release_readings.jsonl",
                  "announcements.json", "adapter_prs.jsonl", "harbor_status.jsonl"):
         shutil.copy(common.STATE / name, STATE)
-    for day in ("2026-09-22", "2026-10-14", "2026-11-05", "2026-11-18"):
+    sample_rids = {rid for _, rid in SAMPLE if rid.startswith("r-")}
+    first_seen = {row["first_seen"][:10] for row in common.read_jsonl(STATE / "benchmarks.jsonl")
+                  if sample_rids.intersection(row["rids"]) and row.get("first_seen")}
+    for day in sorted(first_seen | {"2026-09-22", "2026-10-14", "2026-11-05", "2026-11-18"}):
         print("Radar", day, radar.get_snapshot(date.fromisoformat(day)))
 
     names = {common.norm(name.replace(".", "-")) for name, _ in SAMPLE}
