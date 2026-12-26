@@ -19,6 +19,7 @@ def prepare(data, work):
         raise SystemExit(f"{state} already exists. Continue with the next stage.")
     shutil.copytree(data / "state", state,
                     ignore=shutil.ignore_patterns("score_reviews.jsonl", "verification.jsonl", "series.jsonl"))
+    common.write_jsonl(state / "series.jsonl", [])
     for name in ("task-scopes.json", "adapter-links.json", "priority-reviews.json"):
         if (data / name).exists():
             shutil.copy(data / name, work)

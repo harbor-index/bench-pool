@@ -515,7 +515,7 @@ def prepare_scores(st, ment, today):
             continue
         best, _ = select_scores(st["by_id"][bid], profile, ment.get(bid, {"scores": []}), today)
         if best:
-            keys = ("pct", "metric", "model", "agent", "version", "date", "protocol", "url")
+            keys = ("pct", "metric", "model", "agent", "version", "date", "protocol", "source", "url")
             st["best_results"][bid] = {k: best[k] for k in keys if best.get(k) is not None}
 
 

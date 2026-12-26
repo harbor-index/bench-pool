@@ -46,11 +46,17 @@ def validate(out: Path, state: Path) -> dict:
     totals[None] = meta["funnel"].get("unrated", 0)
     if collections.Counter(c["level"] for c in rows) != totals:
         raise ValueError("Priority totals disagree with candidates")
-    suggested = files["adapter.json"]["suggested"]
+    adapter = files["adapter.json"]
+    suggested = adapter["suggested"]
     if [c["id"] for c in suggested] != [
         c["id"] for c in rows if c["can_suggest"] and c["level"] in ("critical", "high")
     ]:
         raise ValueError("Adapter suggestions disagree with candidates")
+    editions = {bid: data["assessment"] for bid, data in files["details.json"].items() if "assessment" in data}
+    expected = {bid: row["level"] for bid, row in editions.items()
+                if row.get("can_suggest") and row["level"] in ("critical", "high")}
+    if {b["id"]: b["level"] for b in adapter.get("edition_suggestions", [])} != expected:
+        raise ValueError("Adapter suggestions disagree with edition reviews")
     sources = common.read_jsonl(state / "release_reports.jsonl")
     valid = {
         json.dumps(r, sort_keys=True)
@@ -88,6 +94,7 @@ def validate(out: Path, state: Path) -> dict:
         "candidates": len(rows),
         "readings": count,
         "suggestions": len(suggested),
+        "edition_suggestions": len(expected),
     }
 
 

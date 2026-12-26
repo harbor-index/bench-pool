@@ -1,4 +1,4 @@
-name: Isolated edition and priority review
+name: Isolated sampling criteria check
 on:
   push:
     branches: [trial/bench-pool-family-1226]
@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   sample:
-    if: github.repository == 'harbor-index/bench-pool' && github.event.created && github.actor == 'Ternura143' && github.run_attempt == 1
+    if: github.repository == 'harbor-index/bench-pool' && github.actor == 'Ternura143' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -40,7 +40,7 @@ jobs:
         shell: bash
         run: |
           for attempt in {1..60}; do
-            if blob=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/input.id?ref=$GITHUB_REF_NAME" 2>/dev/null); then
+            if blob=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/input-2.id?ref=$GITHUB_REF_NAME" 2>/dev/null); then
               [[ "$blob" =~ ^[0-9a-f]{40}$ ]] && break
             fi
             sleep 15

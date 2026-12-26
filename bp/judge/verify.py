@@ -15,7 +15,10 @@ LEVELS = {1: "low", 2: "medium", 3: "high", 4: "critical", None: None}
 
 
 def material(bench, profile, best=None):
-    return {"scope": records.target(bench, profile), "input": profile.get("input"),
+    scope = records.target(bench, profile)
+    if scope.get("edition"):
+        scope["edition"] = {"name": scope["edition"]["name"]}
+    return {"scope": scope, "input": profile.get("input"),
             "grading": (profile.get("release") or {}).get("verifier_note"), "best": best}
 
 

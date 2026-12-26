@@ -24,10 +24,12 @@ def member(bench, st):
 
 def comparisons(st, ids=None):
     """Only a change to the material being compared reopens a family decision."""
+    from bp.priority import top_of
+
     families = defaultdict(list)
     for bench in st["benchmarks"]:
         if eligible(bench, st):
-            families[bench.get("parent") or bench["id"]].append(bench)
+            families[top_of(bench["id"], st["by_id"])].append(bench)
     for root, benches in families.items():
         if len(benches) < 2 or ids is not None and not any(b["id"] in ids for b in benches):
             continue
@@ -38,6 +40,16 @@ def comparisons(st, ids=None):
         job = {"id": root, "name": st["by_id"][root]["name"] + " · editions",
                "members": list(members), "message": message, "fingerprint": key}
         yield job, saved.get("editions") if saved.get("fingerprint") == key else None
+
+
+def decisions(st):
+    """Set aside a family during a new comparison without suppressing its ratings."""
+    out = {}
+    for job, choices in comparisons(st):
+        if choices is None:
+            choices = {bid: {"sample": None, "reason": "Edition comparison pending."} for bid in job["members"]}
+        out.update(choices)
+    return out
 
 
 def validate(answer, members):
