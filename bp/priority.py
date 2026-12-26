@@ -1,7 +1,7 @@
 """Stage 7, priority: a level and plain reasons for every included benchmark. No model call.
 
 Reads  data/state/benchmarks.jsonl, profiles.jsonl, signals.jsonl, model_cards.json,
-       leaderboards.json, release_reports.jsonl, release_readings.jsonl, score_reviews.jsonl,
+       leaderboards.json, release_reports.jsonl, release_readings.jsonl, score_reviews.jsonl, verification.jsonl,
        harbor_status.jsonl, adapter.json
 Writes data/state/priority.jsonl, one line per top-level benchmark whose profile says include "yes"
 
@@ -18,7 +18,7 @@ Source rules
   - TRACKING_BOARDS are maintained and date their own scores; being on one is a reason.
   - SCORE_ONLY_BOARDS contribute results without contributing adoption signals.
   - Other boards are ignored for ranking. Benchmark Saturation is used only for discovery.
-One research priority feeds Index v2 and adapter work. Saturation is for reference only.
+The research reader sees the same verified outcome that the index displays.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ from . import common, scoring, taxonomy
 from .collect.reports import key as result_key, review_rows as table_rows
 from .judge.release import review_rows as ai_rows
 from .judge import scores as external
-from .judge.verify import fingerprint
+from .judge import queue, verify
 from .collect import announcements, boards
 
 # ------------------------------------------------------------------ thresholds
@@ -43,11 +43,9 @@ CARD_VENDORS_SKIP = {"ai2", "alephalpharesearch"}     # labs whose models are sm
 TRACKING_BOARDS = ("Epoch AI", "Artificial Analysis", "Aider")   # maintained; scores run or collected with dates
 SCORE_ONLY_BOARDS = ("LLM Stats", "Harbor Hub")                    # score evidence only, no adoption signal
 STARS_SHOWN = 200           # GitHub stars worth stating as a reason
-STARS_STRONG = 1000         # GitHub stars that count as strong attention on their own
 CITATIONS_SHOWN = 20        # citations worth stating as a reason
-CITATIONS_STRONG = 100      # citations that count as strong attention on their own
-GROWTH_STARS_STRONG = 300   # stars gained in about a month that count as strong attention ("fast growth")
-GROWTH_CITATIONS_STRONG = 30  # citations gained in about a month that count as strong attention
+STAR_GAIN = 300
+CITATION_GAIN = 30
 GROWTH_WINDOW = (21, 45)    # a history point this many days before the latest one measures "the last month"
 GAP_SHARE = 1 / 3           # areas in the lowest third by adapters merged or in progress give the gap reason
 
@@ -74,6 +72,7 @@ def load(state: Path) -> dict:
     """Everything priority and export read, keyed for lookup. Absent files give empty values."""
     benchmarks = common.read_jsonl(state / "benchmarks.jsonl")
     profiles = common.by_id(common.read_jsonl(state / "profiles.jsonl"))
+    common.apply_relationships(benchmarks, profiles)
     taxonomy.apply(benchmarks, profiles)
     st = {
         "benchmarks": benchmarks,
@@ -81,6 +80,7 @@ def load(state: Path) -> dict:
         "by_id": common.by_id(benchmarks),
         "profiles": profiles,
         "reviews": common.by_id(common.read_jsonl(state / "verification.jsonl")),
+        "series": common.by_id(common.read_jsonl(state / "series.jsonl")),
         "signals": common.by_id(common.read_jsonl(state / "signals.jsonl")),
         "harbor_status": common.by_id(common.read_jsonl(state / "harbor_status.jsonl")),
         "model_cards": common.read_json(state / "model_cards.json", {}) or {},
@@ -108,6 +108,10 @@ def report_rows(st: dict, today: dt.date) -> tuple[dict, dict]:
     registry = st.get("report_entries", st["model_cards"].get("benchmarks", []))
     match = source_matcher(st["benchmarks"], names)
     targets = {entry["radar_id"]: match(entry) for entry in registry}
+    releases = {}
+    for b in st["benchmarks"]:
+        if b.get("relation") == "version" and b.get("parent"):
+            releases.setdefault(top_of(b["id"], by_id), {})[b["name"]] = b["id"]
 
     def group(rows):
         grouped = {}
@@ -118,7 +122,13 @@ def report_rows(st: dict, today: dt.date) -> tuple[dict, dict]:
             root = top_of(bid, by_id)
             label = common.norm(row["label"])
             child = names.get(label)
+            family = releases.get(root, {})
+            if not child and family:
+                title = score_edition(row, by_id[root]["name"], family)
+                child = family.get(title)
             if child and child != root and top_of(child, by_id) == root:
+                if bid not in (root, child):
+                    row["scope"] = "variant"
                 bid = child
             scope = st.get("task_scopes", {}).get(root, {})
             if bid != root:
@@ -142,6 +152,10 @@ def report_rows(st: dict, today: dt.date) -> tuple[dict, dict]:
     return group(cells), group(ai_rows(registry, reports, st.get("release_readings", []), today))
 
 
+def report_title(label):
+    return re.split(r"\s+[—–|]\s+", label)[0].strip()
+
+
 def top_of(bid: str, by_id: dict) -> str:
     """Follow `parent` up to the top-level benchmark (guarding against loops)."""
     seen = set()
@@ -152,22 +166,25 @@ def top_of(bid: str, by_id: dict) -> str:
 
 
 def name_index(benchmarks: list[dict]) -> dict[str, str]:
-    """norm(name, key, alias) -> id. A name shared inside one family goes to the family's top;
-    a name two unrelated benchmarks share is dropped rather than guessed."""
-    by_id = {b["id"]: b for b in benchmarks}
-    index: dict[str, str | None] = {}
+    """An exact edition title wins over a family alias. Never guess between unrelated projects."""
+    by_id = common.by_id(benchmarks)
+    names, titles = {}, {}
     for b in benchmarks:
-        for name in {common.norm(n) for n in [b.get("name"), b.get("key"), *(b.get("aliases") or [])] if n}:
-            if not name:
-                continue
-            had = index.get(name, b["id"])
-            if had is None or had == b["id"]:
-                index[name] = had if had is None else b["id"]
-            elif top_of(had, by_id) == top_of(b["id"], by_id):
-                index[name] = top_of(b["id"], by_id)
-            else:
-                index[name] = None
-    return {k: v for k, v in index.items() if v}
+        title = common.norm(b["name"])
+        titles.setdefault(title, set()).add(b["id"])
+        for raw in [b["name"], b.get("key"), *(b.get("aliases") or [])]:
+            if name := common.norm(raw):
+                names.setdefault(name, set()).add(b["id"])
+    index = {}
+    for name, ids in names.items():
+        if len(ids) == 1:
+            index[name] = next(iter(ids))
+            continue
+        roots = {top_of(i, by_id) for i in ids}
+        if len(roots) == 1:
+            exact = titles.get(name, set())
+            index[name] = next(iter(exact if len(exact) == 1 else roots))
+    return index
 
 
 def source_matcher(benchmarks, index=None):
@@ -275,13 +292,22 @@ def mentions(st: dict, today: dt.date | None = None, *, include_scores=True) -> 
 
     if not include_scores:
         return out
+    for bid, profile in st.get("profiles", {}).items():
+        if "refs" in profile and bid in st["by_id"]:
+            out.setdefault(bid, {"cards": [], "boards": [], "scores": []})
+    publications = {r["card"]["url"]: r["card"] for r in st.get("release_reports", [])}
     for reports in report_rows(st, today):
         for root, items in reports.items():
             got = out.setdefault(root, {"cards": [], "boards": [], "scores": []})
             for item in items:
+                card = publications[item["url"]]
+                use = {"vendor": card.get("vendor"), "url": item["url"], "published": item["published"],
+                       "via": item.get("via"), "label": item["label"], "quote": item.get("quote")}
+                if item.get("scope") not in ("variant", "unresolved_protocol"):
+                    got.setdefault("reports", []).append(use)
                 value = str(item["value"])
                 row = {k: item[k] for k in ("label", "model", "url", "header", "table", "row", "column", "block",
-                                            "quote", "context", "attribution", "via", "scope", "evidence") if k in item}
+                                            "quote", "context", "attribution", "via", "scope", "evidence", "denominator") if k in item}
                 if value.endswith("%"):
                     row.update(unit="percent", scale=100)
                 got["scores"].append({**row, "model": item.get("header") or item["model"],
@@ -298,7 +324,7 @@ def mentions(st: dict, today: dt.date | None = None, *, include_scores=True) -> 
                 if child and child != root and (field == "instrument" or top_of(child, st["by_id"]) == root):
                     row["via"] = st["by_id"][child]["name"]
                     break
-            if title := match_edition(row.get("version"), name, info.get("editions", ())):
+            if title := score_edition(row, name, info.get("editions", ())):
                 if row.get("via") and row["via"] != title:
                     row["scope"] = "variant"
                 else:
@@ -309,10 +335,19 @@ def mentions(st: dict, today: dt.date | None = None, *, include_scores=True) -> 
                 continue
             # Version-specific rows can locate material before a separate assessment exists.
             confirmed = st.get("profiles", {}).get(child, {}).get("edition")
-            if confirmed or (kind == "scores" and title in info.get("editions", {})):
+            if confirmed or title in info.get("editions", {}):
                 direct = out.setdefault(child, {"cards": [], "boards": [], "scores": []})
-                direct[kind].append({**item, "via": None})
+                direct.setdefault(kind, []).append({**item, "via": None})
+        # A family page can describe a particular release. Review its raw rows against
+        # both scopes independently, since even a shared release can have different splits.
+        edition = st.get("profiles", {}).get(root, {}).get("edition") or {}
+        if current := match_edition(edition.get("name"), name, info.get("editions")):
+            for row in info["scores"]:
+                if row.get("via") == current and row.get("scope") != "variant":
+                    row["via"] = None
     for info in out.values():
+        if info.get("reports"):
+            info["reports"] = list({(r["url"], r["via"]): r for r in info["reports"]}.values())
         # Identical source rows share a review key. Keep distinct settings and sources.
         info["scores"] = list({json.dumps(r, sort_keys=True): r for r in info["scores"]}.values())
     return out
@@ -322,8 +357,8 @@ def mentions(st: dict, today: dt.date | None = None, *, include_scores=True) -> 
 
 def edition_items(st, root, info):
     """Route the original source row, never the parent's score decision."""
-    for kind in ("scores", "cards", "boards"):
-        for item in info[kind]:
+    for kind in ("scores", "cards", "boards", "reports"):
+        for item in info.get(kind, []):
             if item.get("via"):
                 yield kind, item["via"], item
     if not info.get("editions"):
@@ -331,18 +366,18 @@ def edition_items(st, root, info):
     profile = st.get("profiles", {}).get(root)
     if not profile:
         return
-    for result in (profile.get("best_reported"), *profile.get("other_results", [])):
-        if not result or not result.get("quote") or not result.get("url"):
-            continue
-        title = match_edition(result.get("version"), st["by_id"][root]["name"], info["editions"])
-        if title:
-            fields = ("model", "score", "metric", "unit", "version", "source", "url", "quote")
-            yield "scores", title, {k: result[k] for k in fields if k in result}
-    for target, rows in external.groups(st, {root: info}):
+    by_id = {bid: title for title, bid in info["editions"].items()}
+    for _, rows in external.groups(st, {root: info}):
         for key, row in rows.items():
             fields = st["score_reviews"].get(key, {}).get("fields", {})
-            if title := match_edition(fields.get("version"), target["name"], info["editions"]):
-                yield "scores", title, row
+            for decision in fields.get("results", [fields]):
+                if decision.get("scope") not in ("variant", "overall") or not (title := by_id.get(decision.get("edition_id"))):
+                    continue
+                if "documents" in row:
+                    keys = ("model", "score", "metric", "unit", "denominator", "version", "source", "url", "quote")
+                    yield "scores", title, {k: decision[k] for k in keys if k in decision}
+                else:
+                    yield "scores", title, row
 
 
 def bucket(pct: float | None, any_score: bool) -> str:
@@ -372,30 +407,26 @@ def growth(history: list[dict], field: str) -> tuple[int, int] | None:
     return None
 
 
-def attention(sig: dict | None) -> tuple[list[str], bool, dict]:
-    """(reasons, strong, numbers) from stars and citations."""
+def attention(sig: dict | None) -> list[str]:
+    """Display adoption and growth as context for the reader."""
     sig = sig or {}
-    reasons, strong = [], False
+    reasons = []
     gh = sig.get("github") or {}
     stars = gh.get("stars")
     cites = (sig.get("citations") or {}).get("count")
     sg, cg = growth(sig.get("history"), "stars"), growth(sig.get("history"), "citations")
-    if stars is not None and (stars >= STARS_SHOWN or (sg and sg[0] >= GROWTH_STARS_STRONG)):
+    if stars is not None and (stars >= STARS_SHOWN or (sg and sg[0] >= STAR_GAIN)):
         text = f"{stars:,} GitHub stars"
         if sg and sg[0] > 0:
             text += f", +{sg[0]:,} in the last month"
         reasons.append(text)
-        strong |= stars >= STARS_STRONG or bool(sg and sg[0] >= GROWTH_STARS_STRONG)
-    if cites is not None and (cites >= CITATIONS_SHOWN or (cg and cg[0] >= GROWTH_CITATIONS_STRONG)):
+    if cites is not None and (cites >= CITATIONS_SHOWN or (cg and cg[0] >= CITATION_GAIN)):
         text = f"{cites:,} citations"
-        if cg and cg[0] > 0 and cg[0] >= GROWTH_CITATIONS_STRONG:
+        if cg and cg[0] >= CITATION_GAIN:
             text += f", +{cg[0]:,} in the last month"
         reasons.append(text)
-        strong |= cites >= CITATIONS_STRONG or bool(cg and cg[0] >= GROWTH_CITATIONS_STRONG)
-    return reasons, strong, {"stars": stars, "citations": cites, "stars_month": sg[0] if sg else None}
+    return reasons
 
-
-# ------------------------------------------------------------------ area gap
 
 def area_gaps(st: dict) -> tuple[dict[int, int], set[int]]:
     """Adapters merged or in progress per area (top-level benchmarks), and the areas in the lowest third.
@@ -426,23 +457,80 @@ def days_ago(date: dt.date, today: dt.date) -> str:
     return "today" if n <= 0 else ("1 day ago" if n == 1 else f"{n} days ago")
 
 
-def match_edition(version, parent, editions):
+def match_edition(version, parent, editions, *, short=True):
     """Resolve an explicit label or a unique release number within this family."""
     if not version or not editions:
         return None
     version = str(version).strip()
-    label = result_key(version)
-    matches = [t for t in editions if result_key(t) in (label, result_key(parent) + label)]
-    if not matches:
-        tags = re.findall(r"\bv(?:ersion\s*)?(\d+(?:\.\d+)*)\b", version, re.I)
-        number = tags[0] if len(tags) == 1 else version
-        matches = [t for t in editions if (m := re.search(r"(?:^|[ _-])v?(\d+(?:\.\d+)*)$", t, re.I))
-                   and m[1] == number]
+
+    def title_key(text):
+        # A release suffix can be written 2, v2 or 2.0. Preserve 2.1, 2.10 and 21.
+        text = re.sub(r"(?<![a-z])v(?=\d)", "", text, flags=re.I)
+        return result_key(re.sub(r"(?<![\d.])(\d+)\.0$", r"\1", text))
+
+    # Keep the edition qualifier in labels such as “Demo Pro test set (v2)”.
+    version = re.sub(r"(?:\s+test set)?\s*\(v(?:ersion\s*)?(\d+(?:\.\d+)*)\)$", r" \1", version, flags=re.I).strip()
+    label = title_key(version)
+    matches = [t for t in editions if title_key(t) == label]
+    if not matches and short:
+        if re.fullmatch(r"(?:v(?:ersion\s*)?)?\d+(?:\.\d+)*", version, re.I):
+            number = re.sub(r"^version\s*", "", label)
+            matches = [t for t in editions if (m := re.search(r"(?:^|[ _-])v?(\d+(?:\.\d+)*)$", t, re.I))
+                       and title_key(m[1]) == number]
+        else:
+            matches = [t for t in editions if title_key(t) == title_key(parent) + label]
     return matches[0] if len(matches) == 1 else None
 
 
+def score_edition(row, family, editions):
+    """Route a qualified instrument or row to a reader. This grants no credit."""
+    if not editions:
+        return None
+    if row.get("version"):
+        return match_edition(row["version"], family, editions)
+    instrument = re.sub(r"(?<=\d)_(?=\d)", ".", row.get("instrument") or "")
+    title = match_edition(instrument, family, editions, short=False)
+    if title:
+        return title
+    label = report_title(row.get("label") or "")
+    title = match_edition(label, family, editions, short=False)
+    if title:
+        return title
+    # Some tables append the agent name and its separate version to the evaluation label.
+    head = re.match(r"^(.+?[\s_-]v?\d+(?:\.\d+)*)\s+", label, re.I)
+    return match_edition(head[1], family, editions, short=False) if head else None
+
+
+def select_scores(bench, profile, ment, today):
+    # A report excerpt may identify the edition. Only its score review establishes comparability.
+    report_urls = {r["url"] for r in ment["scores"] if r.get("source") == "release report" and r.get("url")}
+    scores = []
+    for result in [profile.get("best_reported"), *(profile.get("other_results") or [])]:
+        if result and result.get("url") not in report_urls:
+            scores.append({**result, "source": result.get("source") or "profile",
+                           "date": bench.get("published") if result.get("source") == "paper" else result.get("date")})
+    results = scores + ment["scores"]
+    return scoring.select(results, profile.get("tasks_count"), today=today)
+
+
+def prepare_scores(st, ment, today):
+    """Keep the best comparable result separate from unresolved evidence."""
+    external.apply_reviews(st, ment)
+    st["best_results"] = {}
+    st["score_questions"] = {}
+    for bid, profile in st["profiles"].items():
+        if bid not in st["by_id"] or not queue.reviewed(profile):
+            continue
+        best, evidence = select_scores(st["by_id"][bid], profile, ment.get(bid, {"scores": []}), today)
+        if best:
+            keys = ("pct", "metric", "model", "agent", "version", "date", "protocol", "source", "url")
+            st["best_results"][bid] = {k: best[k] for k in keys if best.get(k) is not None}
+        if question := scoring.follow_up(evidence, best):
+            st["score_questions"][bid] = question
+
+
 def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, status: str | None,
-           gaps: tuple[dict, set], today: dt.date) -> dict:
+           gaps: tuple[dict, set], today: dt.date, *, review=None) -> dict:
     """The priority row for one benchmark. Pure: everything it needs is passed in."""
     ment = ment or {"cards": [], "boards": [], "scores": []}
     reasons: list[str] = []
@@ -483,9 +571,13 @@ def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, stat
         parts += [f"{src} as {and_list(sorted(names))}" for src, names in sorted(via.items())]
         reasons.append("Tracked by " + ", and by ".join(parts))
 
+    reports = [r for r in ment.get("reports", []) if not r["via"]]
+    publishers = sorted({r["vendor"] for r in reports if r["vendor"]})
+    if publishers:
+        reasons.append("Results reported by " + and_list(publishers))
+
     # attention
-    att_reasons, strong, numbers = attention(sig)
-    reasons += att_reasons
+    reasons.extend(attention(sig))
 
     # new
     published, seen = as_date(bench.get("published")), as_date(bench.get("first_seen"))
@@ -499,29 +591,8 @@ def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, stat
         if is_new:
             reasons.append(f"First seen {days_ago(seen, today)}")
 
-    review = profile.get("_review") or {}
-    scores = []
-    for result in [profile.get("best_reported"), *(profile.get("other_results") or [])]:
-        if result:
-            scores.append({**result, "source": result.get("source") or "profile",
-                           "date": bench.get("published") if result.get("source") == "paper" else result.get("date"),
-                           "audit": review.get("score") if result is profile.get("best_reported") else None})
-    results = scores + ment["scores"]
-    if editions := ment.get("editions"):
-        own = (profile.get("edition") or {}).get("name")
-        titles = set(editions) | {f"{bench['name']} base split"}
-        if own:
-            titles.add(own)
-        results = [dict(r) for r in results]
-        for row in results:
-            if row.get("via"):
-                continue
-            title = match_edition(row.get("version"), bench["name"], titles)
-            if title in editions:
-                row["via"] = title
-            elif not title:
-                row["version_unclear"] = True
-    best, evidence = scoring.select(results, profile.get("tasks_count"), today=today)
+    review = review or {}
+    best, evidence = select_scores(bench, profile, ment, today)
     pct = best["pct"] if best else None
     saturation = bucket(pct, bool(evidence))
     # ready
@@ -555,7 +626,7 @@ def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, stat
     cutoff = max(published or dt.date.min, today - dt.timedelta(days=round(CARD_MONTHS * 30.5)))
     valid = [c for c in ment["cards"] if not c.get("via") and common.norm(c.get("vendor") or "")
              and c.get("url") and as_date(c.get("published")) and cutoff <= as_date(c["published"]) <= today]
-    vendors = {common.norm(c["vendor"]) for c in valid if c.get("use", "direct") == "direct"}
+    vendors = {common.norm(c["vendor"]) for c in valid if c.get("use", "direct") == "direct" and not ment.get("editions")}
     shared = {common.norm(c["vendor"]) for c in valid if c.get("use") == "shared_tasks"}
     variants = {common.norm(c["vendor"]) for c in valid if c.get("use") == "variant"}
     if shared:
@@ -572,34 +643,16 @@ def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, stat
     method = bool(quotes.get("verifier") and set(release.get("verifier") or []) - {"other", "not_stated"})
     grounded = bool(quotes.get("origin") and set(release.get("origin") or []) & {"real_artifacts", "expert_written"})
     reuse = any(quotes.get(k) and release.get(k) in ("yes", "partial") for k in ("oracle", "trajectories"))
-    traces = release.get("trajectories") == "yes" and quotes.get("trajectories")
-    direct = bool(vendors or boards)
-    # Shared tasks support priority only alongside direct adoption. They never share scores.
-    established = bool(vendors and len(vendors | shared) + len(boards) >= 2 and grounded)
-    verified = review.get("tasks") == review.get("verifier") == "supported"
-    emerging = verified and review.get("value") == "strong" and review.get("peer") and review.get("difference")
-    conflict = any(review.get(k) == "contradicted" for k in ("tasks", "verifier"))
-    ready = available and method and not conflict
-    actionable = ready and scope.get("access") != "samples"
-    if actionable and established and (not review or (verified and review.get("value") != "weak")):
-        level, basis = "critical", "Established use and documented real or expert tasks"
-    elif actionable and emerging:
-        level, basis = "critical", "Distinct capability supported by peer comparison"
-    elif ready and (direct or variants or shared or (grounded and (strong or traces)) or (verified and review.get("value") == "strong")):
-        level, basis = "high", "Documented tasks and grading with supporting value evidence"
-    elif tasks == "not_released" and quotes.get("tasks") and not conflict and not direct:
-        level, basis = "low", "Tasks explicitly unreleased, revisit at release"
-    else:
-        level, basis = "medium", "Keep for review"
-    if conflict:
-        basis = "Conflicting evidence on tasks or verification"
-    reasons.insert(0, basis)
+    actionable = available and method and scope.get("access") != "samples"
+    level = verify.level(review)
+    waiting = "Research assessment pending" if profile.get("input") else "Source review pending"
+    reasons.insert(0, review.get("note") or waiting)
+    if review.get("gap"):
+        reasons.append(review["gap"])
     if grounded:
         reasons.append("Real artifacts or expert-written tasks")
     if reuse:
         reasons.append("Reference answers or trajectories documented")
-    if review.get("difference") and review.get("peer"):
-        reasons.append(f"Compared with {review['peer']['id']}: {review['difference']}")
     if not method:
         reasons.append("Grading method needs review")
     if not available and tasks != "not_released":
@@ -607,6 +660,8 @@ def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, stat
     row = {"id": bench["id"], "level": level, "reasons": reasons, "saturation": saturation, "best": best, "score_pct": pct,
            "score_evidence": evidence, "verification": review or None, "adapter_eligible": actionable,
            "direct_vendors": sorted(vendors), "direct_boards": sorted(boards), "new": is_new}
+    if reports:
+        row["reports"] = [{k: r[k] for k in ("vendor", "url", "published", "label")} for r in reports]
     if gap := scoring.follow_up(evidence, best):
         row["follow_up"] = gap
     if scope:
@@ -619,37 +674,29 @@ def decide(bench: dict, profile: dict, sig: dict | None, ment: dict | None, stat
     return row
 
 
-def edition_rows(st, ment, today):
-    """An edition has its own release, results, priority and links, outside the index totals."""
+def assessments(st, ment, today, *, children):
+    """Use one rubric for the family and each independently identified edition."""
     gaps = area_gaps(st)
-    rows = {}
     for b in st["benchmarks"]:
         bid = b["id"]
-        profile = st["profiles"].get(bid) or {}
-        if not b.get("parent") or not profile.get("edition") or profile.get("include") != "yes" or not was_read(profile):
+        if bool(b.get("parent")) != children:
+            continue
+        prof = st["profiles"].get(bid, {})
+        if prof.get("include") != "yes" or not was_read(prof) or (children and not prof.get("edition")):
             continue
         status = st["harbor_status"].get(bid, {}).get("status")
-        rows[bid] = decide(b, profile, st["signals"].get(bid), ment.get(bid), status, gaps, today)
-    return rows
+        yield decide(b, prof, st["signals"].get(bid), ment.get(bid), status, gaps, today,
+                     review=verify.current(st, b))
+
+
+def edition_rows(st, ment, today):
+    return {row["id"]: row for row in assessments(st, ment, today, children=True)}
 
 
 def compute(st: dict, today: dt.date) -> list[dict]:
     ment = mentions(st, today)
-    external.apply_reviews(st, ment)
-    gaps = area_gaps(st)
-    rows = []
-    for b in st["benchmarks"]:
-        if b.get("parent"):
-            continue
-        prof = st["profiles"].get(b["id"])
-        if not prof or prof.get("include") != "yes" or not was_read(prof):
-            continue
-        status = (st["harbor_status"].get(b["id"]) or {}).get("status")
-        review = st.get("reviews", {}).get(b["id"])
-        if review and review.get("fingerprint") == fingerprint(prof):
-            prof = {**prof, "_review": review}
-        rows.append(decide(b, prof, st["signals"].get(b["id"]), ment.get(b["id"]), status, gaps, today))
-    return rows
+    prepare_scores(st, ment, today)
+    return list(assessments(st, ment, today, children=False))
 
 
 def main(argv=None) -> int:
@@ -667,10 +714,10 @@ def main(argv=None) -> int:
     rows = compute(st, today)
     common.write_jsonl(args.out or args.state_dir / "priority.jsonl", rows)
     levels = {lv: sum(1 for r in rows if r["level"] == lv) for lv in LEVELS}
-    for r in sorted(rows, key=lambda r: (LEVELS.index(r["level"]), r["id"])):
+    for r in sorted(rows, key=lambda r: ((*LEVELS, None).index(r["level"]), r["id"])):
         name = st["by_id"][r["id"]].get("name")
-        common.say(f"  {r['level']:8} {r['id']} {name}{' (done)' if r.get('done') else ''}: {'; '.join(r['reasons'][:4])}")
-    result = {"attempted": len(rows), "ok": len(rows), "failed": 0, "levels": levels,
+        common.say(f"  {r['level'] or 'pending':8} {r['id']} {name}{' (done)' if r.get('done') else ''}: {'; '.join(r['reasons'][:4])}")
+    result = {"attempted": len(rows), "ok": len(rows), "failed": 0, "levels": levels, "pending": len(rows) - sum(levels.values()),
               "done": sum(1 for r in rows if r.get("done")),
               "saturation": {s: sum(1 for r in rows if r["saturation"] == s) for s in sorted({r["saturation"] for r in rows})}}
     common.say("RESULT " + json.dumps(result))

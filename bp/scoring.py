@@ -29,6 +29,8 @@ def assess(s, tasks):
     if s.get("scope") != "overall":
         return None, "scope"
     setting = s.get("setting")
+    if s.get("version") == "unknown" or s.get("model") == "unknown" or (setting == "standard_agent" and s.get("agent") == "unknown"):
+        return None, "incomplete evidence"
     if setting == "nonstandard":
         return None, "nonstandard protocol"
     if (setting not in ("standard_agent", "standard_model") or not s.get("model")
@@ -47,7 +49,7 @@ def assess(s, tasks):
     if n is not None and (type(n) is not int or n <= 0 or (tasks is not None and n != tasks)):
         return None, "conflicting denominator"
     if unit == "count":
-        if n is None or n != tasks or n != scale or int(value) != value:
+        if n is None or n != scale or int(value) != value:
             return None, "unverified denominator"
     elif (unit, scale) not in (("percent", 100), ("fraction", 1)):
         return None, "unknown scale"
@@ -55,9 +57,7 @@ def assess(s, tasks):
 
 
 def follow_up(evidence, best):
-    """Surface a higher, potentially comparable outcome that still lacks evidence."""
-    if not best:
-        return None
+    """Investigate a possible full-set result even before the first confirmed score."""
     gaps = []
     for s in evidence:
         if s.get("excluded") not in ("incomplete evidence", "source unconfirmed", "conflicting denominator",
@@ -67,10 +67,14 @@ def follow_up(evidence, best):
                 or s.get("scope") in ("subset", "variant", "unresolved_protocol")
                 or s.get("setting") == "nonstandard" or s.get("direction") == "lower_is_better"):
             continue
-        scale = {"percent": 100, "fraction": 1}.get(s.get("unit"))
-        if scale and s.get("scale") == scale and best["pct"] < s["score"] * 100 / scale <= 100:
-            gaps.append({"pct": s["score"] * 100 / scale, "model": s.get("model"), "url": s.get("url"),
-                         "source": s.get("source"), "reason": s["excluded"]})
+        scale = {"percent": 100, "fraction": 1, "count": s.get("denominator")}.get(s.get("unit"))
+        if not scale or s.get("scale") != scale:
+            continue
+        pct = s["score"] * 100 / scale
+        if 0 <= pct <= 100 and (not best or pct > best["pct"]):
+            fields = ("model", "agent", "metric", "url", "source", "date", "protocol", "version", "scope", "setting")
+            gaps.append({**{k: s[k] for k in fields if s.get(k)}, "pct": pct,
+                         "reason": s["excluded"], "detail": s.get("reason")})
     return max(gaps, key=lambda g: g["pct"], default=None)
 
 
@@ -88,8 +92,6 @@ def select(scores, tasks, *, today=None):
             except ValueError:
                 s["raw_date"], s["date"] = s["date"], None
         s["pct"], s["excluded"] = assess(s, tasks)
-        if s.pop("version_unclear", False) and not s["excluded"]:
-            s["pct"], s["excluded"] = None, "edition unclear"
         if today and s.get("date") and s["date"] > today.isoformat():
             s["pct"], s["excluded"] = None, "future date"
         evidence.append(s)

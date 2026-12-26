@@ -42,13 +42,21 @@ def validate(out: Path, state: Path) -> dict:
     priorities = common.by_id(common.read_jsonl(state / "priority.jsonl"))
     if not rows or len(rows) != len(priorities) or {c["id"] for c in rows} != set(priorities):
         raise ValueError("Candidate IDs disagree with priority state")
-    if collections.Counter(c["level"] for c in rows) != collections.Counter(meta["funnel"]["levels"]):
+    totals = collections.Counter(meta["funnel"]["levels"])
+    totals[None] = meta["funnel"].get("unrated", 0)
+    if collections.Counter(c["level"] for c in rows) != totals:
         raise ValueError("Priority totals disagree with candidates")
-    suggested = files["adapter.json"]["suggested"]
+    adapter = files["adapter.json"]
+    suggested = adapter["suggested"]
     if [c["id"] for c in suggested] != [
         c["id"] for c in rows if c["can_suggest"] and c["level"] in ("critical", "high")
     ]:
         raise ValueError("Adapter suggestions disagree with candidates")
+    editions = {bid: data["assessment"] for bid, data in files["details.json"].items() if "assessment" in data}
+    expected = {bid: row["level"] for bid, row in editions.items()
+                if row.get("can_suggest") and row["level"] in ("critical", "high")}
+    if {b["id"]: b["level"] for b in adapter.get("edition_suggestions", [])} != expected:
+        raise ValueError("Adapter suggestions disagree with edition reviews")
     sources = common.read_jsonl(state / "release_reports.jsonl")
     valid = {
         json.dumps(r, sort_keys=True)
@@ -64,7 +72,7 @@ def validate(out: Path, state: Path) -> dict:
         p = priorities[c["id"]]
         if evidence or "detail_file" in c:
             detail = files.get(c.get("detail_file"), {}).get(c["id"])
-            if not detail or any(detail[k] != p.get(k) for k in ("score_evidence", "best")):
+            if not detail or any(detail.get(k) != p.get(k) for k in ("score_evidence", "best", "verification")):
                 raise ValueError(f"Candidate evidence mismatch for {c['id']}")
         if c.get("auto_level", c["level"]) != p["level"] or any(
             c.get(k) != p.get(k) for k in ("saturation", "score_pct", "task_scope")
@@ -86,6 +94,7 @@ def validate(out: Path, state: Path) -> dict:
         "candidates": len(rows),
         "readings": count,
         "suggestions": len(suggested),
+        "edition_suggestions": len(expected),
     }
 
 

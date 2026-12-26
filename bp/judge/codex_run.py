@@ -29,8 +29,8 @@ Folder: {root}/read/{batch}/
 4. Write that benchmark's record before moving to the next one, so nothing is mixed up between benchmarks.
 
 Rules that matter most:
-- Every fact needs a quote copied character for character from that benchmark's text file. A program checks each quote and throws away facts whose quote it cannot find. Line breaks inside a quote do not matter.
-- "not_stated" must be true: before writing it for tasks, verifier, origin or oracle, search the text once more for that fact (for example grep the file for words like release, available, huggingface, github, dataset, test, judge, rubric, solution, oracle, gold, annot). A line of the file list or dataset card that shows the thing exists is valid evidence.
+- Cite the supplied passage IDs for facts.
+- "not_stated" must be true: before writing it for tasks, verifier, origin or oracle, search the text once more for that fact (for example grep the file for words like release, available, huggingface, github, dataset, test, judge, rubric, solution, oracle, gold, annot).
 - Be loose on include: look for a highlight, do not hunt for flaws.
 
 Output: write {root}/profile/{batch}.out.json containing exactly

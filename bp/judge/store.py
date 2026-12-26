@@ -7,33 +7,39 @@ import threading
 from pathlib import Path
 
 from bp import common
-from bp.judge import schema
+from bp.judge import records, schema
 from bp.judge.queue import STATE_FILE
 
 GOOD = {"screen": schema.is_good_screen, "profile": schema.is_good_profile}
 _lock = threading.Lock()
 
 
-def stamp(task: str, clean: dict, backend: str, model: str | None, version: str, packet: dict | None = None) -> dict:
+def stamp(task: str, clean: dict, backend: str, model: str | None, version: str, packet: dict,
+          *, problems=None) -> dict:
     """A validated answer as a state row. `id`, `input` and `read` come from the packet, never from the model."""
     by = {"backend": backend, "model": model, "prompt": version}
     if task == "screen":
-        return {**clean, "judged_by": by, "judged_at": common.today().isoformat()}
+        return {**clean, "input": packet["input"], "judged_by": by, "judged_at": common.today().isoformat()}
     body = {k: v for k, v in clean.items() if k != "id"}
-    # Bind each result to a single source actually read, never a model-supplied URL.
-    sections = [(kind, url, schema.Text(packet["text"][start:end], literal=True))
-                for kind, url, start, end in packet.get("sections", [])]
-    for result in [body.get("edition"), body.get("best_reported"), *body.get("other_results", [])]:
-        if result:
-            urls = {url for kind, url, text in sections
-                    if kind == result.get("source") and text.has(result["quote"])}
-            result["url"] = next(iter(urls)) if len(urls) == 1 else None
-    if body.get("edition") and not body["edition"]["url"]:
-        del body["edition"]
     if packet.get("family"):
+        body["proposed_parent"] = packet["family"]
         body.setdefault("edition", None)
     return {"id": packet["id"], "judged_at": common.today().isoformat(), "judged_by": by,
             "input": packet["input"], "read": packet["read"], **body}
+
+
+def profile(state, packet, answer, backend, model, version, instructions, *, request_id=None, scope_request_id=None):
+    clean, problems = schema.validate_profile(answer, packet["text"], packet["id"], sections=packet["sections"])
+    row = None
+    if clean:
+        row = stamp("profile", clean, backend, model, version, packet, problems=problems)
+        if instructions:
+            row["criteria"] = common.digest(instructions)
+        if row["include"] == "yes":
+            records.save_sources(state, packet)
+    records.record(state, "profile-checks", benchmark=packet["id"], source_input=packet["input"], request_id=request_id,
+                   scope_request_id=scope_request_id, answer=answer, problems=problems, validated=row)
+    return row, problems
 
 
 def lost_source(previous: dict | None, read: dict) -> str | None:
@@ -43,6 +49,9 @@ def lost_source(previous: dict | None, read: dict) -> str | None:
     before = previous.get("read") or {}
     for kind in ("paper", "readme"):
         if before.get(kind) and not read.get(kind):
+            # Removed source links must not pin a profile to a misidentified project.
+            if kind == "readme" and "pages" in read and not read.get("repo_requested"):
+                continue
             return kind
     return next((url for url in read.get("missing", []) if url in before.get("pages", [])), None)
 
@@ -70,9 +79,13 @@ def merge(task: str, state_dir: Path, rows: list[dict]) -> dict:
     return {"written": len(rows) - kept, "kept_old": kept}
 
 
+def answer_text(reply):
+    return re.sub(r"(?is)<think>.*?(?:</think>|\Z)", "", reply).strip() if isinstance(reply, str) else ""
+
+
 def parse_json(reply: str, want: type):
     """The JSON object or array in a model's reply, ignoring code fences and words around it."""
-    reply = re.sub(r"(?s)<think>.*?</think>", "", reply or "").strip()
+    reply = answer_text(reply)
     reply = re.sub(r"^```(?:json)?\s*|\s*```$", "", reply)
     try:
         value = json.loads(reply)
@@ -89,11 +102,3 @@ def parse_json(reply: str, want: type):
     if not isinstance(value, want):
         raise ValueError(f"the reply is not a JSON {'array' if want is list else 'object'}")
     return value
-
-
-def screen_record(candidate: dict) -> dict:
-    """What the screen is shown for one candidate."""
-    return {"id": candidate["rid"], "title": candidate.get("title") or "",
-            "source": ", ".join((candidate.get("sources") or [])[:3]), "origin": candidate.get("origin") or "",
-            "text": (candidate.get("summary") or "")[:1500],
-            "links": [l.get("url") for l in (candidate.get("links") or [])[:4] if l.get("url")]}

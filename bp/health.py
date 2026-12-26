@@ -9,8 +9,8 @@ Writes data/state/runs.jsonl (this run's record with its findings appended), $GI
 
 Errors (exit 1): a model stage that answered none of what it attempted; benchmarks, profiles or
 signals fell by more than 2%; a source with no records three runs in a row; a failed check-set case;
-an export file missing or less than half its previous size; a stage that stopped the run.
-Warnings (exit 0): a collect stage that failed, a counter that dropped to zero, a stage without a RESULT line.
+an export file missing or less than half its previous size; a missing stage result or empty direct leaderboard catalogue.
+Warnings (exit 0): partial reads, retained cached sources and counters that dropped to zero.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from . import common, export as site_export
 
 FALL_SHARE = 0.02           # a count that should only grow may fall this much before it is an error
 SILENT_RUNS = 3             # a source with zero records this many runs in a row is an error
-MODEL_STAGES = {"screen": "screened", "profile": "judged"}
+MODEL_STAGES = {"screen": "screened", "profile": "judged", "read-reports": "read", "review-scores": "reviewed", "verify": "ok"}
 GROWING = ("benchmarks", "profiles", "signals")
 EXPORT_FILES = ("candidates.json", "areas.json", "adapter.json", "new.json", "index.json", "meta.json")
 CREDIT_WORDS = ("credit", "insufficient", "quota", "402", "payment required", "balance", "billing")
@@ -88,7 +88,10 @@ def model_findings(record: dict) -> list[dict]:
             continue
         res = s.get("result") or {}
         attempted = res.get("attempted") or 0
-        ok = sum(res.get(k) or 0 for k in ("ok", "fixed", "unreadable"))     # the judge's answered counters
+        ok = (res.get("ok") or 0) + (res.get("fixed") or 0)
+        if name == "review-scores":
+            # A partially completed batch still saves valid decisions.
+            attempted, ok = res.get("selected", attempted), res.get("reviewed", ok)
         refused = res.get("refused") or 0
         unavailable = s.get("exit") == 3
         words = [v for v in res.values() if isinstance(v, str)] + [str(v) for v in res.get("failures") or []]
@@ -101,7 +104,7 @@ def model_findings(record: dict) -> list[dict]:
             why = "the model endpoint was unavailable (exit code 3)"
         else:
             why = "every answer failed"
-        if ok == 0 and (attempted > 0 or unavailable):
+        if ok == 0 and (attempted > 0 or s.get("exit") or res.get("failed")):
             out.append(finding("error", "model_silent",
                                f"The {name} stage {verb} 0 of the {attempted:,} it attempted: {why}." if attempted else
                                f"The {name} stage answered nothing: {why}."))
@@ -120,30 +123,50 @@ def stage_findings(record: dict, previous: dict | None) -> list[dict]:
         name = s.get("stage", "")
         if s.get("skipped"):
             continue
+        result = s.get("result")
+        if not result:
+            out.append(finding("error", "no_result", f"{name} printed no usable RESULT (exit code {s.get('exit')})."))
+            continue
+        if name == "collect-boards" and not result.get("boards"):
+            out.append(finding("error", "boards_empty", "No direct leaderboard data was collected or retained."))
+            continue
         if name.startswith("collect") and s.get("exit") not in (0, None):
-            res = s.get("result") or {}
-            detail = "; ".join(str(f) for f in (res.get("failures") or [])[:2])
+            detail = "; ".join(str(f) for f in (result.get("failures") or [])[:2])
             out.append(finding("warning", "collect_failed",
                                f"{name} failed (exit code {s['exit']}){': ' + detail if detail else ''}; the other sources were used."))
         if name == "verify" and s.get("exit"):
-            out.append(finding("warning", "verification_incomplete", "Independent review incomplete. Check the review log."))
-        if name == "review-scores" and s.get("exit"):
+            out.append(finding("warning", "verification_incomplete", "Some research assessments are still pending."))
+        if name == "link" and result.get("scan_errors"):
+            out.append(finding("warning", "scans_partial", f"{result['scan_errors']} repository scans failed."))
+        if name == "links" and (s.get("exit") or result.get("failed") or (result.get("papers") or {}).get("incomplete")):
+            out.append(finding("warning", "links_partial", "Some source lookups or paper checks failed."))
+        if name == "signals" and (s.get("exit") or result.get("failed")):
+            detail = " ".join(result.get("problems", []))
+            out.append(finding("warning", "signals_partial",
+                               f"Signals incomplete for {result.get('failed', 'unknown')} benchmarks. {detail}".strip()))
+        if name in ("profile", "screen") and (result.get("failed") or result.get("rejected") or result.get("source_errors")):
+            out.append(finding("warning", "judge_partial",
+                               f"{name}: {result.get('failed', 0)} failed, {result.get('rejected', 0)} rejected, "
+                               f"{result.get('source_errors', 0)} incomplete source refreshes."))
+        if name == "review-scores" and (s.get("exit") or result.get("incomplete")):
             out.append(finding("warning", "scores_partial", "Some external scores are still pending review."))
-        if name == "read-reports" and (s.get("exit") or (s.get("result") or {}).get("chart_warnings")):
+        if name == "review-scores" and result.get("unresolved"):
+            out.append(finding("warning", "scores_unresolved",
+                               f"{result['unresolved']} reported results could not be linked to their source values."))
+        if name == "read-reports" and (s.get("exit") or result.get("chart_warnings") or result.get("missing")):
             out.append(finding("warning", "read_partial", "Some release evidence was unavailable. Check the report reading log."))
-        if name == "collect-reports" and (s.get("result") or {}).get("failed"):
+        if name == "collect-reports" and result.get("failed"):
             out.append(finding("warning", "report_partial", "Some model reports were unavailable. See release_reports.jsonl."))
-        if name == "collect-boards" and not s.get("exit") and (s.get("result") or {}).get("failed"):
-            out.append(finding("warning", "boards_partial", "Some leaderboard pages were unavailable. Previous results were kept."))
-        if name == "collect-reports" and (s.get("result") or {}).get("feed_errors"):
+        if name == "collect-boards" and not s.get("exit") and result.get("failed"):
+            out.append(finding("warning", "boards_partial",
+                               f"{result['failed']} leaderboard checks failed. See boards.json for URLs and last good dates."))
+        if name == "collect-reports" and result.get("feed_errors"):
             out.append(finding("warning", "feed_partial", "Some first-party release sources were unavailable."))
         if name == "collect-sources":
             for key, stat in site_export.run_summary({"stages":[s]})["connectors"].items():
                 if stat["state"] != "ok":
                     out.append(finding("warning", "source_partial", f"{key}: {stat['state']} coverage."))
-        if s.get("result") is None and name != "health":
-            out.append(finding("warning", "no_result", f"{name} printed no RESULT line (exit code {s.get('exit')})."))
-        if previous and s.get("result"):
+        if previous:
             before = (stage(previous, name) or {}).get("result") or {}
             for key in WATCHED:
                 cur, old = s["result"].get(key), before.get(key)
@@ -191,6 +214,11 @@ def check_findings(record: dict) -> list[dict]:
     return []
 
 
+def board_count(meta: dict | None) -> int:
+    direct = (meta or {}).get("sources", {}).get("direct", {})
+    return sum(source["boards"] for source in direct.values())
+
+
 def export_findings(out_dir: Path, prev_meta: dict | None) -> list[dict]:
     out = []
     old_sizes = (prev_meta or {}).get("files") or {}
@@ -235,6 +263,18 @@ def assess(record: dict, previous_runs: list[dict], counts: dict, out_dir: Path,
     findings += source_findings(record, previous_runs)
     findings += check_findings(record)
     findings += export_findings(out_dir, prev_meta)
+    # Resumes and report upgrades may reuse boards without collecting them again.
+    expected = ((stage(record, "collect-boards") or {}).get("result") or {}).get("boards")
+    if not record.get("stages") or (stage(record, "export") or {}).get("exit") == 0:
+        try:
+            exported = board_count(common.read_json(out_dir / "meta.json"))
+        except (ValueError, TypeError, KeyError, AttributeError):
+            findings.append(finding("error", "export_invalid", "Cannot read the leaderboard counts from meta.json."))
+            return findings
+        if expected and exported != expected:
+            findings.append(finding("error", "boards_mismatch", f"Collected {expected} direct leaderboards but exported {exported}."))
+        elif not expected and not exported and board_count(prev_meta):
+            findings.append(finding("error", "boards_empty", "The export lost all previously published direct leaderboards."))
     return findings
 
 
@@ -249,12 +289,14 @@ def summary_markdown(record: dict, findings: list[dict]) -> str:
         r = s.get("result") or {}
         lines.append(f"| {s.get('stage')} | {'skipped' if s.get('skipped') else s.get('exit')} | {s.get('seconds', '')} | "
                      f"{r.get('attempted', '')} | {r.get('ok', '')} | {r.get('failed', '')} |")
-    for name, label in (("profile", "Profiles"), ("read-reports", "Reports"), ("review-scores", "Score rows")):
+    for name, label in (("profile", "Profiles"), ("read-reports", "Reports"), ("review-scores", "Score rows"), ("verify", "Research assessments")):
         result = (stage(record, name) or {}).get("result") or {}
         if "queued" not in result:
             continue
         if name == "review-scores":
             detail = f'{result["reviewed"]} reviewed, {result["waiting"]} outside the budget, {result["incomplete"]} incomplete'
+        elif name == "verify":
+            detail = f'{result["ok"]} assessed, {result["failed"]} failed'
         elif name == "profile":
             detail = f'{result["selected"]} selected, {result["waiting"]} outside the budget'
         else:
@@ -285,11 +327,9 @@ def main(argv=None) -> int:
     record = {**record, "counts": counts, "findings": findings}
     record.setdefault("ended", common.now())
     errors = [f for f in findings if f["level"] == "error"]
-    # Partial source reads can be saved. A truncated catalogue cannot replace the published one.
+    # The workflow uses this flag even when the pipeline exits with an error.
     exported = stage(record, "export") or {}
-    publishable = exported.get("exit") == 0 and not any(
-        f["code"] in ("check_failed", "count_fell", "export_missing", "export_shrank") for f in errors
-    )
+    publishable = exported.get("exit") == 0 and not errors and not record.get("options", {}).get("sample")
     for f in findings:
         common.say(f"{f['level'].upper()}: {f['text']}")
     if not findings:
@@ -297,7 +337,7 @@ def main(argv=None) -> int:
     if not args.no_append and not standalone:
         common.write_jsonl(runs_path, [*runs, record], key="run")
         path = args.out_dir / "meta.json"
-        if exported.get("exit") == 0 and path.exists():
+        if publishable:
             meta = common.read_json(path)
             meta["last_run"] = site_export.run_summary(record)
             common.write_json(path, meta, indent=None)

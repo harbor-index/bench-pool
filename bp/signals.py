@@ -9,7 +9,7 @@ Writes data/state/signals.jsonl, one line per benchmark id
 
 A benchmark is due when it was never checked, or was last checked more than 7 days ago
 (2 days when it was first seen in the last 30 days, because new ones move fast).
-A lookup that fails keeps the numbers already stored and leaves the benchmark due.
+A failed lookup leaves the benchmark due. Reuse other services' answers until they expire.
 Missing means "no data", never zero.
 """
 from __future__ import annotations
@@ -200,8 +200,18 @@ def import_old(old_path: Path, benchmarks: list[dict], ids: dict, rows: dict[str
 
 # ------------------------------------------------------------------ main
 
-def has_numbers(row: dict) -> bool:
-    return any(row.get(k) for k in ("github", "citations", "hf"))
+def retry_cache(bench, row, today, watch_repo):
+    """Only a successful request for the same target can be skipped on retry."""
+    answered = row.get("last_attempt", {}).get("answered", {})
+    keep = {}
+    for block, key in (("github", "repo"), ("hf", "hf_dataset"), ("citations", "arxiv")):
+        answer = answered.get(block)
+        if not answer or answer["target"] != bench.get(key) or is_due(bench, answer, today):
+            continue
+        if block == "github" and watch_repo and answer["checked"] != today.isoformat():
+            continue
+        keep[block] = answer
+    return keep
 
 
 def main(argv=None) -> int:
@@ -245,7 +255,7 @@ def main(argv=None) -> int:
     for b in with_target:
         bid = b["id"]
         old = rows.get(bid, {})
-        if args.all or is_due(b, old, today):
+        if args.all or old.get("last_attempt") or is_due(b, old, today):
             due.append(b)
         elif b.get("repo") and bid in waiting and old.get("repo_checked", old["checked"]) != today.isoformat():
             repo_only.add(bid)
@@ -259,7 +269,10 @@ def main(argv=None) -> int:
     if not has_token:
         problems.append(f"GITHUB_TOKEN is not set: at most {GITHUB_NO_TOKEN_CAP} repositories are looked up")
 
-    arxiv_ids = sorted({b["arxiv"] for b in todo if b.get("arxiv") and b["id"] not in repo_only})
+    reuse = {b["id"]: {} if args.all else retry_cache(b, rows.get(b["id"], {}), today, b["id"] in waiting)
+             for b in todo}
+    arxiv_ids = sorted({b["arxiv"] for b in todo if b.get("arxiv") and b["id"] not in repo_only
+                        and "citations" not in reuse[b["id"]]})
     papers, s2_note = semantic_scholar(arxiv_ids) if arxiv_ids else ({}, None)
     if s2_note:
         problems.append(s2_note)
@@ -268,12 +281,13 @@ def main(argv=None) -> int:
     stopped: dict[str, str] = {}       # service -> why it is no longer asked in this run
     gh_calls = 0
     for bench in todo:
-        old = rows.get(bench["id"])
-        new: dict = {"id": bench["id"], "checked": today.isoformat()}
+        old = rows.get(bench["id"], {})
+        new: dict = {"id": bench["id"]}
+        cached = reuse[bench["id"]]
+        answered = dict(cached)
         failed: list[str] = []
 
         def ask(block: str, service: str, call, target):
-            nonlocal gh_calls
             if service in stopped:
                 failed.append(f"{service}: not asked")
                 return
@@ -287,15 +301,16 @@ def main(argv=None) -> int:
             except (common.FetchError, ValueError) as err:
                 failed.append(f"{service}: {err}"[:160])
                 return
+            answered[block] = {"target": target, "checked": today.isoformat()}
             if got is None:
                 counts["gone"] += 1
-                if old and old.get(block):
+                if old.get(block):
                     new[block] = dict(old[block], gone=True)      # keep the last numbers, say it is gone
             else:
                 new[block] = got
                 counts[block] += 1
 
-        if bench.get("repo"):
+        if bench.get("repo") and "github" not in cached:
             if not has_token and gh_calls >= GITHUB_NO_TOKEN_CAP:
                 stopped.setdefault("GitHub", "no token")
             gh_calls += 1
@@ -309,44 +324,39 @@ def main(argv=None) -> int:
                 if "github" in new:
                     old["github"] = new["github"]
             continue
-        if bench.get("hf_dataset"):
+        if bench.get("hf_dataset") and "hf" not in cached:
             ask("hf", "Hugging Face", hugging_face, bench["hf_dataset"])
-        if bench.get("arxiv"):
+        if bench.get("arxiv") and "citations" not in cached:
             if bench["arxiv"] not in papers:
                 failed.append("Semantic Scholar: not answered")
-            elif papers[bench["arxiv"]] is None:
-                counts["gone"] += 1
-                if old and old.get("citations"):
-                    new["citations"] = old["citations"]
             else:
-                new["citations"] = papers[bench["arxiv"]]
-                counts["citations"] += 1
+                answered["citations"] = {"target": bench["arxiv"], "checked": today.isoformat()}
+                if papers[bench["arxiv"]] is None:
+                    counts["gone"] += 1
+                    if old.get("citations"):
+                        new["citations"] = old["citations"]
+                else:
+                    new["citations"] = papers[bench["arxiv"]]
+                    counts["citations"] += 1
 
         counts["attempted"] += 1
-        new["history"] = add_point((old or {}).get("history") or [], today.isoformat(),
+        # Only today's observations belong in this week's history.
+        new["history"] = add_point(old.get("history") or [], today.isoformat(),
                                    (new.get("github") or {}).get("stars") if not (new.get("github") or {}).get("gone") else None,
                                    (new.get("citations") or {}).get("count") if bench.get("arxiv") in papers and papers.get(bench.get("arxiv")) else None)
         if failed:
             counts["failed"] += 1
-            # Keep what was known for the sources that did not answer, and leave the benchmark due.
-            for block in ("github", "citations", "hf"):
-                if block not in new and old and old.get(block):
-                    new[block] = old[block]
-            new["checked"] = (old or {}).get("checked")
-            new["note"] = "; ".join(failed)
-            row = common.keep_good(old, new, lambda r: has_numbers(r) and not r.get("note"))
-            if row is new:           # nothing was known before: store what did answer, still due
-                row = {k: v for k, v in new.items() if k not in ("note",) and v is not None}
-                row["last_attempt"] = {"at": common.now(), "note": new["note"][:200]}
-            else:                    # the earlier row is kept; add what did answer today
-                for block in ("github", "citations", "hf"):
-                    if block in new:
-                        row[block] = new[block]
-                row["history"] = new["history"]
-            rows[bench["id"]] = row
-            common.say(f"  {bench['id']} {bench.get('name', '')}: kept earlier numbers ({new['note'][:120]})")
+            note = "; ".join(failed)
+            new["last_attempt"] = {"at": common.now(), "note": note[:200], "answered": answered}
+            rows[bench["id"]] = {**old, **new}
+            common.say(f"  {bench['id']} {bench.get('name', '')}: kept earlier numbers ({note[:120]})")
         else:
             counts["ok"] += 1
+            new.update({block: old[block] for block in cached if block in old})
+            # A successful retry must not extend the lifetime of an older answer.
+            new["checked"] = min(a["checked"] for a in answered.values())
+            if bench["id"] in waiting and "github" in answered and new["checked"] != today.isoformat():
+                new["repo_checked"] = answered["github"]["checked"]
             rows[bench["id"]] = new
             gh, ci, hf = new.get("github") or {}, new.get("citations") or {}, new.get("hf") or {}
             parts = [f"{gh['stars']} stars" if "stars" in gh else None, f"{ci['count']} citations" if "count" in ci else None,

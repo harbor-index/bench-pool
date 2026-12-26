@@ -7,17 +7,19 @@ import subprocess
 import sys
 from pathlib import Path
 
-from bp import common, priority, resolve, site_check
+from bp import common, daily, priority, resolve, site_check
 from bp.collect import announcements
-from bp.judge import queue, release, scores
+from bp.judge import queue, release, scores, verify
 
 
 def prepare(data, work):
-    """Use the existing catalogue without rediscovering or screening it."""
+    """Keep unpublished reviews and IDs in a separate workspace."""
     state = work / "state"
     if state.exists():
         raise SystemExit(f"{state} already exists. Continue with the next stage.")
-    shutil.copytree(data / "state", state)
+    shutil.copytree(data / "state", state,
+                    ignore=shutil.ignore_patterns("score_reviews.jsonl", "verification.jsonl", "series.jsonl"))
+    common.write_jsonl(state / "series.jsonl", [])
     for name in ("task-scopes.json", "adapter-links.json", "priority-reviews.json"):
         if (data / name).exists():
             shutil.copy(data / name, work)
@@ -32,20 +34,20 @@ def prepare(data, work):
 def selection(work, ids_file, *, reviewed=False):
     """Resolve requested IDs to their canonical benchmarks before selecting work."""
     state = work / "state"
-    profiles = common.by_id(common.read_jsonl(state / "profiles.jsonl"))
-    roots = {b["id"] for b in queue.benchmarks(state)}
+    st = priority.load(state)
+    profiles = st["profiles"]
+    candidates = queue.source_index(state, st)
     if ids_file:
         merged = common.read_json(work / "ids.json")["merged"]
         ids = {resolve._final(i, merged) for i in queue.read_ids(None, ids_file)}
-        if not ids or ids - roots:
-            raise SystemExit(f"Check the selection. Unknown root IDs: {sorted(ids - roots)}")
-        roots = ids
+        if not ids or ids - candidates.keys():
+            raise SystemExit(f"Check the selection. Unknown or unavailable IDs: {sorted(ids - candidates.keys())}")
+        candidates = {i: candidates[i] for i in ids}
     if reviewed:
-        version, _ = queue.prompt("profile")
-        eligible = [i for i in roots if queue.reviewed(profiles.get(i), version)]
+        eligible = [i for i in candidates if queue.reviewed(profiles.get(i))]
     else:
-        eligible = [i for i in roots if queue.needs_backfill(profiles.get(i))]
-    ranks = {r["id"]: priority.LEVELS.index(r["level"]) for r in common.read_jsonl(state / "priority.jsonl")}
+        eligible = [i for i, b in candidates.items() if queue.migration_due(b, profiles.get(i))]
+    ranks = {r["id"]: (*priority.LEVELS, None).index(r["level"]) for r in common.read_jsonl(state / "priority.jsonl")}
     return sorted(eligible, key=lambda i: (ranks.get(i, len(priority.LEVELS)), i))
 
 
@@ -54,7 +56,8 @@ def report_ids(state, ids):
     match = priority.source_matcher(benches)
     by_id = common.by_id(benches)
     cards = announcements.entries(state, common.read_json(state / "model_cards.json")["benchmarks"])
-    selected = {(c["url"], c["model"]) for entry in cards if priority.top_of(match(entry), by_id) in ids
+    roots = {priority.top_of(i, by_id) for i in ids}
+    selected = {(c["url"], c["model"]) for entry in cards if priority.top_of(match(entry), by_id) in roots
                 for c in entry.get("cards", [])}
     return [r["id"] for r in common.read_jsonl(state / "release_reports.jsonl")
             if (r["card"]["url"], r["card"]["model"]) in selected]
@@ -73,11 +76,14 @@ def require_complete(work):
     readings = common.by_id(st["release_readings"])
     for rid in report_ids(state, ids):
         report, row = reports[rid], readings.get(rid, {})
-        if not release.current_reading(report, row):
+        if not release.current_reading(report, row) or row.get("prompt") != release.VERSION:
             raise SystemExit(f"Release report pending: {report['card']['url']}")
     mentions = {i: m for i, m in priority.mentions(st).items() if i in ids}
     if next(scores.batches(st, mentions, common.today()), None):
         raise SystemExit("External score reviews pending")
+    priority.prepare_scores(st, mentions, common.today())
+    if pending := verify.pending(st):
+        raise SystemExit(f"{len(pending)} research assessments pending")
 
 
 def usage(work):
@@ -90,7 +96,7 @@ def usage(work):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("prepare", "sources", "profile", "reports", "scores", "export", "usage"))
+    parser.add_argument("stage", choices=("prepare", "sources", "reports", "catalogue", "profile", "scores", "verify", "export", "usage"))
     parser.add_argument("--apply", action="store_true", help="execute the selected stage")
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--ids-file", type=Path)
@@ -102,12 +108,14 @@ def main(argv=None):
     state = work / "state"
     if stage == "usage":
         return usage(work)
-    paid = stage in ("profile", "reports", "scores")
+    if stage == "catalogue" and not args.all:
+        parser.error("Catalogue discovery requires --all")
+    paid = stage in ("profile", "reports", "scores", "verify")
     if paid and not (args.ids_file or args.all):
         parser.error("Choose --ids-file or --all for model stages")
     if stage != "prepare" and not (state / "benchmarks.jsonl").is_file():
         parser.error("Prepare the local review first")
-    if paid:
+    if paid and stage != "reports":
         ids = selection(work, args.ids_file, reviewed=stage != "profile")
         common.say(f"{len(ids)} eligible benchmarks for {stage}")
         if not ids:
@@ -125,12 +133,20 @@ def main(argv=None):
     local = ("--state-dir", state)
     if stage == "sources":
         strict = ["--strict"] if args.all else []
-        code = run("collect.radar", *local, "--no-snapshots", "--refresh", *strict)
+        code = (run("collect.radar", *local, "--refresh", *strict)
+                or run("collect.harbor", *local) or run("collect.boards", *local, *(["--all"] if args.all else [])))
         if code:
             return code
         cards = announcements.entries(state, common.read_json(state / "model_cards.json")["benchmarks"])
         count = sum(len(b.get("cards", [])) for b in cards)
-        return run("collect.reports", *local, "--limit", count, *strict)
+        return run("collect.reports", *local, "--discover", "--limit", count, *strict)
+    if stage == "catalogue":
+        for label, (module, *params) in daily.catalogue_steps(state):
+            if code := run(module.removeprefix("bp."), *params):
+                return code
+            if label == "screen" and queue.screen_due(resolve.candidate_file(state), state):
+                raise SystemExit("Screening incomplete. Resume from the saved catalogue.")
+        return 0
     if stage == "export":
         if args.all:
             require_complete(work)
@@ -145,7 +161,11 @@ def main(argv=None):
         return code
 
     if stage == "reports":
-        reports = report_ids(state, set(ids))
+        if args.all:
+            reports = [r["id"] for r in common.read_jsonl(state / "release_reports.jsonl")]
+        else:
+            requested = selection(work, args.ids_file) + selection(work, args.ids_file, reviewed=True)
+            reports = report_ids(state, set(requested))
         if not reports:
             common.say("No matching reports")
             return 0
@@ -160,6 +180,9 @@ def main(argv=None):
         if not code and args.all and (pending := selection(work, None)):
             raise SystemExit(f"{len(pending)} profiles pending: {', '.join(pending[:10])}")
         return code
+    if stage == "verify":
+        return run("judge.verify", *local, "--apply", "--backfill", "--all", "--ids-file", chosen,
+                   "--workers", args.workers or 4)
     boards = common.read_json(state / "leaderboards.json")["benchmarks"]
     if any(b.get("top") and "scores" not in b for b in boards):
         parser.error("Refresh leaderboard rows with the sources stage before reviewing scores")

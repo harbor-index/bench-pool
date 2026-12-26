@@ -1,8 +1,4 @@
-"""`run` with the api backend: take what is due, ask the endpoint, validate, merge into state.
-
-Shared by both backends: `screen_text` / `profile_text` (what the judge is shown) and
-`Counter` (the RESULT counters).
-"""
+"""`run` with the api backend: take what is due, ask the endpoint, validate, merge into state."""
 from __future__ import annotations
 
 import json
@@ -13,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from bp import common
-from bp.judge import api, packets, queue, schema, scores, store
+from bp.judge import api, packets, queue, records, schema, scope, store
 from bp.judge.reader import Reader
 
 SCREEN_BATCH = 20
@@ -31,39 +27,31 @@ class Counter(dict):
             self[key] = self.get(key, 0) + n
 
 
-def screen_text(candidate: dict) -> str:
-    rec = store.screen_record(candidate)
-    lines = [f"id: {rec['id']}", f"title: {rec['title']}"]
-    if rec["source"]:
-        lines.append(f"source: {rec['source']}")
-    if rec["origin"]:
-        lines.append(f"origin: {rec['origin']}")
-    if rec["links"]:
-        lines.append("links: " + " ; ".join(rec["links"]))
-    lines.append("text: " + (rec["text"] or "(none)"))
-    return "\n".join(lines)
-
-
 def screen_message(candidates: list[dict]) -> str:
-    return ("RECORDS\n\n" + "\n\n".join(screen_text(c) for c in candidates)
+    return ("RECORDS\n\n" + "\n\n".join(queue.screen_text(c) for c in candidates)
             + f"\n\nReply with one JSON array of {len(candidates)} objects, one per record in the order given, and nothing else.")
 
 
-def profile_message(packet: dict, previous=None) -> str:
-    context = ""
-    if family := packet.get("family"):
-        context += f"Catalogue relationship to check: {family}\n"
-    if previous:
-        context += "Previous evaluation for comparison only: " + json.dumps(previous, ensure_ascii=False) + "\n"
-    return (f"Benchmark id: {packet['id']}\n{context}\nWHAT WAS READ\n\n{packet['text']}\n\n"
-            "Reply with the one JSON object for this benchmark, as described, and nothing else.")
+def profile_input(packet: dict):
+    text, sections = packet["text"], packet.get("sections", [])
+    docs = records.documents(text, sections)
+    sources, values = records.numbered(records.passages(docs))
+    content = {"id": packet["id"], "name": packet.get("name"), "family": packet.get("family"),
+               "catalogue": text.partition("\n\n## [s")[0],
+               "sources": sources}
+    return json.dumps(content, ensure_ascii=False), sources, values
 
 
-def refresh(state_dir: Path, cache: packets.Cache, limit: int = queue.REFRESH_LIMIT) -> None:
+def profile_message(packet: dict) -> str:
+    return profile_input(packet)[0]
+
+
+def refresh(state_dir: Path, cache: packets.Cache, limit: int = queue.REFRESH_LIMIT, only=None) -> dict:
     """Re-read READMEs and pages older than their refetch age, so a changed source makes its benchmark due."""
-    done = queue.refresh(state_dir, cache, limit)
+    done = queue.refresh(state_dir, cache, limit, only)
     if done["stale"]:
         common.say(f"profile: {done['stale']} profiled benchmarks had sources to read again; re-read {done['refreshed']}")
+    return done
 
 
 def _exit(counts: Counter, stopped: bool) -> int:
@@ -77,9 +65,9 @@ def _exit(counts: Counter, stopped: bool) -> int:
 # ------------------------------------------------------------------ screen
 
 def run_screen(state_dir: Path, candidates: Path, limit: int | None, ids: list[str], force: bool,
-               workers: int = 2, waits=None) -> tuple[Counter, int]:
+               workers: int = 2, waits=None, *, restricted=False) -> tuple[Counter, int]:
     version, system = queue.prompt("screen")
-    due = queue.screen_due(candidates, state_dir, ids, force)[: limit or None]
+    due = queue.screen_due(candidates, state_dir, ids, force, restricted=restricted)[: limit or None]
     counts, stop, model = Counter(), threading.Event(), api.model_name()
     reason: list[str] = []
     chunks = [due[i:i + SCREEN_BATCH] for i in range(0, len(due), SCREEN_BATCH)]
@@ -89,8 +77,12 @@ def run_screen(state_dir: Path, candidates: Path, limit: int | None, ids: list[s
             counts.add("not_asked", len(chunk))
             return
         counts.add("attempted", len(chunk))
+        message = screen_message(chunk)
+        request_id = records.request_id(system, message)
         try:
-            reply = api.complete(system, screen_message(chunk), waits=waits)
+            reply = api.complete(system, message, waits=waits)
+            records.record(state_dir, "screen", request_id=request_id, model=model, system=system, request=message,
+                           answer=store.answer_text(reply))
             answers = store.parse_json(reply, list)
         except api.Unavailable as err:
             counts.add("refused" if isinstance(err, api.Refused) else "failed")
@@ -109,15 +101,20 @@ def run_screen(state_dir: Path, candidates: Path, limit: int | None, ids: list[s
             answer = got.get(cand["rid"])
             if answer is None:
                 counts.add("rejected")
+                records.record(state_dir, "screen-checks", request_id=request_id, candidate=cand["rid"],
+                               problems=["missing answer"], validated=None)
                 common.say(f"screen {cand['rid']}: rejected: no answer for this id")
                 continue
             clean, problems = schema.validate_screen(answer, cand)
+            records.record(state_dir, "screen-checks", request_id=request_id, candidate=cand["rid"],
+                           problems=problems, validated=clean)
             if clean is None:
                 counts.add("rejected")
                 common.say(f"screen {cand['rid']}: rejected: {'; '.join(problems)}")
                 continue
             counts.add("fixed" if problems else "ok")
-            rows.append(store.stamp("screen", clean, "api", model, version))
+            rows.append(store.stamp("screen", clean, "api", model, version,
+                                    {"input": common.digest(queue.screen_text(cand))}))
             common.say(f"screen {cand['rid']}: {'benchmark ' + clean['name'] if clean['bench'] else 'not a benchmark'}"
                        + (f" (fixed: {'; '.join(problems)})" if problems else ""))
         store.merge("screen", state_dir, rows)
@@ -132,20 +129,21 @@ def run_screen(state_dir: Path, candidates: Path, limit: int | None, ids: list[s
 # ------------------------------------------------------------------ profile
 
 def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: list[str], force: bool,
-                workers: int = 3, waits=None, *, backfill=False, finalize_backfill=False) -> tuple[Counter, int]:
+                workers: int = 3, waits=None, *, backfill=False, finalize_backfill=False, restricted=False) -> tuple[Counter, int]:
     version, system = queue.prompt("profile")
     deadline = float(os.environ.get("BP_PROFILE_DEADLINE") or "inf")
+    counts = Counter()
     if not backfill and time.time() < deadline:
-        refresh(state_dir, cache)
-    pending = queue.profile_due(state_dir, cache, version, ids, force, backfill=backfill)
+        counts.update(refresh(state_dir, cache, only=set(ids) if restricted else None))
+    pending = queue.profile_due(state_dir, cache, version, ids, force, backfill=backfill, restricted=restricted)
     due = queue.select_profiles(pending, limit, ids)
     common.say(f"profile: {len(pending)} due, {len(due)} selected")
     path = state_dir / queue.STATE_FILE["profile"]
     previous = common.by_id(common.read_jsonl(path)) if due else {}
-    counts, model = Counter(), api.model_name()
+    model = api.model_name()
     names = {b["id"]: b["name"] for b in common.read_jsonl(state_dir / "benchmarks.jsonl")}
     counts.update(queued=len(pending), selected=len(due), waiting=len(pending) - len(due))
-    reader = Reader("profile", system, backfill=backfill, deadline=deadline, waits=waits)
+    reader = Reader("profile", system, state=state_dir, backfill=backfill, deadline=deadline, waits=waits)
     stop = reader.stopped
     batch = []
     lock = threading.Lock()
@@ -155,7 +153,12 @@ def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: l
     def checkpoint():
         nonlocal saved
         if batch:
-            saved += store.merge("profile", state_dir, batch)["written"]
+            if finalize_backfill:
+                previous.update(common.by_id(batch))
+                common.write_jsonl(path, list(previous.values()))
+                saved += len(batch)
+            else:
+                saved += store.merge("profile", state_dir, batch)["written"]
             batch.clear()
             reader.progress(saved, len(due))
 
@@ -165,7 +168,7 @@ def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: l
             if len(batch) >= 30:
                 checkpoint()
 
-    def one(item: tuple[dict, str]) -> tuple[str, dict | None] | None:
+    def one(item: tuple[dict, str]) -> None:
         bench, why_due = item
         if time.time() >= deadline:
             counts.add("deferred")
@@ -182,11 +185,15 @@ def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: l
         for note in packet["notes"]:
             common.say(f"profile {bench['id']}: {note}")
         sources = packets.source_urls(bench)
-        lost = store.lost_source(previous.get(bench["id"]), packet["read"])
+        # Rebuild from current sources in the isolated workspace. Daily retains good
+        # reviews through a temporary outage of a previously used source.
+        lost = None if finalize_backfill else store.lost_source(previous.get(bench["id"]), packet["read"])
         if lost or not packets.has_material(packet):
             counts.add("unreadable")
-            save(dict(packets.unreadable_row(packet, "api", version), source_urls=sources))
             status = f"missing {lost}, kept earlier profile" if lost else "nothing to read"
+            records.record(state_dir, "profile-checks", benchmark=bench["id"], source_input=packet["input"],
+                           read=packet["read"], problems=[status], validated=None)
+            save(dict(packets.unreadable_row(packet, "api", version), source_urls=sources))
             common.say(f"profile {bench['id']}: {status} ({why_due})")
             return
         if stop.is_set():
@@ -199,11 +206,14 @@ def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: l
             counts.add("attempted")
         bid = bench["id"]
         try:
-            old = previous.get(bid)
-            prior = scores.comparison(bench, old) if old and old.get("include") == "yes" else None
-            packet["family"] = names.get(bench.get("parent"))
-            answer = reader.ask(f"profile {bid}", profile_message(packet, prior), lambda r: store.parse_json(r, dict),
-                                benchmark=bid)
+            packet["family"] = names.get(bench.get("parent") or bench.get("proposed_parent"))
+            message, numbered, values = profile_input(packet)
+            request_id = records.request_id(system, message)
+            answer = reader.ask(f"profile {bid}", message, lambda r: store.parse_json(r, dict),
+                                benchmark=bid, source_input=packet["input"], request_id=request_id)
+            scope_id = None
+            if answer.get("include") == "yes":
+                answer, scope_id = scope.review(reader, packet, numbered, values, answer, request_id)
         except api.Unavailable as err:
             counts.add("refused" if isinstance(err, api.Refused) else "failed")
             counts.add("attempted", -1)
@@ -214,49 +224,30 @@ def run_profile(state_dir: Path, cache: packets.Cache, limit: int | None, ids: l
             if reader.defer(item, err):
                 return
             counts.add("failed")
-            if isinstance(err, ValueError):
-                return bid, None
             return
-        clean, problems = schema.validate_profile(answer, packet["text"], bench["id"])
-        if clean is None:
+        row, problems = store.profile(state_dir, packet, answer, "api", model, version, system,
+                                      request_id=request_id, scope_request_id=scope_id)
+        if row is None:
             if reader.defer(item):
                 return
             counts.add("rejected")
             common.say(f"profile {bench['id']}: rejected: {'; '.join(problems)}")
-            return bench["id"], None
-        row = store.stamp("profile", clean, "api", model, version, packet)
-        if why_due == "evidence":
-            row["evidence_checked"] = packet["input"]
-        if prior:
-            scores.carry_context(bench, old, row, answer.get("same_evaluation"))
-        common.say(f"profile {bench['id']} {bench.get('name')}: include {clean['include']} ({why_due})"
+            return
+        common.say(f"profile {bench['id']} {bench.get('name')}: include {row['include']} ({why_due})"
                    + (f"; fixed: {'; '.join(problems)}" if problems else ""))
         if row["include"] == "unreadable":
             counts.add("unreadable")
             row["source_urls"] = sources
-            if finalize_backfill:
-                return bench["id"], row
         else:
             counts.add("fixed" if problems else "ok")
         save(row)
 
     with ThreadPoolExecutor(max(1, workers)) as pool:
         counts["deferred"] = 0
-        pending = {}
         for items in reader.passes(due):
-            pending.update(result for result in pool.map(one, items) if result)
+            list(pool.map(one, items))
             checkpoint()
-    code = _exit(counts, stop.is_set())
-    answered = counts["ok"] + counts["fixed"] + len(pending)
-    if finalize_backfill and pending and answered == len(due):
-        # Count completed reviews from earlier runners too, even if the last reply was malformed.
-        rows = common.by_id(common.read_jsonl(path))
-        if any(queue.reviewed(row, version) for row in rows.values()):
-            rows.update(pending)
-            common.write_jsonl(path, [row for row in rows.values() if row is not None])
-            saved += counts["unreadable"]
-            common.say(f"profile: {counts['unreadable']} unreadable, {len(pending) - counts['unreadable']} left for daily")
-            code = 0
-    if saved < len(due) or pending:
+    if saved < len(due):
         reader.progress(saved, len(due))
+    code = _exit(counts, stop.is_set())
     return counts, code
