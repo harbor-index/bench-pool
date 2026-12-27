@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-26",
+ "as_of": "2026-12-27",
  "snapshots": [
   {
    "id": "llm_stats_2026-08-17",
@@ -76,7 +76,7 @@
   {
    "id": "epoch",
    "source": "Epoch AI",
-   "crawled": "2026-12-26",
+   "crawled": "2026-12-27",
    "url": "https://epoch.ai/benchmarks",
    "benchmarks": 99,
    "score_rows": 6054
@@ -2825,7 +2825,7 @@
    "source_id": "aa-analystagent",
    "snapshot": "artificial_analysis_2026-08-25",
    "url": "https://artificialanalysis.ai/evaluations/aa-analyst-agent",
-   "released": null,
+   "released": "2026-08-10",
    "scores": [
     {
      "model": "Gemini 3.7 Flash (high)",
@@ -25244,7 +25244,7 @@
    "source_id": "apex-agents-aa",
    "snapshot": "artificial_analysis_2026-08-25",
    "url": "https://artificialanalysis.ai/evaluations/apex-agents-aa",
-   "released": null,
+   "released": "2026-04-08",
    "scores": [
     {
      "model": "Gemini 3.5 Flash (high)",
@@ -25622,7 +25622,7 @@
    "source_id": "automationbench-aa",
    "snapshot": "artificial_analysis_2026-08-25",
    "url": "https://artificialanalysis.ai/evaluations/automationbench-aa",
-   "released": null,
+   "released": "2026-07-06",
    "scores": [
     {
      "model": "Gemini 3.7 Flash (high)",
@@ -39533,7 +39533,7 @@
    "source_id": "enterpriseops-gym-aa",
    "snapshot": "artificial_analysis_2026-08-25",
    "url": "https://artificialanalysis.ai/evaluations/enterprise-ops-gym-aa",
-   "released": null,
+   "released": "2026-07-08",
    "scores": [
     {
      "model": "Claude Fable 5 (Adaptive Reasoning, Max Effort, Opus 4.8 Fallback)",
@@ -52194,7 +52194,7 @@
    "source_id": "harvey-lab-aa",
    "snapshot": "artificial_analysis_2026-08-25",
    "url": "https://artificialanalysis.ai/evaluations/harvey-lab-aa",
-   "released": null,
+   "released": "2026-07-07",
    "scores": [
     {
      "model": "Kimi K3 (max)",
@@ -65040,7 +65040,7 @@
    "source_id": "itbench-aa",
    "snapshot": "artificial_analysis_2026-08-25",
    "url": "https://artificialanalysis.ai/evaluations/itbench-aa",
-   "released": null,
+   "released": "2026-05-27",
    "scores": [
     {
      "model": "GPT-5.6 Sol (max)",
@@ -69612,7 +69612,7 @@
    "source_id": "mlcr-aa",
    "snapshot": "artificial_analysis_2026-08-25",
    "url": "https://artificialanalysis.ai/evaluations/mlcr-aa",
-   "released": null,
+   "released": "2026-08-21",
    "scores": [
     {
      "model": "Claude Fable 5 (Adaptive Reasoning, Max Effort, Opus 4.8 Fallback)",
@@ -161699,7 +161699,7 @@
    "source_id": "aa-briefcase",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/aa-briefcase",
-   "released": null,
+   "released": "2026-06-18",
    "scores": [
     {
      "model": "Grok 4.6",
@@ -161839,7 +161839,7 @@
    "source_id": "aa-lcr",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/aa-lcr",
-   "released": null,
+   "released": "2025-08-05",
    "scores": [
     {
      "model": "Muse Glimmer-30B",
@@ -162193,7 +162193,7 @@
    "source_id": "activitynet",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/activitynet",
-   "released": null,
+   "released": "2015-06",
    "scores": [
     {
      "model": "GPT-4o",
@@ -162233,7 +162233,7 @@
    "source_id": "advancedif",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/advancedif",
-   "released": null,
+   "released": "2025-11-13",
    "scores": [
     {
      "model": "MAI-Thinking-1",
@@ -162298,7 +162298,7 @@
    "source_id": "aethercode",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/aethercode",
-   "released": null,
+   "released": "2025-08-22",
    "scores": [
     {
      "model": "Seed 2.1 Turbo",
@@ -162352,7 +162352,7 @@
    "source_id": "agents-last-exam",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/agents-last-exam",
-   "released": null,
+   "released": "2026-06-03",
    "scores": [
     {
      "model": "GPT-5.6 Sol",
@@ -162501,7 +162501,7 @@
    "source_id": "agent-startup-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/agent-startup-bench",
-   "released": null,
+   "released": "2026-06-23",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -163170,7 +163170,7 @@
    "source_id": "aider",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/aider",
-   "released": null,
+   "released": "2023-07-02",
    "scores": [
     {
      "model": "DeepSeek-V2.5",
@@ -163247,7 +163247,7 @@
    "source_id": "aider-polyglot",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/aider-polyglot",
-   "released": null,
+   "released": "2024-12-21",
    "scores": [
     {
      "model": "GPT-5",
@@ -163539,7 +163539,7 @@
    "source_id": "aider-polyglot-edit",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/aider-polyglot-edit",
-   "released": null,
+   "released": "2024-12-21",
    "scores": [
     {
      "model": "DeepSeek-V3",
@@ -166276,7 +166276,7 @@
    "source_id": "alpacaeval-2.0",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/alpacaeval-2.0",
-   "released": null,
+   "released": "2024-01-03",
    "scores": [
     {
      "model": "Granite 3.3 8B Base",
@@ -166454,7 +166454,7 @@
    "source_id": "amo-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/amo-bench",
-   "released": null,
+   "released": "2025-10-30",
    "scores": [
     {
      "model": "MAI-Code-1-Flash",
@@ -166494,7 +166494,7 @@
    "source_id": "androidbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/androidbench",
-   "released": null,
+   "released": "2026-03-05",
    "scores": [
     {
      "model": "Qwen3.8 Max",
@@ -166930,7 +166930,7 @@
    "source_id": "apex-agents",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/apex-agents",
-   "released": null,
+   "released": "2026-01-20",
    "scores": [
     {
      "model": "Grok 4.6",
@@ -167054,7 +167054,7 @@
    "source_id": "apex-swe",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/apex-swe",
-   "released": null,
+   "released": "2026-01-13",
    "scores": [
     {
      "model": "Grok 4.6",
@@ -167158,7 +167158,7 @@
    "source_id": "arc",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/arc",
-   "released": null,
+   "released": "2019-11-05",
    "scores": [
     {
      "model": "Gemini 2.5 Flash-Lite",
@@ -167325,7 +167325,7 @@
    "source_id": "arcagi2",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/arcagi2",
-   "released": null,
+   "released": "2025-05-17",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -167376,7 +167376,7 @@
    "source_id": "arc-agi-3",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/arc-agi-3",
-   "released": null,
+   "released": "2026-03-24",
    "scores": [
     {
      "model": "Claude Opus 5",
@@ -167452,7 +167452,7 @@
    "source_id": "arc-agi-v2",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/arc-agi-v2",
-   "released": null,
+   "released": "2025-03-24",
    "scores": [
     {
      "model": "GPT-5.5",
@@ -168245,7 +168245,7 @@
    "source_id": "arena-hard",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/arena-hard",
-   "released": null,
+   "released": "2024-04-20",
    "scores": [
     {
      "model": "Qwen3 235B A22B",
@@ -168588,7 +168588,7 @@
    "source_id": "arena-hard-v2",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/arena-hard-v2",
-   "released": null,
+   "released": "2025-04-23",
    "scores": [
     {
      "model": "MiMo-V2-Flash",
@@ -168854,7 +168854,7 @@
    "source_id": "artifacts-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/artifacts-bench",
-   "released": null,
+   "released": "2025-07-07",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -169029,7 +169029,7 @@
    "source_id": "arxivmath",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/arxivmath",
-   "released": null,
+   "released": "2026-02-04",
    "scores": [
     {
      "model": "Claude Sonnet 5",
@@ -169093,7 +169093,7 @@
    "source_id": "attaq",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/attaq",
-   "released": null,
+   "released": "2023-11-07",
    "scores": [
     {
      "model": "Granite 3.3 8B Base",
@@ -169156,7 +169156,7 @@
    "source_id": "autologi",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/autologi",
-   "released": null,
+   "released": "2025-02-24",
    "scores": [
     {
      "model": "Kimi K2-Instruct-0905",
@@ -169207,7 +169207,7 @@
    "source_id": "automationbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/automationbench",
-   "released": null,
+   "released": "2026-04-21",
    "scores": [
     {
      "model": "GLM-5.3",
@@ -169380,7 +169380,7 @@
    "source_id": "automationbench-aa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/automationbench-aa",
-   "released": null,
+   "released": "2026-07-06",
    "scores": [
     {
      "model": "Grok 4.5",
@@ -169421,7 +169421,7 @@
    "source_id": "babyvision",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/babyvision",
-   "released": null,
+   "released": "2026-01-10",
    "scores": [
     {
      "model": "Kimi K3",
@@ -169572,7 +169572,7 @@
    "source_id": "bankertoolbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/bankertoolbench",
-   "released": null,
+   "released": "2026-04-13",
    "scores": [
     {
      "model": "MiniMax M3",
@@ -169786,7 +169786,7 @@
    "source_id": "bc-vl",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/bc-vl",
-   "released": null,
+   "released": "2025-08-07",
    "scores": [
     {
      "model": "Qwen3.7-Plus",
@@ -169829,7 +169829,7 @@
    "source_id": "beam-128k",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/beam-128k",
-   "released": null,
+   "released": "2025-10-31",
    "scores": [
     {
      "model": "Muse Glimmer-30B",
@@ -169871,7 +169871,7 @@
    "source_id": "benchcad",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/benchcad",
-   "released": null,
+   "released": "2026-05-11",
    "scores": [
     {
      "model": "GPT-5.6 Sol",
@@ -170017,7 +170017,7 @@
    "source_id": "beyond-aime",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/beyond-aime",
-   "released": null,
+   "released": "2025-06-17",
    "scores": [
     {
      "model": "Seed 2.1 Turbo",
@@ -170105,7 +170105,7 @@
    "source_id": "bfcl",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/bfcl",
-   "released": null,
+   "released": "2024-02-26",
    "scores": [
     {
      "model": "Llama 3.1 405B Instruct",
@@ -170266,7 +170266,7 @@
    "source_id": "bfcl-v2",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/bfcl-v2",
-   "released": null,
+   "released": "2024-08-19",
    "scores": [
     {
      "model": "Llama 3.3 70B Instruct",
@@ -170355,7 +170355,7 @@
    "source_id": "bfcl-v3",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/bfcl-v3",
-   "released": null,
+   "released": "2024-09-19",
    "scores": [
     {
      "model": "GLM-4.5",
@@ -170616,7 +170616,7 @@
    "source_id": "bfcl-v3-multiturn",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/bfcl-v3-multiturn",
-   "released": null,
+   "released": "2024-09-19",
    "scores": [
     {
      "model": "MiniMax M2.5",
@@ -170670,7 +170670,7 @@
    "source_id": "bfcl-v4",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/bfcl-v4",
-   "released": null,
+   "released": "2025-07-17",
    "scores": [
     {
      "model": "Qwen3.7 Max",
@@ -170943,7 +170943,7 @@
    "source_id": "big-bench-audio",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/big-bench-audio",
-   "released": null,
+   "released": "2024-12-20",
    "scores": [
     {
      "model": "Nova 2 Sonic",
@@ -171145,7 +171145,7 @@
    "source_id": "big-bench-hard",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/big-bench-hard",
-   "released": null,
+   "released": "2022-10-17",
    "scores": [
     {
      "model": "Claude 3.5 Sonnet",
@@ -171518,7 +171518,7 @@
    "source_id": "bigcodebench-hard",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/bigcodebench-hard",
-   "released": null,
+   "released": "2024-07-18",
    "scores": [
     {
      "model": "Qwen2.5-Coder 32B Instruct",
@@ -171623,7 +171623,7 @@
    "source_id": "biolp-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/biolp-bench",
-   "released": null,
+   "released": "2024-08-26",
    "scores": [
     {
      "model": "Grok-4.1 Thinking",
@@ -171664,7 +171664,7 @@
    "source_id": "biomysterybench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/biomysterybench",
-   "released": null,
+   "released": "2026-04-29",
    "scores": [
     {
      "model": "Claude Opus 5",
@@ -171840,7 +171840,7 @@
    "source_id": "bixbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/bixbench",
-   "released": null,
+   "released": "2025-02-28",
    "scores": [
     {
      "model": "GPT-5.5",
@@ -172092,7 +172092,7 @@
    "source_id": "blueprint-bench-2",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/blueprint-bench-2",
-   "released": null,
+   "released": "2026-05-04",
    "scores": [
     {
      "model": "Claude Fable 5",
@@ -173206,7 +173206,7 @@
    "source_id": "browsecomp-vl",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/browsecomp-vl",
-   "released": null,
+   "released": "2025-08-07",
    "scores": [
     {
      "model": "GLM-5V-Turbo",
@@ -173248,7 +173248,7 @@
    "source_id": "browsecomp-zh",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/browsecomp-zh",
-   "released": null,
+   "released": "2025-04-27",
    "scores": [
     {
      "model": "Qwen3.5-397B-A17B",
@@ -173655,7 +173655,7 @@
    "source_id": "cc-ocr",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/cc-ocr",
-   "released": null,
+   "released": "2024-12-03",
    "scores": [
     {
      "model": "Qwen3.6 Plus",
@@ -174372,7 +174372,7 @@
    "source_id": "chartmuseum",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/chartmuseum",
-   "released": null,
+   "released": "2025-05-19",
    "scores": [
     {
      "model": "Claude Sonnet 5",
@@ -174754,7 +174754,7 @@
    "source_id": "chartqapro",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/chartqapro",
-   "released": null,
+   "released": "2025-04-07",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -175722,7 +175722,7 @@
    "source_id": "ci-memories-coverage",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/ci-memories-coverage",
-   "released": null,
+   "released": "2025-11-18",
    "scores": [
     {
      "model": "Muse Glimmer-30B",
@@ -175764,7 +175764,7 @@
    "source_id": "ci-memories-violation",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/ci-memories-violation",
-   "released": null,
+   "released": "2025-11-18",
    "scores": [
     {
      "model": "Muse Glimmer-30B",
@@ -175806,7 +175806,7 @@
    "source_id": "claw-eval",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/claw-eval",
-   "released": null,
+   "released": "2026-04-07",
    "scores": [
     {
      "model": "Kimi K2.6",
@@ -176079,7 +176079,7 @@
    "source_id": "cl-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/cl-bench",
-   "released": null,
+   "released": "2026-02-03",
    "scores": [
     {
      "model": "Hy3",
@@ -176131,7 +176131,7 @@
    "source_id": "cl-bench-(life)",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/cl-bench-(life)",
-   "released": null,
+   "released": "2026-04-29",
    "scores": [
     {
      "model": "Hy3",
@@ -176173,7 +176173,7 @@
    "source_id": "cloningscenarios",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/cloningscenarios",
-   "released": null,
+   "released": "2024-07-14",
    "scores": [
     {
      "model": "Grok-4.1 Thinking",
@@ -176379,7 +176379,7 @@
    "source_id": "cmt-benchmark",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/cmt-benchmark",
-   "released": null,
+   "released": "2025-10-06",
    "scores": [
     {
      "model": "Hy3",
@@ -176794,7 +176794,7 @@
    "source_id": "cohere-agentic-question-answering",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/cohere-agentic-question-answering",
-   "released": null,
+   "released": "2026-05-20",
    "scores": [
     {
      "model": "Command A+",
@@ -176835,7 +176835,7 @@
    "source_id": "cohere-data-analysis",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/cohere-data-analysis",
-   "released": null,
+   "released": "2026-05-20",
    "scores": [
     {
      "model": "Command A+",
@@ -176876,7 +176876,7 @@
    "source_id": "cohere-memory-usage-quality",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/cohere-memory-usage-quality",
-   "released": null,
+   "released": "2026-05-20",
    "scores": [
     {
      "model": "Command A+",
@@ -177106,7 +177106,7 @@
    "source_id": "common-voice-15",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/common-voice-15",
-   "released": null,
+   "released": "2023-09",
    "scores": [
     {
      "model": "Qwen2.5-Omni-7B",
@@ -177147,7 +177147,7 @@
    "source_id": "complexfuncbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/complexfuncbench",
-   "released": null,
+   "released": "2025-01-17",
    "scores": [
     {
      "model": "GPT-4o",
@@ -177325,7 +177325,7 @@
    "source_id": "contphy",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/contphy",
-   "released": null,
+   "released": "2024-02-09",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -177379,7 +177379,7 @@
    "source_id": "corpusqa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/corpusqa",
-   "released": null,
+   "released": "2026-01-21",
    "scores": [
     {
      "model": "MAI-Thinking-1",
@@ -177420,7 +177420,7 @@
    "source_id": "corpusqa-1m",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/corpusqa-1m",
-   "released": null,
+   "released": "2026-01-21",
    "scores": [
     {
      "model": "DeepSeek-V4-Pro-Max",
@@ -177485,7 +177485,7 @@
    "source_id": "countbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/countbench",
-   "released": null,
+   "released": "2023-02-23",
    "scores": [
     {
      "model": "Qwen3.6-27B",
@@ -177600,7 +177600,7 @@
    "source_id": "countqa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/countqa",
-   "released": null,
+   "released": "2025-08-08",
    "scores": [
     {
      "model": "Qwen3.7-Plus",
@@ -177903,7 +177903,7 @@
    "source_id": "creativework",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/creativework",
-   "released": null,
+   "released": "2026-06-23",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -177956,7 +177956,7 @@
    "source_id": "creative-writing-v3",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/creative-writing-v3",
-   "released": null,
+   "released": "2025-03-28",
    "scores": [
     {
      "model": "Qwen3-235B-A22B-Instruct-2507",
@@ -178140,7 +178140,7 @@
    "source_id": "critpt",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/critpt",
-   "released": null,
+   "released": "2025-09-30",
    "scores": [
     {
      "model": "GLM-5.2",
@@ -178228,7 +178228,7 @@
    "source_id": "crossvid",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/crossvid",
-   "released": null,
+   "released": "2025-11-15",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -178282,7 +178282,7 @@
    "source_id": "crperelation",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/crperelation",
-   "released": null,
+   "released": "2024-02-29",
    "scores": [
     {
      "model": "Qwen2.5-Omni-7B",
@@ -178478,7 +178478,7 @@
    "source_id": "csimpleqa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/csimpleqa",
-   "released": null,
+   "released": "2024-11-11",
    "scores": [
     {
      "model": "DeepSeek-V4-Pro-Max",
@@ -178602,7 +178602,7 @@
    "source_id": "cursorbench-3.2",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/cursorbench-3.2",
-   "released": null,
+   "released": "2026-07-08",
    "scores": [
     {
      "model": "Grok 4.6",
@@ -178712,7 +178712,7 @@
    "source_id": "cybergym",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/cybergym",
-   "released": null,
+   "released": "2025-06-03",
    "scores": [
     {
      "model": "GLM-5.3",
@@ -178897,7 +178897,7 @@
    "source_id": "cyberseceval-4",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/cyberseceval-4",
-   "released": null,
+   "released": "2025-04-29",
    "scores": [
     {
      "model": "MAI-Thinking-1",
@@ -179000,7 +179000,7 @@
    "source_id": "dailyomni",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/dailyomni",
-   "released": null,
+   "released": "2025-05-23",
    "scores": [
     {
      "model": "MiMo-V2.5",
@@ -179084,7 +179084,7 @@
    "source_id": "deep-planning",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/deep-planning",
-   "released": null,
+   "released": "2026-01-26",
    "scores": [
     {
      "model": "Qwen3.7-Plus",
@@ -179220,7 +179220,7 @@
    "source_id": "deepsearchqa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/deepsearchqa",
-   "released": null,
+   "released": "2026-01-28",
    "scores": [
     {
      "model": "Kimi K3",
@@ -179517,7 +179517,7 @@
    "source_id": "deepswe-1.0",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/deepswe-1.0",
-   "released": null,
+   "released": "2026-05-26",
    "scores": [
     {
      "model": "Grok 4.5",
@@ -179557,7 +179557,7 @@
    "source_id": "deepswe-1.1",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/deepswe-1.1",
-   "released": null,
+   "released": "2026-06-15",
    "scores": [
     {
      "model": "GPT-5.6 Sol",
@@ -180559,7 +180559,7 @@
    "source_id": "draco",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/draco",
-   "released": null,
+   "released": "2026-02-12",
    "scores": [
     {
      "model": "MiniMax M3",
@@ -181172,7 +181172,7 @@
    "source_id": "dude",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/dude",
-   "released": null,
+   "released": "2023-05-15",
    "scores": [
     {
      "model": "Seed 2.1 Turbo",
@@ -181225,7 +181225,7 @@
    "source_id": "dynamath",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/dynamath",
-   "released": null,
+   "released": "2024-10-29",
    "scores": [
     {
      "model": "Qwen3.6 Plus",
@@ -181341,7 +181341,7 @@
    "source_id": "eclektic",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/eclektic",
-   "released": null,
+   "released": "2025-02-28",
    "scores": [
     {
      "model": "Gemma 3n E4B Instructed",
@@ -181602,7 +181602,7 @@
    "source_id": "embspatialbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/embspatialbench",
-   "released": null,
+   "released": "2024-06-09",
    "scores": [
     {
      "model": "Qwen3.6-27B",
@@ -181729,7 +181729,7 @@
    "source_id": "emma",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/emma",
-   "released": null,
+   "released": "2025-01-09",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -181783,7 +181783,7 @@
    "source_id": "eq-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/eq-bench",
-   "released": null,
+   "released": "2025-05",
    "scores": [
     {
      "model": "Grok-4.1 Thinking",
@@ -181838,7 +181838,7 @@
    "source_id": "erqa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/erqa",
-   "released": null,
+   "released": "2025-03-12",
    "scores": [
     {
      "model": "Qwen3.8 Max",
@@ -182231,7 +182231,7 @@
    "source_id": "exploitbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/exploitbench",
-   "released": null,
+   "released": "2026-05-13",
    "scores": [
     {
      "model": "Claude Fable 5",
@@ -182320,7 +182320,7 @@
    "source_id": "exploitgym",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/exploitgym",
-   "released": null,
+   "released": "2026-05-11",
    "scores": [
     {
      "model": "GPT-5.6 Sol",
@@ -182448,7 +182448,7 @@
    "source_id": "facts-grounding",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/facts-grounding",
-   "released": null,
+   "released": "2024-12-17",
    "scores": [
     {
      "model": "Gemini 2.5 Pro Preview 06-05",
@@ -182633,7 +182633,7 @@
    "source_id": "figqa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/figqa",
-   "released": null,
+   "released": "2024-07-14",
    "scores": [
     {
      "model": "Claude Mythos Preview",
@@ -182698,7 +182698,7 @@
    "source_id": "finance-agent",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/finance-agent",
-   "released": null,
+   "released": "2025-05-20",
    "scores": [
     {
      "model": "Claude Opus 4.7",
@@ -182823,7 +182823,7 @@
    "source_id": "finance-agent-v1.1",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/finance-agent-v1.1",
-   "released": null,
+   "released": "2026-02-10",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -182876,7 +182876,7 @@
    "source_id": "finance-agent-v2",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/finance-agent-v2",
-   "released": null,
+   "released": "2026-05-12",
    "scores": [
     {
      "model": "Gemini 3.5 Flash",
@@ -183283,7 +183283,7 @@
    "source_id": "finsearchcomp-t2-t3",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/finsearchcomp-t2-t3",
-   "released": null,
+   "released": "2025-09-16",
    "scores": [
     {
      "model": "Kimi K2.5",
@@ -183325,7 +183325,7 @@
    "source_id": "finsearchcomp-t3",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/finsearchcomp-t3",
-   "released": null,
+   "released": "2025-09-16",
    "scores": [
     {
      "model": "Kimi K2-Thinking-0905",
@@ -183408,7 +183408,7 @@
    "source_id": "flenqa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/flenqa",
-   "released": null,
+   "released": "2024-02-19",
    "scores": [
     {
      "model": "Phi 4 Reasoning Plus",
@@ -183656,7 +183656,7 @@
    "source_id": "frontier-bench-v0.1",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/frontier-bench-v0.1",
-   "released": null,
+   "released": "2026-07-23",
    "scores": [
     {
      "model": "Claude Opus 5",
@@ -183696,7 +183696,7 @@
    "source_id": "frontiercode",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/frontiercode",
-   "released": null,
+   "released": "2026-07-07",
    "scores": [
     {
      "model": "Grok 4.6",
@@ -183773,7 +183773,7 @@
    "source_id": "frontiercode-1.1",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/frontiercode-1.1",
-   "released": null,
+   "released": "2026-07-07",
    "scores": [
     {
      "model": "Claude Fable 5",
@@ -183994,7 +183994,7 @@
    "source_id": "frontiercs",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/frontiercs",
-   "released": null,
+   "released": "2025-12-17",
    "scores": [
     {
      "model": "Seed 2.1 Turbo",
@@ -184047,7 +184047,7 @@
    "source_id": "frontiermath",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/frontiermath",
-   "released": null,
+   "released": "2024-11-07",
    "scores": [
     {
      "model": "GPT-5.6 Sol",
@@ -184279,7 +184279,7 @@
    "source_id": "frontiermath-tier-4-v2",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/frontiermath-tier-4-v2",
-   "released": null,
+   "released": "2026-06-12",
    "scores": [
     {
      "model": "GPT-5.6 Sol",
@@ -184345,7 +184345,7 @@
    "source_id": "frontier-science",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/frontier-science",
-   "released": null,
+   "released": "2026-01-29",
    "scores": [
     {
      "model": "MAI-Code-1-Flash",
@@ -184385,7 +184385,7 @@
    "source_id": "frontierscience-olympiad",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/frontierscience-olympiad",
-   "released": null,
+   "released": "2025-12-16",
    "scores": [
     {
      "model": "Seed 2.1 Turbo",
@@ -184450,7 +184450,7 @@
    "source_id": "frontierscience-research",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/frontierscience-research",
-   "released": null,
+   "released": "2025-12-16",
    "scores": [
     {
      "model": "Muse Spark",
@@ -184526,7 +184526,7 @@
    "source_id": "frontierswe",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/frontierswe",
-   "released": null,
+   "released": "2026-04",
    "scores": [
     {
      "model": "Claude Fable 5",
@@ -184746,7 +184746,7 @@
    "source_id": "frontier-swe-impl",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/frontier-swe-impl",
-   "released": null,
+   "released": "2026-04",
    "scores": [
     {
      "model": "MiMo-V2.5-Pro",
@@ -184786,7 +184786,7 @@
    "source_id": "fullstackbench-en",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/fullstackbench-en",
-   "released": null,
+   "released": "2024-11-30",
    "scores": [
     {
      "model": "Qwen3.5-122B-A10B",
@@ -184851,7 +184851,7 @@
    "source_id": "fullstackbench-zh",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/fullstackbench-zh",
-   "released": null,
+   "released": "2024-11-30",
    "scores": [
     {
      "model": "Qwen3.5-122B-A10B",
@@ -184916,7 +184916,7 @@
    "source_id": "functionalmath",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/functionalmath",
-   "released": null,
+   "released": "2024-02-29",
    "scores": [
     {
      "model": "Gemini 1.5 Pro",
@@ -184968,7 +184968,7 @@
    "source_id": "gaia2",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/gaia2",
-   "released": null,
+   "released": "2026-02-12",
    "scores": [
     {
      "model": "Muse Glimmer-30B",
@@ -185010,7 +185010,7 @@
    "source_id": "gameworld",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/gameworld",
-   "released": null,
+   "released": "2026-04-08",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -185063,7 +185063,7 @@
    "source_id": "gdp-pdf",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/gdp-pdf",
-   "released": null,
+   "released": "2026-07-13",
    "scores": [
     {
      "model": "Claude Sonnet 5",
@@ -185165,7 +185165,7 @@
    "source_id": "gdpval",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/gdpval",
-   "released": null,
+   "released": "2025-09-25",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -185232,7 +185232,7 @@
    "source_id": "gdpval-aa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/gdpval-aa",
-   "released": null,
+   "released": "2025-12-10",
    "scores": [
     {
      "model": "GLM-5.3",
@@ -185311,7 +185311,7 @@
    "source_id": "gdpval-mm",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/gdpval-mm",
-   "released": null,
+   "released": "2026-02-12",
    "scores": [
     {
      "model": "GPT-5.5",
@@ -185420,7 +185420,7 @@
    "source_id": "genebench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/genebench",
-   "released": null,
+   "released": "2026-04-23",
    "scores": [
     {
      "model": "GPT-5.5 Pro",
@@ -185473,7 +185473,7 @@
    "source_id": "genebench-pro",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/genebench-pro",
-   "released": null,
+   "released": "2026-06-30",
    "scores": [
     {
      "model": "GPT-5.6 Sol",
@@ -185538,7 +185538,7 @@
    "source_id": "giantsteps-tempo",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/giantsteps-tempo",
-   "released": null,
+   "released": "2015-10",
    "scores": [
     {
      "model": "Qwen2.5-Omni-7B",
@@ -185666,7 +185666,7 @@
    "source_id": "global-mmlu-lite",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/global-mmlu-lite",
-   "released": null,
+   "released": "2024-12",
    "scores": [
     {
      "model": "Gemini 2.5 Pro Preview 06-05",
@@ -185875,7 +185875,7 @@
    "source_id": "global-piqa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/global-piqa",
-   "released": null,
+   "released": "2025-10-28",
    "scores": [
     {
      "model": "Gemini 3 Pro",
@@ -189198,7 +189198,7 @@
    "source_id": "graphwalks",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/graphwalks",
-   "released": null,
+   "released": "2025-04-14",
    "scores": [
     {
      "model": "MAI-Thinking-1",
@@ -189923,7 +189923,7 @@
    "source_id": "groundui-1k",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/groundui-1k",
-   "released": null,
+   "released": "2024-10-02",
    "scores": [
     {
      "model": "Nova Pro",
@@ -190916,7 +190916,7 @@
    "source_id": "harvey-lab-aa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/harvey-lab-aa",
-   "released": null,
+   "released": "2026-07-07",
    "scores": [
     {
      "model": "Gemini 3.7 Flash",
@@ -191343,7 +191343,7 @@
    "source_id": "healthbench-professional",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/healthbench-professional",
-   "released": null,
+   "released": "2026-04-30",
    "scores": [
     {
      "model": "Claude Fable 5",
@@ -191829,7 +191829,7 @@
    "source_id": "hiddenmath",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/hiddenmath",
-   "released": null,
+   "released": "2024-05-14",
    "scores": [
     {
      "model": "Gemini 2.0 Flash",
@@ -192013,7 +192013,7 @@
    "source_id": "hipho",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/hipho",
-   "released": null,
+   "released": "2025-09-09",
    "scores": [
     {
      "model": "Qwen3.7-Plus",
@@ -192055,7 +192055,7 @@
    "source_id": "hle-verified",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/hle-verified",
-   "released": null,
+   "released": "2026-02-15",
    "scores": [
     {
      "model": "Gemini 3.7 Flash",
@@ -193017,7 +193017,7 @@
    "source_id": "horizonmath",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/horizonmath",
-   "released": null,
+   "released": "2026-03-16",
    "scores": [
     {
      "model": "Hy3",
@@ -193081,7 +193081,7 @@
    "source_id": "hr-bench-4k",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/hr-bench-4k",
-   "released": null,
+   "released": "2024-08-23",
    "scores": [
     {
      "model": "MiMo-V2.5",
@@ -195636,7 +195636,7 @@
    "source_id": "hypersim",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/hypersim",
-   "released": null,
+   "released": "2020-11-04",
    "scores": [
     {
      "model": "Qwen3.5-35B-A3B",
@@ -195715,7 +195715,7 @@
    "source_id": "if",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/if",
-   "released": null,
+   "released": "2023-11-14",
    "scores": [
     {
      "model": "Mistral Small 3.2 24B Instruct",
@@ -197038,7 +197038,7 @@
    "source_id": "image2floorplan",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/image2floorplan",
-   "released": null,
+   "released": "2026-06-23",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -197091,7 +197091,7 @@
    "source_id": "imagemining",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/imagemining",
-   "released": null,
+   "released": "2026-04-28",
    "scores": [
     {
      "model": "GLM-5V-Turbo",
@@ -197184,7 +197184,7 @@
    "source_id": "imo-answerbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/imo-answerbench",
-   "released": null,
+   "released": "2025-10",
    "scores": [
     {
      "model": "Nemotron 3 Ultra (550B A55B)",
@@ -197452,7 +197452,7 @@
    "source_id": "imoproof-adv",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/imoproof-adv",
-   "released": null,
+   "released": "2025-10",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -197492,7 +197492,7 @@
    "source_id": "include",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/include",
-   "released": null,
+   "released": "2024-11-29",
    "scores": [
     {
      "model": "Claude Opus 4.8",
@@ -198384,7 +198384,7 @@
    "source_id": "intergps",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/intergps",
-   "released": null,
+   "released": "2021-05-10",
    "scores": [
     {
      "model": "Phi-4-multimodal-instruct",
@@ -198548,7 +198548,7 @@
    "source_id": "internal-research-debugging-evaluation",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/internal-research-debugging-evaluation",
-   "released": null,
+   "released": "2026-04-23",
    "scores": [
     {
      "model": "GPT-5.6 Sol",
@@ -198665,7 +198665,7 @@
    "source_id": "job-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/job-bench",
-   "released": null,
+   "released": "2026-05-25",
    "scores": [
     {
      "model": "Muse Spark 1.1",
@@ -198783,7 +198783,7 @@
    "source_id": "kernel-bench-l3",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/kernel-bench-l3",
-   "released": null,
+   "released": "2024-12-03",
    "scores": [
     {
      "model": "Qwen3.7 Max",
@@ -198824,7 +198824,7 @@
    "source_id": "kernelgen-1p",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/kernelgen-1p",
-   "released": null,
+   "released": "2026-06-26",
    "scores": [
     {
      "model": "GPT-5.6 Sol",
@@ -198981,7 +198981,7 @@
    "source_id": "kina",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/kina",
-   "released": null,
+   "released": "2026-06-03",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -199034,7 +199034,7 @@
    "source_id": "labbench2",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/labbench2",
-   "released": null,
+   "released": "2026-02-04",
    "scores": [
     {
      "model": "Gemini 3.7 Flash",
@@ -199078,7 +199078,7 @@
    "source_id": "lbpp-(v2)",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/lbpp-(v2)",
-   "released": null,
+   "released": "2025-04-04",
    "scores": [
     {
      "model": "Gemini Diffusion",
@@ -199117,7 +199117,7 @@
    "source_id": "legal-agent-benchmark",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/legal-agent-benchmark",
-   "released": null,
+   "released": "2026-05-06",
    "scores": [
     {
      "model": "Claude Fable 5",
@@ -199302,7 +199302,7 @@
    "source_id": "lifescibench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/lifescibench",
-   "released": null,
+   "released": "2026-06-17",
    "scores": [
     {
      "model": "GPT-5.6 Sol",
@@ -199370,7 +199370,7 @@
    "source_id": "lingoqa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/lingoqa",
-   "released": null,
+   "released": "2023-12-21",
    "scores": [
     {
      "model": "Qwen3.7-Plus",
@@ -199935,7 +199935,7 @@
    "source_id": "livebench-20241125",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/livebench-20241125",
-   "released": null,
+   "released": "2024-11-25",
    "scores": [
     {
      "model": "Qwen3 VL 235B A22B Thinking",
@@ -201101,7 +201101,7 @@
    "source_id": "livecodebench-pro",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/livecodebench-pro",
-   "released": null,
+   "released": "2025-06-13",
    "scores": [
     {
      "model": "Gemini 3.1 Pro",
@@ -201178,7 +201178,7 @@
    "source_id": "livecodebench-v5",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/livecodebench-v5",
-   "released": null,
+   "released": "2025-01-14",
    "scores": [
     {
      "model": "Gemini 2.5 Pro",
@@ -201354,7 +201354,7 @@
    "source_id": "livecodebench-v6",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/livecodebench-v6",
-   "released": null,
+   "released": "2025-04-21",
    "scores": [
     {
      "model": "Qwen3.7 Max",
@@ -202054,7 +202054,7 @@
    "source_id": "livemathematicianbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/livemathematicianbench",
-   "released": null,
+   "released": "2026-04-02",
    "scores": [
     {
      "model": "Seed 2.1 Turbo",
@@ -202106,7 +202106,7 @@
    "source_id": "livesports-3k",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/livesports-3k",
-   "released": null,
+   "released": "2025-04-22",
    "scores": [
     {
      "model": "Seed 2.1 Turbo",
@@ -202161,7 +202161,7 @@
    "source_id": "livesqlbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/livesqlbench",
-   "released": null,
+   "released": "2025-09-04",
    "scores": [
     {
      "model": "MiniMax M3",
@@ -202201,7 +202201,7 @@
    "source_id": "lmarena-text",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/lmarena-text",
-   "released": null,
+   "released": "2023-05-03",
    "scores": [
     {
      "model": "Grok-4.1 Thinking",
@@ -202253,7 +202253,7 @@
    "source_id": "loca-bench-256k",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/loca-bench-256k",
-   "released": null,
+   "released": "2026-02-08",
    "scores": [
     {
      "model": "MiniMax M3",
@@ -202527,7 +202527,7 @@
    "source_id": "longcodebench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/longcodebench",
-   "released": null,
+   "released": "2025-05-12",
    "scores": [
     {
      "model": "Nova 2 Lite",
@@ -202580,7 +202580,7 @@
    "source_id": "longfact",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/longfact",
-   "released": null,
+   "released": "2024-03-27",
    "scores": [
     {
      "model": "MAI-Thinking-1",
@@ -203229,7 +203229,7 @@
    "source_id": "mask",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mask",
-   "released": null,
+   "released": "2025-03-05",
    "scores": [
     {
      "model": "Grok-4.1 Thinking",
@@ -204561,7 +204561,7 @@
    "source_id": "matharena-apex",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/matharena-apex",
-   "released": null,
+   "released": "2025-08-18",
    "scores": [
     {
      "model": "DeepSeek-V4-Pro-Max",
@@ -204839,7 +204839,7 @@
    "source_id": "mathverse-mini",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mathverse-mini",
-   "released": null,
+   "released": "2024-03-22",
    "scores": [
     {
      "model": "Qwen3 VL 235B A22B Thinking",
@@ -206119,7 +206119,7 @@
    "source_id": "maverix",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/maverix",
-   "released": null,
+   "released": "2025-03-27",
    "scores": [
     {
      "model": "Nova 2 Omni",
@@ -206162,7 +206162,7 @@
    "source_id": "maxife",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/maxife",
-   "released": null,
+   "released": "2025-06-02",
    "scores": [
     {
      "model": "Qwen3.7 Max",
@@ -206745,7 +206745,7 @@
    "source_id": "mbpp-evalplus",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mbpp-evalplus",
-   "released": null,
+   "released": "2023-11-24",
    "scores": [
     {
      "model": "Llama 3.1 405B Instruct",
@@ -206797,7 +206797,7 @@
    "source_id": "mbpp-evalplus-(base)",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mbpp-evalplus-(base)",
-   "released": null,
+   "released": "2023-11-24",
    "scores": [
     {
      "model": "Llama 3.1 8B Instruct",
@@ -206877,7 +206877,7 @@
    "source_id": "mbpp+",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mbpp+",
-   "released": null,
+   "released": "2023-11-24",
    "scores": [
     {
      "model": "MiMo-V2.5-Pro",
@@ -206953,7 +206953,7 @@
    "source_id": "mbpp-plus",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mbpp-plus",
-   "released": null,
+   "released": "2023-11-24",
    "scores": [
     {
      "model": "Mistral Small 3.2 24B Instruct",
@@ -206993,7 +206993,7 @@
    "source_id": "mbpp-++-base-version",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mbpp-++-base-version",
-   "released": null,
+   "released": "2023-11-24",
    "scores": [
     {
      "model": "Llama 3.1 70B Instruct",
@@ -207033,7 +207033,7 @@
    "source_id": "mcp-atlas",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mcp-atlas",
-   "released": null,
+   "released": "2026-01-31",
    "scores": [
     {
      "model": "Muse Spark 1.1",
@@ -207459,7 +207459,7 @@
    "source_id": "mcp-mark",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mcp-mark",
-   "released": null,
+   "released": "2025-08-26",
    "scores": [
     {
      "model": "Kimi K2.7 Code",
@@ -207583,7 +207583,7 @@
    "source_id": "mcp-universe",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mcp-universe",
-   "released": null,
+   "released": "2025-08-20",
    "scores": [
     {
      "model": "DeepSeek-V3.2",
@@ -207623,7 +207623,7 @@
    "source_id": "measurebench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/measurebench",
-   "released": null,
+   "released": "2025-10-30",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -207676,7 +207676,7 @@
    "source_id": "medchembench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/medchembench",
-   "released": null,
+   "released": "2026-06-03",
    "scores": [
     {
      "model": "GPT-5.6 Sol",
@@ -207741,7 +207741,7 @@
    "source_id": "medxpertqa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/medxpertqa",
-   "released": null,
+   "released": "2025-01-30",
    "scores": [
     {
      "model": "Muse Spark",
@@ -207957,7 +207957,7 @@
    "source_id": "mega-mlqa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mega-mlqa",
-   "released": null,
+   "released": "2023-03-22",
    "scores": [
     {
      "model": "Phi-3.5-MoE-instruct",
@@ -208009,7 +208009,7 @@
    "source_id": "mega-tydi-qa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mega-tydi-qa",
-   "released": null,
+   "released": "2023-03-22",
    "scores": [
     {
      "model": "Phi-3.5-MoE-instruct",
@@ -208061,7 +208061,7 @@
    "source_id": "mega-udpos",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mega-udpos",
-   "released": null,
+   "released": "2023-05-19",
    "scores": [
     {
      "model": "Phi-3.5-MoE-instruct",
@@ -208112,7 +208112,7 @@
    "source_id": "mega-xcopa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mega-xcopa",
-   "released": null,
+   "released": "2023-03-22",
    "scores": [
     {
      "model": "Phi-3.5-MoE-instruct",
@@ -208164,7 +208164,7 @@
    "source_id": "mega-xstorycloze",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mega-xstorycloze",
-   "released": null,
+   "released": "2023-05-19",
    "scores": [
     {
      "model": "Phi-3.5-MoE-instruct",
@@ -208299,7 +208299,7 @@
    "source_id": "mewc",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mewc",
-   "released": null,
+   "released": "2026-02-12",
    "scores": [
     {
      "model": "MiniMax M2.5",
@@ -208739,7 +208739,7 @@
    "source_id": "miabench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/miabench",
-   "released": null,
+   "released": "2024-07-01",
    "scores": [
     {
      "model": "Qwen3 VL 235B A22B Thinking",
@@ -208782,7 +208782,7 @@
    "source_id": "mimic-cxr",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mimic-cxr",
-   "released": null,
+   "released": "2019-08-02",
    "scores": [
     {
      "model": "MedGemma 4B IT",
@@ -208875,7 +208875,7 @@
    "source_id": "minerva",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/minerva",
-   "released": null,
+   "released": "2025-05-01",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -208981,7 +208981,7 @@
    "source_id": "mle-bench-lite",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mle-bench-lite",
-   "released": null,
+   "released": "2024-10-08",
    "scores": [
     {
      "model": "MiniMax M2.7",
@@ -209021,7 +209021,7 @@
    "source_id": "mls-bench-lite",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mls-bench-lite",
-   "released": null,
+   "released": "2026-05-09",
    "scores": [
     {
      "model": "Kimi K3",
@@ -209236,7 +209236,7 @@
    "source_id": "mlvu-m",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mlvu-m",
-   "released": null,
+   "released": "2024-06-06",
    "scores": [
     {
      "model": "Qwen3 VL 32B Instruct",
@@ -209361,7 +209361,7 @@
    "source_id": "mmau",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mmau",
-   "released": null,
+   "released": "2024-10-24",
    "scores": [
     {
      "model": "Inkling-Small",
@@ -209730,7 +209730,7 @@
    "source_id": "mmbench-v1.1",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mmbench-v1.1",
-   "released": null,
+   "released": "2024-04-28",
    "scores": [
     {
      "model": "Qwen3.6-35B-A3B",
@@ -209999,7 +209999,7 @@
    "source_id": "mmbench-video",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mmbench-video",
-   "released": null,
+   "released": "2024-06-20",
    "scores": [
     {
      "model": "Qwen2.5 VL 72B Instruct",
@@ -210106,7 +210106,7 @@
    "source_id": "mm-clawbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mm-clawbench",
-   "released": null,
+   "released": "2026-03-18",
    "scores": [
     {
      "model": "MiniMax M2.7",
@@ -210223,7 +210223,7 @@
    "source_id": "mme-realworld",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mme-realworld",
-   "released": null,
+   "released": "2024-08-23",
    "scores": [
     {
      "model": "Qwen2.5-Omni-7B",
@@ -210264,7 +210264,7 @@
    "source_id": "mm-if-eval",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mm-if-eval",
-   "released": null,
+   "released": "2025-04-10",
    "scores": [
     {
      "model": "LFM2.5-VL-3B",
@@ -210317,7 +210317,7 @@
    "source_id": "mmlongbench-128k",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mmlongbench-128k",
-   "released": null,
+   "released": "2025-05-15",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -213552,7 +213552,7 @@
    "source_id": "mmlu-prox",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mmlu-prox",
-   "released": null,
+   "released": "2025-03-13",
    "scores": [
     {
      "model": "Qwen3.7 Max",
@@ -214575,7 +214575,7 @@
    "source_id": "mmlu-redux-2.0",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mmlu-redux-2.0",
-   "released": null,
+   "released": "2024-11-07",
    "scores": [
     {
      "model": "Kimi K2 Base",
@@ -214671,7 +214671,7 @@
    "source_id": "mm-mind2web",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mm-mind2web",
-   "released": null,
+   "released": "2024-03-18",
    "scores": [
     {
      "model": "Nova Pro",
@@ -214737,7 +214737,7 @@
    "source_id": "mmmlu",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mmmlu",
-   "released": null,
+   "released": "2024-09",
    "scores": [
     {
      "model": "Claude Mythos Preview",
@@ -215355,7 +215355,7 @@
    "source_id": "mm-mt-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mm-mt-bench",
-   "released": null,
+   "released": "2024-10-09",
    "scores": [
     {
      "model": "Mistral Large 3",
@@ -217645,7 +217645,7 @@
    "source_id": "mmsearch",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mmsearch",
-   "released": null,
+   "released": "2024-09-19",
    "scores": [
     {
      "model": "GLM-5V-Turbo",
@@ -217686,7 +217686,7 @@
    "source_id": "mmsearch-plus",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mmsearch-plus",
-   "released": null,
+   "released": "2025-08-29",
    "scores": [
     {
      "model": "Qwen3.7-Plus",
@@ -217739,7 +217739,7 @@
    "source_id": "mmsibench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mmsibench",
-   "released": null,
+   "released": "2025-05-29",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -218112,7 +218112,7 @@
    "source_id": "mmt-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mmt-bench",
-   "released": null,
+   "released": "2024-04-24",
    "scores": [
     {
      "model": "Qwen2.5 VL 7B Instruct",
@@ -218290,7 +218290,7 @@
    "source_id": "mmvu",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mmvu",
-   "released": null,
+   "released": "2025-01-21",
    "scores": [
     {
      "model": "Kimi K2.5",
@@ -218368,7 +218368,7 @@
    "source_id": "mobileminiwob++-sr",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mobileminiwob++-sr",
-   "released": null,
+   "released": "2024-05-23",
    "scores": [
     {
      "model": "Qwen2.5 VL 7B Instruct",
@@ -218421,7 +218421,7 @@
    "source_id": "mobileworld",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mobileworld",
-   "released": null,
+   "released": "2025-12-22",
    "scores": [
     {
      "model": "Qwen3.8 Max",
@@ -218486,7 +218486,7 @@
    "source_id": "motionbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/motionbench",
-   "released": null,
+   "released": "2025-01-06",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -218552,7 +218552,7 @@
    "source_id": "mrcr",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mrcr",
-   "released": null,
+   "released": "2024-09-19",
    "scores": [
     {
      "model": "Gemini 2.5 Pro",
@@ -219041,7 +219041,7 @@
    "source_id": "mrcr-v2",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mrcr-v2",
-   "released": null,
+   "released": "2025-12-05",
    "scores": [
     {
      "model": "Qwen3.7-Plus",
@@ -219106,7 +219106,7 @@
    "source_id": "mrcr-v2-(8-needle)",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mrcr-v2-(8-needle)",
-   "released": null,
+   "released": "2025-12-05",
    "scores": [
     {
      "model": "Gemini 3.7 Flash",
@@ -220338,7 +220338,7 @@
    "source_id": "multi-if",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/multi-if",
-   "released": null,
+   "released": "2024-10-21",
    "scores": [
     {
      "model": "Qwen3-235B-A22B-Thinking-2507",
@@ -220645,7 +220645,7 @@
    "source_id": "multilf",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/multilf",
-   "released": null,
+   "released": "2024-10-21",
    "scores": [
     {
      "model": "Qwen3 32B",
@@ -221589,7 +221589,7 @@
    "source_id": "nanogpt",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/nanogpt",
-   "released": null,
+   "released": "2026-06-26",
    "scores": [
     {
      "model": "GPT-5.6 Terra",
@@ -221654,7 +221654,7 @@
    "source_id": "natural2code",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/natural2code",
-   "released": null,
+   "released": "2024-05-07",
    "scores": [
     {
      "model": "Gemini 2.0 Flash",
@@ -221778,7 +221778,7 @@
    "source_id": "natural-questions",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/natural-questions",
-   "released": null,
+   "released": "2019-01-23",
    "scores": [
     {
      "model": "Gemma 2 27B",
@@ -221891,7 +221891,7 @@
    "source_id": "nexus",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/nexus",
-   "released": null,
+   "released": "2023-09-28",
    "scores": [
     {
      "model": "Llama 3.1 405B Instruct",
@@ -222006,7 +222006,7 @@
    "source_id": "nl2repo",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/nl2repo",
-   "released": null,
+   "released": "2025-12-14",
    "scores": [
     {
      "model": "DeepSeek-V4-Pro-0813",
@@ -222279,7 +222279,7 @@
    "source_id": "community:2256e9c9-b256-4444-b639-7cc3b1855d96",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/community:2256e9c9-b256-4444-b639-7cc3b1855d96",
-   "released": null,
+   "released": "2025-02-07",
    "scores": [],
    "models": 0,
    "top": null,
@@ -222413,7 +222413,7 @@
    "source_id": "nova-63",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/nova-63",
-   "released": null,
+   "released": "2025-11",
    "scores": [
     {
      "model": "Qwen3.5-397B-A17B",
@@ -222572,7 +222572,7 @@
    "source_id": "nq",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/nq",
-   "released": null,
+   "released": "2019-01-23",
    "scores": [
     {
      "model": "Granite 3.3 8B Base",
@@ -223505,7 +223505,7 @@
    "source_id": "octocodingbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/octocodingbench",
-   "released": null,
+   "released": "2026-01-14",
    "scores": [
     {
      "model": "MiniMax M2.1",
@@ -223546,7 +223546,7 @@
    "source_id": "odinw",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/odinw",
-   "released": null,
+   "released": "2021-12-07",
    "scores": [
     {
      "model": "Qwen3.6 Plus",
@@ -223765,7 +223765,7 @@
    "source_id": "officeqa-pro",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/officeqa-pro",
-   "released": null,
+   "released": "2026-03-09",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -223878,7 +223878,7 @@
    "source_id": "ojbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/ojbench",
-   "released": null,
+   "released": "2025-06-19",
    "scores": [
     {
      "model": "Kimi K2.6",
@@ -224096,7 +224096,7 @@
    "source_id": "omnibench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/omnibench",
-   "released": null,
+   "released": "2024-09-23",
    "scores": [
     {
      "model": "Qwen2.5-Omni-7B",
@@ -224230,7 +224230,7 @@
    "source_id": "omnidocbench-1.5",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/omnidocbench-1.5",
-   "released": null,
+   "released": "2025-09-25",
    "scores": [
     {
      "model": "MiniMax M3",
@@ -224476,7 +224476,7 @@
    "source_id": "omnigaia",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/omnigaia",
-   "released": null,
+   "released": "2026-02-26",
    "scores": [
     {
      "model": "MiMo-V2-Omni",
@@ -224517,7 +224517,7 @@
    "source_id": "omnimath",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/omnimath",
-   "released": null,
+   "released": "2024-10-10",
    "scores": [
     {
      "model": "Phi 4 Reasoning Plus",
@@ -224675,7 +224675,7 @@
    "source_id": "onemillion-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/onemillion-bench",
-   "released": null,
+   "released": "2026-03-09",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -225152,7 +225152,7 @@
    "source_id": "openrca",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/openrca",
-   "released": null,
+   "released": "2025-01-22",
    "scores": [
     {
      "model": "Claude Opus 4.6",
@@ -225193,7 +225193,7 @@
    "source_id": "open-rewrite",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/open-rewrite",
-   "released": null,
+   "released": "2023-05-25",
    "scores": [
     {
      "model": "Llama 3.2 3B Instruct",
@@ -225647,7 +225647,7 @@
    "source_id": "osworld-g",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/osworld-g",
-   "released": null,
+   "released": "2025-05-19",
    "scores": [
     {
      "model": "Qwen3 VL 235B A22B Thinking",
@@ -225734,7 +225734,7 @@
    "source_id": "osworld-verified",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/osworld-verified",
-   "released": null,
+   "released": "2025-07-28",
    "scores": [
     {
      "model": "Qwen3.8 Max",
@@ -226052,7 +226052,7 @@
    "source_id": "ovbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/ovbench",
-   "released": null,
+   "released": "2024-12-31",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -226223,7 +226223,7 @@
    "source_id": "pathmcqa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/pathmcqa",
-   "released": null,
+   "released": "2024-01-29",
    "scores": [
     {
      "model": "MedGemma 4B IT",
@@ -226374,7 +226374,7 @@
    "source_id": "phibench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/phibench",
-   "released": null,
+   "released": "2024-12-12",
    "scores": [
     {
      "model": "Phi 4 Reasoning Plus",
@@ -226480,7 +226480,7 @@
    "source_id": "physicsfinals",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/physicsfinals",
-   "released": null,
+   "released": "2025-03-26",
    "scores": [
     {
      "model": "Gemini 1.5 Pro",
@@ -226533,7 +226533,7 @@
    "source_id": "pinchbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/pinchbench",
-   "released": null,
+   "released": "2026-02-24",
    "scores": [
     {
      "model": "Nemotron 3 Ultra (550B A55B)",
@@ -226794,7 +226794,7 @@
    "source_id": "plawbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/plawbench",
-   "released": null,
+   "released": "2026-01-23",
    "scores": [
     {
      "model": "Qwen3.8 Max",
@@ -226905,7 +226905,7 @@
    "source_id": "pointgrounding",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/pointgrounding",
-   "released": null,
+   "released": "2025-05-15",
    "scores": [
     {
      "model": "Qwen2.5-Omni-7B",
@@ -226947,7 +226947,7 @@
    "source_id": "polymath",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/polymath",
-   "released": null,
+   "released": "2024-10-06",
    "scores": [
     {
      "model": "Qwen3.7 Max",
@@ -227436,7 +227436,7 @@
    "source_id": "posttrainbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/posttrainbench",
-   "released": null,
+   "released": "2026-03-09",
    "scores": [
     {
      "model": "GLM-5.3",
@@ -227538,7 +227538,7 @@
    "source_id": "posttrainbench-lite",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/posttrainbench-lite",
-   "released": null,
+   "released": "2026-06-26",
    "scores": [
     {
      "model": "GPT-5.6 Terra",
@@ -227604,7 +227604,7 @@
    "source_id": "prbench-finance",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/prbench-finance",
-   "released": null,
+   "released": "2025-11-14",
    "scores": [
     {
      "model": "Qwen3.8 Max",
@@ -227647,7 +227647,7 @@
    "source_id": "prbench-legal",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/prbench-legal",
-   "released": null,
+   "released": "2025-11-14",
    "scores": [
     {
      "model": "Qwen3.8 Max",
@@ -227690,7 +227690,7 @@
    "source_id": "presentbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/presentbench",
-   "released": null,
+   "released": "2026-03-07",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -227743,7 +227743,7 @@
    "source_id": "profbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/profbench",
-   "released": null,
+   "released": "2025-10-21",
    "scores": [
     {
      "model": "Nemotron 3 Ultra (550B A55B)",
@@ -227884,7 +227884,7 @@
    "source_id": "protocolqa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/protocolqa",
-   "released": null,
+   "released": "2024-07-14",
    "scores": [
     {
      "model": "Grok-4.1 Thinking",
@@ -228093,7 +228093,7 @@
    "source_id": "qwenclawbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/qwenclawbench",
-   "released": null,
+   "released": "2026-04",
    "scores": [
     {
      "model": "Qwen3.7-Plus",
@@ -228870,7 +228870,7 @@
    "source_id": "recreationbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/recreationbench",
-   "released": null,
+   "released": "2026-08",
    "scores": [
     {
      "model": "Qwen3.8-27B",
@@ -229049,7 +229049,7 @@
    "source_id": "refcocog",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/refcocog",
-   "released": null,
+   "released": "2015-11-07",
    "scores": [
     {
      "model": "Nova 2 Omni",
@@ -229090,7 +229090,7 @@
    "source_id": "refspatialbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/refspatialbench",
-   "released": null,
+   "released": "2025-06-04",
    "scores": [
     {
      "model": "Qwen3.6-27B",
@@ -229379,7 +229379,7 @@
    "source_id": "robospatialhome",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/robospatialhome",
-   "released": null,
+   "released": "2025-04-24",
    "scores": [
     {
      "model": "Qwen3 VL 235B A22B Thinking",
@@ -229815,7 +229815,7 @@
    "source_id": "sat-math",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/sat-math",
-   "released": null,
+   "released": "2023-04-13",
    "scores": [
     {
      "model": "GPT-4",
@@ -230775,7 +230775,7 @@
    "source_id": "seal-0",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/seal-0",
-   "released": null,
+   "released": "2025-06-01",
    "scores": [
     {
      "model": "Kimi K2.5",
@@ -230939,7 +230939,7 @@
    "source_id": "sec-bench-pro",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/sec-bench-pro",
-   "released": null,
+   "released": "2026-05-26",
    "scores": [
     {
      "model": "GPT-5.6 Sol",
@@ -231004,7 +231004,7 @@
    "source_id": "seccodebench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/seccodebench",
-   "released": null,
+   "released": "2025-07-10",
    "scores": [
     {
      "model": "Qwen3.5-397B-A17B",
@@ -231043,7 +231043,7 @@
    "source_id": "seedclawbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/seedclawbench",
-   "released": null,
+   "released": "2026-06-23",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -231772,7 +231772,7 @@
    "source_id": "simpleqa-verified",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/simpleqa-verified",
-   "released": null,
+   "released": "2025-09-09",
    "scores": [
     {
      "model": "MAI-Thinking-1",
@@ -231825,7 +231825,7 @@
    "source_id": "simplevqa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/simplevqa",
-   "released": null,
+   "released": "2025-02-18",
    "scores": [
     {
      "model": "Qwen3.7-Plus",
@@ -232107,7 +232107,7 @@
    "source_id": "skillsbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/skillsbench",
-   "released": null,
+   "released": "2026-02-13",
    "scores": [
     {
      "model": "Qwen3.8 Max",
@@ -232231,7 +232231,7 @@
    "source_id": "slakevqa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/slakevqa",
-   "released": null,
+   "released": "2021-02-18",
    "scores": [
     {
      "model": "Qwen3.5-122B-A10B",
@@ -232499,7 +232499,7 @@
    "source_id": "spreadsheetbench-2",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/spreadsheetbench-2",
-   "released": null,
+   "released": "2026-06-29",
    "scores": [
     {
      "model": "Kimi K3",
@@ -232540,7 +232540,7 @@
    "source_id": "spreadsheetbench-v1",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/spreadsheetbench-v1",
-   "released": null,
+   "released": "2024-06-21",
    "scores": [
     {
      "model": "MiniMax M3",
@@ -232605,7 +232605,7 @@
    "source_id": "squality",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/squality",
-   "released": null,
+   "released": "2022-05-23",
    "scores": [
     {
      "model": "Phi-3.5-mini-instruct",
@@ -232694,7 +232694,7 @@
    "source_id": "stem",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/stem",
-   "released": null,
+   "released": "2024-02-27",
    "scores": [
     {
      "model": "Qwen2.5-Coder 7B Instruct",
@@ -232736,7 +232736,7 @@
    "source_id": "summscreenfd",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/summscreenfd",
-   "released": null,
+   "released": "2021-04-14",
    "scores": [
     {
      "model": "Phi-3.5-MoE-instruct",
@@ -232788,7 +232788,7 @@
    "source_id": "sunrgbd",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/sunrgbd",
-   "released": null,
+   "released": "2015-06",
    "scores": [
     {
      "model": "Qwen3.5-122B-A10B",
@@ -232867,7 +232867,7 @@
    "source_id": "superchem",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/superchem",
-   "released": null,
+   "released": "2025-12-01",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -233417,7 +233417,7 @@
    "source_id": "surds",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/surds",
-   "released": null,
+   "released": "2025-05-27",
    "scores": [
     {
      "model": "Qwen3.7-Plus",
@@ -233501,7 +233501,7 @@
    "source_id": "swe-atlas",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/swe-atlas",
-   "released": null,
+   "released": "2026-03-04",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -233553,7 +233553,7 @@
    "source_id": "swe-atlas-codebase-qna",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/swe-atlas-codebase-qna",
-   "released": null,
+   "released": "2026-03-04",
    "scores": [
     {
      "model": "Laguna S 2.1",
@@ -233605,7 +233605,7 @@
    "source_id": "swe-atlas-test-writing",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/swe-atlas-test-writing",
-   "released": null,
+   "released": "2026-03-30",
    "scores": [
     {
      "model": "MiniMax M3",
@@ -233645,7 +233645,7 @@
    "source_id": "swe-bench-multilingual",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/swe-bench-multilingual",
-   "released": null,
+   "released": "2025-05-06",
    "scores": [
     {
      "model": "Claude Mythos Preview",
@@ -234129,7 +234129,7 @@
    "source_id": "swe-bench-multimodal",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/swe-bench-multimodal",
-   "released": null,
+   "released": "2024-10-04",
    "scores": [
     {
      "model": "Claude Mythos Preview",
@@ -236341,7 +236341,7 @@
    "source_id": "swe-fficiency",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/swe-fficiency",
-   "released": null,
+   "released": "2025-11-08",
    "scores": [
     {
      "model": "MiniMax M3",
@@ -236675,7 +236675,7 @@
    "source_id": "swe-perf",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/swe-perf",
-   "released": null,
+   "released": "2025-07-16",
    "scores": [
     {
      "model": "MiniMax M2.1",
@@ -236716,7 +236716,7 @@
    "source_id": "swe-review",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/swe-review",
-   "released": null,
+   "released": "2026-07-07",
    "scores": [
     {
      "model": "MiniMax M2.1",
@@ -236757,7 +236757,7 @@
    "source_id": "swt-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/swt-bench",
-   "released": null,
+   "released": "2024-06-18",
    "scores": [
     {
      "model": "MiniMax M2.1",
@@ -236798,7 +236798,7 @@
    "source_id": "t2-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/t2-bench",
-   "released": null,
+   "released": "2025-06-09",
    "scores": [
     {
      "model": "Gemini 3.1 Pro",
@@ -238198,7 +238198,7 @@
    "source_id": "tau3-airline",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/tau3-airline",
-   "released": null,
+   "released": "2026-03-18",
    "scores": [
     {
      "model": "Mistral Medium 3.5",
@@ -238239,7 +238239,7 @@
    "source_id": "tau3-banking",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/tau3-banking",
-   "released": null,
+   "released": "2026-03-18",
    "scores": [
     {
      "model": "Grok 4.5",
@@ -238352,7 +238352,7 @@
    "source_id": "tau3-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/tau3-bench",
-   "released": null,
+   "released": "2026-03-18",
    "scores": [
     {
      "model": "MiMo-V2.5-Pro",
@@ -238441,7 +238441,7 @@
    "source_id": "tau3-retail",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/tau3-retail",
-   "released": null,
+   "released": "2026-03-18",
    "scores": [
     {
      "model": "Mistral Medium 3.5",
@@ -238482,7 +238482,7 @@
    "source_id": "tau3-telecom",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/tau3-telecom",
-   "released": null,
+   "released": "2026-03-18",
    "scores": [
     {
      "model": "Mistral Medium 3.5",
@@ -240650,7 +240650,7 @@
    "source_id": "terminal-bench-3.0",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/terminal-bench-3.0",
-   "released": null,
+   "released": "2026-07-23",
    "scores": [
     {
      "model": "GLM-5.3",
@@ -241146,7 +241146,7 @@
    "source_id": "tir-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/tir-bench",
-   "released": null,
+   "released": "2025-11-03",
    "scores": [
     {
      "model": "Qwen3.6 Plus",
@@ -241264,7 +241264,7 @@
    "source_id": "tomato",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/tomato",
-   "released": null,
+   "released": "2024-10-30",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -242147,7 +242147,7 @@
    "source_id": "treebench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/treebench",
-   "released": null,
+   "released": "2025-07-10",
    "scores": [
     {
      "model": "Seed 2.1 Turbo",
@@ -242692,7 +242692,7 @@
    "source_id": "tvbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/tvbench",
-   "released": null,
+   "released": "2024-10-10",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -242848,7 +242848,7 @@
    "source_id": "usamo-2026",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/usamo-2026",
-   "released": null,
+   "released": "2026-03-28",
    "scores": [
     {
      "model": "MiniMax M3",
@@ -242912,7 +242912,7 @@
    "source_id": "usamo25",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/usamo25",
-   "released": null,
+   "released": "2025-03-27",
    "scores": [
     {
      "model": "Claude Mythos Preview",
@@ -243089,7 +243089,7 @@
    "source_id": "vatex",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/vatex",
-   "released": null,
+   "released": "2019-04-06",
    "scores": [
     {
      "model": "Nova Lite",
@@ -243183,7 +243183,7 @@
    "source_id": "vending-bench-2",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/vending-bench-2",
-   "released": null,
+   "released": "2025-11-18",
    "scores": [
     {
      "model": "Claude Opus 4.6",
@@ -243300,7 +243300,7 @@
    "source_id": "vibe-android",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/vibe-android",
-   "released": null,
+   "released": "2025-12-23",
    "scores": [
     {
      "model": "MiniMax M2.1",
@@ -243341,7 +243341,7 @@
    "source_id": "vibe-backend",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/vibe-backend",
-   "released": null,
+   "released": "2025-12-23",
    "scores": [
     {
      "model": "MiniMax M2.1",
@@ -243382,7 +243382,7 @@
    "source_id": "vibe-eval",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/vibe-eval",
-   "released": null,
+   "released": "2024-05-03",
    "scores": [
     {
      "model": "Gemini 2.5 Pro Preview 06-05",
@@ -243507,7 +243507,7 @@
    "source_id": "vibe-ios",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/vibe-ios",
-   "released": null,
+   "released": "2025-12-23",
    "scores": [
     {
      "model": "MiniMax M2.1",
@@ -243548,7 +243548,7 @@
    "source_id": "vibe-pro",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/vibe-pro",
-   "released": null,
+   "released": "2026-02-12",
    "scores": [
     {
      "model": "MiniMax M2.7",
@@ -243600,7 +243600,7 @@
    "source_id": "vibe-simulation",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/vibe-simulation",
-   "released": null,
+   "released": "2025-12-23",
    "scores": [
     {
      "model": "MiniMax M2.1",
@@ -243681,7 +243681,7 @@
    "source_id": "vibe-web",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/vibe-web",
-   "released": null,
+   "released": "2025-12-23",
    "scores": [
     {
      "model": "MiniMax M2.1",
@@ -243722,7 +243722,7 @@
    "source_id": "videoholmes",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/videoholmes",
-   "released": null,
+   "released": "2025-05-27",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -244362,7 +244362,7 @@
    "source_id": "videommmu",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/videommmu",
-   "released": null,
+   "released": "2025-01-23",
    "scores": [
     {
      "model": "Gemini 3 Pro",
@@ -244704,7 +244704,7 @@
    "source_id": "videosimpleqa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/videosimpleqa",
-   "released": null,
+   "released": "2025-03-24",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -244758,7 +244758,7 @@
    "source_id": "vct",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/vct",
-   "released": null,
+   "released": "2025-04-21",
    "scores": [
     {
      "model": "Grok-4.1 Thinking",
@@ -244798,7 +244798,7 @@
    "source_id": "visfactor",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/visfactor",
-   "released": null,
+   "released": "2025-02-23",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -244863,7 +244863,7 @@
    "source_id": "vision2web",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/vision2web",
-   "released": null,
+   "released": "2026-03-27",
    "scores": [
     {
      "model": "Qwen3.8 Max",
@@ -244981,7 +244981,7 @@
    "source_id": "visulogic",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/visulogic",
-   "released": null,
+   "released": "2025-04-21",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -245196,7 +245196,7 @@
    "source_id": "vladbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/vladbench",
-   "released": null,
+   "released": "2025-03-27",
    "scores": [
     {
      "model": "Qwen3.7-Plus",
@@ -245237,7 +245237,7 @@
    "source_id": "vlmsarebiased",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/vlmsarebiased",
-   "released": null,
+   "released": "2025-05-29",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -245368,7 +245368,7 @@
    "source_id": "vocalsound",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/vocalsound",
-   "released": null,
+   "released": "2022-05-06",
    "scores": [
     {
      "model": "Qwen2.5-Omni-7B",
@@ -245462,7 +245462,7 @@
    "source_id": "vqa-rad",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/vqa-rad",
-   "released": null,
+   "released": "2018-11-20",
    "scores": [
     {
      "model": "MedGemma 4B IT",
@@ -245679,7 +245679,7 @@
    "source_id": "webarena-verified",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/webarena-verified",
-   "released": null,
+   "released": "2025-12-05",
    "scores": [
     {
      "model": "Qwen3.8-27B",
@@ -245720,7 +245720,7 @@
    "source_id": "web-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/web-bench",
-   "released": null,
+   "released": "2025-05-12",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -245772,7 +245772,7 @@
    "source_id": "webdev-arena",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/webdev-arena",
-   "released": null,
+   "released": "2024-12",
    "scores": [
     {
      "model": "Gemini 3.7 Flash",
@@ -245894,7 +245894,7 @@
    "source_id": "widesearch",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/widesearch",
-   "released": null,
+   "released": "2025-08-11",
    "scores": [
     {
      "model": "Qwen3.8 Max",
@@ -246168,7 +246168,7 @@
    "source_id": "wildclawbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/wildclawbench",
-   "released": null,
+   "released": "2026-05-11",
    "scores": [
     {
      "model": "Seed 2.1 Turbo",
@@ -246590,7 +246590,7 @@
    "source_id": "wmt23",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/wmt23",
-   "released": null,
+   "released": "2023-07",
    "scores": [
     {
      "model": "Gemini 1.5 Pro",
@@ -246666,7 +246666,7 @@
    "source_id": "wmt24++",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/wmt24++",
-   "released": null,
+   "released": "2025-02-18",
    "scores": [
     {
      "model": "Nemotron 3 Super (120B A12B)",
@@ -246969,7 +246969,7 @@
    "source_id": "workspace-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/workspace-bench",
-   "released": null,
+   "released": "2026-05-05",
    "scores": [
     {
      "model": "Qwen3.8 Max",
@@ -247089,7 +247089,7 @@
    "source_id": "worldvqa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/worldvqa",
-   "released": null,
+   "released": "2026-01-28",
    "scores": [
     {
      "model": "Qwen3.7-Plus",
@@ -247557,7 +247557,7 @@
    "source_id": "yc-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/yc-bench",
-   "released": null,
+   "released": "2026-04-01",
    "scores": [
     {
      "model": "MiniMax M3",
@@ -247597,7 +247597,7 @@
    "source_id": "zclawbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/zclawbench",
-   "released": null,
+   "released": "2026-03-18",
    "scores": [
     {
      "model": "Qwen3.7 Max",
@@ -247673,7 +247673,7 @@
    "source_id": "zebralogic",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/zebralogic",
-   "released": null,
+   "released": "2025-02-03",
    "scores": [
     {
      "model": "Qwen3 VL 235B A22B Thinking",

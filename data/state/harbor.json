@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-26",
+ "as_of": "2026-12-27",
  "registry": [
   {
    "name": "ade-bench",
@@ -977,6 +977,15 @@
    "tasks": 10,
    "description": "Ten customer-service errands on realistic company websites, scored from the companies' own records.",
    "published": "2026-12-22",
+   "links": []
+  },
+  {
+   "slug": "axomatic/diabetes-ward-v1",
+   "title": "diabetes-ward-v1",
+   "version": "2.1.0",
+   "tasks": 3,
+   "description": "Diabetes Ward by Axomatic AI: a reproducible evaluation environment for healthcare AI agents. Three long tasks on a simulated diabetes ward, graded deterministically. Synthetic patients, research use, not medical advice.",
+   "published": "2026-12-27",
    "links": []
   },
   {
@@ -6405,10 +6414,10 @@
   {
    "slug": "zeredy879/syz-pulse-bench",
    "title": "syz-pulse-bench",
-   "version": "15.0.0",
-   "tasks": 138,
-   "description": "Syz Pulse Bench runtime snapshot 2f2164f0e374e036",
-   "published": "2026-12-25",
+   "version": "16.0.0",
+   "tasks": 153,
+   "description": "Syz Pulse Bench runtime snapshot f53056db40876905",
+   "published": "2026-12-26",
    "links": []
   },
   {

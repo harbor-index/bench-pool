@@ -1285,7 +1285,7 @@
 {"id":"bp-001286","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-001287","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-001288","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
-{"id":"bp-001289","status":"authors_harbor","evidence":[{"kind":"repo","ref":"frontiervideo/frontiervideo","note":"20 Harbor task directories (task.toml with instruction.md), e.g. tasks/creation-plot-cat-and-coffee"},{"kind":"adapter_list","ref":"v2.0 row 223","note":"sheet says Already harbor format, analysis only"}],"adapter_row":{"sheet":"v2.0","row":223},"family":[],"packaged_by":"authors"}
+{"id":"bp-001289","status":"authors_harbor","evidence":[{"kind":"paper","ref":"","note":"Each task is a self-contained Harbor package that provides a goal specification, either a reference video or a screenplay, together with starter files..."},{"kind":"repo","ref":"frontiervideo/frontiervideo","note":"20 Harbor task directories (task.toml with instruction.md), e.g. tasks/creation-plot-cat-and-coffee"},{"kind":"adapter_list","ref":"v2.0 row 223","note":"sheet says Already harbor format, analysis only"}],"adapter_row":{"sheet":"v2.0","row":223},"family":[],"packaged_by":"authors"}
 {"id":"bp-001290","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-001291","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-001292","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
@@ -1645,7 +1645,7 @@
 {"id":"bp-001646","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-001647","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-001648","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
-{"id":"bp-001649","status":"authors_harbor","evidence":[{"kind":"paper","ref":"","note":"Every task exports to the Harbor task format with `trajectory export harbor`, and every export is validated in CI against Harbor's own models, with a sample graded three ways."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-001649","status":"authors_harbor","evidence":[{"kind":"paper","ref":"","note":"Every task exports to the Harbor task format with `trajectory export harbor`, and every export is validated in CI against Harbor's own models"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-001650","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-001651","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-001652","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
@@ -3498,7 +3498,7 @@
 {"id":"bp-003512","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-003513","status":"hub","evidence":[{"kind":"hub","ref":"lohitha0607/traces-eval-traps","note":"on Harbor Hub, 6 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/lohitha0607/traces-eval-traps","note":"Published on Harbor Hub as lohitha0607/traces-eval-traps, 6 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-003514","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
-{"id":"bp-003515","status":"hub","evidence":[{"kind":"hub","ref":"tracelite-ai/twinenv-bench","note":"on Harbor Hub, 186 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/tracelite-ai/twinenv-bench","note":"Run directly from Harbor Hub (93 Verified tasks × 2 cells = 186 Harbor tasks; no repo clone needed)"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-003515","status":"hub","evidence":[{"kind":"hub","ref":"tracelite-ai/twinenv-bench","note":"on Harbor Hub, 186 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/tracelite-ai/twinenv-bench","note":"93 Explicit-Contract Balanced-3 counterfactual OS environment adaptation tasks ... across 2 paired base/target cells = 186 Harbor tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-003516","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-003517","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-003518","status":"hub","evidence":[{"kind":"hub","ref":"githits/upstream-bench","note":"on Harbor Hub, 36 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
@@ -5716,7 +5716,7 @@
 {"id":"bp-005768","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005769","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005770","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
-{"id":"bp-005771","status":"hub","evidence":[{"kind":"hub","ref":"zeredy879/syz-pulse-bench","note":"on Harbor Hub, 138 tasks; matched by name"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/zeredy879/syz-pulse-bench","note":"The native distribution is the Harbor Hub dataset"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-005771","status":"hub","evidence":[{"kind":"hub","ref":"zeredy879/syz-pulse-bench","note":"on Harbor Hub, 153 tasks; matched by name"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/zeredy879/syz-pulse-bench","note":"The native distribution is the Harbor Hub dataset"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-005772","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005773","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005774","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
@@ -5972,3 +5972,48 @@
 {"id":"bp-006039","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/systems-formal-verification","note":"on Harbor Hub, 100 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/reactive-labs/systems-formal-verification","note":"100 deterministic Harbor tasks across 20 formal systems-verification repositories"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-006040","status":"hub","evidence":[{"kind":"hub","ref":"chenyuan99/taxcalcbench-ty25","note":"on Harbor Hub, 50 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-006041","status":"hub","evidence":[{"kind":"hub","ref":"chenyuan99/taxfront-skill","note":"on Harbor Hub, 10 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/chenyuan99/taxfront-skill","note":"Published on Harbor Hub as chenyuan99/taxfront-skill, 10 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-006042","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006043","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006044","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006045","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006046","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006047","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006048","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006049","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006050","status":"authors_harbor","evidence":[{"kind":"paper","ref":"https://hub.harborframework.com/datasets/axomatic/diabetes-ward-v1","note":"task descriptions, Harbor task folders, hospital and verifier source"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-006051","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006052","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006053","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006054","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006055","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006056","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006057","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006058","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006059","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006060","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006061","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006062","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006063","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006064","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006065","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006066","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006067","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006068","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006069","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006070","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006071","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006072","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006073","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006074","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006075","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006076","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006077","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006078","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006079","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006080","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006081","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006082","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006083","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006084","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006085","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006086","status":"hub","evidence":[{"kind":"hub","ref":"axomatic/diabetes-ward-v1","note":"on Harbor Hub, 3 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/axomatic/diabetes-ward-v1","note":"Published on Harbor Hub as axomatic/diabetes-ward-v1, 3 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
