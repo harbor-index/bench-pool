@@ -1,13 +1,13 @@
 {
- "as_of": "2026-12-27",
+ "as_of": "2026-12-28",
  "source": "https://docs.google.com/spreadsheets/d/1mJbiASPm32DDNzEnV6eDGwpEf3FlMUe5dhkZmFjjSoo (CSV export, read-only)",
  "summary": {
-  "rows": 438,
+  "rows": 454,
   "by_sheet_status": {
    "v2.0": {
-    "Working": 204,
+    "Working": 219,
     "Not adaptable right now": 38,
-    "Already harbor format, analysis only": 23
+    "Already harbor format, analysis only": 24
    },
    "v1.0": {
     "Merged": 84,
@@ -20,19 +20,19 @@
    }
   },
   "by_priority": {
-   "(blank)": 153,
+   "(blank)": 169,
    "High": 108,
    "Medium": 107,
    "Critical / ASAP": 66,
    "Low": 4
   },
   "by_pr_state": {
-   "none": 192,
-   "open": 112,
+   "open": 175,
+   "none": 145,
    "merged": 85,
    "closed": 49
   },
-  "pull_requests": 256,
+  "pull_requests": 319,
   "mismatches": 15,
   "headers": {
    "v2.0": [
@@ -1164,11 +1164,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/89",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/89"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-18T19:23:05Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/89"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -1238,11 +1250,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/117",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/117"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": true,
+    "merged_at": null,
+    "updated_at": "2026-12-23T08:13:35Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/117"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -1322,13 +1346,25 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/21",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/21"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2506.15740"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-21T02:58:32Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/21"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -1378,11 +1414,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/157",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/157"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-21T04:52:00Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": "[WIP] Adapt ControlArena settings to Harbor",
+    "url": "https://github.com/harbor-framework/adapters/pull/157"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -1408,7 +1456,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-27T07:39:41Z",
+    "updated_at": "2026-12-27T21:10:53Z",
     "closed_at": null,
     "wip": null,
     "migrated": null,
@@ -1675,13 +1723,25 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/11",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/11"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2602.06855"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-22T18:37:18Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/11"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -1697,13 +1757,25 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/37",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/37"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2603.05706"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-21T01:24:44Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/37"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -1719,13 +1791,25 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/66",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/66"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2511.14937"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-22T18:37:50Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/66"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -1753,7 +1837,7 @@
     "state": "open",
     "draft": true,
     "merged_at": null,
-    "updated_at": "2026-12-18T17:13:13Z",
+    "updated_at": "2026-12-27T22:35:27Z",
     "closed_at": null,
     "wip": true,
     "migrated": null,
@@ -1775,13 +1859,25 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/102",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/102"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2410.09114"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-25T05:33:46Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/102"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -2065,13 +2161,25 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/99",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/99"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2606.01057"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-25T05:33:45Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/99"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -2121,13 +2229,25 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/170",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/170"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2510.05179"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-27T19:28:42Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/170"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -2289,13 +2409,25 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/77",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/77"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2606.29537"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-26T00:00:01Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/77"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -2411,13 +2543,25 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/88",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/88"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2601.21165"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-22T02:26:29Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/88"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -2535,13 +2679,25 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/79",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/79"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2108.00573"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-19T09:50:08Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/79"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -2703,13 +2859,25 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/166",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/166"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2607.27155"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-27T14:03:22Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/166"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -2929,13 +3097,25 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/167",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/167"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2606.29955"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-27T13:43:54Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/167"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -2985,13 +3165,25 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/98",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/98"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2605.26329"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-24T21:30:19Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/98"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -3089,15 +3281,27 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/85",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/85"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2406.18521",
     "https://github.com/princeton-nlp/CharXiv",
     "https://huggingface.co/datasets/princeton-nlp/CharXiv"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-21T04:28:59Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/85"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -3328,13 +3532,25 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/109",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/109"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://github.com/epoch-research/chess-puzzles-mirror"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-26T06:29:52Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/109"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -3350,14 +3566,26 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/1",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/1"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://huggingface.co/datasets/openai/genebench-pro-public-package",
     "https://www.biorxiv.org/content/10.64898/2026.06.29.735386v4"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": true,
+    "merged_at": null,
+    "updated_at": "2026-12-23T08:16:15Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/1"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -3373,15 +3601,27 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/77",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/77"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2412.15204",
     "https://github.com/THUDM/LongBench",
     "https://huggingface.co/datasets/THUDM/LongBench-v2"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-18T20:39:36Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/77"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -3491,15 +3731,27 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/8",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/8"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2610.31711",
     "https://github.com/namkoong-lab/MBABench-2.0",
     "https://huggingface.co/datasets/namkoong-lab/MBABench-2.0"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-21T07:54:47Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/8"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -3539,15 +3791,27 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/10",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/10"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2511.00839",
     "https://github.com/CodeClash-ai/CodeClash",
     "https://github.com/CodeClash-ai/CodeClash/tree/main/configs"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": true,
+    "merged_at": null,
+    "updated_at": "2026-12-26T20:49:31Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/10"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -3563,11 +3827,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/138",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/138"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-23T09:27:32Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/138"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -3739,11 +4015,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/67",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/67"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-27T08:11:18Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/67"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -3855,11 +4143,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/144",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/144"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-21T19:23:51Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/144"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -3875,11 +4175,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/139",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/139"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-21T03:50:17Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/139"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -3947,11 +4259,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/24",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/24"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-19T01:29:22Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/24"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -4031,11 +4355,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/96",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/96"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-27T07:39:25Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/96"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -4051,11 +4387,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/39",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/39"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-21T16:11:32Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/39"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -4091,11 +4439,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/29",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/29"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-23T07:23:03Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/29"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -4153,7 +4513,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-27T03:21:37Z",
+    "updated_at": "2026-12-27T20:13:43Z",
     "closed_at": null,
     "wip": null,
     "migrated": null,
@@ -4175,11 +4535,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/136",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/136"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": true,
+    "merged_at": null,
+    "updated_at": "2026-12-25T05:41:00Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/136"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -4227,11 +4599,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/60",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/60"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-27T07:39:19Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/60"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -4361,7 +4745,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-26T00:56:16Z",
+    "updated_at": "2026-12-27T17:50:44Z",
     "closed_at": null,
     "wip": null,
     "migrated": null,
@@ -4543,11 +4927,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/125",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/125"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-19T00:12:26Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/125"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -4627,11 +5023,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/95",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/95"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-26T07:29:03Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/95"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -4657,7 +5065,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-18T01:11:16Z",
+    "updated_at": "2026-12-27T15:56:11Z",
     "closed_at": null,
     "wip": null,
     "migrated": null,
@@ -4679,11 +5087,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/36",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/36"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-27T07:39:00Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/36"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -4795,11 +5215,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/172",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/172"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-21T06:55:49Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/172"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -4887,11 +5319,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/142",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/142"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-23T10:08:52Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/142"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -4907,11 +5351,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/48",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/48"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-24T02:23:51Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/48"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -4927,11 +5383,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/119",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/119"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": true,
+    "merged_at": null,
+    "updated_at": "2026-12-18T18:27:22Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/119"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -4947,11 +5415,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/98",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/98"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-22T04:52:47Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/98"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -5079,11 +5559,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/90",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/90"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": true,
+    "merged_at": null,
+    "updated_at": "2026-12-20T04:20:04Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/90"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -5131,11 +5623,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/147",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/147"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-27T19:30:09Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/147"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -5295,11 +5799,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/129",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/129"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": true,
+    "merged_at": null,
+    "updated_at": "2026-12-24T06:30:39Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/129"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -5315,11 +5831,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/85",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/85"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": true,
+    "merged_at": null,
+    "updated_at": "2026-12-19T07:13:43Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/85"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -5495,11 +6023,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/106",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/106"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": true,
+    "merged_at": null,
+    "updated_at": "2026-12-22T04:48:41Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/106"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -5547,11 +6087,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/100",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/100"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-22T01:41:36Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/100"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -5567,11 +6119,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/115",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/115"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-24T05:57:15Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/115"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -5617,9 +6181,9 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-22T10:42:27Z",
+    "updated_at": "2026-12-27T22:11:07Z",
     "closed_at": null,
-    "wip": true,
+    "wip": null,
     "migrated": null,
     "title": null,
     "url": "https://github.com/harbor-framework/adapters/pull/81"
@@ -5671,13 +6235,25 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/91",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/91"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2609.31632"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-23T16:14:08Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/91"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -5693,13 +6269,25 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/70",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/70"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2608.07437"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-27T07:28:02Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/70"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -5715,13 +6303,25 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/71",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/71"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2609.04173"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-27T15:24:34Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/71"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -5737,11 +6337,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/143",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/143"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-26T17:12:43Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/143"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -5791,13 +6403,25 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/93",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/93"
+   ],
    "pr_other_links": [],
    "notes_links": [
     "https://arxiv.org/abs/2603.02119"
    ],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-27T03:12:38Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/93"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -6121,11 +6745,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/153",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/153"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-26T07:20:27Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/153"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -6151,7 +6787,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-23T20:51:06Z",
+    "updated_at": "2026-12-27T21:39:12Z",
     "closed_at": null,
     "wip": null,
     "migrated": null,
@@ -6205,11 +6841,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-index/adapters/pull/152",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/152"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-25T23:37:27Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/152"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -6383,7 +7031,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-27T04:04:45Z",
+    "updated_at": "2026-12-27T18:42:44Z",
     "closed_at": null,
     "wip": null,
     "migrated": null,
@@ -6733,11 +7381,23 @@
    "saturated": "",
    "include": "",
    "status": "Working",
-   "pr": "",
-   "prs": [],
+   "pr": "https://github.com/harbor-framework/adapters/pull/203",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/203"
+   ],
    "pr_other_links": [],
    "notes_links": [],
-   "pr_state": null,
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-25T19:01:26Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/203"
+   },
    "pr_states": [],
    "mismatch": null
   },
@@ -6879,7 +7539,7 @@
     "state": "open",
     "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-26T08:31:07Z",
+    "updated_at": "2026-12-27T20:37:25Z",
     "closed_at": null,
     "wip": null,
     "migrated": null,
@@ -7025,11 +7685,11 @@
    "notes_links": [],
    "pr_state": {
     "state": "open",
-    "draft": true,
+    "draft": false,
     "merged_at": null,
-    "updated_at": "2026-12-25T10:51:28Z",
+    "updated_at": "2026-12-27T20:05:59Z",
     "closed_at": null,
-    "wip": true,
+    "wip": null,
     "migrated": null,
     "title": null,
     "url": "https://github.com/harbor-index/adapters/pull/127"
@@ -7097,6 +7757,422 @@
     "migrated": null,
     "title": null,
     "url": "https://github.com/harbor-index/adapters/pull/59"
+   },
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 267,
+   "name": "WingBench",
+   "link": "https://github.com/davidxia3/wingbench",
+   "domain": "Aerospace engineering",
+   "description": "Design transonic wings under three load conditions using the Recommendation-only track and original CFD grader.",
+   "mode": null,
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "",
+   "prs": [],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": null,
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 268,
+   "name": "ZeroBench",
+   "link": "https://github.com/jonathan-roberts1/zerobench",
+   "domain": "Visual reasoning",
+   "description": "Answer challenging questions about images.",
+   "mode": null,
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "",
+   "prs": [],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": null,
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 269,
+   "name": "Toy Challenge",
+   "link": "https://github.com/bijiaxihh/Toy-Challenge",
+   "domain": "Visual reasoning",
+   "description": "Solve 107 interactive 3D physics tasks based on children’s toys.",
+   "mode": null,
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Already harbor format, analysis only",
+   "pr": "",
+   "prs": [],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": null,
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 270,
+   "name": "MemoryBench",
+   "link": "https://github.com/THUIR/MemoryBench",
+   "domain": "Agent memory",
+   "description": "Evaluate how agents retain and use information across interactions.",
+   "mode": null,
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "https://github.com/harbor-index/adapters/pull/148",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/148"
+   ],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": {
+    "state": "open",
+    "draft": true,
+    "merged_at": null,
+    "updated_at": "2026-12-26T15:02:47Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/148"
+   },
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 271,
+   "name": "MMVU",
+   "link": "https://github.com/yale-nlp/MMVU",
+   "domain": "Video understanding",
+   "description": "Answer subject-specific questions about videos.",
+   "mode": null,
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "https://github.com/harbor-framework/adapters/pull/204",
+   "prs": [
+    "https://github.com/harbor-framework/adapters/pull/204"
+   ],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-25T01:27:13Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-framework/adapters/pull/204"
+   },
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 272,
+   "name": "CL-bench Life",
+   "link": "https://arxiv.org/abs/2604.27043",
+   "domain": "Context learning",
+   "description": "Complete 405 everyday tasks using the provided context and evaluation rubrics.",
+   "mode": null,
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "",
+   "prs": [],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": null,
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 273,
+   "name": "ObligationBench",
+   "link": "https://github.com/THU-Agent/ObligationGuard",
+   "domain": "Agent safety",
+   "description": "Identify obligations in 240 evaluation cases.",
+   "mode": null,
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "",
+   "prs": [],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": null,
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 274,
+   "name": "RealSWE",
+   "link": "https://github.com/gyuhyeong-k/RealSWE",
+   "domain": "Software engineering",
+   "description": "Resolve software issues in real repositories.",
+   "mode": null,
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "",
+   "prs": [],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": null,
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 275,
+   "name": "Railbound-Bench",
+   "link": "https://github.com/liaoyanqing666/Railbound_Bench",
+   "domain": "Puzzle solving",
+   "description": "Solve rail routing puzzles from the Hard200 split.",
+   "mode": null,
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "https://github.com/harbor-index/adapters/pull/158",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/158"
+   ],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-27T23:33:02Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/158"
+   },
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 276,
+   "name": "BrailleBench",
+   "link": "https://github.com/Kartik0806/BrailleBench",
+   "domain": "Visual reasoning",
+   "description": "Read Grade-2 Braille from images.",
+   "mode": null,
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "https://github.com/harbor-index/adapters/pull/157",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/157"
+   ],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-27T23:33:30Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/157"
+   },
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 277,
+   "name": "PreferTripPlan",
+   "link": "https://github.com/UKPLab/arxiv2026-prefertripplan",
+   "domain": "Travel planning",
+   "description": "Plan trips that satisfy traveler preferences and constraints.",
+   "mode": null,
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "",
+   "prs": [],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": null,
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 278,
+   "name": "OlymMATH",
+   "link": "https://github.com/RUCAIBox/OlymMATH",
+   "domain": "Mathematics",
+   "description": "Solve olympiad mathematics problems in Chinese and English.",
+   "mode": null,
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "https://github.com/harbor-index/adapters/pull/121",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/121"
+   ],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-21T12:08:40Z",
+    "closed_at": null,
+    "wip": null,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/121"
+   },
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 279,
+   "name": "BBEH",
+   "link": "https://github.com/google-deepmind/bbeh",
+   "domain": "Reasoning",
+   "description": "Evaluate reasoning across 23 BIG-Bench Extra Hard tasks.",
+   "mode": null,
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "https://github.com/harbor-index/adapters/pull/99",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/99"
+   ],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": {
+    "state": "open",
+    "draft": true,
+    "merged_at": null,
+    "updated_at": "2026-12-18T08:41:36Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/99"
+   },
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 280,
+   "name": "Pyrite",
+   "link": "https://github.com/genesistherapeutics/pyrite",
+   "domain": "Scientific reasoning",
+   "description": "Choose between two alternatives in 1,500 tasks.",
+   "mode": null,
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "",
+   "prs": [],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": null,
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 281,
+   "name": "Multi-Challenge",
+   "link": "https://arxiv.org/abs/2501.17399",
+   "domain": "Instruction following",
+   "description": "Follow instructions across multiple turns of a conversation.",
+   "mode": null,
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "https://github.com/harbor-index/adapters/pull/149",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/149"
+   ],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-25T23:39:40Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/149"
+   },
+   "pr_states": [],
+   "mismatch": null
+  },
+  {
+   "sheet": "v2.0",
+   "row": 282,
+   "name": "PerspectiveGap",
+   "link": "https://github.com/WhymustIhaveaname/PerspectiveGap",
+   "domain": "Perspective taking",
+   "description": "Evaluate role assignment and prompt writing across 440 tasks.",
+   "mode": null,
+   "priority": "",
+   "saturated": "",
+   "include": "",
+   "status": "Working",
+   "pr": "https://github.com/harbor-index/adapters/pull/160",
+   "prs": [
+    "https://github.com/harbor-index/adapters/pull/160"
+   ],
+   "pr_other_links": [],
+   "notes_links": [],
+   "pr_state": {
+    "state": "open",
+    "draft": false,
+    "merged_at": null,
+    "updated_at": "2026-12-27T19:29:00Z",
+    "closed_at": null,
+    "wip": true,
+    "migrated": null,
+    "title": null,
+    "url": "https://github.com/harbor-index/adapters/pull/160"
    },
    "pr_states": [],
    "mismatch": null

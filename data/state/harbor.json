@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-27",
+ "as_of": "2026-12-28",
  "registry": [
   {
    "name": "ade-bench",
@@ -2969,28 +2969,28 @@
   {
    "slug": "netbench/netbench-40",
    "title": "netbench-40",
-   "version": "1.0.2",
+   "version": "2.0.0",
    "tasks": 40,
    "description": "NetBench 1.0 containerized benchmark suite: 40 real-systems networking tasks across 10 subdomains (35 CPU + 5 NVIDIA CUDA GPU).",
-   "published": "2026-12-25",
+   "published": "2026-12-27",
    "links": []
   },
   {
    "slug": "netbench/netbench-cpu35",
    "title": "netbench-cpu35",
-   "version": "1.0.2",
+   "version": "2.0.0",
    "tasks": 35,
    "description": "NetBench 1.0 CPU-only track: 35 real-systems networking tasks across Linux netstack, eBPF/DPDK, P4_16/BMv2, and ns-3.",
-   "published": "2026-12-25",
+   "published": "2026-12-27",
    "links": []
   },
   {
    "slug": "netbench/netbench-gpu5",
    "title": "netbench-gpu5",
-   "version": "1.0.2",
+   "version": "2.0.0",
    "tasks": 5,
    "description": "NetBench 1.0 NVIDIA GPU networking track: 5 real-systems tasks combining live Linux netns with CUDA GPU RDMA, collectives, KV-cache, and 5G MEC.",
-   "published": "2026-12-25",
+   "published": "2026-12-27",
    "links": []
   },
   {
@@ -6414,10 +6414,10 @@
   {
    "slug": "zeredy879/syz-pulse-bench",
    "title": "syz-pulse-bench",
-   "version": "16.0.0",
-   "tasks": 153,
-   "description": "Syz Pulse Bench runtime snapshot f53056db40876905",
-   "published": "2026-12-26",
+   "version": "17.0.0",
+   "tasks": 163,
+   "description": "Syz Pulse Bench runtime snapshot a4104b4c0c5c3004",
+   "published": "2026-12-27",
    "links": []
   },
   {
