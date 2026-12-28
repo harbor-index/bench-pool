@@ -74,9 +74,17 @@
    "score_rows": null
   },
   {
+   "id": "huggingface_bench_2026-12-26",
+   "source": "Hugging Face Hub",
+   "crawled": "2026-12-26",
+   "url": "https://huggingface.co/datasets",
+   "benchmarks": 607,
+   "score_rows": null
+  },
+  {
    "id": "epoch",
    "source": "Epoch AI",
-   "crawled": "2026-12-27",
+   "crawled": "2026-12-28",
    "url": "https://epoch.ai/benchmarks",
    "benchmarks": 99,
    "score_rows": 6054
@@ -153455,6 +153463,17 @@
    "description": "Models play both Slay the Spire games at their respective maximum difficulties through a computer-use harness.",
    "scores": [
     {
+     "model": "claude-fable-5-2_max",
+     "org": "Anthropic",
+     "score": 0.16166666666666668,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-11-09"
+    },
+    {
      "model": "gpt-ada_max",
      "org": "OpenAI",
      "score": 0.77,
@@ -153464,17 +153483,6 @@
      "date": null,
      "metric": "Best score (across scorers)",
      "model_released": "2026-12-21"
-    },
-    {
-     "model": "claude-fable-5-2_max",
-     "org": "Anthropic",
-     "score": 0.16999999999999998,
-     "scale": 1.0,
-     "unit": null,
-     "direction": null,
-     "date": null,
-     "metric": "Best score (across scorers)",
-     "model_released": "2026-11-09"
     },
     {
      "model": "gpt-6.3-astra_max",

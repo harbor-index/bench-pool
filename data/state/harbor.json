@@ -2582,10 +2582,10 @@
   {
    "slug": "kernelmind/networking",
    "title": "networking",
-   "version": "2.0.0",
-   "tasks": 54,
-   "description": "54 network debugging tasks: broken BGP labs and real CoreDNS, GoBGP and netlink bugs, with graders checked against right and wrong fixes",
-   "published": "2026-12-23",
+   "version": "3.0.0",
+   "tasks": 56,
+   "description": "56 network operations tasks: BGP labs, two of them live, and real CoreDNS, GoBGP and netlink bugs, with graders checked against right and wrong fixes",
+   "published": "2026-12-28",
    "links": []
   },
   {
@@ -2888,10 +2888,10 @@
   {
    "slug": "minimax-ai/finance-last-exam",
    "title": "finance-last-exam",
-   "version": "1.0.1",
+   "version": "2.0.0",
    "tasks": 10,
    "description": "Finance Last Exam (FLE) v1.0 public tasks: 5 financial scenarios x 2 paired briefs (short/long) across PE & Fundamental Research, Strategy Consulting & CDD, Asset Management & Risk, and Insurance & Actuarial.",
-   "published": "2026-12-20",
+   "published": "2026-12-28",
    "links": []
   },
   {
@@ -5742,6 +5742,15 @@
    "links": []
   },
   {
+   "slug": "szxxfy/frontierharness-lite-regression-6",
+   "title": "frontierharness-lite-regression-6",
+   "version": "1.0.0",
+   "tasks": 6,
+   "description": "Six regression tasks pinned to FrontierHarness Lite 1.0.0.",
+   "published": "2026-12-28",
+   "links": []
+  },
+  {
    "slug": "szxxfy/large-scale-text-editing-only",
    "title": "large-scale-text-editing-only",
    "version": "1.0.0",
@@ -5757,6 +5766,15 @@
    "tasks": 16,
    "description": "Personal Agent 预见性辅助评测集：16 道中文题（10 道需介入 + 6 道不打扰），满分 82 分。",
    "published": "2026-12-26",
+   "links": []
+  },
+  {
+   "slug": "tanweiping/message-manager-bench",
+   "title": "message-manager-bench",
+   "version": "10.0.0",
+   "tasks": 5,
+   "description": "TikTok Message Ads 商家私信助理评测集：模拟 5 个线索行业商家连续 28–30 天经营，共 44 项真实业务交付与红线考核。",
+   "published": "2026-12-28",
    "links": []
   },
   {
@@ -5937,6 +5955,15 @@
    "tasks": 63,
    "description": "The CPU-only subset of Terminal-Bench, using the same task revisions and release tag as the full dataset.",
    "published": "2026-11-06",
+   "links": []
+  },
+  {
+   "slug": "ternfield/robot-programs",
+   "title": "robot-programs",
+   "version": "2.0.0",
+   "tasks": 3,
+   "description": "Three tasks in which an agent writes one Python program for a simulated robot station (UR10e, MuJoCo), tries it on practice layouts, and is scored by running the program alone on 25 other layouts: a lab centrifuge, a fry station and a CNC machine.",
+   "published": "2026-12-28",
    "links": []
   },
   {

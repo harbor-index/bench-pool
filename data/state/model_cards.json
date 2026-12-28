@@ -1,7 +1,7 @@
 {
  "as_of": "2026-12-28",
  "source": "Benchmark Radar (CC BY-NC-SA 4.0)",
- "cards_total": 120,
+ "cards_total": 121,
  "benchmarks": [
   {
    "name": "100Q-Hard (internal)",
@@ -200,8 +200,8 @@
     "AA Intelligence Index v4.3",
     "AA Intelligence Index v5"
    ],
-   "domain": "uncategorized",
-   "url": null,
+   "domain": "general",
+   "url": "https://artificialanalysis.ai/methodology/intelligence-benchmarking",
    "cards": [
     {
      "model": "Inkling-Small",
@@ -265,9 +265,75 @@
      "published": "2026-11-09",
      "url": "https://research.meta.ai/blog/muse-ember",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "vendor": "Google",
+     "published": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "kind": "model_card"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Claude Opus 5.5",
+     "org": "Anthropic",
+     "score": 59.0,
+     "scale": null,
+     "unit": "score",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "index_score",
+     "protocol": "AA Intelligence Index v5.0.1, sourced from Artificial Analysis; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for Claude Opus 5.5",
+     "instrument": "aa_intelligence_index_v5.0.1",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "GPT-6.2 Sol",
+     "org": "OpenAI",
+     "score": 57.0,
+     "scale": null,
+     "unit": "score",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "index_score",
+     "protocol": "AA Intelligence Index v5.0.1, sourced from Artificial Analysis; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for GPT-6.2 Sol",
+     "instrument": "aa_intelligence_index_v5.0.1",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 61.0,
+     "scale": null,
+     "unit": "score",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "index_score",
+     "protocol": "AA Intelligence Index v5.0.1, sourced from Artificial Analysis; Gemini API, highest thinking setting",
+     "instrument": "aa_intelligence_index_v5.0.1",
+     "reported_at": "2026-11-18"
+    }
+   ],
+   "metric": {
+    "name": "index_score",
+    "unit": "score",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "AA-LCR",
@@ -1257,6 +1323,13 @@
      "published": "2026-11-09",
      "url": "https://research.meta.ai/blog/muse-ember",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "vendor": "Google",
+     "published": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "kind": "model_card"
     }
    ],
    "scores": [
@@ -4282,6 +4355,13 @@
      "published": "2026-11-09",
      "url": "https://research.meta.ai/blog/muse-ember",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "vendor": "Google",
+     "published": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "kind": "model_card"
     }
    ],
    "scores": [
@@ -4386,6 +4466,59 @@
      "protocol": "think max, Pass@1",
      "instrument": "automationbench",
      "reported_at": "2026-09-10"
+    },
+    {
+     "model": "Claude Opus 5.5",
+     "org": "Anthropic",
+     "score": 42.5,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "success",
+     "protocol": "official public leaderboard, version not stated; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for Claude Opus 5.5",
+     "instrument": "automationbench",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "GPT-6.2 Sol",
+     "org": "OpenAI",
+     "score": 41.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "success",
+     "protocol": "official public leaderboard, version not stated; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for GPT-6.2 Sol",
+     "instrument": "automationbench",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 56.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "success",
+     "protocol": "official public leaderboard, version not stated; Gemini API, highest thinking setting",
+     "instrument": "automationbench",
+     "reported_at": "2026-11-18"
     }
    ],
    "metric": {
@@ -7198,6 +7331,13 @@
      "published": "2026-11-09",
      "url": "https://www.anthropic.com/claude-fable-and-mythos-5-2",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "vendor": "Google",
+     "published": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "kind": "model_card"
     }
    ],
    "scores": [
@@ -7234,6 +7374,59 @@
      "protocol": "think max, Pass@1, with tools",
      "instrument": "chartography",
      "reported_at": "2026-09-10"
+    },
+    {
+     "model": "Claude Opus 5.5",
+     "org": "Anthropic",
+     "score": 66.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "from Anthropic's system card, as cited by Google; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for Claude Opus 5.5",
+     "instrument": "chartography",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "GPT-6.2 Sol",
+     "org": "OpenAI",
+     "score": 75.1,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "run by Google without tools, following the Surge public leaderboard setup; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for GPT-6.2 Sol",
+     "instrument": "chartography",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 73.5,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "run by Google without tools, following the Surge public leaderboard setup; Gemini API, highest thinking setting",
+     "instrument": "chartography",
+     "reported_at": "2026-11-18"
     }
    ],
    "metric": {
@@ -10247,9 +10440,57 @@
      "published": "2026-09-28",
      "url": "https://www.anthropic.com/claude-sonnet-5-5",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "vendor": "Google",
+     "published": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "kind": "model_card"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Claude Opus 5.5",
+     "org": "Anthropic",
+     "score": 58.1,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "score",
+     "protocol": "CursorBench 4.1 score, sourced from Cursor; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for Claude Opus 5.5",
+     "instrument": "cursor_bench_4.1",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 65.4,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "score",
+     "protocol": "CursorBench 4.1 score, sourced from Cursor; Gemini API, highest thinking setting",
+     "instrument": "cursor_bench_4.1",
+     "reported_at": "2026-11-18"
+    }
+   ],
+   "metric": {
+    "name": "score",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "CVE-Bench (repair)",
@@ -10377,9 +10618,75 @@
      "published": "2026-10-28",
      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "vendor": "Google",
+     "published": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "kind": "model_card"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Claude Opus 5.5",
+     "org": "Anthropic",
+     "score": 67.1,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "pass@1",
+     "protocol": "programmatic pass@1, official public leaderboard (Collinear AI); Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for Claude Opus 5.5",
+     "instrument": "cwe_bench_v2",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "GPT-6.2 Sol",
+     "org": "OpenAI",
+     "score": 66.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "pass@1",
+     "protocol": "programmatic pass@1, official public leaderboard (Collinear AI); Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for GPT-6.2 Sol",
+     "instrument": "cwe_bench_v2",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 70.7,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "pass@1",
+     "protocol": "programmatic pass@1, official public leaderboard (Collinear AI); Gemini API, highest thinking setting",
+     "instrument": "cwe_bench_v2",
+     "reported_at": "2026-11-18"
+    }
+   ],
+   "metric": {
+    "name": "pass@1",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "CWEval",
@@ -20141,9 +20448,75 @@
      "published": "2026-11-09",
      "url": "https://research.meta.ai/blog/muse-ember",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "vendor": "Google",
+     "published": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "kind": "model_card"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Claude Opus 5.5",
+     "org": "Anthropic",
+     "score": 47.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "main_score",
+     "protocol": "main score; official public leaderboard; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for Claude Opus 5.5",
+     "instrument": "frontiercode_2.0",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "GPT-6.2 Sol",
+     "org": "OpenAI",
+     "score": 43.8,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "main_score",
+     "protocol": "main score; official public leaderboard; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for GPT-6.2 Sol",
+     "instrument": "frontiercode_2.0",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 46.2,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "main_score",
+     "protocol": "main score; official public leaderboard; Gemini API, high thinking",
+     "instrument": "frontiercode_2.0",
+     "reported_at": "2026-11-18"
+    }
+   ],
+   "metric": {
+    "name": "main_score",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "FrontierCode 1.1",
@@ -22986,13 +23359,13 @@
   {
    "name": "GraphWalks",
    "radar_id": "graphwalks",
-   "released": null,
+   "released": "2025-04-14",
    "aliases": [
     "GraphWalks",
     "GraphWalks BFS 256K-1M"
    ],
-   "domain": "uncategorized",
-   "url": null,
+   "domain": "long_context",
+   "url": "https://huggingface.co/datasets/openai/graphwalks",
    "cards": [
     {
      "model": "Claude Opus 4.6",
@@ -23063,9 +23436,75 @@
      "published": "2026-10-28",
      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "vendor": "Google",
+     "published": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "kind": "model_card"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Claude Opus 5.5",
+     "org": "Anthropic",
+     "score": 66.8,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "f1",
+     "protocol": "BFS F1 on the 200 problems with 256k to 1M token contexts, run by Google; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for Claude Opus 5.5",
+     "instrument": "graphwalks_bfs_256k_1m",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "GPT-6.2 Sol",
+     "org": "OpenAI",
+     "score": 80.1,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "f1",
+     "protocol": "BFS F1 on the 200 problems with 256k to 1M token contexts, run by Google; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for GPT-6.2 Sol",
+     "instrument": "graphwalks_bfs_256k_1m",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 95.2,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "f1",
+     "protocol": "BFS F1 on the 200 problems with 256k to 1M token contexts, run by Google; Gemini API, highest thinking setting",
+     "instrument": "graphwalks_bfs_256k_1m",
+     "reported_at": "2026-11-18"
+    }
+   ],
+   "metric": {
+    "name": "f1",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "Gray Swan red-teaming arenas (ART / IPI)",
@@ -24361,6 +24800,13 @@
      "published": "2026-11-09",
      "url": "https://www.anthropic.com/claude-fable-and-mythos-5-2",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "vendor": "Google",
+     "published": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "kind": "model_card"
     }
    ],
    "scores": [
@@ -24910,6 +25356,59 @@
      "protocol": "think max, Pass@1, with tools",
      "instrument": "hle",
      "reported_at": "2026-09-10"
+    },
+    {
+     "model": "Claude Opus 5.5",
+     "org": "Anthropic",
+     "score": 67.9,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "HLE-Diamond, Artificial Analysis leaderboard; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for Claude Opus 5.5",
+     "instrument": "hle_diamond",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "GPT-6.2 Sol",
+     "org": "OpenAI",
+     "score": 64.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "HLE-Diamond, Artificial Analysis leaderboard; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for GPT-6.2 Sol",
+     "instrument": "hle_diamond",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 71.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "HLE-Diamond, Artificial Analysis leaderboard; Gemini API, highest thinking setting",
+     "instrument": "hle_diamond",
+     "reported_at": "2026-11-18"
     }
    ],
    "metric": {
@@ -31323,12 +31822,12 @@
   {
    "name": "LVBench",
    "radar_id": "lvbench",
-   "released": null,
+   "released": "2024-06-12",
    "aliases": [
     "LVBench"
    ],
-   "domain": "uncategorized",
-   "url": null,
+   "domain": "multimodal",
+   "url": "https://arxiv.org/abs/2406.08035",
    "cards": [
     {
      "model": "Kimi K2.5",
@@ -31357,9 +31856,75 @@
      "published": "2026-10-13",
      "url": "https://deepmind.google/models/model-cards/gemini-4-argon/",
      "kind": "model_card"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "vendor": "Google",
+     "published": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "kind": "model_card"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Claude Opus 5.5",
+     "org": "Anthropic",
+     "score": 83.7,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "run by Google, vision only without tools, 600 frames; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for Claude Opus 5.5",
+     "instrument": "lvbench",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "GPT-6.2 Sol",
+     "org": "OpenAI",
+     "score": 87.6,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "run by Google, vision only without tools, 500 frames; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for GPT-6.2 Sol",
+     "instrument": "lvbench",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 89.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "run by Google, vision only without tools, 1 FPS, low resolution; Gemini API, highest thinking setting",
+     "instrument": "lvbench",
+     "reported_at": "2026-11-18"
+    }
+   ],
+   "metric": {
+    "name": "accuracy",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "MACHIAVELLI",
@@ -33176,6 +33741,87 @@
    "url": "https://arxiv.org/abs/2606.30182",
    "cards": [],
    "scores": []
+  },
+  {
+   "name": "Multimodal Knowledge Agent (MKA)",
+   "radar_id": "mka",
+   "released": "2026-11-10",
+   "aliases": [
+    "MKA",
+    "Multimodal Knowledge Agent",
+    "MKA (Climb WSR)"
+   ],
+   "domain": "multimodal",
+   "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/multimodal-knowledge-agent-benchmark/",
+   "cards": [
+    {
+     "model": "Gemini 4 Neon",
+     "vendor": "Google",
+     "published": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "kind": "model_card"
+    }
+   ],
+   "scores": [
+    {
+     "model": "Claude Opus 5.5",
+     "org": "Anthropic",
+     "score": 53.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "climb_wsr",
+     "protocol": "Climb WSR, Artificial Analysis leaderboard; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for Claude Opus 5.5",
+     "instrument": "mka",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "GPT-6.2 Sol",
+     "org": "OpenAI",
+     "score": 52.7,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "climb_wsr",
+     "protocol": "Climb WSR, Artificial Analysis leaderboard; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for GPT-6.2 Sol",
+     "instrument": "mka",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 56.5,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "climb_wsr",
+     "protocol": "Climb WSR, Artificial Analysis leaderboard; Gemini API, highest thinking setting",
+     "instrument": "mka",
+     "reported_at": "2026-11-18"
+    }
+   ],
+   "metric": {
+    "name": "climb_wsr",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "MLCommons Jailbreak Benchmark",
@@ -57148,12 +57794,12 @@
   {
    "name": "RiemannBench",
    "radar_id": "riemannbench",
-   "released": null,
+   "released": "2026-03-24",
    "aliases": [
     "RiemannBench"
    ],
-   "domain": "uncategorized",
-   "url": null,
+   "domain": "math",
+   "url": "https://arxiv.org/abs/2604.06802",
    "cards": [
     {
      "model": "Gemini 4 Argon",
@@ -57168,9 +57814,75 @@
      "published": "2026-10-28",
      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "vendor": "Google",
+     "published": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "kind": "model_card"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Claude Opus 5.5",
+     "org": "Anthropic",
+     "score": 80.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "official public leaderboard; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for Claude Opus 5.5",
+     "instrument": "riemannbench",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "GPT-6.2 Sol",
+     "org": "OpenAI",
+     "score": 80.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "official public leaderboard; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for GPT-6.2 Sol",
+     "instrument": "riemannbench",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 84.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "official public leaderboard; Gemini API, highest thinking setting",
+     "instrument": "riemannbench",
+     "reported_at": "2026-11-18"
+    }
+   ],
+   "metric": {
+    "name": "accuracy",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "RIFT",
@@ -64327,6 +65039,13 @@
      "published": "2026-11-05",
      "url": "https://deploymentsafety.openai.com/gpt-6-cyber",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "vendor": "Google",
+     "published": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "kind": "model_card"
     }
    ],
    "scores": [
@@ -64346,6 +65065,41 @@
      "protocol": "think max, Pass@1",
      "instrument": "sec_bench_pro",
      "reported_at": "2026-09-10"
+    },
+    {
+     "model": "GPT-6.2 Sol",
+     "org": "OpenAI",
+     "score": 88.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "from OpenAI's published system card or technical report, as cited by Google; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for GPT-6.2 Sol",
+     "instrument": "sec_bench_pro",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 90.5,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "Pass@1 averaged over 3 attempts on the 183-task May 2026 JavaScript engine split, Antigravity harness, run by Google; Gemini API, highest thinking setting",
+     "instrument": "sec_bench_pro",
+     "reported_at": "2026-11-18"
     }
    ],
    "metric": {
@@ -68634,12 +69388,12 @@
   {
    "name": "SWE-sweep",
    "radar_id": "swe_sweep",
-   "released": null,
+   "released": "2026-10-01",
    "aliases": [
     "SWE-sweep"
    ],
-   "domain": "uncategorized",
-   "url": null,
+   "domain": "coding_agent",
+   "url": "https://swesweep.com",
    "cards": [
     {
      "model": "Gemini 4 Carbon",
@@ -68647,9 +69401,128 @@
      "published": "2026-10-28",
      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "vendor": "Google",
+     "published": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "kind": "model_card"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Claude Opus 5.5",
+     "org": "Anthropic",
+     "score": 10.1,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "resolved",
+     "protocol": "subtask-weighted reward; provider harness: Claude Code harness; run by Google; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for Claude Opus 5.5",
+     "instrument": "swe_sweep",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "Claude Opus 5.5",
+     "org": "Anthropic",
+     "score": 3.6,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "resolved",
+     "protocol": "subtask-weighted reward; mini-swe-agent vision harness; run by Google; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for Claude Opus 5.5",
+     "instrument": "swe_sweep",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "GPT-6.2 Sol",
+     "org": "OpenAI",
+     "score": 8.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "resolved",
+     "protocol": "subtask-weighted reward; provider harness: Codex harness; run by Google; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for GPT-6.2 Sol",
+     "instrument": "swe_sweep",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "GPT-6.2 Sol",
+     "org": "OpenAI",
+     "score": 11.6,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "resolved",
+     "protocol": "subtask-weighted reward; mini-swe-agent vision harness; run by Google; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for GPT-6.2 Sol",
+     "instrument": "swe_sweep",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 39.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "resolved",
+     "protocol": "subtask-weighted reward; provider harness: Antigravity CLI 1.5.9 harness; run by Google; Gemini API, highest thinking setting",
+     "instrument": "swe_sweep",
+     "reported_at": "2026-11-18"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 12.8,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "resolved",
+     "protocol": "subtask-weighted reward; mini-swe-agent vision harness; run by Google; Gemini API, highest thinking setting",
+     "instrument": "swe_sweep",
+     "reported_at": "2026-11-18"
+    }
+   ],
+   "metric": {
+    "name": "resolved",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "SWE-Test",
@@ -69839,6 +70712,13 @@
      "published": "2026-11-09",
      "url": "https://research.meta.ai/blog/muse-ember",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "vendor": "Google",
+     "published": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "kind": "model_card"
     }
    ],
    "scores": [
@@ -70181,6 +71061,59 @@
      "protocol": "think max, Pass@1",
      "instrument": "terminal_bench_4.0",
      "reported_at": "2026-09-10"
+    },
+    {
+     "model": "Claude Opus 5.5",
+     "org": "Anthropic",
+     "score": 65.8,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "cheating-adjusted accuracy; official public leaderboard; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for Claude Opus 5.5",
+     "instrument": "terminal_bench_4.1",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "GPT-6.2 Sol",
+     "org": "OpenAI",
+     "score": 61.5,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "cheating-adjusted accuracy; official public leaderboard; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for GPT-6.2 Sol",
+     "instrument": "terminal_bench_4.1",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 65.2,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "cheating-adjusted accuracy; run by Artificial Analysis with the public Antigravity CLI 1.5.9 harness; Gemini API, highest thinking setting",
+     "instrument": "terminal_bench_4.1",
+     "reported_at": "2026-11-18"
     }
    ],
    "metric": {
@@ -70192,12 +71125,12 @@
   {
    "name": "Terminal-Bench Science",
    "radar_id": "terminal_bench_science",
-   "released": null,
+   "released": "2026-08-27",
    "aliases": [
     "Terminal-Bench Science 0.1"
    ],
-   "domain": "uncategorized",
-   "url": null,
+   "domain": "scientific_agent",
+   "url": "https://www.terminal-bench-science.ai/",
    "cards": [
     {
      "model": "Claude Fable 5.1 / Claude Mythos 5.1",
@@ -70289,9 +71222,75 @@
      "published": "2026-11-09",
      "url": "https://www.anthropic.com/claude-fable-and-mythos-5-2",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "vendor": "Google",
+     "published": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "kind": "model_card"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Claude Opus 5.5",
+     "org": "Anthropic",
+     "score": 63.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "official public leaderboard; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for Claude Opus 5.5",
+     "instrument": "terminal_bench_science_0.1",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "GPT-6.2 Sol",
+     "org": "OpenAI",
+     "score": 68.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "official public leaderboard; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for GPT-6.2 Sol",
+     "instrument": "terminal_bench_science_0.1",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 70.5,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "averaged over 5 attempts per task, mini-swe-agent vision harness, run by Google; Gemini API, highest thinking setting",
+     "instrument": "terminal_bench_science_0.1",
+     "reported_at": "2026-11-18"
+    }
+   ],
+   "metric": {
+    "name": "accuracy",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "TextArena",
@@ -71075,8 +72074,8 @@
     "Vals Index",
     "Vals Index v2.2"
    ],
-   "domain": "uncategorized",
-   "url": null,
+   "domain": "professional",
+   "url": "https://www.vals.ai/benchmarks/vals_index",
    "cards": [
     {
      "model": "Gemini 4 Argon",
@@ -71098,9 +72097,75 @@
      "published": "2026-11-05",
      "url": "https://thinkingmachines.ai/news/inkling-2-small/",
      "kind": "release_post"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "vendor": "Google",
+     "published": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "kind": "model_card"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Claude Opus 5.5",
+     "org": "Anthropic",
+     "score": 70.1,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "Vals Index v2.2, sourced from Vals AI; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for Claude Opus 5.5",
+     "instrument": "vals_index_v2.2",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "GPT-6.2 Sol",
+     "org": "OpenAI",
+     "score": 66.1,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "Vals Index v2.2, sourced from Vals AI; Google defaults to the maximum reasoning setting but does not mark the exceptions; row-specific unknown setup for GPT-6.2 Sol",
+     "instrument": "vals_index_v2.2",
+     "reported_at": "2026-11-18",
+     "reported_by": "Google"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 70.9,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "document_type": "model_card",
+     "from_card": true,
+     "source_id": "google_gemini_4_neon_model_card",
+     "metric": "accuracy",
+     "protocol": "Vals Index v2.2, sourced from Vals AI; Gemini API, highest thinking setting",
+     "instrument": "vals_index_v2.2",
+     "reported_at": "2026-11-18"
+    }
+   ],
+   "metric": {
+    "name": "accuracy",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "Vals Legal Index",
@@ -72347,6 +73412,27 @@
      "published": "2026-03-05",
      "url": "https://openai.com/index/introducing-gpt-5-4/",
      "kind": "release_post"
+    }
+   ],
+   "scores": []
+  },
+  {
+   "name": "WebExploitBench",
+   "radar_id": "webexploitbench",
+   "released": null,
+   "aliases": [
+    "WebExploitBench",
+    "WebExploitBench v1.2"
+   ],
+   "domain": "security",
+   "url": "https://huggingface.co/datasets/AgentCyberRange/WebExploitBench-v1.2",
+   "cards": [
+    {
+     "model": "Gemini 4 Neon",
+     "vendor": "Google",
+     "published": "2026-11-18",
+     "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "kind": "model_card"
     }
    ],
    "scores": []
