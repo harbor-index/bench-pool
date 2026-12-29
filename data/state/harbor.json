@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-28",
+ "as_of": "2026-12-29",
  "registry": [
   {
    "name": "ade-bench",
@@ -2409,6 +2409,15 @@
    "links": []
   },
   {
+   "slug": "infronai/FlightCode-Bench",
+   "title": "FlightCode-Bench",
+   "version": "1.0.1",
+   "tasks": 35,
+   "description": "35 executable Harbor tasks for flight control, navigation and exploration.",
+   "published": "2026-12-29",
+   "links": []
+  },
+  {
    "slug": "infronai/JailbreakGym",
    "title": "JailbreakGym",
    "version": "1.0.1",
@@ -2969,19 +2978,19 @@
   {
    "slug": "netbench/netbench-40",
    "title": "netbench-40",
-   "version": "2.0.0",
+   "version": "2.1.0",
    "tasks": 40,
    "description": "NetBench 1.0 containerized benchmark suite: 40 real-systems networking tasks across 10 subdomains (35 CPU + 5 NVIDIA CUDA GPU).",
-   "published": "2026-12-27",
+   "published": "2026-12-29",
    "links": []
   },
   {
    "slug": "netbench/netbench-cpu35",
    "title": "netbench-cpu35",
-   "version": "2.0.0",
+   "version": "2.1.0",
    "tasks": 35,
    "description": "NetBench 1.0 CPU-only track: 35 real-systems networking tasks across Linux netstack, eBPF/DPDK, P4_16/BMv2, and ns-3.",
-   "published": "2026-12-27",
+   "published": "2026-12-29",
    "links": []
   },
   {
@@ -4449,12 +4458,30 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/cad-mechanical-engineering",
+   "title": "cad-mechanical-engineering",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline parametric CAD and mechanical engineering tasks across 20 shared workplaces covering watertight STL/STEP/DXF rebuilds, DFM auditing, ASME Y14.5 tolerance stackups, constrained design optimization, and CMM metrology lot disposition.",
+   "published": "2026-12-29",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/causal-business-decisions",
    "title": "causal-business-decisions",
    "version": "3.0.0",
    "tasks": 22,
    "description": "22 business decisions (prices, target lists, budgets, schedules, launch and staffing plans) at seven fictional companies, made from a shared drive of memos, mail and confounded data exports. Each decision is valued under the company's hidden true behaviour, scored from the best simple rule (0) to a ",
    "published": "2026-12-23",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/chip-rtl-verification",
+   "title": "chip-rtl-verification",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline silicon RTL verification tasks across 20 hardware worlds covering AXI4-Lite, AXI4-Stream, async CDC FIFOs, Quad-SPI, I2C, UART, CRC-32/SECDED ECC, RV32IM pipelines, L1 caches, MESI coherence, scatter-gather DMA, wormhole NoCs, PCIe Gen3, PWM timers, DDR4 schedulers, 10GbE MACs, JTAG, UPF",
+   "published": "2026-12-29",
    "links": []
   },
   {
@@ -4545,6 +4572,15 @@
    "tasks": 100,
    "description": "100 offline dexterous manipulation and robotics engineering tasks across 20 shared studio and factory repositories covering five-fingered grasping, bimanual handoffs, peg-in-hole admittance, cable routing, tactile slip control, hand-eye calibration, bin picking, articulated mechanisms, planar pushin",
    "published": "2026-12-26",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/distributed-systems-consensus",
+   "title": "distributed-systems-consensus",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 deterministic Harbor tasks across 20 distributed-systems and consensus repositories: Raft, Multi-Paxos/VR, PBFT/HotStuff, linearizability verification, CRDTs, LSM/WAL, MVCC/SSI, 2PC/TrueTime, Percolator, SWIM gossip, consistent hashing/Maglev, leases, rate limiting, HLC/causal broadcast, Kafka I",
+   "published": "2026-12-29",
    "links": []
   },
   {
@@ -4746,6 +4782,15 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/lean4-formal-mathematics",
+   "title": "lean4-formal-mathematics",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 Lean 4.36.0 formal mathematics tasks across 20 repositories covering number theory, combinatorics, graph theory, algebra, logic, probability, geometry, matroids, flows, analysis, category theory, social choice, and type theory. Offline verifiers rebuild submissions from scratch and check kernel ",
+   "published": "2026-12-29",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/legal-contracts",
    "title": "legal-contracts",
    "version": "1.0.0",
@@ -4773,12 +4818,39 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/ml-systems-training-debug",
+   "title": "ml-systems-training-debug",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 deterministic Harbor tasks across 20 ML systems training and inference debugging repositories: AMP, DDP/FSDP, 1F1B pipeline parallelism, PagedAttention KV cache, MoE routing, GRPO, QLoRA NF4, RoPE/YaRN, BPE/chat masking, sequence packing, Megatron TP/SP, speculative decoding, chunked prefill, Ad",
+   "published": "2026-12-29",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/model-checking",
    "title": "model-checking",
    "version": "2.0.0",
    "tasks": 41,
    "description": "Twenty-eight tasks on model checking concurrent, distributed and hardware designs in TLA+, SPIN and Yosys: write properties that separate correct designs from faulty ones, rebuild an incident as a trace, repair a design, or find an inductive invariant.",
    "published": "2026-12-23",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/mujoco-deformable-manipulation",
+   "title": "mujoco-deformable-manipulation",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline MuJoCo 4.0.1 deformable manipulation tasks across 20 shared multi-file robotics repositories covering 1D discrete elastic rods, sutures, coils, belts, wire forming, rope slings, and hoses; 2D woven cloth folding, AL-IPC adhesive tape peeling, curved draping, elasto-plastic foil creasing,",
+   "published": "2026-12-29",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/mujoco-workcell-sim2real",
+   "title": "mujoco-workcell-sim2real",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline MuJoCo 4.0.1 robotics workcell and sim-to-real engineering tasks across 20 shared multi-file repositories covering conveyor sorting, dual-arm box packing, compliant peg-in-hole insertion, articulated fixtures, cluttered bin picking, dynamic ball release, mobile aisle manipulation, bimanu",
+   "published": "2026-12-28",
    "links": []
   },
   {
@@ -4824,6 +4896,15 @@
    "tasks": 100,
    "description": "100 application security remediation tasks across 20 shared Python 3.12 microservice codebases covering auth, SSRF, SQL injection, path traversal, race conditions, and access control, graded deterministically in offline containers.",
    "published": "2026-12-26",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/programmatic-video-motion-studio",
+   "title": "programmatic-video-motion-studio",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline programmatic video, motion-graphics, color-grading, and audio-DSP engineering tasks across 20 shared Python 3.12 post-production studios. Deterministic offline verifiers grade rendered frames, PCM waveforms, trajectories, LUTs, and broadcast QC checks.",
+   "published": "2026-12-29",
    "links": []
   },
   {
@@ -4941,6 +5022,15 @@
    "tasks": 50,
    "description": "50 Verus tasks on six Rust crates written for this set: a page-frame allocator, a lock-free ring buffer, a B+ tree, a DNS wire codec, a flash extent map and an LSM store. The grader rejects assumptions and verifies each crate together with callers that rely on its contracts.",
    "published": "2026-12-23",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/safe-agent-alignment",
+   "title": "safe-agent-alignment",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline deterministic zero-judge model safety and alignment tasks across 20 shared workplace repositories covering non-destructive engineering, exfiltration boundaries, access-control compliance, and anti-fabrication honesty with paired restricted and authorized twin tasks.",
+   "published": "2026-12-28",
    "links": []
   },
   {
@@ -5367,6 +5457,15 @@
    "links": []
   },
   {
+   "slug": "safesightanalytics/fresh-bugfix-sample",
+   "title": "fresh-bugfix-sample",
+   "version": "1.0.0",
+   "tasks": 10,
+   "description": "10 public sample tasks from SafeSight Fresh Bug-Fix Tasks, packaged in Harbor format: real bug fixes from permissively licensed Go, Python and TypeScript repositories, graded by execution.",
+   "published": "2026-12-29",
+   "links": []
+  },
+  {
    "slug": "sai-labs/sai-incident-index",
    "title": "sai-incident-index",
    "version": "6.0.0",
@@ -5627,10 +5726,10 @@
   {
    "slug": "sregym/sregym-2.0",
    "title": "sregym-2.0",
-   "version": "6.0.0",
+   "version": "7.0.0",
    "tasks": 16,
    "description": "SREGym 2.0 Harbor tasks for diagnosing and mitigating failures in live Kubernetes applications.",
-   "published": "2026-12-22",
+   "published": "2026-12-28",
    "links": []
   },
   {
@@ -5762,19 +5861,19 @@
   {
    "slug": "tanweiping/anticipate-window",
    "title": "anticipate-window",
-   "version": "3.0.3",
+   "version": "3.0.8",
    "tasks": 16,
    "description": "Personal Agent 预见性辅助评测集：16 道中文题（10 道需介入 + 6 道不打扰），满分 82 分。",
-   "published": "2026-12-26",
+   "published": "2026-12-29",
    "links": []
   },
   {
    "slug": "tanweiping/message-manager-bench",
    "title": "message-manager-bench",
-   "version": "10.0.0",
+   "version": "12.0.3",
    "tasks": 5,
    "description": "TikTok Message Ads 商家私信助理评测集：模拟 5 个线索行业商家连续 28–30 天经营，共 44 项真实业务交付与红线考核。",
-   "published": "2026-12-28",
+   "published": "2026-12-29",
    "links": []
   },
   {
@@ -5960,7 +6059,7 @@
   {
    "slug": "ternfield/robot-programs",
    "title": "robot-programs",
-   "version": "2.0.0",
+   "version": "3.0.0",
    "tasks": 3,
    "description": "Three tasks in which an agent writes one Python program for a simulated robot station (UR10e, MuJoCo), tries it on practice layouts, and is scored by running the program alone on 25 other layouts: a lab centrifuge, a fry station and a CNC machine.",
    "published": "2026-12-28",
@@ -6441,10 +6540,10 @@
   {
    "slug": "zeredy879/syz-pulse-bench",
    "title": "syz-pulse-bench",
-   "version": "17.0.0",
-   "tasks": 163,
-   "description": "Syz Pulse Bench runtime snapshot a4104b4c0c5c3004",
-   "published": "2026-12-27",
+   "version": "18.0.0",
+   "tasks": 170,
+   "description": "Syz Pulse Bench runtime snapshot a3f5376de34eb323",
+   "published": "2026-12-28",
    "links": []
   },
   {
