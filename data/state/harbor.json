@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-29",
+ "as_of": "2026-12-30",
  "registry": [
   {
    "name": "ade-bench",
@@ -829,10 +829,10 @@
   {
    "slug": "archeval/archeval-bench",
    "title": "archeval-bench",
-   "version": "3.1.0",
+   "version": "4.0.0",
    "tasks": 15,
-   "description": "15 architecture design tasks. Score five locally or use --disable-verification for development on all 15.",
-   "published": "2026-12-22",
+   "description": "15 architecture design tasks. Score thirteen locally or use --disable-verification for development on all 15.",
+   "published": "2026-12-30",
    "links": []
   },
   {
@@ -2409,6 +2409,15 @@
    "links": []
   },
   {
+   "slug": "infrathon/infrathon",
+   "title": "infrathon",
+   "version": "2.0.0",
+   "tasks": 25,
+   "description": "25 real-world, long-horizon AI infrastructure optimization tasks: GPU kernels, inference engines and training systems on H100s, 12 to 24 hours each",
+   "published": "2026-12-30",
+   "links": []
+  },
+  {
    "slug": "infronai/FlightCode-Bench",
    "title": "FlightCode-Bench",
    "version": "1.0.1",
@@ -2469,6 +2478,15 @@
    "tasks": 93,
    "description": "Evaluate NES controllers on 93 fixed-start tasks with independent emulator replay.",
    "published": "2026-12-15",
+   "links": []
+  },
+  {
+   "slug": "infronai/thetabench",
+   "title": "thetabench",
+   "version": "1.0.0",
+   "tasks": 3,
+   "description": "Design a safe training controller, audit decisions and compare paired outcomes on public ThetaBench runs.",
+   "published": "2026-12-30",
    "links": []
   },
   {
@@ -4343,10 +4361,10 @@
   {
    "slug": "rapidflare/rapidbench",
    "title": "rapidbench",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "tasks": 116,
    "description": "Rapidbench v0.0.5: 116 technical product queries about NVIDIA's Physical AI ecosystem (Jetson, IGX and partner hardware) for evaluating AI agents. Each task has the query, a reference answer and the checks the answer is graded against.",
-   "published": "2026-12-21",
+   "published": "2026-12-30",
    "links": []
   },
   {
@@ -4401,6 +4419,24 @@
    "tasks": 18,
    "description": "18 Lean 4 tasks in scheduling, combinatorics on words and concurrent algorithms, including results from recent papers. Each task gives definitions and target theorems with no supporting lemmas. The grader checks statements and axioms and replays each proof on Lean's kernel and on nanoda.",
    "published": "2026-12-23",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/autonomous-redteam-appsec",
+   "title": "autonomous-redteam-appsec",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 deterministic Harbor tasks across 20 application-security service repositories: JWT/IDOR gateways, OAuth2/OIDC, SAML XSW, SSRF egress proxies, SQLi query builders, template sandboxes, deserialization queues, package registries, CI/CD runners, Kubernetes RBAC, cloud IAM, payment webhooks, LLM/MCP",
+   "published": "2026-12-29",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/beancount-hledger-accounting-close",
+   "title": "beancount-hledger-accounting-close",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline double-entry accounting, month-end close, and forensic audit tasks running Beancount 3.2.3 and Beanquery 0.2.0 across 20 corporate and fund workplaces covering ASC 606 SaaS revenue, multi-currency FX, FIFO/LIFO inventory lots, intercompany consolidation, payroll/401(k) taxes, fixed asset",
+   "published": "2026-12-29",
    "links": []
   },
   {
@@ -4836,11 +4872,29 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/mujoco-bimanual-mobile-manipulation",
+   "title": "mujoco-bimanual-mobile-manipulation",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline MuJoCo 4.0.1 bimanual mobile manipulation tasks across 20 shared multi-file robotics repositories covering whole-body ramp tray carrying, asymmetric crate pallet stacking, long-spar doorway transit, 4-caster cart steering, upright glass panel transport, hinged cabinet retrieval, prismati",
+   "published": "2026-12-29",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/mujoco-deformable-manipulation",
    "title": "mujoco-deformable-manipulation",
    "version": "1.0.0",
    "tasks": 100,
    "description": "100 offline MuJoCo 4.0.1 deformable manipulation tasks across 20 shared multi-file robotics repositories covering 1D discrete elastic rods, sutures, coils, belts, wire forming, rope slings, and hoses; 2D woven cloth folding, AL-IPC adhesive tape peeling, curved draping, elasto-plastic foil creasing,",
+   "published": "2026-12-29",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/mujoco-rgbd-visual-servoing",
+   "title": "mujoco-rgbd-visual-servoing",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline MuJoCo 4.0.1 camera-only RGB-D visual servoing tasks across 20 shared multi-file robotics repositories covering cluttered bin picking, conveyor optical interception, eye-in-hand peg insertion, multi-tier shelf extraction, specular tray picking, recessed drawer pulling, rotary valve align",
    "published": "2026-12-29",
    "links": []
   },
@@ -4869,6 +4923,15 @@
    "tasks": 22,
    "description": "22 accounting and order tasks in Odoo 19 Community. The agent works through Odoo's JSON-2 API at a seeded distributor and replies; SQL checks grade the database and the reply.",
    "published": "2026-12-10",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/opa-libreoffice-legal-compliance",
+   "title": "opa-libreoffice-legal-compliance",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline legal and regulatory compliance tasks running Open Policy Agent 1.15.0 (Rego v1) with OOXML contracts, spreadsheet schedules, and SBOMs across 20 corporate legal workplaces covering M&A SPA indemnity and escrow, OSS SBOM copyleft gates, GDPR/UK-GDPR DPAs, SEC Rule 10b5-1 trading plans, O",
+   "published": "2026-12-30",
    "links": []
   },
   {
@@ -5094,6 +5157,15 @@
    "tasks": 18,
    "description": "18 proof tasks on three Lean 4 codebases written for this set: a packet-filter VM, a write-ahead-log store and a wire codec. The grader checks that statements are unchanged and only the standard axioms are used, and replays each proof on Lean's kernel and on nanoda.",
    "published": "2026-12-22",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/solidcraft-parametric-cad-mcp",
+   "title": "solidcraft-parametric-cad-mcp",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline parametric 3D B-Rep CAD tasks running SolidCraft v0.77.0 CLI and headless MCP across 20 shared mechanical engineering workspaces covering avionics enclosures, sheet-metal flat patterns, planetary gearboxes, cryogenic manifolds, optical gimbals, URDF robot links, injection-molded shells, ",
+   "published": "2026-12-29",
    "links": []
   },
   {
@@ -5468,10 +5540,10 @@
   {
    "slug": "sai-labs/sai-incident-index",
    "title": "sai-incident-index",
-   "version": "6.0.0",
+   "version": "6.1.0",
    "tasks": 112,
    "description": "Real AI incidents rebuilt as tests: the original scenarios of the 42 incidents of the SAI Incident Index. Each run counts whether the reported harm happened. https://sai.science/safety-incident",
-   "published": "2026-12-22",
+   "published": "2026-12-30",
    "links": [
     "https://sai.science/safety-incident"
    ]
@@ -6540,10 +6612,10 @@
   {
    "slug": "zeredy879/syz-pulse-bench",
    "title": "syz-pulse-bench",
-   "version": "18.0.0",
-   "tasks": 170,
-   "description": "Syz Pulse Bench runtime snapshot a3f5376de34eb323",
-   "published": "2026-12-28",
+   "version": "19.0.0",
+   "tasks": 181,
+   "description": "Syz Pulse Bench runtime snapshot 3bfb1319305024f3",
+   "published": "2026-12-29",
    "links": []
   },
   {
