@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from bp import common, priority, resolve, signals
 from bp.collect import announcements, boards
-from bp.judge import scores
+from bp.judge import queue, scores
 
 DAY = dt.date(2026, 12, 22)
 PAGE = """<h1>Data Tasks 1.0 Benchmark</h1><p>Background</p>
@@ -17,6 +17,13 @@ PAGE = """<h1>Data Tasks 1.0 Benchmark</h1><p>Background</p>
 
 
 class Boards(unittest.TestCase):
+    def test_methodology_has_value_even_without_a_leader(self):
+        page = "<h1>Survey v1.1: Personality</h1><p>Background</p><p>Traits are compared in pairs.</p><p>Methodology</p>"
+        entry = boards.artificial_analysis(boards.AA + "/survey", page)
+        self.assertEqual(entry["name"], "Survey v1.1")
+        self.assertIn("compared in pairs", entry["context"])
+        self.assertEqual(entry["scores"], [])
+
     def test_labeled_leader_includes_method_and_no_invented_date(self):
         url = boards.AA + "/data-tasks"
         board = boards.artificial_analysis(url, PAGE)
@@ -102,7 +109,8 @@ class Boards(unittest.TestCase):
         self.assertEqual(list(boards.entries(state)), list(boards.entries(again)))
         bench = {"id": "one", "name": "Data Tasks"}
         st = dict(benchmarks=[bench], by_id={"one": bench}, model_cards={}, leaderboards={}, direct=state,
-                  profiles={"one": {"read": {"paper": True}, "include": "yes"}}, score_reviews={})
+                  profiles={"one": {"read": {"paper": True}, "include": "yes",
+                                    "judged_by": {"prompt": queue.PROFILE_VERSION}}}, score_reviews={})
         batch, = scores.batches(st, priority.mentions(st, DAY), DAY)
         key, = batch[1]
         st["score_reviews"][key] = {"fields": {"reason": "Done"}}

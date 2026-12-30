@@ -41,6 +41,13 @@ def urls(found):
 
 
 class Names(unittest.TestCase):
+    def test_common_name_uses_a_single_attributed_paper_title(self):
+        b = dict(bench("one", "CAT"), rids=["a"])
+        titles = {"a": "CAT: An evaluation of spatial reasoning", "b": "CAT: An evaluation of assistants"}
+        self.assertEqual(L.paper_query(b, titles), titles["a"])
+        self.assertIsNone(L.paper_query(b, {"a": "Evaluating agents on CAT"}))
+        self.assertIsNone(L.paper_query(dict(b, rids=["a", "b"]), titles))
+
     def test_plus_is_not_the_base(self):
         self.assertNotEqual(L.key("MBPP+"), L.key("MBPP"))
         self.assertEqual(L.key("MBPP+"), L.key("MBPP Plus"))
@@ -263,6 +270,22 @@ class Stage(unittest.TestCase):
         with mock.patch.object(L.Arxiv, "search_title", lambda self_, name: (answers.get(name, []), 1)):
             _, rows = self.run_stage()
         self.assertEqual([l["url"] for l in rows["bp-003"]["links"]], ["https://arxiv.org/abs/1312.0984"])
+
+    def test_acronym_requires_the_attributed_paper(self):
+        title = "CAT: An evaluation of spatial reasoning"
+        source = self.state / "source.jsonl"
+        common.write_jsonl(source, [{"rid": "one", "title": title, "links": [{"kind": "paper"}]}])
+        common.write_jsonl(self.state / "benchmarks.jsonl", [dict(bench("bp-010", "CAT"), rids=["one"])])
+        paper = {"id": "2501.00001", "category": "cs.AI", "title": "CAT: An evaluation of assistants"}
+        with mock.patch.object(L.resolve, "candidate_file", return_value=source), \
+                mock.patch.object(L.Arxiv, "search_title", return_value=([paper], 1)) as search:
+            _, rows = self.run_stage()
+            search.assert_called_once_with(L.search_name(title))
+            self.assertEqual(rows["bp-010"]["links"], [])
+            paper["title"] = title
+            common.write_jsonl(self.state / "found_links.jsonl", [])
+            _, rows = self.run_stage()
+            self.assertEqual(urls(rows["bp-010"]["links"]), ["https://arxiv.org/abs/2501.00001"])
 
     def test_search_cap_leaves_the_rest_for_later(self):
         code, rows = self.run_stage("--search-limit", "0")

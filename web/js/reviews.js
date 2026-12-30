@@ -3,8 +3,13 @@ export const draftKey = "bench-pool.priority-drafts";
 export const drafts = new Map();
 
 export const reviews = {
+  preview: Boolean(globalThis.document?.documentElement?.dataset.preview),
   history: undefined,
   async load() {
+    if (this.preview) {
+      this.history = null;
+      return;
+    }
     const url = `https://raw.githubusercontent.com/${repo}/main/data/priority-reviews.json?t=${Date.now()}`;
     try {
       const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) });

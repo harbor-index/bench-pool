@@ -33,17 +33,17 @@ def _args(argv):
         p.add_argument("--candidates", type=Path, default=common.WORK / "candidates.jsonl")
         if name in ("run", "status"):
             p.add_argument("--backfill", action="store_true",
-                           help="only existing candidates still on profile-3, restricted to named IDs if supplied")
+                           help="review superseded candidates and new editions only")
         if name in ("run", "export"):
             p.add_argument("--limit", type=int, default=None)
             p.add_argument("--ids", default=None, help="ids to take first, comma or space separated")
-            p.add_argument("--ids-file", default=None, help="a file of ids to take first, one or more a line")
+            p.add_argument("--ids-file", default=None, help="restrict work to these IDs")
             p.add_argument("--force", action="store_true", help="judge the named ids again even if not due")
         if name == "run":
             p.add_argument("--backend", choices=("api",), default="api")
             p.add_argument("--workers", type=int, default=None)
             p.add_argument("--finalize-backfill", action="store_true",
-                           help="retire unresolved profiles after a complete pass in the backfill workspace")
+                           help="replace obsolete readings from current sources in the isolated backfill workspace")
         if name == "export":
             p.add_argument("--batch", type=int, default=None, help="items per batch file (default: screen 20, profile 8)")
     args = ap.parse_args(argv)
@@ -92,15 +92,17 @@ def main(argv=None) -> int:
     ids = queue.read_ids(getattr(args, "ids", None), getattr(args, "ids_file", None))
     if args.command == "run":
         if args.task == "screen":
-            counts, code = runner.run_screen(args.state_dir, args.candidates, args.limit, ids, args.force, args.workers or 2)
+            counts, code = runner.run_screen(args.state_dir, args.candidates, args.limit, ids, args.force,
+                                             args.workers or 2, restricted=bool(args.ids_file))
         else:
             if args.backfill and (args.ids_file or args.ids is not None) and not ids:
                 raise SystemExit("Empty backfill selection")
             counts, code = runner.run_profile(args.state_dir, cache, args.limit, ids, args.force, args.workers or 3,
-                                              backfill=args.backfill, finalize_backfill=args.finalize_backfill)
+                                              backfill=args.backfill, finalize_backfill=args.finalize_backfill,
+                                              restricted=bool(args.ids_file))
     elif args.command == "export":
         counts, code = local.export(args.task, args.state_dir, args.work_dir, cache, args.candidates,
-                                    args.limit, args.batch, ids, args.force)
+                                    args.limit, args.batch, ids, args.force, restricted=bool(args.ids_file))
     else:
         counts, code = local.ingest(args.task, args.state_dir, args.work_dir)
     result = {"task": args.task, "command": args.command, **{k: v for k, v in counts.items() if not k.startswith("_")}}

@@ -32,36 +32,27 @@ def ment(cards=0, boards=(), scores=()):
             "boards": [{"source": s} for s in boards], "scores": list(scores)}
 
 
-def decide(b=None, p=None, sig=None, m=None, status=None, gaps=NO_GAP):
-    return P.decide(b or bench(), p or profile(), sig, m, status, gaps, TODAY)
+def decide(b=None, p=None, sig=None, m=None, status=None, gaps=NO_GAP, review=None):
+    return P.decide(b or bench(), p or profile(), sig, m, status, gaps, TODAY, review=review)
 
 
-class Saturation(unittest.TestCase):
-    def test_buckets(self):
-        self.assertEqual(P.bucket(5, True), "No (<20)")
-        self.assertEqual(P.bucket(20, True), "Somewhat (20-50)")
-        self.assertEqual(P.bucket(50, True), "Almost (50-80)")
-        self.assertEqual(P.bucket(80, True), "Almost (50-80)")
-        self.assertEqual(P.bucket(80.1, True), "Yes (>80)")
-        self.assertEqual(P.bucket(None, False), "Unknown")
-        self.assertEqual(P.bucket(None, True), "Hard to Define")
-
+class Outcomes(unittest.TestCase):
     def test_best_is_highest_of_all_sources(self):
         m = ment(scores=[result(40, source="leaderboard", date="2026-11-30"),
                          result(62.3, source="model card", date="2026-09-15")])
         row = decide(p=profile(best=result(11)), m=m)
         self.assertEqual(row["best"]["source"], "model card")
-        self.assertEqual(row["saturation"], "Almost (50-80)")
+        self.assertEqual(row["score_pct"], 62.3)
         self.assertEqual(row["best"]["date"], "2026-09-15")
 
-    def test_only_non_percent_scores_are_hard_to_define(self):
+    def test_native_score_has_no_completion_rate(self):
         row = decide(m=ment(boards=["LLM Stats"], scores=[{"score": 1512, "scale": None, "source": "leaderboard"}]))
-        self.assertEqual(row["saturation"], "Hard to Define")
+        self.assertIsNone(row["score_pct"])
 
     def test_unknown_never_lowers(self):
         row = decide(m=ment(cards=2))
-        self.assertEqual(row["saturation"], "Unknown")
-        self.assertEqual(row["level"], "medium")
+        self.assertIsNone(row["score_pct"])
+        self.assertIsNone(row["level"])
 
 
 def documented():
@@ -77,23 +68,24 @@ def adoption():
 
 
 class Levels(unittest.TestCase):
-    def test_shared_tasks_need_direct_use_and_distinct_vendor(self):
+    study = dict(stars=4, note="The controlled comparison isolates the cause of failure.")
+
+    def test_adoption_is_context_only(self):
         m = adoption()
         m["cards"][1]["use"] = "shared_tasks"
-        p = documented()
-        p["release"]["tasks"] = "partial"
-        self.assertEqual(decide(p=p, m=m)["level"], "critical")
-        self.assertEqual(decide(p=p, m=m)["direct_vendors"], ["lab0"])
-        m["cards"][0]["vendor"] = "Lab1"
-        self.assertEqual(decide(p=p, m=m)["level"], "high")
-        m["cards"][0].update(vendor="Lab0", use="shared_tasks")
-        self.assertEqual(decide(p=p, m=m)["level"], "high")
-
-    def test_sample_access_does_not_create_adapter_work(self):
-        m = dict(adoption(), scope={"access": "samples"})
         row = decide(p=documented(), m=m)
-        self.assertEqual(row["level"], "high")
+        self.assertIsNone(row["level"])
+        self.assertEqual(row["direct_vendors"], ["lab0"])
+        m["cards"][0].update(use="shared_tasks")
+        self.assertEqual(decide(p=documented(), m=m)["direct_vendors"], [])
+        self.assertEqual(decide(m=m, review=self.study)["level"], "critical")
+
+    def test_access_is_separate_from_priority(self):
+        row = decide(p=documented(), m=dict(adoption(), scope={"access": "samples"}), review=self.study)
+        self.assertEqual(row["level"], "critical")
         self.assertFalse(row["adapter_eligible"])
+        self.assertTrue(decide(p=documented(), review=self.study)["adapter_eligible"])
+        self.assertTrue(decide(p=documented(), review=dict(self.study, stars=1))["adapter_eligible"])
 
     def test_protocol_mapping_preserves_unknowns(self):
         b, alt = bench(), bench(id="bp-2", name="Alternate")
@@ -108,7 +100,7 @@ class Levels(unittest.TestCase):
               "leaderboards": {}}
         mentions = P.mentions(st, TODAY)
         row = decide(p=documented(), m=mentions["bp-1"])
-        self.assertEqual(row["level"], "high")
+        self.assertIsNone(row["level"])
         self.assertEqual(row["direct_vendors"], [])
         self.assertIsNone(row["score_pct"])
         self.assertEqual([x["instrument"] for x in mentions["bp-2"]["scores"]], ["alt"])
@@ -118,73 +110,34 @@ class Levels(unittest.TestCase):
         for change in ({"via":"Lite"},{"published":"2024-12-01"},{"vendor":"Lab0"},{"url":None}):
             m = adoption()
             m["cards"][1].update(change)
-            self.assertEqual(decide(p=documented(), m=m)["level"], "high")
-        self.assertEqual(decide(m=adoption())["level"], "medium")
+            self.assertEqual(decide(p=documented(), m=m)["direct_vendors"], ["lab0"])
+        self.assertIsNone(decide(m=adoption())["level"])
 
-    def test_emerging_requires_supported_comparison(self):
-        review = dict(value="strong",tasks="supported",verifier="supported")
-        prof = dict(documented(), _review=review)
-        self.assertEqual(decide(p=prof)["level"],"high")
-        review.update(peer={"id":"b"},difference="Adds real-time interaction")
-        self.assertEqual(decide(p=prof)["level"],"critical")
-        review["tasks"]="contradicted"
-        self.assertEqual(decide(p=prof,m=adoption())["level"],"medium")
-
-    def test_score_never_changes_level(self):
+    def test_research_priority_ignores_popularity_saturation_and_recency(self):
         for score in (None, 0, 20, 80, 99):
             m = adoption()
             m["scores"] = [result(score, source="model card")]
-            x = decide(p=documented(),m=m)
-            self.assertEqual(x["level"],"critical")
-            self.assertFalse(any("solved" in text for text in x["reasons"]))
+            row = decide(b=bench(published="2026-11-28"), p=documented(), m=m,
+                         sig={"github": {"stars": 2300}}, review=self.study)
+            self.assertEqual(row["level"], "critical")
+            self.assertEqual(row["reasons"][0], self.study["note"])
+            self.assertIn("2,300 GitHub stars", row["reasons"])
+            self.assertIn("Published 7 days ago", row["reasons"])
+            self.assertEqual(decide(p=documented(), review=self.study)["level"], row["level"])
 
     def test_best_verified_score_wins_regardless_of_board(self):
         m = ment(boards=["Epoch AI"], scores=[result(90, source="leaderboard", board="LLM Stats"),
                                               result(69.9, source="leaderboard", board="Epoch AI")])
         self.assertEqual(decide(m=m)["best"]["score"], 90)
 
-    def test_unverified_release_is_neutral(self):
-        self.assertEqual(decide(m=ment(boards=["LLM Stats"]), p=profile(tasks="not_released"))["level"], "medium")
-
-    def test_strong_attention_is_high(self):
-        row = decide(p=documented(), sig={"github": {"stars": 2300}})
-        self.assertEqual(row["level"], "high")
-        self.assertIn("2,300 GitHub stars", row["reasons"])
-
-    def test_fast_growth_is_high(self):
-        sig = {"github": {"stars": 600}, "history": [{"date": "2026-11-03", "stars": 200}, {"date": "2026-12-01", "stars": 600}]}
-        row = decide(p=documented(), sig=sig)
-        self.assertEqual(row["level"], "high")
+    def test_room_and_reuse_do_not_substitute_for_research_evidence(self):
+        sig = {"github": {"stars": 600}, "history": [{"date": "2026-11-03", "stars": 200},
+                                                     {"date": "2026-12-01", "stars": 600}]}
+        row = decide(p=profile(tasks="not_stated", harbor="authors"), sig=sig)
         self.assertIn("600 GitHub stars, +400 in the last month", row["reasons"])
-
-    def test_authors_harbor_is_a_reason_not_a_level(self):
-        # availability is not importance: the reason is stated, the level does not move
-        row = decide(p=profile(tasks="not_stated", harbor="authors"))
-        self.assertEqual(row["level"], "medium")
         self.assertIn("Authors already release it in Harbor format", row["reasons"])
-        self.assertEqual(decide(p=profile(tasks="not_stated"), status="authors_harbor")["level"], "medium")
-
-    def test_recent_score_alone_is_neutral(self):
-        row = decide(b=bench(published="2026-11-28"), p=profile(best={"score": 35, "scale": 100, "metric": "accuracy"}))
-        self.assertEqual(row["level"], "medium")
-        self.assertTrue(row["new"])
-        self.assertIn("Published 7 days ago", row["reasons"])
-        missing = decide(b=bench(published="2026-11-28"))
-        self.assertEqual(missing["level"], "medium")
-        self.assertIsNone(missing["score_pct"])
-
-    def test_new_but_partial_is_medium(self):
-        self.assertEqual(decide(b=bench(published="2026-11-28"), p=profile(tasks="partial"))["level"], "medium")
-
-    def test_new_without_room_is_medium(self):
-        p = profile(best={"score": 70, "scale": 100, "metric": "accuracy"})
-        self.assertEqual(decide(b=bench(published="2026-11-28"), p=p)["level"], "medium")
-
-    def test_medium_and_low(self):
-        self.assertEqual(decide()["level"], "medium")
-        self.assertEqual(decide(p=profile(tasks="partial"))["level"], "medium")
-        self.assertEqual(decide(p=profile(tasks="not_stated"))["level"], "medium")      # not stated is unknown, not a no
-        self.assertEqual(decide(p=dict(profile(tasks="not_released"), quotes={"tasks":"unreleased"}))["level"], "low")
+        self.assertIsNone(row["level"])
+        self.assertIsNone(decide(p=profile(tasks="not_released"))["level"])
 
     def test_new_from_first_seen_when_published_unknown(self):
         row = decide(b=bench(published=None, first_seen="2026-12-01"))
@@ -193,7 +146,7 @@ class Levels(unittest.TestCase):
         self.assertFalse(decide(b=bench(published="2026-10-01", first_seen="2026-12-01"))["new"])
 
     def test_done_keeps_level(self):
-        row = decide(p=documented(),m=adoption(), status="registry")
+        row = decide(p=documented(), m=adoption(), status="registry", review=self.study)
         self.assertEqual(row["level"], "critical")
         self.assertTrue(row["done"])
         self.assertNotIn("done", decide(m=ment(cards=1), status="adapter_review"))
@@ -298,14 +251,9 @@ class Fixture(unittest.TestCase):
         self.assertNotIn("bp-000021", rows)                          # include no
         self.assertNotIn("bp-000022", rows)                          # unreadable
         self.assertNotIn("bp-000002", rows)                          # a child
-        self.assertEqual(rows["bp-000006"]["level"], "high")
-        self.assertEqual(rows["bp-000001"]["level"], "high")
-        self.assertEqual(rows["bp-000016"]["level"], "critical")
+        self.assertTrue(all(r["level"] is None for r in rows.values()))
         self.assertTrue(rows["bp-000001"]["done"])
-        self.assertEqual(rows["bp-000013"]["level"], "medium")
-        self.assertEqual(rows["bp-000017"]["level"], "medium")       # SWE-sweep lacks a score
-        self.assertEqual(rows["bp-000018"]["saturation"], "Hard to Define")
-        self.assertEqual(rows["bp-000020"]["level"], "medium")       # tasks not stated: an unknown is not a no
+        self.assertIsNone(rows["bp-000018"]["score_pct"])
 
 
 if __name__ == "__main__":

@@ -1,12 +1,13 @@
 import { reviews } from "./reviews.js";
 import { D, applyReviews, load, matchesDomain } from "./data.js";
 import { bindReviews } from "./review-controls.js";
-import { renderFinaleHome } from "./home.js";
+import { renderHome } from "./home.js";
 import { renderFinaleIndex } from "./index-view.js";
 import { renderBench } from "./bench.js";
 import { renderAdapters } from "./adapters.js";
 import { renderNew } from "./fresh.js";
 import { renderAbout } from "./about.js";
+import { guide } from "./guide.js";
 import {
   esc, num, scoreText, missingScore, taskCount, short, date, parseHash, setQuery, areaIcon, AREA_SHORT, subKey, levelChip, harborChip,
   TASKS, ORACLE, TRAJ, VERIFIER, STATE, reduced, plural, modeWord, normalizeName, fillList,
@@ -24,7 +25,7 @@ const cmpBody = document.getElementById("cmp-body");
 let first = true;
 let drawerId = null;
 
-/* ------------------------------------------------------------------ Liquid Glass scroll state */
+/* ------------------------------------------------------------------ Navigation */
 const navBar = document.getElementById("bar");
 window.addEventListener("scroll", () => {
   navBar.classList.toggle("scrolled", window.scrollY > 14);
@@ -65,10 +66,10 @@ function openCompareModal() {
   const maxCards = cols.length > 1 ? Math.max(...cols.map((c) => c.att.cards || 0)) : 0;
 
   const rows = [
-    ["Priority", (c) => levelChip(c.level, "sm")],
+    ["Priority", (c) => c.series_only ? "Series" : levelChip(c.level, "sm")],
     ["Domain", (c) => `<span class="cmp-area">${areaIcon(c.area, 13)}${esc(AREA_SHORT[c.area] || "—")}</span>`],
     ["Subdomain", (c) => esc(subKey(c))],
-    ["Best score", (c) => {
+    ["Best full-set result", (c) => {
       if (c.scorePct == null) return `<span class="muted">${missingScore(c)}</span>`;
       return `<b>${scoreText(c.scorePct)}</b> <span class="muted">${esc(c.best?.metric || "")}</span>`;
     }],
@@ -140,7 +141,10 @@ function moveTabPill(tab) {
   pill.style.transform = `translateX(${ar.left - nr.left - 3}px)`;
   pill.style.opacity = "1";
 }
-window.addEventListener("resize", () => { const on = document.querySelector("#tabs a.on"); if (on) moveTabPill(on.dataset.tab); });
+new ResizeObserver(([entry]) => {
+  const active = entry.target.querySelector("a.on");
+  if (active) moveTabPill(active.dataset.tab);
+}).observe(document.getElementById("tabs"));
 
 /* ------------------------------------------------------------------ Inline Instant Search Dropdown */
 let SEARCH = null;
@@ -168,6 +172,7 @@ function searchPool(text, limit = 9) {
   return { total: out.length, hits: out.slice(0, limit).map((x) => x[1]) };
 }
 function stateBadge(b) {
+  if (b.series_only) return '<span class="state quiet sm">Series</span>';
   if (b.state === "candidate") return levelChip(b.level, "sm");
   if (b.state === "child") { const p = D.byId.get(b.parent); return `<span class="state child sm">Part of ${esc(p ? p.name : "")}</span>`; }
   return `<span class="state quiet sm">${esc(STATE[b.state] || b.state)}</span>`;
@@ -253,9 +258,9 @@ function renderSearchPage(q) {
 function renderPage(id) {
   const b = D.byId.get(id);
   const ak = b ? (b.area == null ? "none" : String(b.area)) : "all";
-  const back = history.state?.indexHash;
+  const back = history.state?.selectionHash || history.state?.indexHash;
   app.innerHTML = `<div class="page bpage">
-    <a class="back" href="${esc(back || `#/area/${ak}`)}">← Back to Index</a>
+    <a class="back" href="${esc(back || `#/area/${ak}`)}">← Back to ${history.state?.selectionHash ? "selection" : "Index"}</a>
     <article class="panel bp-in" id="bp"></article></div>`;
   if (back) app.querySelector(".back").addEventListener("click", e => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -265,22 +270,23 @@ function renderPage(id) {
   renderBench(app.querySelector("#bp"), id, true);
 }
 
-/* ------------------------------------------------------------------ Router + Per-Page Aurora Mood */
+/* ------------------------------------------------------------------ Router */
 function route({ refresh = false } = {}) {
+  Tour.current?.end();
   const { parts, q } = parseHash();
   const [p0, p1] = parts;
   const tab = !p0 ? "home" : (p0 === "area" || p0 === "b" || p0 === "search") ? "index" : p0;
   document.body.dataset.page = tab;
 
   const draw = () => {
-    if (!p0) renderFinaleHome(app, openDrawer, toggleCompare, isCompared);
+    if (!p0) renderHome(app, openDrawer);
     else if (p0 === "area") renderFinaleIndex(app, p1 || "all", q, { onCompare: toggleCompare, isCompared });
     else if (p0 === "b" && p1) renderPage(p1);
     else if (p0 === "adapters") renderAdapters(app, q, openDrawer);
     else if (p0 === "new") renderNew(app, q, openDrawer);
     else if (p0 === "about") renderAbout(app, q);
     else if (p0 === "search") renderSearchPage(q);
-    else renderFinaleHome(app, openDrawer, toggleCompare, isCompared);
+    else renderHome(app, openDrawer);
     if (!first && !refresh) window.scrollTo(0, 0);
     requestAnimationFrame(() => moveTabPill(tab));
   };
@@ -302,12 +308,12 @@ document.getElementById("theme").addEventListener("click", () => {
 
 async function boot() {
   new ResizeObserver(([entry]) => {
-    document.body.style.setProperty("--barh", entry.target.offsetHeight + "px");
+    document.body.style.setProperty("--barh", entry.borderBoxSize[0].blockSize + "px");
   }).observe(document.getElementById("nav-wrap"));
   const historyReady = reviews.load();
   try {
     await load(() => {
-      document.getElementById("pool").innerHTML = `<i class="live-dot"></i><b>${num(D.meta.funnel.included)}</b> candidates`;
+      document.getElementById("pool").innerHTML = `<a href="#/area/all?h=all">${plural(D.meta.funnel.included, "main candidate")}</a>`;
       if (parseHash().parts[0] === "about") {
         route();
       }
@@ -318,6 +324,9 @@ async function boot() {
     return;
   }
   setupInlineSearch();
+  const guideButton = document.getElementById("guide");
+  guideButton.hidden = false;
+  guideButton.onclick = guide;
   window.addEventListener("hashchange", route);
   const waiting = reviews.history === undefined;
   const changed = !waiting && applyReviews(reviews.history);

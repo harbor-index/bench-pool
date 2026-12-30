@@ -514,6 +514,15 @@ def hub_names(item: dict) -> list[str]:
     return list(dict.fromkeys([base, re.sub(r"(\d)-(\d)", r"\1.\2", base), item.get("title") or base]))
 
 
+def hub_matches(idx, harbor):
+    for h in harbor.get("hub", []):
+        if isinstance(h, str):
+            h = {"slug": h, "title": h.split("/", 1)[1], "links": []}
+        urls = [f"https://hub.harborframework.com/datasets/{h['slug']}"] + list(h.get("links") or [])
+        bid, how = idx.match(h["slug"].split("/", 1)[1], urls, more_names=hub_names(h)[1:])
+        yield h, bid, how
+
+
 # ------------------------------------------------------------------ scanning repositories
 
 README_SIGNS = [
@@ -549,7 +558,7 @@ def readme_signs(text: str) -> list[str]:
 def scan_github(repo: str) -> dict:
     h = common.github_headers()
     tree = common.fetch_json(f"https://api.github.com/repos/{repo}/git/trees/HEAD?recursive=1", headers=h, timeout=60, tries=2)
-    paths = [x["path"] for x in tree.get("tree", []) if x.get("type") == "blob"]
+    paths = [x["path"] for x in tree["tree"] if x.get("type") == "blob"]
     dirs = task_dirs(paths)
     adapter = sorted({p.rsplit("/", 1)[0] for p in paths if re.search(r"(^|/)adapters/[^/]+/(adapter|run_adapter)\.py$", p)})
     readme_path = next((p for p in paths if re.fullmatch(r"(?i)readme(\.md|\.rst|\.txt)?", p)), None)
@@ -559,7 +568,10 @@ def scan_github(repo: str) -> dict:
             text = common.fetch_text(f"https://raw.githubusercontent.com/{repo}/HEAD/{urllib.parse.quote(readme_path)}", timeout=30, tries=2)
             signs = readme_signs(text)
         except FetchError:
-            pass
+            if not dirs:
+                raise
+    if tree.get("truncated") and not dirs and not set(signs) - WEAK_SIGNS:
+        raise ValueError("truncated repository tree")
     return {"files": len(paths), "truncated": bool(tree.get("truncated")), "task_dirs": len(dirs), "examples": dirs[:3],
             "adapter_dirs": adapter[:3], "readme": signs}
 
@@ -574,8 +586,9 @@ def scan_hf(dataset: str) -> dict:
         signs = readme_signs(text)
         if re.search(r"(?i)\btask_toml", text):
             signs.append("has a task_toml column")
-    except FetchError:
-        pass
+    except FetchError as err:
+        if not dirs and err.status != 404:
+            raise
     return {"files": len(paths), "task_dirs": len(dirs), "examples": dirs[:3], "readme": signs,
             "zips": sum(p.endswith(".zip") for p in paths)}
 
@@ -604,8 +617,10 @@ def scan_path(kind: str, ident: str) -> Path:
 def scan_due(entry: dict | None) -> bool:
     if not entry or not entry.get("checked"):
         return True
-    age = (common.today() - dt.date.fromisoformat(entry["checked"][:10])).days
-    transient = entry.get("error") and not str(entry["error"]).startswith(("404", "451"))
+    attempt = entry.get("last_attempt") or {}
+    age = (common.today() - dt.date.fromisoformat((attempt.get("at") or entry["checked"])[:10])).days
+    error = entry.get("error") or attempt.get("note")
+    transient = error and not error.startswith(("404", "451"))
     return age >= (ERROR_RETRY_DAYS if transient else SCAN_DAYS)
 
 
@@ -620,8 +635,6 @@ def run_scan(kind: str, ident: str) -> dict:
     res["checked"] = common.today().isoformat()
     # A failed re-scan never replaces an earlier good answer; it is only stamped on it.
     res = common.keep_good(common.read_json(scan_path(kind, ident)), res, lambda r: not r.get("error"))
-    if res.get("last_attempt"):
-        res["checked"] = common.today().isoformat()   # try again after the usual wait, not tomorrow
     common.write_json(scan_path(kind, ident), res)
     return res
 
@@ -653,7 +666,7 @@ def decide(evidence: list[dict]) -> str:
 
 
 def build(benchmarks: list[dict], adapter: dict, harbor: dict, profiles: list[dict], scans: dict[tuple, dict],
-          verbose: bool = True) -> tuple[list[dict], dict]:
+          verbose: bool = True, *, previous=None) -> tuple[list[dict], dict]:
     """The pure part: everything but downloading. `scans` maps (kind, id) -> cached scan result."""
     idx = Index(benchmarks)
     ev: dict[str, list[dict]] = {b["id"]: [] for b in benchmarks}
@@ -702,11 +715,7 @@ def build(benchmarks: list[dict], adapter: dict, harbor: dict, profiles: list[di
                         "note": "in the Harbor registry" + (f"; matched by {how}" if how != "name" else ""), "status": "registry"})
 
     # Harbor Hub
-    for h in harbor.get("hub", []):
-        if isinstance(h, str):
-            h = {"slug": h, "title": h.split("/", 1)[1], "links": []}
-        urls = [f"https://hub.harborframework.com/datasets/{h['slug']}"] + list(h.get("links") or [])
-        bid, how = idx.match(h["slug"].split("/", 1)[1], urls, more_names=hub_names(h)[1:])
+    for h, bid, how in hub_matches(idx, harbor):
         if not bid:
             stats["hub_unmatched"] += 1
             continue
@@ -726,14 +735,21 @@ def build(benchmarks: list[dict], adapter: dict, harbor: dict, profiles: list[di
 
     # Repository scans
     for b in benchmarks:
+        prior = (previous or {}).get(b["id"], {}).get("evidence", [])
         for kind, ident, authors in scan_targets(b):
+            ref = ("huggingface.co/datasets/" if kind == "hf" else "") + ident
             res = scans.get((kind, ident))
-            if not res:
-                continue
-            hit = scan_hit(res)
+            hit = scan_hit(res) if res else None
+            # Only a complete negative scan retires the previous finding.
+            if not hit and (not res or res.get("error") or res.get("truncated")):
+                hit = next((e["note"] for e in prior if e["kind"] == "repo" and not e.get("family")
+                            and e["ref"] == ref), None)
+                if hit:
+                    stats["scan_reused"] += 1
+                    hit = hit.removesuffix("; a third party's Harbor packaging")
             if hit:
                 stats["scan_hits"] += 1
-                ev[b["id"]].append({"kind": "repo", "ref": ("huggingface.co/datasets/" if kind == "hf" else "") + ident,
+                ev[b["id"]].append({"kind": "repo", "ref": ref,
                                     "note": hit + ("" if authors else "; a third party's Harbor packaging"),
                                     "status": "authors_harbor" if authors else "third_party_harbor"})
 
@@ -817,6 +833,7 @@ def main(argv: list[str] | None = None) -> int:
     adapter = common.read_json(state / "adapter.json", {}) or {}
     harbor = common.read_json(state / "harbor.json", {}) or {}
     profiles = common.read_jsonl(state / "profiles.jsonl")
+    common.apply_relationships(benchmarks, common.by_id(profiles))
     say(f"link: {len(benchmarks)} benchmarks ({source}), {len(adapter.get('rows', []))} Adapter List rows, "
         f"{len(harbor.get('registry', []))} registry and {len(harbor.get('hub', []))} Hub datasets, {len(profiles)} profiles")
     if not benchmarks:
@@ -852,17 +869,19 @@ def main(argv: list[str] | None = None) -> int:
         res = run_scan(kind, ident)
         scans[(kind, ident)] = res
         done += 1
-        errors += bool(res.get("error"))
+        error = res.get("error") or res.get("last_attempt", {}).get("note")
+        errors += bool(error)
         hit = scan_hit(res)
         if hit or prio[0] == 0:
-            say(f"link: scan {kind} {ident}: {hit or res.get('error') or 'no Harbor task files or statement'}")
-        if res.get("error") and "rate limit" in str(res["error"]).lower():
+            say(f"link: scan {kind} {ident}: {error or hit or 'no Harbor task files or statement'}")
+        if error and ("rate limit" in error.lower() or error.startswith("429")):
             warn("link: GitHub rate limit; stopping scans for this run")
             break
         time.sleep(0.2)
     due_left = len({(k, i) for _, k, i in queue}) - len(seen)
 
-    rows, info = build(benchmarks, adapter, harbor, profiles, scans, verbose=not args.quiet)
+    previous = common.by_id(common.read_jsonl(state / "harbor_status.jsonl"))
+    rows, info = build(benchmarks, adapter, harbor, profiles, scans, verbose=not args.quiet, previous=previous)
     common.write_jsonl(state / "harbor_status.jsonl", rows)
     st = info["stats"]
     by_status = Counter(r["status"] for r in rows)
@@ -876,7 +895,8 @@ def main(argv: list[str] | None = None) -> int:
            "adapter_linked_by": {k[len("adapter_by_"):]: v for k, v in st.items() if k.startswith("adapter_by_")},
            "registry_matched": st["registry_matched"], "registry_unmatched": st["registry_unmatched"],
            "hub_matched": st["hub_matched"], "hub_unmatched": st["hub_unmatched"],
-           "scans": done, "scan_errors": errors, "scan_hits": st["scan_hits"], "scans_due_left": due_left,
+           "scans": done, "scan_errors": errors, "scan_hits": st["scan_hits"], "scan_reused": st["scan_reused"],
+           "scans_due_left": due_left,
            "unlinked_rows": info["unlinked"]}
     print(f"RESULT {json.dumps(res, ensure_ascii=False)}")
     return 0

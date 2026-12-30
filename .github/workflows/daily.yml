@@ -25,6 +25,10 @@ on:
         description: "Score review batches per run (0 disables)"
         type: number
         default: 10
+      verify_limit:
+        description: "Research assessments per run (0 disables)"
+        type: number
+        default: 32
       skip_model:
         description: "Skip all model stages"
         type: boolean
@@ -37,30 +41,11 @@ permissions:
 
 concurrency:
   group: daily
-  cancel-in-progress: false
+  queue: max
 
 jobs:
-  plan:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    outputs:
-      ready: ${{ steps.plan.outputs.ready }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          sparse-checkout: data/bootstrap
-      - id: plan
-        run: |
-          if [ -f data/bootstrap/profile-4.json ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Daily updates are paused until Benchmark Backfill finishes." >> "$GITHUB_STEP_SUMMARY"
-          fi
-
   run:
-    needs: plan
-    if: needs.plan.outputs.ready == 'true'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 340
     outputs:
@@ -73,6 +58,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+
+      - name: Match the reader and site to the published catalogue
+        run: |
+          if [ ! -f data/bootstrap/profile-10.json ]; then
+            git fetch --no-tags --depth=1 origin 7c86c77030f0d65cefd2c33bc732f81e81c19361
+            git restore --source=FETCH_HEAD --worktree -- bp scripts tests web ':!web/data'
+            echo "PROFILE4=true" >> "$GITHUB_ENV"
+          fi
 
       - uses: actions/setup-python@v5
         with:
@@ -96,11 +89,9 @@ jobs:
         if: inputs.refresh_reports
         uses: actions/cache/restore@v4
         with:
-          path: |
-            data/work/backfill
-            data/raw/release-reports
-          key: backfill-${{ github.run_id }}
-          restore-keys: backfill-
+          path: data/raw
+          key: raw-${{ github.run_id }}
+          restore-keys: raw-
 
       - name: Unit tests
         run: |
@@ -112,11 +103,13 @@ jobs:
         id: reports
         uses: actions/cache/restore@v4
         env:
-          PREFIX: report-refresh-${{ hashFiles('data/state/release*.jsonl', 'data/state/score_reviews.jsonl', 'data/state/model_cards.json') }}-
+          PREFIX: report-refresh-${{ hashFiles('data/state/release*.jsonl', 'data/state/score_reviews.jsonl*', 'data/state/model_cards.json') }}-
         with:
           path: |
-            data/state/release_readings.jsonl
-            data/state/score_reviews.jsonl
+            data/state/release_readings.jsonl*
+            data/state/score_reviews.jsonl*
+            data/state/verification.jsonl*
+            data/state/series.jsonl*
           key: ${{ env.PREFIX }}${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ${{ env.PREFIX }}
 
@@ -127,6 +120,7 @@ jobs:
           OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          OPENAI_REASONING_EFFORT: ${{ vars.OPENAI_REASONING_EFFORT }}
           OPENAI_MAX_TOKENS: ${{ secrets.OPENAI_MAX_TOKENS }}
           OPENAI_THINKING: ${{ secrets.OPENAI_THINKING }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -134,6 +128,7 @@ jobs:
           S2_API_KEY: ${{ secrets.S2_API_KEY }}
           REFRESH_REPORTS: ${{ inputs.refresh_reports }}
           SCORE_LIMIT: ${{ inputs.score_limit }}
+          VERIFY_LIMIT: ${{ inputs.verify_limit }}
           REPORT_LIMIT: ${{ inputs.report_limit }}
           RESUME: ${{ inputs.resume }}
           PROFILE_LIMIT: ${{ inputs.profile_limit }}
@@ -146,6 +141,7 @@ jobs:
             fi
             python3 -m bp.judge.release --upgrade --charts --backfill --time-limit 0 --apply
             python3 -m bp.judge.scores --reports-only --all --backfill --workers 4 --apply
+            if [ "$PROFILE4" != true ]; then python3 -m bp.judge.verify --apply --all --backfill; fi
             python3 -m bp priority
             python3 -m bp export
             python3 -m bp check
@@ -154,9 +150,10 @@ jobs:
             exit 0
           fi
           export BP_PROFILE_DEADLINE=$(( $(date +%s) + 15600 ))
-          args="--profile-limit ${PROFILE_LIMIT:-0} --report-limit ${REPORT_LIMIT:-2} --score-limit ${SCORE_LIMIT:-10}"
+          if [ "$PROFILE4" = true ]; then VERIFY_LIMIT=0; fi
+          args="--profile-limit ${PROFILE_LIMIT:-0} --report-limit ${REPORT_LIMIT:-2} --score-limit ${SCORE_LIMIT:-10} --verify-limit ${VERIFY_LIMIT:-32}"
           if [ "${RESUME:-0}" -gt 0 ]; then
-            args="--from profile --profile-limit 0 --report-limit 0 --score-limit 0"
+            args="--from profile --profile-limit 0 --report-limit 0 --score-limit 0 --verify-limit 0"
           fi
           if [ "$SKIP_MODEL" = "true" ]; then args="$args --skip-model"; fi
           python3 -m bp daily $args
@@ -166,8 +163,10 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: |
-            data/state/release_readings.jsonl
-            data/state/score_reviews.jsonl
+            data/state/release_readings.jsonl*
+            data/state/score_reviews.jsonl*
+            data/state/verification.jsonl*
+            data/state/series.jsonl*
           key: ${{ steps.reports.outputs.cache-primary-key }}
 
       - name: Validate site data
@@ -189,7 +188,7 @@ jobs:
           done
           git add $paths
           git diff --cached --quiet || git commit -m "Daily run $(date -u +%F)"
-          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
           python3 -m bp.site_check
           git push
 

@@ -24,11 +24,11 @@ import re
 import sys
 import time
 import urllib.parse
+from pathlib import Path
 
 from bp import common
 from bp.common import FetchError, say, warn
 
-OUT = common.STATE / "harbor.json"
 REGISTRY = "https://raw.githubusercontent.com/harbor-framework/harbor/main/registry.json"
 HUB_API = "https://api.harborframework.com/functions/v1/api/v1/packages/versions"
 # The API refuses requests without a version header. This is the version of the OpenAPI schema shipped
@@ -96,8 +96,9 @@ def read_hub_html(max_pages: int = 60) -> list[dict]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python3 -m bp.collect.harbor", description=__doc__.split("\n")[0])
-    ap.parse_args(argv)
-    old = common.read_json(OUT, {}) or {}
+    ap.add_argument("--state-dir", type=Path, default=common.STATE)
+    path = ap.parse_args(argv).state_dir / "harbor.json"
+    old = common.read_json(path, {}) or {}
     out = {"as_of": common.today().isoformat(), "registry": old.get("registry", []), "hub": old.get("hub", [])}
     ok = failed = 0
     try:
@@ -134,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
     if not out["registry"] and not out["hub"]:
         print(f"RESULT {json.dumps({'attempted': 2, 'ok': 0, 'failed': 2})}")
         return 1
-    common.write_json(OUT, out)
+    common.write_json(path, out)
     print(f"RESULT {json.dumps({'attempted': 2, 'ok': ok, 'failed': failed, 'registry': len(out['registry']), 'hub': len(out['hub'])})}")
     return 0 if ok else 1     # both sources failed: the previous lists were kept, but nothing new was read
 

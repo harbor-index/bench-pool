@@ -27,7 +27,8 @@ class SiteCheck(unittest.TestCase):
             files[self.row["detail_file"]] = evidence
         files["index.json"] = [{"id": "demo", "state": "candidate"}]
         files["candidates.json"] = [self.row]
-        files["adapter.json"] = {"suggested": [self.row]}
+        files["details.json"] = {}
+        files["adapter.json"] = {"suggested": [self.row], "edition_suggestions": []}
         sizes = {}
         integrity = {}
         for name, obj in files.items():

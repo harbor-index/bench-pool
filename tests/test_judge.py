@@ -1,4 +1,4 @@
-"""Tests for bp/judge: validation and the quote check, due rules, ingest, the api backend.
+"""Tests for bp/judge: passage references, due rules, ingest, the api backend.
 
 No real network: `common.fetch` is replaced by a function that fails, pages are seeded into a
 scratch cache, and the api backend talks to a fake endpoint on 127.0.0.1.
@@ -14,8 +14,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import contextlib
-import copy
 import datetime as dt
+import gzip
 import http.server
 import io
 import json
@@ -28,7 +28,7 @@ from unittest import mock
 
 from bp import backfill, common, export, priority
 from bp.judge import __main__ as cli
-from bp.judge import api, local, packets, queue, schema, store
+from bp.judge import api, local, packets, queue, records, schema, store
 
 PAPER = ("ExampleBench: Benchmarking Agents on Month-End Close\n"
          "We introduce ExampleBench, a benchmark of 120 accounting tasks sourced from the month-end close of 14 firms.\n"
@@ -40,15 +40,25 @@ PAPER = ("ExampleBench: Benchmarking Agents on Month-End Close\n"
 
 
 def good_profile(bench_id="bp-000001") -> dict:
-    row = copy.deepcopy(schema.EXAMPLES["profile"])
-    row["id"] = bench_id
-    row["quotes"] = {"tasks_count": "120 accounting tasks", "highlight": "sourced from the month-end close of 14 firms",
-                     "tasks": "We release 80 tasks ... keep 40 as a private test set",
-                     "verifier": "Each task ships with a script that checks the final state of the workbook",
-                     "origin": "Tasks were written by practising accountants from real close files",
-                     "trajectories": None, "oracle": None}
-    row["release"]["trajectories"] = "not_stated"
-    row["best_reported"]["quote"] = "The best agent, Example Model 4, passes 32.5% of tasks"
+    row = {
+        "id": bench_id, "include": "yes", "area": 7, "sub": "Finance & Economics",
+        "highlight": "Tasks come from the month-end close of 14 firms.", "why_not": None,
+        "problem": "Can an agent carry out month-end accounting work?",
+        "design": "Scripts check the final state of each workbook.", "tasks_count_id": "n1",
+        "evaluation": "An agent completes 120 accounting tasks.",
+        "edition": None, "relationship": None, "identity_note": None,
+        "release": {
+            "tasks": "partial", "tasks_url": "https://huggingface.co/datasets/example-org/example-bench",
+            "subsets": [{"name": "Public", "purpose": "dev_test", "size": 80, "note": "released"},
+                        {"name": "Held-out", "purpose": "dev_test", "size": 40, "note": "kept private"}],
+            "trajectories": "not_stated", "oracle": "not_stated",
+            "verifier": ["state_check"], "verifier_note": "Scripts check the result.",
+            "origin": ["real_artifacts", "expert_written"], "origin_note": "Prepared by accountants.",
+            "reformed_from": []},
+        "harbor_format": "authors",
+        "refs": {"evaluation": ["s1.2"], "highlight": ["s1.2"], "design": ["s1.3"], "tasks": ["s1.4"],
+                 "verifier": ["s1.3"], "origin": ["s1.3"], "harbor_format": ["s1.5"]},
+    }
     return row
 
 
@@ -90,23 +100,33 @@ class Scratch(unittest.TestCase):
 
 # ------------------------------------------------------------------ schema
 
-class TestQuotes(unittest.TestCase):
-    def test_whitespace_quotes_dashes(self):
-        text = schema.Text("The tasks were\nwritten by “domain experts” — all 120 of them.")
-        self.assertTrue(text.has('tasks were written by "domain experts" - all 120 of them'))
-        self.assertTrue(text.has("The tasks were ... all 120 of them"))
-        self.assertFalse(text.has("The tasks were ... all 130 of them"))
-        self.assertFalse(text.has("written by crowd workers"))
-        self.assertFalse(text.has("all 120 ... The tasks were"))   # parts must be in order
-        self.assertFalse(text.has("tasks"))                        # too short to be evidence
+def validate(row, text=PAPER):
+    return schema.validate_profile(row, text, sections=[("paper", "https://example.org/paper", 0, len(text))])
 
-    def test_url(self):
-        text = schema.Text("Data: https://huggingface.co/datasets/a/b .")
-        self.assertTrue(text.has_url("https://huggingface.co/datasets/a/b"))
-        self.assertFalse(text.has_url("https://huggingface.co/datasets/a/c"))
+
+class TestPassages(unittest.TestCase):
+    def test_numbering_preserves_exact_rows(self):
+        text = "Total: 40\nA      30 (75% )\nB      31 (77.5%)"
+        docs = records.passages(records.documents(text, [("paper", "url", 0, len(text))]))
+        proof = records.citation(docs, ["s1.2", "s1.1"])
+        self.assertEqual(proof["urls"], ["url"])
+        self.assertEqual(proof["quote"], "A      30 (75% ) … Total: 40")
+
+    def test_url_from_another_document_is_not_substituted(self):
+        row = good_profile()
+        row["release"]["tasks_url"] = "https://invalid.example"
+        clean, errors = validate(row)
+        self.assertIsNone(clean["release"]["tasks_url"])
+        self.assertTrue(errors)
 
 
 class TestPacketText(unittest.TestCase):
+    def test_text_keeps_explicit_selection_with_the_label(self):
+        html = """<button aria-pressed='false'>Public</button>
+                  <button aria-selected="true"><b>Private</b></button><button>Other</button>"""
+        self.assertEqual(packets.html_to_text(html).split(),
+                         "[not selected] Public [selected] Private Other".split())
+
     def test_long_paper_keeps_late_protocol_tables_and_appendix_in_order(self):
         filler = "Background material.\n" * 3600
         evidence = ["1 Introduction", "3 Methods\nSplit by repository.", "4 Evaluation protocol\nOne attempt.",
@@ -115,7 +135,8 @@ class TestPacketText(unittest.TestCase):
         excerpt = packets.paper_excerpt(paper, 90_000)
         self.assertLessEqual(len(excerpt), 90_000)
         self.assertTrue(excerpt.startswith(evidence[0]))
-        self.assertTrue(schema.Text(excerpt, literal=True).has(" ... ".join(evidence)))
+        offsets = [excerpt.index(t) for t in evidence]
+        self.assertEqual(offsets, sorted(offsets))
         self.assertIn("[passage omitted]", excerpt)
         self.assertEqual(packets.paper_excerpt(PAPER, 90_000), PAPER)
 
@@ -133,76 +154,73 @@ class TestPacketText(unittest.TestCase):
 
 class TestValidateProfile(unittest.TestCase):
     def test_good_row_passes_clean(self):
-        clean, problems = schema.validate_profile(good_profile(), PAPER, "bp-000001")
+        clean, problems = validate(good_profile())
         self.assertEqual(problems, [])
         self.assertEqual(clean["release"]["tasks"], "partial")
         self.assertEqual(clean["harbor_format"]["value"], "authors")
-        self.assertEqual(clean["best_reported"]["score"], 32.5)
+        self.assertNotIn("best_reported", clean)
         self.assertEqual(clean["release"]["tasks_url"], "https://huggingface.co/datasets/example-org/example-bench")
 
-    def test_bad_quote_downgrades_fact(self):
+    def test_invalid_refs_are_reported_without_silently_rewriting_the_answer(self):
         row = good_profile()
-        row["quotes"]["verifier"] = "an LLM judge grades every answer"
-        row["quotes"]["tasks"] = "all tasks are public on GitHub"
-        clean, problems = schema.validate_profile(row, PAPER, "bp-000001")
-        self.assertIsNotNone(clean)
-        self.assertEqual(clean["release"]["verifier"], [])
-        self.assertIsNone(clean["release"]["verifier_note"])
-        self.assertEqual(clean["release"]["tasks"], "not_stated")
-        self.assertIsNone(clean["release"]["tasks_url"])
-        self.assertNotIn("verifier", clean["quotes"])
-        self.assertTrue(any("quote for verifier is not in the text" in p for p in problems))
-        self.assertTrue(any("release.tasks was 'partial' without a quote" in p for p in problems))
+        row["refs"]["tasks"] = ["s1.999"]
+        clean, problems = validate(row)
+        self.assertIsNone(clean)
+        self.assertIn("unknown passage", problems[0])
+        self.assertEqual(row["release"]["tasks"], "partial")
 
-    def test_fact_without_quote_is_not_stated(self):
-        row = good_profile()
-        row["release"]["oracle"] = "yes"
-        clean, problems = schema.validate_profile(row, PAPER, "bp-000001")
-        self.assertEqual(clean["release"]["oracle"], "not_stated")
-        self.assertTrue(problems)
+    def test_missing_references(self):
+        for key in ("verifier", "tasks", "origin", "harbor_format"):
+            row = good_profile()
+            del row["refs"][key]
+            clean, problems = validate(row)
+            self.assertIsNone(clean)
+            self.assertIn(key, problems[0])
 
-    def test_harbor_quote_must_be_found(self):
-        row = good_profile()
-        row["harbor_format"] = {"value": "authors", "quote": "We provide Harbor adapters for every task.", "url": None}
-        clean, problems = schema.validate_profile(row, PAPER, "bp-000001")
-        self.assertEqual(clean["harbor_format"], {"value": "not_stated", "quote": None, "url": None})
-        self.assertTrue(any("harbor_format" in p for p in problems))
+    def test_counts_derive_the_value_and_citation_from_one_selection(self):
+        row, problems = validate(dict(good_profile(), tasks_count_id="n4", collection_count_id="n1"))
+        self.assertFalse(problems)
+        self.assertEqual(row["tasks_count"], 40)
+        self.assertEqual(row["refs"]["tasks_count"], ["s1.4"])
+        self.assertEqual(row["collection_count"], 120)
+        self.assertEqual(row["refs"]["collection_count"], ["s1.2"])
+        for value in ("n9999", "n6", 7.5, True):
+            row, problems = validate(dict(good_profile(), tasks_count_id=value))
+            self.assertIsNone(row["tasks_count"])
+            self.assertIn("tasks_count_id", problems[0])
+            self.assertEqual(row["release"]["tasks"], "partial")
 
-    def test_tasks_count_requires_matching_evidence(self):
-        row = good_profile()
-        row["tasks_count"] = 12
-        clean, _ = schema.validate_profile(row, PAPER)
-        self.assertIsNone(clean["tasks_count"])
-
-    def test_best_reported_needs_number_in_quote(self):
-        row = good_profile()
-        row["best_reported"]["score"] = 41.5
-        clean, problems = schema.validate_profile(row, PAPER, "bp-000001")
-        self.assertIsNone(clean["best_reported"])
-        self.assertTrue(any("does not contain the number 41.5" in p for p in problems))
+    def test_profile_cannot_inject_scores(self):
+        row = dict(good_profile(), best_reported={"score": 100}, other_results=[{"score": 91}])
+        clean, _ = validate(row)
+        self.assertNotIn("best_reported", clean)
+        self.assertNotIn("other_results", clean)
 
     def test_rejections(self):
         row = good_profile()
         row["highlight"] = None
-        self.assertIsNone(schema.validate_profile(row, PAPER)[0])
+        self.assertIsNone(validate(row)[0])
         row = good_profile()
         row["include"] = "maybe"
-        self.assertIsNone(schema.validate_profile(row, PAPER)[0])
+        self.assertIsNone(validate(row)[0])
         row = good_profile()
         row.update(include="no", why_not=None)
-        self.assertIsNone(schema.validate_profile(row, PAPER)[0])
+        self.assertIsNone(validate(row)[0])
 
     def test_long_text_is_shortened(self):
         row = good_profile()
         row["highlight"] = "word " * 80
-        clean, problems = schema.validate_profile(row, PAPER, "bp-000001")
+        rule = "Both conditions must hold. " * 8 + "Only the final submission counts."
+        row["release"]["verifier_note"] = rule
+        clean, problems = validate(row)
         self.assertLessEqual(len(clean["highlight"]), 160)
         self.assertTrue(any("shortened" in p for p in problems))
+        self.assertEqual(clean["release"]["verifier_note"], rule)
 
     def test_no_drops_highlight(self):
         row = good_profile()
         row.update(include="no", why_not="A re-split of an older benchmark that asks no new question.")
-        clean, _ = schema.validate_profile(row, PAPER, "bp-000001")
+        clean, _ = validate(row)
         self.assertIsNone(clean["highlight"])
         self.assertNotIn("highlight", clean["quotes"])
 
@@ -255,7 +273,7 @@ class TestDue(Scratch):
         self.assertEqual(store.merge("profile", self.state, [revised])["written"], 1)
         self.assertEqual(common.read_jsonl(self.state / "profiles.jsonl"), [revised])
 
-    def test_candidate_backfill_is_separate_from_daily(self):
+    def test_daily_and_backfill_include_new_and_superseded_candidates(self):
         self.seed_paper("2611.00001")
         benches = [self.bench(f"bp-{n}", "2611.00001") for n in range(5)]
         self.write_benchmarks(benches)
@@ -269,9 +287,9 @@ class TestDue(Scratch):
         common.write_jsonl(self.state / "profiles.jsonl", rows)
         def due(**kwargs):
             return [b["id"] for b, _ in queue.profile_due(self.state, self.cache, "profile-4", **kwargs)]
-        self.assertEqual(due(), ["bp-4"])
-        self.assertEqual(due(backfill=True), ["bp-0", "bp-1"])
-        self.assertEqual(due(backfill=True, ids=["bp-1", "bp-3", "bp-4"]), ["bp-1"])
+        self.assertEqual(due(), ["bp-0", "bp-1", "bp-4"])
+        self.assertEqual(due(backfill=True), ["bp-0", "bp-1", "bp-2", "bp-4"])
+        self.assertEqual(due(backfill=True, ids=["bp-1", "bp-3", "bp-4"]), ["bp-1", "bp-4"])
         self.seed_paper("2611.00001", PAPER + " Changed.")
         self.assertIn("bp-0", due())
 
@@ -300,7 +318,7 @@ class TestDue(Scratch):
         benches = [self.bench("bp-000001", "2611.00001", "2026-11-01"),        # good profile, same input: not due
                    self.bench("bp-000002", "2611.00002", "2026-11-02"),        # input changes below: due
                    self.bench("bp-000003", None, "2026-11-03"),                # no profile: new
-                   self.bench("bp-000004", None, "2026-11-04"),                # old prompt version
+                   self.bench("bp-000004", None, "2026-11-04"),                # no material to re-read
                    self.bench("bp-000005", None, "2026-11-05"),                # unreadable, 10 days old: retry
                    self.bench("bp-000006", None, "2026-11-06"),                # unreadable, 2 days old: not due
                    self.bench("bp-000007", None, "2026-11-07", parent="bp-000001")]   # a child: never listed
@@ -319,7 +337,7 @@ class TestDue(Scratch):
         self.seed_paper("2611.00002", PAPER + " A new appendix appeared.")
         due = queue.profile_due(self.state, self.cache, version, today=today)
         self.assertEqual([(b["id"], r) for b, r in due],
-                         [("bp-000005", "retry"), ("bp-000004", "prompt"), ("bp-000003", "new"), ("bp-000002", "input")])
+                         [("bp-000005", "retry"), ("bp-000003", "new"), ("bp-000002", "input")])
         due = queue.profile_due(self.state, self.cache, version, ids=["bp-000003", "bp-000001"], force=True, today=today)
         self.assertEqual([b["id"] for b, _ in due][:2], ["bp-000003", "bp-000001"])
         self.assertEqual(dict((b["id"], r) for b, r in due)["bp-000001"], "asked")
@@ -365,7 +383,7 @@ class TestLocal(Scratch):
         batch_path = self.work / "profile" / "batch-001.json"
         batch = common.read_json(batch_path)
         self.assertEqual(batch["prompt_version"], queue.prompt("profile")[0])
-        self.assertIn("Look for a HIGHLIGHT", batch["instructions"])
+        self.assertEqual(batch["instructions"], queue.prompt("profile")[1])
         self.assertEqual({i["id"] for i in batch["items"]}, {"bp-000001", "bp-000002"})
         # exporting again does not repeat what is waiting
         code, out = self.main("export", "--task", "profile")
@@ -383,7 +401,7 @@ class TestLocal(Scratch):
         self.assertEqual(rows["bp-000001"]["judged_by"], {"backend": "local", "model": "test-model", "prompt": batch["prompt_version"]})
         self.assertEqual(rows["bp-000001"]["input"], batch["items"][0]["input"] if batch["items"][0]["id"] == "bp-000001" else batch["items"][1]["input"])
         self.assertEqual(rows["bp-000001"]["harbor_format"]["value"], "authors")
-        self.assertEqual(rows["bp-000001"]["best_reported"]["url"], rows["bp-000001"]["read"]["pages"][0])
+        self.assertEqual(rows["bp-000001"]["evidence"]["tasks"][0], rows["bp-000001"]["read"]["pages"][0])
         self.assertEqual(rows["bp-000003"]["include"], "unreadable")
         self.assertTrue((self.work / "profile" / "done" / "batch-001.out.json").exists())
         # the rejected one is due again and goes into a new batch with a new number
@@ -457,7 +475,8 @@ class TestApi(Scratch):
         self.addCleanup(self.server.shutdown)
         Fake.seen = []
         env = {"OPENAI_BASE_URL": f"http://127.0.0.1:{self.server.server_port}", "OPENAI_API_KEY": "test-key",
-               "OPENAI_MODEL": "fake-model", "OPENAI_MAX_TOKENS": "", "OPENAI_THINKING": ""}
+               "OPENAI_MODEL": "fake-model", "OPENAI_MAX_TOKENS": "", "OPENAI_THINKING": "",
+               "OPENAI_REASONING_EFFORT": ""}
         patcher = mock.patch.dict(os.environ, env)
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -465,6 +484,19 @@ class TestApi(Scratch):
         self.seed_paper("2611.00001")
         self.seed_paper("2611.00002")
         self.write_benchmarks([self.bench("bp-000001", "2611.00001", "2026-11-02"), self.bench("bp-000002", "2611.00002", "2026-11-01")])
+
+    def test_requested_effort_is_sent_and_never_silently_removed(self):
+        os.environ.update(OPENAI_REASONING_EFFORT="high", OPENAI_MAX_TOKENS="8000")
+        Fake.replies = [(200, chat("done")), (400, {"error": "reasoning_effort unsupported"})]
+        details = {}
+        self.assertEqual(api.complete("system", "request", details=details), "done")
+        self.assertEqual((details["effort"], details["max_tokens"]), ("high", 8000))
+        with self.assertRaises(api.CallError):
+            api.complete("system", "request")
+        self.assertEqual(len(Fake.seen), 2)
+        for call in Fake.seen:
+            self.assertEqual(call["body"]["reasoning_effort"], "high")
+            self.assertEqual(call["body"]["max_completion_tokens"], 8000)
 
     def test_profile_retries_bad_json_and_only_increases_budget_after_length(self):
         log = self.tmp / "profile.usage.jsonl"
@@ -484,6 +516,14 @@ class TestApi(Scratch):
         self.assertEqual([rows[1][k] for k in ("benchmark", "finish_reason", "output", "reasoning")],
                          ["bp-000001", "length", 500, 480])
         self.assertNotIn("private malformed reply", log.read_text())
+        with gzip.open(records.directory(self.state) / "profile.jsonl.gz", "rt") as stream:
+            calls = [json.loads(line) for line in stream]
+        self.assertEqual([c["attempt"] for c in calls], [1, 2, 3])
+        self.assertEqual(len({c["request_id"] for c in calls}), 1)
+        self.assertIn("no JSON", calls[0]["error"])
+        self.assertEqual(calls[1]["error"], "truncated reply")
+        self.assertIsNone(calls[2]["error"])
+        self.assertNotIn("test-key", json.dumps(calls))
 
     def migrate(self, *, resumed=False):
         old = [dict(id=bid, judged_by={"prompt": "profile-3"}, include="yes", read={"paper": True})
@@ -502,30 +542,27 @@ class TestApi(Scratch):
         code, out = self.migrate()
         self.assertEqual((code, self.result(out)["attempted"]), (0, 2))
         prompts = [r["body"]["messages"][1]["content"] for r in Fake.seen]
-        self.assertEqual([p.splitlines()[0] for p in prompts], [f"Benchmark id: {i}" for i in (a, a, b, a)])
+        self.assertEqual([json.loads(p).get("id") for p in prompts], [a, a, b, a])
         self.assertEqual(backfill.selection(self.tmp, None), [])
 
-    def test_backfill_distinguishes_unreadable_from_failed_and_requeues_both(self):
+    def test_inadequate_source_is_a_reading_but_unparseable_replies_stay_due(self):
         Fake.replies = [(200, chat({"include": "unreadable", "why_not": "Only a title."})), (200, chat("{"))]
         code, out = self.migrate(resumed=True)
         self.assertEqual((code, self.result(out)["failed"], len(Fake.seen)), (0, 1, 4))
-        self.assertEqual(backfill.selection(self.tmp, None), [])
+        self.assertEqual(backfill.selection(self.tmp, None), ["bp-000002"])
         st = priority.load(self.state)
-        self.assertEqual([r["id"] for r in priority.compute(st, common.today())], ["cached"])
         row = st["profiles"]["bp-000001"]
         self.assertEqual((export.state_of({}, row), row["why_not"]), ("unreadable", "Only a title."))
-        self.assertEqual(export.state_of({}, st["profiles"].get("bp-000002")), "not_profiled")
+        self.assertEqual(st["profiles"]["bp-000002"]["judged_by"]["prompt"], "profile-3")
         version, _ = queue.prompt("profile")
-        daily = queue.profile_due(self.state, self.cache, version)
-        self.assertEqual([(b["id"], reason) for b, reason in daily], [("bp-000002", "new")])
         later = common.today() + dt.timedelta(days=queue.RETRY_UNREADABLE_DAYS + 1)
         self.assertEqual(queue.profile_reason(st["by_id"]["bp-000001"], row, version, self.cache, later), "retry")
 
-    def test_resumed_pass_with_only_bad_replies_leaves_them_for_daily(self):
+    def test_resumed_pass_never_counts_bad_replies_as_finished(self):
         Fake.replies = [(200, chat("{"))]
         code, _ = self.migrate(resumed=True)
-        self.assertEqual((code, len(Fake.seen)), (0, 6))
-        self.assertEqual(backfill.selection(self.tmp, None), [])
+        self.assertEqual((code, len(Fake.seen)), (1, 6))
+        self.assertEqual(backfill.selection(self.tmp, None), ["bp-000001", "bp-000002"])
         self.assertEqual(backfill.selection(self.tmp, None, reviewed=True), ["cached"])
 
     def test_endpoint_failure_does_not_retire_profiles(self):
@@ -540,7 +577,7 @@ class TestApi(Scratch):
             self.assertEqual(code, expected)
             self.assertEqual(backfill.selection(self.tmp, None), ["bp-000001", "bp-000002"])
 
-    def test_backfill_calls_once_for_score_and_domain_and_resumes(self):
+    def test_backfill_reviews_facts_once_and_leaves_scores_separate(self):
         bid = "bp-000002"
         old = dict(id=bid, judged_by={"prompt": "profile-3"}, include="yes", read={"paper": True})
         common.write_jsonl(self.state / "profiles.jsonl", [old])
@@ -551,8 +588,8 @@ class TestApi(Scratch):
         self.assertEqual(len(Fake.seen), 1)
         row, = common.read_jsonl(self.state / "profiles.jsonl")
         self.assertEqual((row["area"], row["sub"]), (7, "Finance & Economics"))
-        self.assertEqual(row["best_reported"]["url"], "https://arxiv.org/html/2611.00002")
-        self.assertEqual(row["best_reported"]["measure"], "task_success")
+        self.assertEqual(row["evidence"]["tasks"][0], "https://arxiv.org/html/2611.00002")
+        self.assertNotIn("best_reported", row)
 
     def test_deadline_leaves_unstarted_items_due(self):
         with mock.patch.dict(os.environ, {"BP_PROFILE_DEADLINE": "1"}):
@@ -577,10 +614,10 @@ class TestApi(Scratch):
         code, out = self.main("run", "--task", "profile", "--limit", "1", "--workers", "1")
         self.assertEqual(code, 0, out)
         self.assertEqual(self.result(out)["ok"], 1)
-        self.assertEqual(len(Fake.seen), 2)                        # the 429 was waited out and asked again
+        self.assertEqual(len(Fake.seen), 2)
         self.assertEqual(Fake.seen[0]["path"], "/v1/chat/completions")
         self.assertEqual(Fake.seen[0]["auth"], "Bearer test-key")
-        self.assertIn("Look for a HIGHLIGHT", Fake.seen[1]["body"]["messages"][0]["content"])
+        self.assertEqual(Fake.seen[1]["body"]["messages"][0]["content"], queue.prompt("profile")[1])
         self.assertIn("Tasks are distributed in Harbor format.", Fake.seen[1]["body"]["messages"][1]["content"])
         row = common.read_jsonl(self.state / "profiles.jsonl")[0]
         self.assertEqual(row["judged_by"], {"backend": "api", "model": "fake-model", "prompt": queue.prompt("profile")[0]})

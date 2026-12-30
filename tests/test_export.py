@@ -6,23 +6,30 @@ from collections import Counter
 from pathlib import Path
 
 from bp import common, export, priority
-from bp.judge import release
+from bp.judge import queue, release, series, verify
 
 STATE = Path(__file__).parent / "fixtures" / "state"
 TODAY = dt.date(2026, 12, 5)
 
 
 class ExportCounts(unittest.TestCase):
+    def test_scope_uses_the_evaluation_and_count_sources_once(self):
+        profile = {"tasks_count": 8, "collection_count": 60, "evidence": {
+            "evaluation": ["paper"], "tasks_count": ["paper", "results"], "collection_count": ["repo"],
+            "origin": ["credits"]}}
+        self.assertEqual(export.evaluation_scope(profile)["scope_sources"], ["paper", "results", "repo"])
+
     def test_evidence_can_be_reassembled_without_changing_list_order(self):
         original = [dict(id=bid, highlight="Why", quotes={"tasks": "Task source"}, links=[],
-                         release={"tasks": "public", "origin": ["expert_written"]},
+                         release={"tasks": "public", "origin": ["expert_written"]}, scope_sources=["paper"],
                          best={"metric": "Pass", "score": 82}, best_reported=None,
                          score_evidence=[{"score": 82, "excluded": None}]) for bid in ("x", "y")]
         rows = [dict(c) for c in original]
-        files = export.split_evidence(rows)
+        files = export.split_evidence(rows, [], {})
         self.assertEqual([c["id"] for c in rows], ["x", "y"])
         for row, prev in zip(rows, original):
             self.assertNotIn("score_evidence", row)
+            self.assertNotIn("scope_sources", row)
             self.assertEqual(row["best"], {"metric": "Pass"})
             self.assertEqual(row["release"], {"tasks": "public"})
             detail = files[row["detail_file"]][row["id"]]
@@ -86,6 +93,95 @@ class ExportCounts(unittest.TestCase):
             self.assertEqual(c["harbor"], "none")
             self.assertEqual(c["adapter_prs"], [pr])
             self.assertEqual(c["can_suggest"], stage == "closed")
+            self.assertEqual(c["next_step"], "adapt" if stage == "closed" else "underway")
+
+    def test_sampling_distinguishes_task_access_from_grading(self):
+        bid = "bp-000006"
+        row = self.priorities[bid]
+        row.update(level="critical", adapter_eligible=False)
+        for available, step in [(False, "access"), (True, "grading")]:
+            row["tasks_accessible"] = available
+            out = export.build(self.state, self.priorities, TODAY, STATE)
+            candidate = common.by_id(out["candidates.json"])[bid]
+            self.assertEqual(candidate["next_step"], step)
+            self.assertEqual(candidate["level"], "critical")
+            self.assertFalse(candidate["can_suggest"])
+
+    def test_series_page_groups_editions_without_a_separate_rating(self):
+        st = self.state
+        root, child = "bp-000006", "bp-000007"
+        profile = st["profiles"][root]
+        profile.update(judged_by={"prompt": queue.PROFILE_VERSION}, input="paper", populations={}, edition=None)
+        st["profiles"][child] = dict(profile, id=child, edition={"name": "Revision"}, input="revision")
+        st["directories"] = series.directories(st)
+        self.assertEqual(st["directories"], {root})
+        stale = verify.fingerprint(verify.target_for(st["by_id"][root], st))
+        st["reviews"][root] = dict(stars=4, fingerprint=stale)
+        self.assertIsNone(verify.current(st, st["by_id"][root]))
+        self.assertEqual(verify.pending(st, [root, child]), [st["by_id"][child]])
+        out = export.build(st, common.by_id(priority.compute(st, TODAY)), TODAY, STATE)
+        page = common.by_id(out["candidates.json"])[root]
+        self.assertTrue(page["series_only"])
+        self.assertIsNone(page["level"])
+        self.assertFalse(page["can_suggest"])
+        self.assertNotIn("needs_evidence", page)
+        self.assertNotIn("next_step", page)
+        self.assertEqual(out["meta.json"]["funnel"]["series"], 1)
+        self.assertEqual(page["children"][0]["id"], child)
+
+    def test_adapter_coverage_follows_the_selected_work_not_the_family_name(self):
+        st = self.state
+        root, edition = "bp-000006", "bp-000007"
+        profile = st["profiles"][root]
+        profile["judged_by"]["prompt"] = queue.PROFILE_VERSION
+        st["profiles"][edition] = dict(profile, id=edition, edition={"name": "Revision"}, input="new")
+        for bid, stars in [(root, 4), (edition, 3)]:
+            key = verify.fingerprint(verify.target_for(st["by_id"][bid], st))
+            st["reviews"][bid] = dict(stars=stars, fingerprint=key, note="Useful work")
+        job, _ = next(series.comparisons(st))
+
+        def suggestions():
+            out = export.build(st, common.by_id(priority.compute(st, TODAY)), TODAY, STATE)
+            child = common.by_id(out["index.json"])[edition]
+            self.assertEqual(child["level"], "high")
+            self.assertNotIn(edition, out["details.json"])
+            detail = out[child["detail_file"]][edition]["assessment"]
+            self.assertEqual(child["next_step"], detail["next_step"])
+            if child.get("covered_by"):
+                self.assertEqual(child["covered_by"], root)
+                self.assertEqual(child["next_step"], "covered")
+            self.assertEqual(common.by_id(out["candidates.json"])[root]["level"], "critical")
+            adapter = out["adapter.json"]
+            return {b["id"] for b in adapter["suggested"] + adapter["edition_suggestions"]} & {root, edition}
+
+        self.assertEqual(suggestions(), set())
+        choices = {bid: dict(sample=bid, reason="Distinct tasks") for bid in (root, edition)}
+        st["series"][root] = dict(fingerprint=job["fingerprint"], editions=choices)
+        self.assertEqual(suggestions(), {root, edition})
+        with tempfile.TemporaryDirectory() as tmp:
+            event = {"mode": "manual", "from": "high", "to": "medium", "actor": "reviewer"}
+            common.write_json(Path(tmp) / "priority-reviews.json", {edition: [event]})
+            out = export.build(st, common.by_id(priority.compute(st, TODAY)), TODAY, Path(tmp) / "state")
+            child = common.by_id(out["index.json"])[edition]
+            detail = out[child["detail_file"]][edition]["assessment"]
+            for entry in (child, detail):
+                self.assertEqual((entry["auto_level"], entry["level"]), ("high", "medium"))
+                self.assertEqual(entry["manual_review"], event)
+            page = common.by_id(out["candidates.json"])[root]
+            self.assertEqual(page["level"], "critical")
+            self.assertEqual(common.by_id(page["children"])[edition]["level"], "medium")
+            self.assertNotIn(edition, common.by_id(out["adapter.json"]["edition_suggestions"]))
+        st["harbor_status"][root]["status"] = "registry"
+        self.assertEqual(suggestions(), {edition})
+        choices[root] = dict(sample=edition, same_work=False, reason="Only a subset of the selected edition")
+        self.assertEqual(suggestions(), {edition})
+        choices[root] = dict(sample=edition, same_work=True, reason="Same tasks, corrected tests")
+        self.assertEqual(suggestions(), set())
+        st["harbor_status"][root]["status"] = "none"
+        self.assertEqual(suggestions(), {edition})
+        choices[edition] = dict(sample=None, reason="Unknown overlap")
+        choices[root] = dict(sample=None, reason="Unknown overlap")
+        self.assertEqual(suggestions(), set())
 
     def test_summary_only_record_is_unreadable_even_with_a_stale_priority(self):
         self.state["profiles"]["bp-000001"]["read"] = {}
@@ -103,11 +199,13 @@ class ExportCounts(unittest.TestCase):
         cands = out["candidates.json"]
         self.assertEqual({c["id"] for c in cands}, {i for i, r in rows.items() if r["state"] == "candidate"})
         self.assertEqual(f["included"], len(cands))
-        self.assertEqual(sum(f["levels"].values()), len(cands))
+        self.assertEqual(sum(f["levels"].values()) + f["unrated"], len(cands))
+        self.assertEqual(f["unrated"], sum(not c.get("level") for c in cands))
         self.assertEqual(sum(a["candidates"] for a in out["areas.json"]), len(cands))
         for a in out["areas.json"]:
             self.assertEqual(a["candidates"], sum(c["area"] == a["area"] for c in cands))
-            self.assertEqual(a["candidates"], sum(a["levels"].values()))
+            self.assertEqual(sum(a["levels"].values()),
+                             sum(1 for c in cands if c["area"] == a["area"] and c.get("level")))
             mine = [r for r in rows.values() if not r.get("parent") and r["area"] == a["area"]]
             self.assertEqual(len(mine), sum(s["benchmarks"] for s in a["sub_counts"]))
             for s in a["sub_counts"]:

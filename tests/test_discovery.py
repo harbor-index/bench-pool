@@ -97,19 +97,13 @@ class Discovery(unittest.TestCase):
         self.assertEqual(summary["connectors"]["crossref"]["state"], "partial")
         self.assertEqual(summary["connectors"]["acl"]["state"], "failed")
 
-    def test_reviews_require_context_and_match_profile(self):
-        answer = {
-            "quote": "Tasks test live collaboration",
-            "tasks": "supported",
-            "verifier": "supported",
-            "score": "unknown",
-            "value": "strong",
-            "peer_id": "wrong",
-            "difference": "new",
-        }
-        with self.assertRaises(ValueError):
-            verify.validate(answer, {}, "Different material", [])
-        with patch.object(verify.api, "model_name", return_value="test"):
-            review = verify.validate(answer, {}, answer["quote"], [])
-        self.assertIsNone(review["difference"])
-        self.assertNotEqual(review["fingerprint"], verify.fingerprint({"input": "new"}))
+    def test_research_uses_only_the_supplied_evidence(self):
+        target = {"scope": {"id": "one"}}
+        sources = {"s1": {"url": "doc", "passages": {"s1.1": "Several users collaborate."}}}
+        answer = dict(stars=4, evidence={"design": ["s1.1"]}, note="Concurrent editing.",
+                      saturation="Earlier releases measured individual work.")
+        with self.assertRaisesRegex(ValueError, "unknown passage"):
+            verify.validate(dict(answer, evidence={"design": ["invented"]}), target, sources)
+        review = verify.validate(answer, target, sources)
+        self.assertEqual(verify.level(review), "critical")
+        self.assertEqual(review["evidence"]["design"]["quote"], "Several users collaborate.")

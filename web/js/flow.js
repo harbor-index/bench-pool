@@ -24,7 +24,7 @@ export function flowChart(spine, side = [], opts = {}) {
   for (const [from, sib] of bySrc) {
     const p = pos.get(from);
     const span = sib.length * nw + (sib.length - 1) * 14;
-    const x0 = Math.max(0, Math.min(W - span, p.x));
+    const x0 = Math.max(0, Math.min(W - span, p.x + (nw - span) / 2));
     sib.forEach((s, k) => pos.set(s.id, { x: x0 + k * (nw + 14), y: sideY, small: true }));
   }
   const H = side.length ? sideY + nh + 6 : y0 + nh + 16;
@@ -54,7 +54,7 @@ export function flowChart(spine, side = [], opts = {}) {
   const node = (s) => {
     const p = pos.get(s.id), h = p.small ? nh - 12 : nh;
     const sel = opts.sel === s.id ? " sel" : "";
-    const barW = Math.max(12, Math.round(((s.count || 0) / maxC) * (nw - 28)));
+    const barW = s.count ? Math.max(1, Math.round((s.count / maxC) * (nw - 28))) : 0;
     return `<g class="fn ${s.cls || ""}${sel}${p.small ? " small" : ""}" data-node="${esc(s.id)}" tabindex="0" role="button" aria-pressed="${!!sel}" aria-label="${esc(s.label)}: ${s.count == null ? "—" : num(s.count)}">
       <rect class="fn-bg" x="${p.x}" y="${p.y}" width="${nw}" height="${h}" rx="14"/>
       <rect class="fn-bar" x="${p.x + 14}" y="${p.y + h - 8}" width="${barW}" height="3.5" rx="2"/>

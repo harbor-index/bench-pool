@@ -14,6 +14,7 @@ STAGES = {
     "collect-radar": ("bp.collect.radar", "Benchmark Radar: snapshots, model cards, leaderboards"),
     "collect-boards": ("bp.collect.boards", "public leaderboard results and protocols"),
     "collect-reports": ("bp.collect.reports", "release tables and first-party model announcements"),
+    "collect-evidence": ("bp.collect.evidence", "follow published result sources and methods"),
     "collect-sources": ("bp.collect.sources", "our own connectors: arXiv, Hugging Face, GitHub, lab blogs"),
     "collect-adapter": ("bp.collect.adapter", "mirror the team's Adapter List and its pull requests"),
     "collect-harbor": ("bp.collect.harbor", "the Harbor registry and Harbor Hub"),

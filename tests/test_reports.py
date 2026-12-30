@@ -3,6 +3,7 @@
 import hashlib
 import tempfile
 import unittest
+from urllib.error import HTTPError
 from argparse import Namespace
 from pathlib import Path
 from unittest.mock import patch
@@ -32,6 +33,24 @@ def cells(rows):
 
 
 class Reports(unittest.TestCase):
+    def test_unpublished_document_is_recorded_but_a_transient_outage_stops_migration(self):
+        card = dict(CARD, url="https://example.org/missing")
+        entry = dict(name="DemoBench", radar_id="demo", cards=[CARD, card])
+        with tempfile.TemporaryDirectory() as tmp, patch.object(R.time, "sleep"):
+            state = Path(tmp)
+            R.common.write_json(state / "model_cards.json", {"benchmarks": [entry]})
+            for code, status in [(403, 0), (503, 1), (404, 0)]:
+                def get(url, offline):
+                    if url == card["url"]:
+                        raise HTTPError(url, code, "Unavailable", {}, None)
+                    return b"<p>DemoBench accuracy</p>"
+                with patch.object(R, "read", side_effect=get):
+                    self.assertEqual(R.main(["--state-dir", tmp, "--strict"]), status)
+                rows = R.common.read_jsonl(state / "release_reports.jsonl")
+                failure, = [r for r in rows if "last_error" in r]
+                self.assertIn(str(code), failure["last_error"])
+                self.assertEqual(failure["status"], "failed" if code == 503 else "unavailable")
+
     def test_admitted_announcement_has_one_refresh_clock(self):
         day = R.dt.date(2026, 12, 12)
         url = CARD["url"]

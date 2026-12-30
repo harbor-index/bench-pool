@@ -82,7 +82,7 @@ class ReleaseRequests(unittest.TestCase):
         self.read_source.assert_not_called()
         self.assertEqual(common.read_jsonl(self.path), [old])
 
-        bad = candidate(value="9999")
+        bad = candidate(value_id="n9999")
         self.send.return_value = self.reply(json.dumps({"results": [candidate(), bad]}))
         self.assertEqual(R.main([*self.args, "--refresh"]), 0)
         self.assertEqual(R.main(self.args), 0)
@@ -93,8 +93,13 @@ class ReleaseRequests(unittest.TestCase):
         self.assertEqual(row["rejected"], 1)
         failure, = row["rejections"]
         self.assertEqual(failure["candidate"], bad)
-        self.assertIn("value absent", failure["reason"])
+        self.assertIn("unknown value_id", failure["reason"])
         self.assertIn("1234", failure["quote"])
+
+    def test_multi_model_tables_are_not_truncated(self):
+        rows = [candidate(label=f"Task {i}", model=f"Model {j}") for i in range(8) for j in range(2)]
+        self.assertEqual(R.parse_results(json.dumps({"results": rows})), rows)
+        self.assertIn("release-3", R.READABLE)
 
     def test_failed_refresh_preserves_a_good_reading(self):
         self.send.return_value = self.reply(json.dumps({"results": [candidate()]}))
@@ -107,6 +112,23 @@ class ReleaseRequests(unittest.TestCase):
                                  for row in ({}, {"status": "reported"}, candidate(evidence=[]))]
         self.assertEqual(R.main([*self.args, "--refresh", "--backfill"]), 1)
         self.assertEqual(self.path.read_bytes(), saved)
+
+    def test_backfill_updates_empty_reports_once_and_keeps_existing_scores(self):
+        report, = common.read_jsonl(self.state / "release_reports.jsonl")
+        old = dict(report, prompt="release-2", results=[], status="no_material")
+        common.write_jsonl(self.path, [old])
+        args = [*self.args, "--backfill"]
+        with patch.object(R, "material", return_value=({}, [])) as material:
+            self.assertEqual(R.main(args), 0)
+            current, = common.read_jsonl(self.path)
+            self.assertEqual((current["prompt"], current["status"]), (R.VERSION, "no_material"))
+            self.assertEqual(R.main(args), 0)
+            material.assert_called_once()
+            scored = dict(report, prompt="release-2", results=[candidate()])
+            common.write_jsonl(self.path, [scored])
+            self.assertEqual(R.main(args), 1)
+            self.assertEqual(common.read_jsonl(self.path), [scored])
+        self.send.assert_not_called()
 
     def test_backfill_keeps_completed_reports_with_old_chart_warnings(self):
         self.send.return_value = self.reply('{"results":[]}')
@@ -182,7 +204,7 @@ class ReleaseRequests(unittest.TestCase):
         report, = common.read_jsonl(path)
         common.write_jsonl(path, [dict(report, sha256=hashlib.sha256(raw).hexdigest())])
         refs = ["block-1", "block-2", "block-3", "block-4"]
-        answer = candidate(value="63.7%", evidence=refs, reason="The reported rate covers a subset.")
+        answer = candidate(value_id="n2", evidence=refs, reason="The reported rate covers a subset.")
         self.send.return_value = self.reply(json.dumps({"results": [answer]}))
         self.assertEqual(R.main(self.args), 0)
         request = json.loads(self.send.call_args.args[0].data)
@@ -194,26 +216,32 @@ class ReleaseRequests(unittest.TestCase):
 
 def candidate(**fields):
     return {**dict(status="reported", model=CARD["model"], radar_id="sample", label="SampleBench-AA",
-                   evidence=["block-1"], value="1234", reason="The table names the released model."), **fields}
+                   evidence=["block-1"], value_id="n2", reason="The table names the released model."), **fields}
+
+
+def resolve(inputs, blocks):
+    lines, values = R.source_lines(blocks), {}
+    R.records.mark_numbers(lines, values)
+    return R.resolve_results(inputs, lines, blocks, CARD, LABELS, values)
 
 
 class Evidence(unittest.TestCase):
     def test_numbers_preserve_sign_and_exclude_layout_attributes(self):
         blocks = {"block-1": {"text": "<td colspan=2> −11.8 % </td>"}}
-        inputs = [candidate(value=n) for n in ("2", "11.8%", "-11.8%")]
-        rows, rejected = R.resolve_results(inputs, R.source_lines(blocks), blocks, CARD, LABELS)
+        inputs = [candidate(value_id=n) for n in ("n2", "11.8%", "n1")]
+        rows, rejected = resolve(inputs, blocks)
         self.assertEqual([row["value"] for row in rows], ["-11.8%"])
         self.assertEqual(len(rejected), 2)
-        self.assertEqual(R.schema.score_numbers(rows[0]["quote"]), [-11.8])
+        self.assertEqual(rows[0]["quote"], blocks["block-1"]["text"])
 
     def test_source_references_and_reader_decisions(self):
         blocks = {"block-1": {"text": "Delta 2.0 scored 1,234 points. The threshold was 95%."},
                   "block-2": {"text": "Another model scored 9999."}}
-        inputs = [candidate(), candidate(), candidate(value="234"), candidate(value="1234%"),
-                  candidate(value="9999"), candidate(evidence=["block-3"]), candidate(radar_id="other"),
-                  candidate(model="Delta 2.0 mini"), candidate(value="95%", status="not_result"),
+        inputs = [candidate(), candidate(), candidate(value_id="234"), candidate(value_id="1234%"),
+                  candidate(value_id="n9999"), candidate(evidence=["block-3"]), candidate(radar_id="other"),
+                  candidate(model="Delta 2.0 mini"), candidate(value_id="n3", status="not_result"),
                   candidate(status="uncertain", reason="Cannot identify the system.")]
-        accepted, rejected = R.resolve_results(inputs, R.source_lines(blocks), blocks, CARD, LABELS)
+        accepted, rejected = resolve(inputs, blocks)
         self.assertEqual([row["value"] for row in accepted], ["1234"])
         self.assertEqual(len(rejected), len(inputs) - 1)
         self.assertEqual(rejected[-1]["candidate"]["reason"], "Cannot identify the system.")
@@ -223,8 +251,8 @@ class Evidence(unittest.TestCase):
         blocks = {"page-5": {"text": "Metric   Delta 2.0   Delta 1.0\nSampleBench-AA\n         12.3%       4.5%"},
                   "page-6": {"text": "Single attempt per task."}}
         refs = ["page-5:1", "page-5:2", "page-5:3", "page-6"]
-        answer = candidate(value="12.3%", evidence=refs, quote="Never trust generated quotations")
-        rows, rejected = R.resolve_results([answer], R.source_lines(blocks), blocks, CARD, LABELS)
+        answer = candidate(value_id="n3", evidence=refs, quote="Never trust generated quotations")
+        rows, rejected = resolve([answer], blocks)
         self.assertEqual(rejected, [])
         self.assertEqual(rows[0]["quote"], blocks["page-5"]["text"] + "\nSingle attempt per task.")
         self.assertEqual(rows[0]["evidence"], refs)
@@ -242,8 +270,8 @@ class Evidence(unittest.TestCase):
                     self.assertTrue(content[-1]["image_url"]["url"].startswith("data:image/png;base64,"))
                 else:
                     self.assertIsInstance(content, str)
-                answer = candidate(evidence=["chart-1:1", "chart-1:2"], value="62.3%")
-                rows, _ = R.resolve_results([answer], lines, blocks, CARD, LABELS)
+                answer = candidate(evidence=["chart-1:1", "chart-1:2"], value_id="n2")
+                rows, _ = resolve([answer], blocks)
                 self.assertEqual(rows[0]["quote"], caption)
                 self.assertIn("asset_sha256", rows[0])
 

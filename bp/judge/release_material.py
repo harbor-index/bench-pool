@@ -224,20 +224,23 @@ def select(blocks, names):
         value = "table" not in b or "<td" in b["text"]
         return heading, "asset" in b, i in hits, value and i in hits, i - 1 in hits or i + 1 in hits, i in nearby
 
+    # Reserve space for each matching page. A protocol and its table often occur far apart.
+    pages = {i for i in hits if items[i][0].startswith("page-")}
+    page_limit = min(6500, LIMIT // len(pages)) if pages else 6500
     chosen = {}
     remaining = LIMIT
     for i in sorted(range(len(items)), key=rank, reverse=True):
         key, block = items[i]
         text = block["text"]
-        size = min(remaining, 6500)
+        size = min(remaining, page_limit if i in pages else 6500)
         if len(text) > size:
             # Leave room on both sides of a mention, even late in a long page.
             start = 0
             if i in hits:
-                step = max(1, size // 4)
+                step = max(1, size // 8)
                 for j in range(0, len(text), step):
                     if named(text[j : j + 2 * step]):
-                        start = min(max(0, j - step), len(text) - size)
+                        start = min(max(0, j - 2 * step), len(text) - size)
                         break
             block = {**block, "text": text[start : start + size], "line": text.count("\n", 0, start) + 1}
         chosen[key] = block

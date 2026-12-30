@@ -102,16 +102,21 @@ def unregistered(state, registry):
 
 def entries(state, registry, articles=None):
     """Attach discoveries only to the report queue. Mentions on cards count separately."""
+    leads = []
     if articles is None:
         articles = unregistered(state, registry)
-    if not articles:
+        current = reports.inventory(registry)[0]
+        current.update({(url, item["card"]["model"]): item["card"] for url, item in articles.items()})
+        leads = [r for r in common.read_jsonl(state / "release_reports.jsonl")
+                 if r.get("targets") and current.get((r["card"]["url"], r["card"]["model"])) == r["card"]]
+    if not articles and not leads:
         return registry
     pool = common.by_id(common.read_jsonl(state / "benchmarks.jsonl"))
     index = {b["radar_id"]: {**b, "cards": list(b.get("cards", []))} for b in registry}
-    for item in articles.values():
+    for item in [*articles.values(), *leads]:
         for rid in item["targets"]:
             if rid in pool:
                 index.setdefault(rid, {"radar_id": rid, "name": pool[rid]["name"], "cards": []})
-            if rid in index:
+            if rid in index and item["card"] not in index[rid]["cards"]:
                 index[rid]["cards"].append(item["card"])
     return list(index.values())
