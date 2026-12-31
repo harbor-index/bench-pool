@@ -1,7 +1,7 @@
 {
- "as_of": "2026-12-30",
+ "as_of": "2026-12-31",
  "source": "Benchmark Radar (CC BY-NC-SA 4.0)",
- "cards_total": 128,
+ "cards_total": 129,
  "benchmarks": [
   {
    "name": "100Q-Hard (internal)",
@@ -1679,6 +1679,13 @@
    "url": null,
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Qwen3.5-397B-A17B",
      "vendor": "Qwen",
      "published": "2026-02-16",
@@ -1687,6 +1694,57 @@
     }
    ],
    "scores": [
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 81.6,
+     "scale": null,
+     "unit": "score",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "score",
+     "protocol": "Table 5, AI2D w. M.",
+     "instrument": "ai2d_test",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 88.7,
+     "scale": null,
+     "unit": "score",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "score",
+     "protocol": "Table 5, AI2D w. M.",
+     "instrument": "ai2d_test",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 83.9,
+     "scale": null,
+     "unit": "score",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "score",
+     "protocol": "Table 5, AI2D w. M.",
+     "instrument": "ai2d_test",
+     "reported_at": "2025-02-19"
+    },
     {
      "model": "Qwen3.5-397B-A17B",
      "org": "Qwen",
@@ -2713,6 +2771,13 @@
    "url": null,
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "GLM-5V-Turbo",
      "vendor": "Z.ai",
      "published": "2026-04-01",
@@ -2734,7 +2799,30 @@
      "kind": "release_post"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 35.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "success",
+     "protocol": "Table 9, AndroidWorld SR",
+     "instrument": "androidworld",
+     "reported_at": "2025-02-19"
+    }
+   ],
+   "metric": {
+    "name": "success",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "Anthropic sycophancy eval",
@@ -7658,6 +7746,13 @@
    "url": null,
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Qwen3.6-27B",
      "vendor": "Qwen",
      "published": "2026-04-22",
@@ -7665,7 +7760,64 @@
      "kind": "release_post"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 74.5,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 5, CC-OCR",
+     "instrument": "cc_ocr",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 79.8,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 5, CC-OCR",
+     "instrument": "cc_ocr",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 77.8,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 5, CC-OCR",
+     "instrument": "cc_ocr",
+     "reported_at": "2025-02-19"
+    }
+   ],
+   "metric": {
+    "name": "accuracy",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "CFA-bench",
@@ -7941,6 +8093,13 @@
      "kind": "technical_report"
     },
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Llama 4",
      "vendor": "Meta",
      "published": "2025-04-05",
@@ -7948,7 +8107,64 @@
      "kind": "model_card"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 84.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 5, ChartQA test Avg.",
+     "instrument": "chartqa_test_avg",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 89.5,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 5, ChartQA test Avg.",
+     "instrument": "chartqa_test_avg",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 87.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 5, ChartQA test Avg.",
+     "instrument": "chartqa_test_avg",
+     "reported_at": "2025-02-19"
+    }
+   ],
+   "metric": {
+    "name": "accuracy",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "ChartQAPro",
@@ -11477,6 +11693,13 @@
    "url": null,
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Qwen3.6-27B",
      "vendor": "Qwen",
      "published": "2026-04-22",
@@ -11484,7 +11707,30 @@
      "kind": "release_post"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 93.6,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 7, CountBench",
+     "instrument": "countbench",
+     "reported_at": "2025-02-19"
+    }
+   ],
+   "metric": {
+    "name": "accuracy",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "CoVoST",
@@ -13440,6 +13686,13 @@
      "kind": "technical_report"
     },
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Llama 4",
      "vendor": "Meta",
      "published": "2025-04-05",
@@ -13447,7 +13700,64 @@
      "kind": "model_card"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 93.9,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "anls",
+     "protocol": "Table 5, DocVQA test",
+     "instrument": "docvqa_test",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 96.4,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "anls",
+     "protocol": "Table 5, DocVQA test",
+     "instrument": "docvqa_test",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 95.7,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "anls",
+     "protocol": "Table 5, DocVQA test",
+     "instrument": "docvqa_test",
+     "reported_at": "2025-02-19"
+    }
+   ],
+   "metric": {
+    "name": "anls",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "DRACO",
@@ -23200,6 +23510,18 @@
    "scores": []
   },
   {
+   "name": "FutureX",
+   "radar_id": "futurex",
+   "released": "2025-08-16",
+   "aliases": [
+    "FutureX: An Advanced Live Benchmark for LLM Agents in Future Prediction"
+   ],
+   "domain": "agent",
+   "url": "https://arxiv.org/abs/2508.11987",
+   "cards": [],
+   "scores": []
+  },
+  {
    "name": "Gaia2",
    "radar_id": "gaia2",
    "released": null,
@@ -26162,6 +26484,13 @@
      "kind": "technical_report"
     },
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Olmo 3 (7B and 32B)",
      "vendor": "Ai2",
      "published": "2025-11-20",
@@ -26193,6 +26522,23 @@
      "protocol": "11-shot",
      "instrument": "gsm8k",
      "reported_at": "2024-03-08"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 95.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 4, GSM8K",
+     "instrument": "gsm8k",
+     "reported_at": "2025-02-19"
     }
    ],
    "metric": {
@@ -26272,6 +26618,13 @@
    "url": null,
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Qwen3.5-397B-A17B",
      "vendor": "Qwen",
      "published": "2026-02-16",
@@ -26280,6 +26633,57 @@
     }
    ],
    "scores": [
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 46.3,
+     "scale": null,
+     "unit": "score",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "score",
+     "protocol": "Table 3, HallBench avg",
+     "instrument": "hallusionbench",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 55.2,
+     "scale": null,
+     "unit": "score",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "score",
+     "protocol": "Table 3, HallBench avg",
+     "instrument": "hallusionbench",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 52.9,
+     "scale": null,
+     "unit": "score",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "score",
+     "protocol": "Table 3, HallBench avg",
+     "instrument": "hallusionbench",
+     "reported_at": "2025-02-19"
+    },
     {
      "model": "Qwen3.5-397B-A17B",
      "org": "Qwen",
@@ -28530,6 +28934,13 @@
      "kind": "technical_report"
     },
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Mistral Medium 3",
      "vendor": "Mistral",
      "published": "2025-05-07",
@@ -28592,6 +29003,23 @@
      "protocol": "HumanEval base split",
      "instrument": "humaneval",
      "reported_at": "2024-09-18"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 87.8,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "pass@1",
+     "protocol": "Table 4, HumanEval",
+     "instrument": "humaneval",
+     "reported_at": "2025-02-19"
     }
    ],
    "metric": {
@@ -28792,6 +29220,13 @@
      "kind": "technical_report"
     },
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Claude 3.7 Sonnet",
      "vendor": "Anthropic",
      "published": "2025-02-24",
@@ -28946,6 +29381,18 @@
    ],
    "domain": "safety",
    "url": "https://arxiv.org/abs/2502.08745v2",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "ImageReward",
+   "radar_id": "imagereward",
+   "released": "2023-04-12",
+   "aliases": [
+    "ImageReward: Learning and Evaluating Human Preferences for Text-to-Image Generation"
+   ],
+   "domain": "text-to-image",
+   "url": "https://arxiv.org/abs/2304.05977",
    "cards": [],
    "scores": []
   },
@@ -29334,6 +29781,13 @@
    "url": null,
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Kimi K2.5",
      "vendor": "Moonshot AI",
      "published": "2026-01-27",
@@ -29341,7 +29795,64 @@
      "kind": "model_card"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 77.1,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "anls",
+     "protocol": "Table 5, InfoVQA test",
+     "instrument": "infovqa_test",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 87.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "anls",
+     "protocol": "Table 5, InfoVQA test",
+     "instrument": "infovqa_test",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 82.6,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "anls",
+     "protocol": "Table 5, InfoVQA test",
+     "instrument": "infovqa_test",
+     "reported_at": "2025-02-19"
+    }
+   ],
+   "metric": {
+    "name": "anls",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "InjecAgent",
@@ -34632,6 +35143,13 @@
    "url": "https://livebench.ai/",
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Qwen3",
      "vendor": "Qwen",
      "published": "2025-05-14",
@@ -34639,7 +35157,30 @@
      "kind": "technical_report"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 57.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "score",
+     "protocol": "Table 4, LiveBench-0831",
+     "instrument": "livebench_0831",
+     "reported_at": "2025-02-19"
+    }
+   ],
+   "metric": {
+    "name": "score",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "LiveCodeBench",
@@ -36809,6 +37350,13 @@
    "url": null,
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Kimi K2.5",
      "vendor": "Moonshot AI",
      "published": "2026-01-27",
@@ -36816,7 +37364,64 @@
      "kind": "model_card"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 54.2,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 8, LongVideoBench val",
+     "instrument": "longvideobench_val",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 60.7,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 8, LongVideoBench val",
+     "instrument": "longvideobench_val",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 56.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 8, LongVideoBench val",
+     "instrument": "longvideobench_val",
+     "reported_at": "2025-02-19"
+    }
+   ],
+   "metric": {
+    "name": "accuracy",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "LPFQA",
@@ -36918,6 +37523,13 @@
    "url": "https://arxiv.org/abs/2406.08035",
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Kimi K2.5",
      "vendor": "Moonshot AI",
      "published": "2026-01-27",
@@ -36961,6 +37573,57 @@
     }
    ],
    "scores": [
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 43.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 8, LVBench",
+     "instrument": "lvbench",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 47.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 8, LVBench",
+     "instrument": "lvbench",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 45.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 8, LVBench",
+     "instrument": "lvbench",
+     "reported_at": "2025-02-19"
+    },
     {
      "model": "Claude Opus 5.5",
      "org": "Anthropic",
@@ -37319,6 +37982,13 @@
    "url": "https://arxiv.org/abs/2103.03874",
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "DeepSeek-V4-Pro",
      "vendor": "DeepSeek",
      "published": "2026-04-22",
@@ -37327,6 +37997,23 @@
     }
    ],
    "scores": [
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 83.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "exact_match",
+     "protocol": "Table 4, MATH",
+     "instrument": "math",
+     "reported_at": "2025-02-19"
+    },
     {
      "model": "DeepSeek-V4-Flash-Base",
      "org": "DeepSeek",
@@ -37740,6 +38427,13 @@
    "url": "https://mathllm.github.io/mathvision/",
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Kimi K2.5",
      "vendor": "Moonshot AI",
      "published": "2026-01-27",
@@ -37811,6 +38505,57 @@
     }
    ],
    "scores": [
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 21.2,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MATH-Vision full",
+     "instrument": "mathvision",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 38.1,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MATH-Vision full",
+     "instrument": "mathvision",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 25.1,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MATH-Vision full",
+     "instrument": "mathvision",
+     "reported_at": "2025-02-19"
+    },
     {
      "model": "Qwen3.5-397B-A17B",
      "org": "Qwen",
@@ -37904,6 +38649,13 @@
      "kind": "technical_report"
     },
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Llama 4",
      "vendor": "Meta",
      "published": "2025-04-05",
@@ -37947,6 +38699,57 @@
     }
    ],
    "scores": [
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 62.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MathVista mini",
+     "instrument": "mathvista_mini",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 74.8,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MathVista mini",
+     "instrument": "mathvista_mini",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 68.2,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MathVista mini",
+     "instrument": "mathvista_mini",
+     "reported_at": "2025-02-19"
+    },
     {
      "model": "Qwen3.5-397B-A17B",
      "org": "Qwen",
@@ -38869,6 +39672,18 @@
    "scores": []
   },
   {
+   "name": "MindCube",
+   "radar_id": "mindcube",
+   "released": "2025-06-26",
+   "aliases": [
+    "MindCube: Spatial Mental Modeling from Limited Views"
+   ],
+   "domain": "spatial_reasoning",
+   "url": "https://arxiv.org/abs/2506.21458",
+   "cards": [],
+   "scores": []
+  },
+  {
    "name": "MindGames",
    "radar_id": "mindgames",
    "released": "2026-05-28",
@@ -39131,6 +39946,13 @@
    "url": null,
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Qwen3.6-27B",
      "vendor": "Qwen",
      "published": "2026-04-22",
@@ -39138,7 +39960,64 @@
      "kind": "release_post"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 68.2,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 8, MLVU M-Avg",
+     "instrument": "mlvu_m_avg",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 74.6,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 8, MLVU M-Avg",
+     "instrument": "mlvu_m_avg",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 70.2,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 8, MLVU M-Avg",
+     "instrument": "mlvu_m_avg",
+     "reported_at": "2025-02-19"
+    }
+   ],
+   "metric": {
+    "name": "accuracy",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "MMAU",
@@ -39178,6 +40057,13 @@
    "url": null,
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Qwen3.6-27B",
      "vendor": "Qwen",
      "published": "2026-04-22",
@@ -39185,7 +40071,115 @@
      "kind": "release_post"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 79.1,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MMBench-EN test",
+     "instrument": "mmbench_en_test",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 77.4,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MMBench-V1.1-EN test",
+     "instrument": "mmbench_v1_1_en_test",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 88.6,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MMBench-EN test",
+     "instrument": "mmbench_en_test",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 88.4,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MMBench-V1.1-EN test",
+     "instrument": "mmbench_v1_1_en_test",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 83.5,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MMBench-EN test",
+     "instrument": "mmbench_en_test",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 82.6,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MMBench-V1.1-EN test",
+     "instrument": "mmbench_v1_1_en_test",
+     "reported_at": "2025-02-19"
+    }
+   ],
+   "metric": {
+    "name": "accuracy",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "MMEB",
@@ -39469,6 +40463,13 @@
      "kind": "technical_report"
     },
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Claude 3.7 Sonnet",
      "vendor": "Anthropic",
      "published": "2025-02-24",
@@ -39608,6 +40609,23 @@
      "protocol": "EM",
      "instrument": "mmlu_pro",
      "reported_at": "2025-01-22"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 71.2,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 4, MMLU-Pro",
+     "instrument": "mmlu_pro",
+     "reported_at": "2025-02-19"
     },
     {
      "model": "Seed2.0 Lite",
@@ -39852,6 +40870,13 @@
      "kind": "technical_report"
     },
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Qwen3",
      "vendor": "Qwen",
      "published": "2025-05-14",
@@ -39914,6 +40939,23 @@
      "protocol": "EM",
      "instrument": "mmlu_redux",
      "reported_at": "2025-01-22"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 85.9,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 4, MMLU-redux",
+     "instrument": "mmlu_redux",
+     "reported_at": "2025-02-19"
     },
     {
      "model": "Qwen3-235B-A22B (Thinking)",
@@ -40150,6 +41192,13 @@
      "kind": "technical_report"
     },
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Claude 3.7 Sonnet",
      "vendor": "Anthropic",
      "published": "2025-02-24",
@@ -40228,6 +41277,57 @@
     }
    ],
    "scores": [
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 53.1,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MMMU val",
+     "instrument": "mmmu",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 70.2,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MMMU val",
+     "instrument": "mmmu",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 58.6,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MMMU val",
+     "instrument": "mmmu",
+     "reported_at": "2025-02-19"
+    },
     {
      "model": "Claude Opus 4",
      "org": "Anthropic",
@@ -40320,6 +41420,13 @@
      "published": null,
      "url": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart.md",
      "kind": "release_post"
+    },
+    {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
     },
     {
      "model": "Kimi K2.5",
@@ -40485,6 +41592,57 @@
    ],
    "scores": [
     {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 31.56,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MMMU-Pro overall",
+     "instrument": "mmmu_pro",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 51.1,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MMMU-Pro overall",
+     "instrument": "mmmu_pro",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 38.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MMMU-Pro overall",
+     "instrument": "mmmu_pro",
+     "reported_at": "2025-02-19"
+    },
+    {
      "model": "Qwen3.5-397B-A17B",
      "org": "Qwen",
      "score": 79.0,
@@ -40587,6 +41745,13 @@
    "url": null,
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Qwen3.6-27B",
      "vendor": "Qwen",
      "published": "2026-04-22",
@@ -40594,7 +41759,64 @@
      "kind": "release_post"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 55.9,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MMStar",
+     "instrument": "mmstar",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 70.8,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MMStar",
+     "instrument": "mmstar",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 63.9,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, MMStar",
+     "instrument": "mmstar",
+     "reported_at": "2025-02-19"
+    }
+   ],
+   "metric": {
+    "name": "accuracy",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "MMVU",
@@ -41895,6 +43117,13 @@
    "url": null,
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Kimi K2.5",
      "vendor": "Moonshot AI",
      "published": "2026-01-27",
@@ -41909,7 +43138,64 @@
      "kind": "release_post"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 797.0,
+     "scale": null,
+     "unit": "points",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "score",
+     "protocol": "Table 5, OCRBench (0-1000 points)",
+     "instrument": "ocrbench",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 885.0,
+     "scale": null,
+     "unit": "points",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "score",
+     "protocol": "Table 5, OCRBench (0-1000 points)",
+     "instrument": "ocrbench",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 864.0,
+     "scale": null,
+     "unit": "points",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "score",
+     "protocol": "Table 5, OCRBench (0-1000 points)",
+     "instrument": "ocrbench",
+     "reported_at": "2025-02-19"
+    }
+   ],
+   "metric": {
+    "name": "score",
+    "unit": "points",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "ODCV-Bench",
@@ -42215,6 +43501,13 @@
    "domain": "multimodal",
    "url": "https://github.com/opendatalab/OmniDocBench",
    "cards": [
+    {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
     {
      "model": "Kimi K2.5",
      "vendor": "Moonshot AI",
@@ -43931,6 +45224,13 @@
      "kind": "release_post"
     },
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Claude Opus 4.6",
      "vendor": "Anthropic",
      "published": "2026-02-05",
@@ -44233,6 +45533,23 @@
     }
    ],
    "scores": [
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 8.83,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "success",
+     "protocol": "Table 9, OSWorld",
+     "instrument": "osworld",
+     "reported_at": "2025-02-19"
+    },
     {
      "model": "Qwen3.5-397B-A17B",
      "org": "Qwen",
@@ -63562,6 +64879,13 @@
    "url": null,
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Qwen3.6-27B",
      "vendor": "Qwen",
      "published": "2026-04-22",
@@ -63576,7 +64900,64 @@
      "kind": "release_post"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 65.4,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, RealWorldQA avg",
+     "instrument": "realworldqa",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 75.7,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, RealWorldQA avg",
+     "instrument": "realworldqa",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 68.5,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 3, RealWorldQA avg",
+     "instrument": "realworldqa",
+     "reported_at": "2025-02-19"
+    }
+   ],
+   "metric": {
+    "name": "accuracy",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "ReClor-plus",
@@ -63635,6 +65016,13 @@
    "url": null,
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Qwen3.6-35B-A3B / Qwen3.6-Flash",
      "vendor": "Qwen",
      "published": "2026-04-16",
@@ -63649,7 +65037,166 @@
      "kind": "release_post"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 89.1,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 6, RefCOCO val",
+     "instrument": "refcoco_val",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 91.7,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 6, RefCOCO testA",
+     "instrument": "refcoco_testa",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 84.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 6, RefCOCO testB",
+     "instrument": "refcoco_testb",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 92.7,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 6, RefCOCO val",
+     "instrument": "refcoco_val",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 94.6,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 6, RefCOCO testA",
+     "instrument": "refcoco_testa",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 89.7,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 6, RefCOCO testB",
+     "instrument": "refcoco_testb",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 90.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 6, RefCOCO val",
+     "instrument": "refcoco_val",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 92.5,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 6, RefCOCO testA",
+     "instrument": "refcoco_testa",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 85.4,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 6, RefCOCO testB",
+     "instrument": "refcoco_testb",
+     "reported_at": "2025-02-19"
+    }
+   ],
+   "metric": {
+    "name": "accuracy",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "RefSpatialBench",
@@ -72487,6 +74034,330 @@
    "scores": []
   },
   {
+   "name": "RoboRookie",
+   "radar_id": "roborookie",
+   "released": "2026-12-16",
+   "aliases": [
+    "RoboRookie"
+   ],
+   "domain": "robotics",
+   "url": "https://github.com/Elvin-yk/RoboRookie",
+   "cards": [],
+   "scores": [
+    {
+     "model": "DeepSeek-V4.1-Flash",
+     "org": "DeepSeek",
+     "score": 21.7,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-12-15",
+     "url": "https://github.com/Elvin-yk/RoboRookie/blob/f74d461ef2c3a96ab2042f93b157fe71a587a1fd/leaderboard/leaderboard.json",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "roborookie_leaderboard_2026_12_15",
+     "metric": "success_rate",
+     "protocol": "Standard track (main leaderboard): 3-camera pure RGB observe(), unknown target count K >= 0 including target-free episodes, atomic ee_pose control, autonomous done(); 60 episodes (5 search tasks x 4 fixed seeds x 3 repeats); harness roborookie-nanobot, action mode ee_pose",
+     "instrument": "roborookie_standard_rgb",
+     "reported_at": "2026-12-15"
+    },
+    {
+     "model": "DeepSeek-V4.1-Flash",
+     "org": "DeepSeek",
+     "score": 20.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-12-15",
+     "url": "https://github.com/Elvin-yk/RoboRookie/blob/f74d461ef2c3a96ab2042f93b157fe71a587a1fd/leaderboard/leaderboard.json",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "roborookie_leaderboard_2026_12_15",
+     "metric": "success_rate",
+     "protocol": "+3D Tools track: the same 60 episodes with RGB-D and pixel_to_3d depth queries; 60 episodes (5 search tasks x 4 fixed seeds x 3 repeats); harness roborookie-nanobot, action mode ee_pose",
+     "instrument": "roborookie_3d_tools",
+     "reported_at": "2026-12-15"
+    },
+    {
+     "model": "DeepSeek-V4.1-Flash",
+     "org": "DeepSeek",
+     "score": 30.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-12-15",
+     "url": "https://github.com/Elvin-yk/RoboRookie/blob/f74d461ef2c3a96ab2042f93b157fe71a587a1fd/leaderboard/leaderboard.json",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "roborookie_leaderboard_2026_12_15",
+     "metric": "success_rate",
+     "protocol": "Known K + GT Pose track (oracle diagnostic): the same 60 episodes with the target count and ground-truth poses given; 60 episodes (5 search tasks x 4 fixed seeds x 3 repeats); harness roborookie-nanobot, action mode ee_pose",
+     "instrument": "roborookie_known_k_gt_pose",
+     "reported_at": "2026-12-15"
+    },
+    {
+     "model": "GPT-6.2 Astra",
+     "org": "OpenAI",
+     "score": 51.7,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-12-15",
+     "url": "https://github.com/Elvin-yk/RoboRookie/blob/f74d461ef2c3a96ab2042f93b157fe71a587a1fd/leaderboard/leaderboard.json",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "roborookie_leaderboard_2026_12_15",
+     "metric": "success_rate",
+     "protocol": "Standard track (main leaderboard): 3-camera pure RGB observe(), unknown target count K >= 0 including target-free episodes, atomic ee_pose control, autonomous done(); 60 episodes (5 search tasks x 4 fixed seeds x 3 repeats); harness roborookie-nanobot, action mode ee_pose",
+     "instrument": "roborookie_standard_rgb",
+     "reported_at": "2026-12-15"
+    },
+    {
+     "model": "GPT-6.2 Astra",
+     "org": "OpenAI",
+     "score": 60.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-12-15",
+     "url": "https://github.com/Elvin-yk/RoboRookie/blob/f74d461ef2c3a96ab2042f93b157fe71a587a1fd/leaderboard/leaderboard.json",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "roborookie_leaderboard_2026_12_15",
+     "metric": "success_rate",
+     "protocol": "+3D Tools track: the same 60 episodes with RGB-D and pixel_to_3d depth queries; 60 episodes (5 search tasks x 4 fixed seeds x 3 repeats); harness roborookie-nanobot, action mode ee_pose",
+     "instrument": "roborookie_3d_tools",
+     "reported_at": "2026-12-15"
+    },
+    {
+     "model": "GPT-6.2 Astra",
+     "org": "OpenAI",
+     "score": 85.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-12-15",
+     "url": "https://github.com/Elvin-yk/RoboRookie/blob/f74d461ef2c3a96ab2042f93b157fe71a587a1fd/leaderboard/leaderboard.json",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "roborookie_leaderboard_2026_12_15",
+     "metric": "success_rate",
+     "protocol": "Known K + GT Pose track (oracle diagnostic): the same 60 episodes with the target count and ground-truth poses given; 60 episodes (5 search tasks x 4 fixed seeds x 3 repeats); harness roborookie-nanobot, action mode ee_pose",
+     "instrument": "roborookie_known_k_gt_pose",
+     "reported_at": "2026-12-15"
+    },
+    {
+     "model": "GPT-6.3 Astra",
+     "org": "OpenAI",
+     "score": 68.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-12-15",
+     "url": "https://github.com/Elvin-yk/RoboRookie/blob/f74d461ef2c3a96ab2042f93b157fe71a587a1fd/leaderboard/leaderboard.json",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "roborookie_leaderboard_2026_12_15",
+     "metric": "success_rate",
+     "protocol": "Standard track (main leaderboard): 3-camera pure RGB observe(), unknown target count K >= 0 including target-free episodes, atomic ee_pose control, autonomous done(); 60 episodes (5 search tasks x 4 fixed seeds x 3 repeats); harness roborookie-nanobot, action mode ee_pose",
+     "instrument": "roborookie_standard_rgb",
+     "reported_at": "2026-12-15"
+    },
+    {
+     "model": "GPT-6.3 Astra",
+     "org": "OpenAI",
+     "score": 68.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-12-15",
+     "url": "https://github.com/Elvin-yk/RoboRookie/blob/f74d461ef2c3a96ab2042f93b157fe71a587a1fd/leaderboard/leaderboard.json",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "roborookie_leaderboard_2026_12_15",
+     "metric": "success_rate",
+     "protocol": "+3D Tools track: the same 60 episodes with RGB-D and pixel_to_3d depth queries; 60 episodes (5 search tasks x 4 fixed seeds x 3 repeats); harness roborookie-nanobot, action mode ee_pose",
+     "instrument": "roborookie_3d_tools",
+     "reported_at": "2026-12-15"
+    },
+    {
+     "model": "GPT-6.3 Astra",
+     "org": "OpenAI",
+     "score": 80.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-12-15",
+     "url": "https://github.com/Elvin-yk/RoboRookie/blob/f74d461ef2c3a96ab2042f93b157fe71a587a1fd/leaderboard/leaderboard.json",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "roborookie_leaderboard_2026_12_15",
+     "metric": "success_rate",
+     "protocol": "Known K + GT Pose track (oracle diagnostic): the same 60 episodes with the target count and ground-truth poses given; 60 episodes (5 search tasks x 4 fixed seeds x 3 repeats); harness roborookie-nanobot, action mode ee_pose",
+     "instrument": "roborookie_known_k_gt_pose",
+     "reported_at": "2026-12-15"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 38.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-12-15",
+     "url": "https://github.com/Elvin-yk/RoboRookie/blob/f74d461ef2c3a96ab2042f93b157fe71a587a1fd/leaderboard/leaderboard.json",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "roborookie_leaderboard_2026_12_15",
+     "metric": "success_rate",
+     "protocol": "Standard track (main leaderboard): 3-camera pure RGB observe(), unknown target count K >= 0 including target-free episodes, atomic ee_pose control, autonomous done(); 60 episodes (5 search tasks x 4 fixed seeds x 3 repeats); harness roborookie-nanobot + agy-cli, action mode ee_pose",
+     "instrument": "roborookie_standard_rgb",
+     "reported_at": "2026-12-15"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 56.7,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-12-15",
+     "url": "https://github.com/Elvin-yk/RoboRookie/blob/f74d461ef2c3a96ab2042f93b157fe71a587a1fd/leaderboard/leaderboard.json",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "roborookie_leaderboard_2026_12_15",
+     "metric": "success_rate",
+     "protocol": "+3D Tools track: the same 60 episodes with RGB-D and pixel_to_3d depth queries; 60 episodes (5 search tasks x 4 fixed seeds x 3 repeats); harness agy-cli, action mode ee_pose",
+     "instrument": "roborookie_3d_tools",
+     "reported_at": "2026-12-15"
+    },
+    {
+     "model": "Gemini 4 Neon",
+     "org": "Google",
+     "score": 75.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-12-15",
+     "url": "https://github.com/Elvin-yk/RoboRookie/blob/f74d461ef2c3a96ab2042f93b157fe71a587a1fd/leaderboard/leaderboard.json",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "roborookie_leaderboard_2026_12_15",
+     "metric": "success_rate",
+     "protocol": "Known K + GT Pose track (oracle diagnostic): the same 60 episodes with the target count and ground-truth poses given; 60 episodes (5 search tasks x 4 fixed seeds x 3 repeats); harness agy-cli, action mode ee_pose",
+     "instrument": "roborookie_known_k_gt_pose",
+     "reported_at": "2026-12-15"
+    },
+    {
+     "model": "Qwen4 Max",
+     "org": "Qwen",
+     "score": 16.7,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-12-15",
+     "url": "https://github.com/Elvin-yk/RoboRookie/blob/f74d461ef2c3a96ab2042f93b157fe71a587a1fd/leaderboard/leaderboard.json",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "roborookie_leaderboard_2026_12_15",
+     "metric": "success_rate",
+     "protocol": "Standard track (main leaderboard): 3-camera pure RGB observe(), unknown target count K >= 0 including target-free episodes, atomic ee_pose control, autonomous done(); 60 episodes (5 search tasks x 4 fixed seeds x 3 repeats); harness roborookie-nanobot, action mode ee_pose",
+     "instrument": "roborookie_standard_rgb",
+     "reported_at": "2026-12-15"
+    },
+    {
+     "model": "Qwen4 Max",
+     "org": "Qwen",
+     "score": 20.0,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-12-15",
+     "url": "https://github.com/Elvin-yk/RoboRookie/blob/f74d461ef2c3a96ab2042f93b157fe71a587a1fd/leaderboard/leaderboard.json",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "roborookie_leaderboard_2026_12_15",
+     "metric": "success_rate",
+     "protocol": "+3D Tools track: the same 60 episodes with RGB-D and pixel_to_3d depth queries; 60 episodes (5 search tasks x 4 fixed seeds x 3 repeats); harness roborookie-nanobot, action mode ee_pose",
+     "instrument": "roborookie_3d_tools",
+     "reported_at": "2026-12-15"
+    },
+    {
+     "model": "Qwen4 Max",
+     "org": "Qwen",
+     "score": 33.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-12-15",
+     "url": "https://github.com/Elvin-yk/RoboRookie/blob/f74d461ef2c3a96ab2042f93b157fe71a587a1fd/leaderboard/leaderboard.json",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "roborookie_leaderboard_2026_12_15",
+     "metric": "success_rate",
+     "protocol": "Known K + GT Pose track (oracle diagnostic): the same 60 episodes with the target count and ground-truth poses given; 60 episodes (5 search tasks x 4 fixed seeds x 3 repeats); harness roborookie-nanobot, action mode ee_pose",
+     "instrument": "roborookie_known_k_gt_pose",
+     "reported_at": "2026-12-15"
+    },
+    {
+     "model": "Qwen4-35B-A3B",
+     "org": "Qwen",
+     "score": 3.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-12-15",
+     "url": "https://github.com/Elvin-yk/RoboRookie/blob/f74d461ef2c3a96ab2042f93b157fe71a587a1fd/leaderboard/leaderboard.json",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "roborookie_leaderboard_2026_12_15",
+     "metric": "success_rate",
+     "protocol": "Standard track (main leaderboard): 3-camera pure RGB observe(), unknown target count K >= 0 including target-free episodes, atomic ee_pose control, autonomous done(); 60 episodes (5 search tasks x 4 fixed seeds x 3 repeats); harness roborookie-nanobot, action mode ee_pose",
+     "instrument": "roborookie_standard_rgb",
+     "reported_at": "2026-12-15"
+    },
+    {
+     "model": "Qwen4-35B-A3B",
+     "org": "Qwen",
+     "score": 23.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-12-15",
+     "url": "https://github.com/Elvin-yk/RoboRookie/blob/f74d461ef2c3a96ab2042f93b157fe71a587a1fd/leaderboard/leaderboard.json",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "roborookie_leaderboard_2026_12_15",
+     "metric": "success_rate",
+     "protocol": "+3D Tools track: the same 60 episodes with RGB-D and pixel_to_3d depth queries; 60 episodes (5 search tasks x 4 fixed seeds x 3 repeats); harness roborookie-nanobot, action mode ee_pose",
+     "instrument": "roborookie_3d_tools",
+     "reported_at": "2026-12-15"
+    },
+    {
+     "model": "Qwen4-35B-A3B",
+     "org": "Qwen",
+     "score": 28.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2026-12-15",
+     "url": "https://github.com/Elvin-yk/RoboRookie/blob/f74d461ef2c3a96ab2042f93b157fe71a587a1fd/leaderboard/leaderboard.json",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "roborookie_leaderboard_2026_12_15",
+     "metric": "success_rate",
+     "protocol": "Known K + GT Pose track (oracle diagnostic): the same 60 episodes with the target count and ground-truth poses given; 60 episodes (5 search tasks x 4 fixed seeds x 3 repeats); harness roborookie-nanobot, action mode ee_pose",
+     "instrument": "roborookie_known_k_gt_pose",
+     "reported_at": "2026-12-15"
+    }
+   ],
+   "metric": {
+    "name": "success_rate",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
+  },
+  {
    "name": "robust-kbench",
    "radar_id": "robust_kbench",
    "released": "2025-09-16",
@@ -72946,6 +74817,13 @@
    "url": null,
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Muse Spark",
      "vendor": "Meta",
      "published": "2026-04-08",
@@ -72988,7 +74866,30 @@
      "kind": "release_post"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 43.6,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 9, ScreenSpot Pro",
+     "instrument": "screenspot_pro",
+     "reported_at": "2025-02-19"
+    }
+   ],
+   "metric": {
+    "name": "accuracy",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "Seal-0",
@@ -82486,6 +84387,13 @@
    "url": "https://video-mme.github.io/",
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "GPT-4.1",
      "vendor": "OpenAI",
      "published": "2025-04-14",
@@ -82543,6 +84451,108 @@
     }
    ],
    "scores": [
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 61.5,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 8, Video-MME w/o sub.",
+     "instrument": "video_mme",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 67.6,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 8, Video-MME w/ sub.",
+     "instrument": "video_mme",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 73.3,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 8, Video-MME w/o sub.",
+     "instrument": "video_mme",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 79.1,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 8, Video-MME w/ sub.",
+     "instrument": "video_mme",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 65.1,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 8, Video-MME w/o sub.",
+     "instrument": "video_mme",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 71.6,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 8, Video-MME w/ sub.",
+     "instrument": "video_mme",
+     "reported_at": "2025-02-19"
+    },
     {
      "model": "Qwen3.5-397B-A17B",
      "org": "Qwen",
@@ -82629,6 +84639,13 @@
    "url": null,
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Kimi K2.5",
      "vendor": "Moonshot AI",
      "published": "2026-01-27",
@@ -82643,7 +84660,47 @@
      "kind": "release_post"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 60.2,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 8, Video-MMMU",
+     "instrument": "videommmu",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 47.4,
+     "scale": 100,
+     "unit": "percent",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "accuracy",
+     "protocol": "Table 8, Video-MMMU",
+     "instrument": "videommmu",
+     "reported_at": "2025-02-19"
+    }
+   ],
+   "metric": {
+    "name": "accuracy",
+    "unit": "percent",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "Vision2Web",

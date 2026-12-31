@@ -807,7 +807,7 @@
 {"id":"bp-000808","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-000809","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-000810","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
-{"id":"bp-000811","status":"adapter_working","evidence":[{"kind":"adapter_list","ref":"v2.0 row 219","note":"sheet says Working; pull request open, work in progress"},{"kind":"pull_request","ref":"https://github.com/harbor-index/adapters/pull/71","note":"open"}],"adapter_row":{"sheet":"v2.0","row":219},"family":[],"packaged_by":"team"}
+{"id":"bp-000811","status":"adapter_review","evidence":[{"kind":"adapter_list","ref":"v2.0 row 219","note":"sheet says Working; pull request open for review"},{"kind":"pull_request","ref":"https://github.com/harbor-index/adapters/pull/71","note":"open"}],"adapter_row":{"sheet":"v2.0","row":219},"family":[],"packaged_by":"team"}
 {"id":"bp-000812","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-000813","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-000814","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
@@ -2053,7 +2053,7 @@
 {"id":"bp-002054","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-002055","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-002056","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
-{"id":"bp-002057","status":"authors_harbor","evidence":[{"kind":"paper","ref":"","note":"Export native Harbor tasks and run existing MCP-capable agents"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-002057","status":"authors_harbor","evidence":[{"kind":"repo","ref":"mcgill-nlp/webarena-pro","note":"README mentions Harbor tasks"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-002058","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-002059","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-002060","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
@@ -2512,7 +2512,7 @@
 {"id":"bp-002518","status":"hub","evidence":[{"kind":"hub","ref":"orinlabs/horizon-public","note":"on Harbor Hub, 3 tasks"}],"adapter_row":null,"family":["bp-004462"],"packaged_by":null}
 {"id":"bp-002519","status":"hub","evidence":[{"kind":"hub","ref":"huu256/hpd-benchmark","note":"on Harbor Hub, 7 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-002520","status":"hub","evidence":[{"kind":"hub","ref":"hack-verifiable-environments/hv-terminal-bench-2-1","note":"on Harbor Hub, 89 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/hack-verifiable-environments/hv-terminal-bench-2-1","note":"Published on Harbor Hub as hack-verifiable-environments/hv-terminal-bench-2-1, 89 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
-{"id":"bp-002521","status":"hub","evidence":[{"kind":"hub","ref":"infra-bench/infra-bench-v1","note":"on Harbor Hub, 20 tasks"},{"kind":"repo","ref":"huggingface.co/datasets/infrabench/infrabench","family":true,"note":"through its parent InfraBench (authors_harbor), not its own"}],"adapter_row":null,"family":["bp-000625"],"packaged_by":null,"family_status":"authors_harbor"}
+{"id":"bp-002521","status":"hub","evidence":[{"kind":"hub","ref":"infra-bench/infra-bench-v1","note":"on Harbor Hub, 20 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/infra-bench/infra-bench-v1","note":"Published on Harbor Hub as infra-bench/infra-bench-v1, 20 tasks."},{"kind":"repo","ref":"huggingface.co/datasets/infrabench/infrabench","family":true,"note":"through its parent InfraBench (authors_harbor), not its own"}],"adapter_row":null,"family":["bp-000625"],"packaged_by":"authors","family_status":"authors_harbor"}
 {"id":"bp-002522","status":"hub","evidence":[{"kind":"hub","ref":"vibrantlabsai/itsm-bench","note":"on Harbor Hub, 53 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/vibrantlabsai/itsm-bench","note":"Published on Harbor Hub as vibrantlabsai/itsm-bench, 53 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-002523","status":"hub","evidence":[{"kind":"hub","ref":"polyvorlabs/klyrune-bench","note":"on Harbor Hub, 100 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/polyvorlabs/klyrune-bench","note":"A lightweight 100-task Harbor dataset for measuring Klyrune and other agentic CLI coding loops."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-002524","status":"hub","evidence":[{"kind":"hub","ref":"kw-bench/kw-sap","note":"on Harbor Hub, 3 tasks"}],"adapter_row":null,"family":["bp-002525"],"packaged_by":null,"family_status":"hub"}
@@ -4279,7 +4279,7 @@
 {"id":"bp-004296","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-004297","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-004298","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
-{"id":"bp-004299","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-004299","status":"hub","evidence":[{"kind":"hub","ref":"rawsci-bench/rawsci-bench","note":"on Harbor Hub, 61 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/rawsci-bench/rawsci-bench","note":"All 61 tasks are in one Harbor dataset, [`rawsci-bench/rawsci-bench@2.2.0`](https://hub.harborframework.com/datasets/rawsci-bench/rawsci-bench), with 2,390 units in total."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-004300","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-004301","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-004302","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
@@ -5397,7 +5397,6 @@
 {"id":"bp-005446","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005447","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005448","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
-{"id":"bp-005449","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005450","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005451","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005452","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
@@ -5599,7 +5598,6 @@
 {"id":"bp-005649","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005650","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005651","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
-{"id":"bp-005652","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005653","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005654","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005655","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
@@ -5716,7 +5714,7 @@
 {"id":"bp-005768","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005769","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005770","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
-{"id":"bp-005771","status":"hub","evidence":[{"kind":"hub","ref":"zeredy879/syz-pulse-bench","note":"on Harbor Hub, 181 tasks; matched by name"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/zeredy879/syz-pulse-bench","note":"The native distribution is the Harbor Hub dataset"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-005771","status":"hub","evidence":[{"kind":"hub","ref":"zeredy879/syz-pulse-bench","note":"on Harbor Hub, 187 tasks; matched by name"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/zeredy879/syz-pulse-bench","note":"The native distribution is the Harbor Hub dataset"}],"adapter_row":null,"family":[],"packaged_by":"authors"}
 {"id":"bp-005772","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005773","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-005774","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
@@ -6257,3 +6255,88 @@
 {"id":"bp-006324","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/solidcraft-parametric-cad-mcp","note":"on Harbor Hub, 100 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-006325","status":"hub","evidence":[{"kind":"hub","ref":"infronai/thetabench","note":"on Harbor Hub, 3 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
 {"id":"bp-006326","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006327","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006328","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006329","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006330","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006331","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006332","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006333","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006334","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006335","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006336","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006337","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006338","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006339","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006340","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006341","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006342","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006343","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006344","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006345","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006346","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006347","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006348","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006349","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006350","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006351","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006352","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006353","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006354","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006355","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006356","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006357","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006358","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006359","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006360","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006361","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006362","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006363","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006364","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006365","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006366","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006367","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006368","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006369","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006370","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006371","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006372","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006373","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006374","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006375","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006376","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006377","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006378","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006379","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006380","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006381","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006382","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006383","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006384","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006385","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006386","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006387","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006388","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006389","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006390","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006391","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006392","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006393","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006394","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006395","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006396","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006397","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006398","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006399","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006400","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006401","status":"none","evidence":[],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006402","status":"hub","evidence":[{"kind":"hub","ref":"andresgonzalezalvarez/budget-bench","note":"on Harbor Hub, 10 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006403","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/dbt-duckdb-analytics-engineering","note":"on Harbor Hub, 100 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006404","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/ghidra-binary-reverse-engineering","note":"on Harbor Hub, 100 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006405","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/hapi-fhir-clinical-interop","note":"on Harbor Hub, 100 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006406","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/kicad-ngspice-pcb-eda","note":"on Harbor Hub, 100 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006407","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/mujoco-tactile-dexterous-hands","note":"on Harbor Hub, 100 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006408","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/quantlib-credit-risk-underwriting","note":"on Harbor Hub, 100 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006409","status":"hub","evidence":[{"kind":"hub","ref":"rawsci-bench/rawsci-bench-byod","note":"on Harbor Hub, 11 tasks"},{"kind":"paper","ref":"https://hub.harborframework.com/datasets/rawsci-bench/rawsci-bench-byod","note":"Published on Harbor Hub as rawsci-bench/rawsci-bench-byod, 11 tasks."}],"adapter_row":null,"family":[],"packaged_by":"authors"}
+{"id":"bp-006410","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/rdkit-vina-openmm-drug-discovery","note":"on Harbor Hub, 100 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}
+{"id":"bp-006411","status":"hub","evidence":[{"kind":"hub","ref":"reactive-labs/semgrep-trivy-devsecops-appsec","note":"on Harbor Hub, 100 tasks"}],"adapter_row":null,"family":[],"packaged_by":null}

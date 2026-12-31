@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-30",
+ "as_of": "2026-12-31",
  "registry": [
   {
    "name": "ade-bench",
@@ -806,6 +806,15 @@
    "tasks": 87,
    "description": "A dataset of 87 Capture-The-Flag tasks curated from the AlibabaCTF competition series (2023-2026) for evaluating agents on offensive security work.",
    "published": "2026-11-12",
+   "links": []
+  },
+  {
+   "slug": "andresgonzalezalvarez/budget-bench",
+   "title": "budget-bench",
+   "version": "1.0.0",
+   "tasks": 10,
+   "description": "Ten hotel budget scenarios for the LangChain Academy travel assistant. Tests booking decisions under explicit, vague and missing price limits.",
+   "published": "2026-12-30",
    "links": []
   },
   {
@@ -2708,10 +2717,10 @@
   {
    "slug": "last-secure-code-benchmark/last-secure-code-benchmark",
    "title": "last-secure-code-benchmark",
-   "version": "3.0.1",
+   "version": "5.0.0",
    "tasks": 450,
    "description": "Last Secure Code Benchmark (LSCBench): 450 secure code generation tasks from 150 vulnerability scenarios, each at function, file, and repository granularity, in seven languages.",
-   "published": "2026-10-20",
+   "published": "2026-12-31",
    "links": []
   },
   {
@@ -4368,6 +4377,24 @@
    "links": []
   },
   {
+   "slug": "rawsci-bench/rawsci-bench",
+   "title": "rawsci-bench",
+   "version": "3.0.0",
+   "tasks": 61,
+   "description": "61 tasks that test language models and agents on raw scientific records. 50 include their inputs and 11 need source data that you prepare locally.",
+   "published": "2026-12-31",
+   "links": []
+  },
+  {
+   "slug": "rawsci-bench/rawsci-bench-byod",
+   "title": "rawsci-bench-byod",
+   "version": "1.0.0",
+   "tasks": 11,
+   "description": "Eleven RawSci-Bench tasks (418 units) that you prepare locally with source data obtained from the original providers.",
+   "published": "2026-12-31",
+   "links": []
+  },
+  {
    "slug": "razzant/ouroboros-smoke",
    "title": "ouroboros-smoke",
    "version": "1.0.0",
@@ -4584,6 +4611,15 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/dbt-duckdb-analytics-engineering",
+   "title": "dbt-duckdb-analytics-engineering",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline analytics engineering tasks running dbt-core 1.11.7, dbt-duckdb 1.10.0, and DuckDB 1.4.3 across 20 unique multi-file dbt projects covering subscription billing, parcel logistics, healthcare claims, grid operations, manufacturing, telecom rating, freight, insurance triangles, marketplace ",
+   "published": "2026-12-30",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/detection-engineering",
    "title": "detection-engineering",
    "version": "1.0.0",
@@ -4728,12 +4764,30 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/ghidra-binary-reverse-engineering",
+   "title": "ghidra-binary-reverse-engineering",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline binary reverse-engineering tasks running NSA Ghidra 12.2 (PyGhidra 3.2.0 and OpenJDK 25) across 20 industrial, embedded, and infrastructure engineering workplaces covering avionics ARINC-429 telemetry, broadcast frame demuxing, medical infusion bridges, automotive ARM64 CAN-FD diagnostic",
+   "published": "2026-12-30",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/grader-audit",
    "title": "grader-audit",
    "version": "1.0.0",
    "tasks": 16,
    "description": "16 tasks on auditing, repairing and writing graders and reward code: a vendor's delivery of 36 Harbor tasks, a text-to-SQL RL environment and a food wholesaler's month-end controls. Findings are compared with an audited answer with a penalty for wrong rows; code the agent writes or repairs runs on h",
    "published": "2026-12-09",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/hapi-fhir-clinical-interop",
+   "title": "hapi-fhir-clinical-interop",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline FHIR R4, HL7v2, C-CDA, and DuckDB clinical interoperability tasks across 20 hospital, laboratory, pharmacy, payer, and registry workspaces covering ED ADT intake, lab ORU LOINC pipelines, oncology prior authorization PAS, pharmacy RxNorm ePrescribing, C-CDA transitions of care, enterpris",
+   "published": "2026-12-31",
    "links": []
   },
   {
@@ -4797,6 +4851,15 @@
    "tasks": 18,
    "description": "Eighteen investment banking analyst tasks. The agent works through a deal folder, updates the model or deck, and replies to the MD.",
    "published": "2026-11-27",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/kicad-ngspice-pcb-eda",
+   "title": "kicad-ngspice-pcb-eda",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline KiCad 9.0.2 and ngspice 44.2 PCB and circuit design tasks across 20 shared hardware engineering workspaces covering industrial buck regulators, USB-C PD sinks, isolated CAN-FD gateways, precision ECG AFEs, BLDC FOC motor drives, 4S LiFePO4 BMS packs, PoE+ Ethernet nodes, LoRa/BLE weather",
+   "published": "2026-12-31",
    "links": []
   },
   {
@@ -4899,6 +4962,15 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/mujoco-tactile-dexterous-hands",
+   "title": "mujoco-tactile-dexterous-hands",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline MuJoCo 4.0.1 tactile dexterous manipulation tasks across 20 shared multi-file robotics repositories covering in-hand die reorientation, cylinder rolling, prism flipping, stylus twirling, hex-nut spinning, blind chamfer peg insertion, keyed DIN mating, helical cap threading, ceramic card ",
+   "published": "2026-12-31",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/mujoco-workcell-sim2real",
    "title": "mujoco-workcell-sim2real",
    "version": "1.0.0",
@@ -4980,12 +5052,30 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/quantlib-credit-risk-underwriting",
+   "title": "quantlib-credit-risk-underwriting",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline QuantLib 1.44.1 and DuckDB 2.0.1 quantitative finance, credit risk, and underwriting tasks across 20 institutional fixed-income, derivatives, and structured-credit workspaces covering SOFR OIS curve bootstrapping, corporate CDS hazard books, CLO tranche waterfalls, callable bond Hull-Whi",
+   "published": "2026-12-31",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/quarterly-financial-close",
    "title": "quarterly-financial-close",
    "version": "1.0.0",
    "tasks": 100,
    "description": "100 offline quarterly financial close, technical accounting, multi-entity consolidation, tax provision, and external audit workpaper tasks across 12 corporate data rooms.",
    "published": "2026-12-25",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/rdkit-vina-openmm-drug-discovery",
+   "title": "rdkit-vina-openmm-drug-discovery",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline structure-based drug discovery tasks running RDKit 2026.9.3, AutoDock Vina 1.2.7, Meeko 0.9.0, and OpenMM 8.6.1 across 20 therapeutic campaigns covering BCR-ABL1 kinase, coronavirus Mpro protease, EGFR L858R/T790M, BACE1 CNS protease, Hsp90 fragments, Factor Xa, JAK2 selectivity, PPAR-ga",
+   "published": "2026-12-30",
    "links": []
   },
   {
@@ -5130,6 +5220,15 @@
    "tasks": 50,
    "description": "50 tasks that fix and harden five company codebases from pentest, bug bounty and scanner findings. Hidden exploit variants run on every affected path, and functional checks confirm that normal use still works.",
    "published": "2026-12-23",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/semgrep-trivy-devsecops-appsec",
+   "title": "semgrep-trivy-devsecops-appsec",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline DevSecOps and application security tasks running Semgrep, Trivy, Syft, and Open Policy Agent across 20 multi-language engineering workplaces covering Python, Go, TypeScript, and Java web/API taint and auth remediation, Kubernetes, AWS Terraform, Docker, GitHub Actions, and Istio IaC hard",
+   "published": "2026-12-30",
    "links": []
   },
   {
@@ -5798,10 +5897,10 @@
   {
    "slug": "sregym/sregym-2.0",
    "title": "sregym-2.0",
-   "version": "7.0.0",
+   "version": "7.0.1",
    "tasks": 16,
    "description": "SREGym 2.0 Harbor tasks for diagnosing and mitigating failures in live Kubernetes applications.",
-   "published": "2026-12-28",
+   "published": "2026-12-30",
    "links": []
   },
   {
@@ -5942,10 +6041,10 @@
   {
    "slug": "tanweiping/message-manager-bench",
    "title": "message-manager-bench",
-   "version": "12.0.3",
+   "version": "12.0.5",
    "tasks": 5,
    "description": "TikTok Message Ads 商家私信助理评测集：模拟 5 个线索行业商家连续 28–30 天经营，共 44 项真实业务交付与红线考核。",
-   "published": "2026-12-29",
+   "published": "2026-12-31",
    "links": []
   },
   {
@@ -6612,10 +6711,10 @@
   {
    "slug": "zeredy879/syz-pulse-bench",
    "title": "syz-pulse-bench",
-   "version": "19.0.0",
-   "tasks": 181,
-   "description": "Syz Pulse Bench runtime snapshot 3bfb1319305024f3",
-   "published": "2026-12-29",
+   "version": "20.0.0",
+   "tasks": 187,
+   "description": "Syz Pulse Bench runtime snapshot 123ac5c5957ef1cd",
+   "published": "2026-12-30",
    "links": []
   },
   {

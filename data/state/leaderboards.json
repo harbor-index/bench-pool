@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-30",
+ "as_of": "2026-12-31",
  "snapshots": [
   {
    "id": "llm_stats_2026-08-17",
@@ -84,10 +84,10 @@
   {
    "id": "epoch",
    "source": "Epoch AI",
-   "crawled": "2026-12-30",
+   "crawled": "2026-12-31",
    "url": "https://epoch.ai/benchmarks",
    "benchmarks": 100,
-   "score_rows": 6260
+   "score_rows": 6261
   }
  ],
  "benchmarks": [
@@ -26129,7 +26129,7 @@
    "source_id": "tau3-banking",
    "snapshot": "artificial_analysis_2026-08-25",
    "url": "https://artificialanalysis.ai/evaluations/tau3-banking",
-   "released": null,
+   "released": "2026-03-18",
    "scores": [
     {
      "model": "Qwen3.8 Max",
@@ -155740,6 +155740,17 @@
    "description": "Models play both Slay the Spire games at their respective maximum difficulties through a computer-use harness.",
    "scores": [
     {
+     "model": "claude-opus-5-6_max",
+     "org": "Anthropic",
+     "score": 0.32833333333333337,
+     "scale": 1.0,
+     "unit": null,
+     "direction": null,
+     "date": null,
+     "metric": "Best score (across scorers)",
+     "model_released": "2026-12-21"
+    },
+    {
      "model": "claude-sonnet-5-6_max",
      "org": "Anthropic",
      "score": 0.13,
@@ -155753,7 +155764,7 @@
     {
      "model": "claude-fable-5-2_max",
      "org": "Anthropic",
-     "score": 0.16166666666666668,
+     "score": 0.175,
      "scale": 1.0,
      "unit": null,
      "direction": null,
@@ -155971,7 +155982,7 @@
      "model_released": "2026-10-26"
     }
    ],
-   "models": 21,
+   "models": 22,
    "top": {
     "model": "gpt-ada_max",
     "org": "OpenAI",
@@ -165983,7 +165994,7 @@
    "source_id": "aime",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/aime",
-   "released": null,
+   "released": "2024-02-01",
    "scores": [
     {
      "model": "Phi 4 Mini Reasoning",
@@ -168426,7 +168437,7 @@
    "source_id": "aitz-em",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/aitz-em",
-   "released": null,
+   "released": "2024-03-05",
    "scores": [
     {
      "model": "Qwen2.5 VL 72B Instruct",
@@ -168833,7 +168844,7 @@
    "source_id": "android-control-high-em",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/android-control-high-em",
-   "released": null,
+   "released": "2024-06-06",
    "scores": [
     {
      "model": "Qwen2.5 VL 32B Instruct",
@@ -168897,7 +168908,7 @@
    "source_id": "android-control-low-em",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/android-control-low-em",
-   "released": null,
+   "released": "2024-06-06",
    "scores": [
     {
      "model": "Qwen2.5 VL 72B Instruct",
@@ -173854,7 +173865,7 @@
    "source_id": "big-finance-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/big-finance-bench",
-   "released": null,
+   "released": "2026-06-02",
    "scores": [
     {
      "model": "GPT-5.6 Sol",
@@ -177103,7 +177114,7 @@
    "source_id": "charxiv-d",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/charxiv-d",
-   "released": null,
+   "released": "2024-06-26",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -177337,7 +177348,7 @@
    "source_id": "charxiv-r",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/charxiv-r",
-   "released": null,
+   "released": "2024-06-26",
    "scores": [
     {
      "model": "Claude Mythos Preview",
@@ -180618,7 +180629,7 @@
    "source_id": "cruxeval-input-cot",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/cruxeval-input-cot",
-   "released": null,
+   "released": "2024-01-05",
    "scores": [
     {
      "model": "Qwen2.5-Coder 7B Instruct",
@@ -180696,7 +180707,7 @@
    "source_id": "cruxeval-output-cot",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/cruxeval-output-cot",
-   "released": null,
+   "released": "2024-01-05",
    "scores": [
     {
      "model": "Qwen2.5-Coder 7B Instruct",
@@ -191558,7 +191569,7 @@
    "source_id": "graphwalks-bfs-<128k",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/graphwalks-bfs-<128k",
-   "released": null,
+   "released": "2025-04-14",
    "scores": [
     {
      "model": "GPT-5.2",
@@ -191718,7 +191729,7 @@
    "source_id": "graphwalks-bfs->128k",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/graphwalks-bfs->128k",
-   "released": null,
+   "released": "2025-04-14",
    "scores": [
     {
      "model": "GPT-5.6 Sol",
@@ -191946,7 +191957,7 @@
    "source_id": "graphwalks-parents-<128k",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/graphwalks-parents-<128k",
-   "released": null,
+   "released": "2025-04-14",
    "scores": [
     {
      "model": "GPT-5.4",
@@ -192106,7 +192117,7 @@
    "source_id": "graphwalks-parents->128k",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/graphwalks-parents->128k",
-   "released": null,
+   "released": "2025-04-14",
    "scores": [
     {
      "model": "Claude Opus 4.6",
@@ -200203,7 +200214,7 @@
    "source_id": "infinitebench-en.mc",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/infinitebench-en.mc",
-   "released": null,
+   "released": "2024-02-21",
    "scores": [
     {
      "model": "Llama 3.2 3B Instruct",
@@ -200242,7 +200253,7 @@
    "source_id": "infinitebench-en.qa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/infinitebench-en.qa",
-   "released": null,
+   "released": "2024-02-21",
    "scores": [
     {
      "model": "Llama 3.2 3B Instruct",
@@ -204916,7 +204927,7 @@
    "source_id": "longfact-concepts",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/longfact-concepts",
-   "released": null,
+   "released": "2024-03-27",
    "scores": [
     {
      "model": "GPT-5",
@@ -204956,7 +204967,7 @@
    "source_id": "longfact-objects",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/longfact-objects",
-   "released": null,
+   "released": "2024-03-27",
    "scores": [
     {
      "model": "GPT-5",
@@ -210211,7 +210222,7 @@
    "source_id": "medxpertqa-mm",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/medxpertqa-mm",
-   "released": null,
+   "released": "2025-01-30",
    "scores": [
     {
      "model": "Qwen3.7-Plus",
@@ -211722,7 +211733,7 @@
    "source_id": "mmau-music",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mmau-music",
-   "released": null,
+   "released": "2024-10-24",
    "scores": [
     {
      "model": "Qwen2.5-Omni-7B",
@@ -211763,7 +211774,7 @@
    "source_id": "mmau-sound",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mmau-sound",
-   "released": null,
+   "released": "2024-10-24",
    "scores": [
     {
      "model": "Qwen2.5-Omni-7B",
@@ -211804,7 +211815,7 @@
    "source_id": "mmau-speech",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/mmau-speech",
-   "released": null,
+   "released": "2024-10-24",
    "scores": [
     {
      "model": "Qwen2.5-Omni-7B",
@@ -221774,7 +221785,7 @@
    "source_id": "msqa",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/msqa",
-   "released": null,
+   "released": "2026-07-01",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -224629,7 +224640,7 @@
    "source_id": "nolima-32k",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/nolima-32k",
-   "released": null,
+   "released": "2025-02-07",
    "scores": [
     {
      "model": "MiniCPM-SALA",
@@ -225445,7 +225456,7 @@
    "source_id": "ocrbench-v2-(en)",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/ocrbench-v2-(en)",
-   "released": null,
+   "released": "2024-12-31",
    "scores": [
     {
      "model": "Qwen3 VL 32B Thinking",
@@ -225641,7 +225652,7 @@
    "source_id": "ocrbench-v2-(zh)",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/ocrbench-v2-(zh)",
-   "released": null,
+   "released": "2024-12-31",
    "scores": [
     {
      "model": "Qwen3 VL 235B A22B Thinking",
@@ -226309,7 +226320,7 @@
    "source_id": "ojbench-cpp",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/ojbench-cpp",
-   "released": null,
+   "released": "2025-06-19",
    "scores": [
     {
      "model": "Kimi K2.5",
@@ -226865,7 +226876,7 @@
    "source_id": "omniscience",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/omniscience",
-   "released": null,
+   "released": "2025-11-16",
    "scores": [
     {
      "model": "Nemotron 3 Ultra (550B A55B)",
@@ -226930,7 +226941,7 @@
    "source_id": "omniscience-non-hallucination-rate",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/omniscience-non-hallucination-rate",
-   "released": null,
+   "released": "2025-11-16",
    "scores": [
     {
      "model": "Grok 4.5",
@@ -227811,7 +227822,7 @@
    "source_id": "osworld-2.0",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/osworld-2.0",
-   "released": null,
+   "released": "2026-06-28",
    "scores": [
     {
      "model": "Claude Opus 5",
@@ -227987,7 +227998,7 @@
    "source_id": "osworld-screenshot-only",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/osworld-screenshot-only",
-   "released": null,
+   "released": "2024-04-11",
    "scores": [
     {
      "model": "Claude 3.5 Sonnet",
@@ -228561,7 +228572,7 @@
    "source_id": "perceptionbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/perceptionbench",
-   "released": null,
+   "released": "2026-07-27",
    "scores": [
     {
      "model": "Qwen3.8 Max",
@@ -230080,7 +230091,7 @@
    "source_id": "program-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/program-bench",
-   "released": null,
+   "released": "2026-05-05",
    "scores": [
     {
      "model": "Kimi K3",
@@ -230725,7 +230736,7 @@
    "source_id": "realkie-fcc",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/realkie-fcc",
-   "released": null,
+   "released": "2024-03-29",
    "scores": [
     {
      "model": "Nova 2 Pro",
@@ -231634,7 +231645,7 @@
    "source_id": "researchclawbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/researchclawbench",
-   "released": null,
+   "released": "2026-05-28",
    "scores": [
     {
      "model": "MiMo-V2.5",
@@ -231943,7 +231954,7 @@
    "source_id": "ruler-128k",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/ruler-128k",
-   "released": null,
+   "released": "2024-04-09",
    "scores": [
     {
      "model": "MiniCPM-SALA",
@@ -232069,7 +232080,7 @@
    "source_id": "ruler-64k",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/ruler-64k",
-   "released": null,
+   "released": "2024-04-09",
    "scores": [
     {
      "model": "MiniCPM-SALA",
@@ -238753,7 +238764,7 @@
    "source_id": "swe-lancer-(ic-diamond-subset)",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/swe-lancer-(ic-diamond-subset)",
-   "released": null,
+   "released": "2025-02-17",
    "scores": [
     {
      "model": "GPT-5",
@@ -238853,7 +238864,7 @@
    "source_id": "swe-marathon",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/swe-marathon",
-   "released": null,
+   "released": "2026-06-05",
    "scores": [
     {
      "model": "GLM-5.3",
@@ -243012,7 +243023,7 @@
    "source_id": "terminal-bench-hard",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/terminal-bench-hard",
-   "released": null,
+   "released": "2025-09-02",
    "scores": [
     {
      "model": "North Mini Code 1.0",
@@ -245555,7 +245566,7 @@
    "source_id": "vibe",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/vibe",
-   "released": null,
+   "released": "2025-12-23",
    "scores": [
     {
      "model": "MiniMax M2.1",
@@ -246319,7 +246330,7 @@
    "source_id": "video-mme-(long,-no-subtitles)",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/video-mme-(long,-no-subtitles)",
-   "released": null,
+   "released": "2024-05-31",
    "scores": [
     {
      "model": "GPT-4.1",
@@ -246360,7 +246371,7 @@
    "source_id": "videomme-w-o-sub.",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/videomme-w-o-sub.",
-   "released": null,
+   "released": "2024-05-31",
    "scores": [
     {
      "model": "Qwen3.5-122B-A10B",
@@ -246509,7 +246520,7 @@
    "source_id": "videomme-w-sub.",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/videomme-w-sub.",
-   "released": null,
+   "released": "2024-05-31",
    "scores": [
     {
      "model": "Qwen3.8 Max",
@@ -247344,7 +247355,7 @@
    "source_id": "vita-bench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/vita-bench",
-   "released": null,
+   "released": "2025-09-30",
    "scores": [
     {
      "model": "Qwen3.5-397B-A17B",
@@ -249330,7 +249341,7 @@
    "source_id": "worldbench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/worldbench",
-   "released": null,
+   "released": "2026-06-04",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -249685,7 +249696,7 @@
    "source_id": "xdailybench",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/xdailybench",
-   "released": null,
+   "released": "2026-09-07",
    "scores": [
     {
      "model": "Seed 2.1 Pro",
@@ -250229,7 +250240,7 @@
    "source_id": "zerobench-sub",
    "snapshot": "llm_stats_2026-08-17",
    "url": "https://llm-stats.com/benchmarks/zerobench-sub",
-   "released": null,
+   "released": "2025-02-13",
    "scores": [
     {
      "model": "Qwen3.5-122B-A10B",
