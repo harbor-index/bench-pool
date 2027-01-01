@@ -6,15 +6,12 @@ This is the contract every stage is built against. If code and this file disagre
 
 It serves the Harbor Index team first. It finds benchmarks, makes a loose first cut, records a short set of facts about each one, and hands a prioritised candidate list to the adapter step. It mirrors the team's Adapter List so the whole hand-off is visible in one place.
 
-It does not review tasks. Whether a verifier is good, whether tasks can be gamed, whether an oracle passes: those belong to the task-review and analysis stages. bench-pool records that a verifier exists and what kind it is, and stops there.
+The first pass asks whether anyone beyond the authors would use the benchmark.
+Keep promising work across domains. Record missing information as unknown.
 
-Rules agreed with the team:
-
-- The first cut looks for a highlight, not for flaws. The one question is: would someone other than the authors care about this benchmark and want it in the index?
-- Be loose and keep the areas diverse.
-- Attention (stars, citations, leaderboards) is shown and used for priority. It is never a reason to leave a benchmark out.
-- "Not stated" and "no score yet" are ordinary values. They never count against a benchmark.
-- The Adapter List sheet is read, never edited.
+The research review looks at the measurement described in the sources. Inspecting
+individual tasks, running solutions and checking for grading failures belong to task QC.
+The Adapter List is read-only.
 
 ## Stages
 
@@ -27,17 +24,17 @@ Run as `python3 -m bp <stage>`; `python3 -m bp daily` runs them in this order.
 | 1 | collect | `bp/collect/adapter.py` | Adapter List sheet, GitHub pull requests | `data/raw/adapter_list/`, `data/state/adapter.json`, `data/state/adapter_prs.jsonl` |
 | 1 | collect | `bp/collect/harbor.py` | Harbor registry, Harbor Hub | `data/state/harbor.json` |
 | 1 | collect boards | `bp/collect/boards.py` | Artificial Analysis, Harbor Hub | `data/state/boards.json` |
+| 1 | collect reports | `bp/collect/reports.py`, `bp/collect/announcements.py` | model cards and publisher feeds | `data/state/release_reports.jsonl`, `data/state/announcements.json` |
+| 1 | read reports | `bp/judge/release.py` | release report text and charts | `data/state/release_readings.jsonl` |
 | 2 | resolve | `bp/resolve.py` | everything collected, `data/state/screen.jsonl`, `data/ids.json`, `data/aliases.json` | `data/work/candidates.jsonl`, `data/state/benchmarks.jsonl` |
 | 3 | screen | `bp/judge/` task `screen` | new candidates | `data/state/screen.jsonl` |
 | 3 | links | `bp/links.py` | benchmarks with no paper, repository or dataset; Radar catalogue, adapter, harbor, harbor_status, their project pages, arXiv search. Benchmarks with a paper but no repository or dataset: the Hugging Face paper page and the paper's own links | `data/state/found_links.jsonl` |
 | 4 | signals | `bp/signals.py` | GitHub, Semantic Scholar, Hugging Face | `data/state/signals.jsonl` |
-| 4 | collect reports | `bp/collect/reports.py`, `bp/collect/announcements.py` | model cards and publisher feeds | `data/state/release_reports.jsonl`, `data/state/announcements.json` |
 | 5 | profile | `bp/judge/` task `profile` | paper and README of each benchmark | `data/state/profiles.jsonl` |
 | 6 | link | `bp/link.py` | benchmarks, adapter, harbor, profiles | `data/state/harbor_status.jsonl` |
-| 7 | read reports | `bp/judge/release.py` | release report text and charts | `data/state/release_readings.jsonl` |
-| 7 | review external scores | `bp/judge/scores.py` | profiles, model cards, leaderboards and release evidence | `data/state/score_reviews.jsonl` |
+| 7 | review scores | `bp/judge/scores.py` | profiles, original documents, model cards, leaderboards and release evidence | `data/state/score_reviews.jsonl` |
+| 7 | research review | `bp/judge/verify.py` | task and grading evidence, best comparable result, related evaluations | `data/state/verification.jsonl` |
 | 7 | priority | `bp/priority.py` | all state | `data/state/priority.jsonl` |
-| 7 | optional verification and rerank | `bp/judge/verify.py`, `bp/priority.py` | selected profiles and source packets | `data/state/verification.jsonl`, `data/state/priority.jsonl` |
 | 8 | export | `bp/export.py` | all state | `web/data/v2/` |
 | 9 | check | `bp/check.py` | `tests/checkset.json` and current state | check results |
 | 9 | health | `bp/health.py` | this run's record, previous export | `data/state/runs.jsonl`, exit code |
@@ -150,37 +147,43 @@ From Benchmark Radar's `model_cards.yml`, `benchmark_scores.yml` and the leaderb
 
 ### `data/state/profiles.jsonl`
 
-One line per benchmark that has been read. This is the only place a model's judgement is stored.
+One line per benchmark or edition read by the profile stage.
 
 ```json
-{"id": "bp-002461", "judged_at": "2026-12-05", "judged_by": {"backend": "api|local", "model": "...", "prompt": "profile-4"},
+{"id": "bp-002461", "judged_at": "2026-12-05", "judged_by": {"backend": "api|local", "model": "...", "prompt": "profile-10"},
  "input": "16-hex digest of what was read", "read": {"paper": true, "paper_chars": 79667, "readme": false, "pages": ["https://example.org/paper"]},
  "include": "yes|no|unreadable",
+ "relationship": "related|unrelated|uncertain|null",
+ "identity_note": null,
+ "edition": null,
  "area": 7, "sub": "Finance & Economics",
  "highlight": "what would make someone other than the authors care, up to 160 characters; null when include is not yes",
  "why_not": "null, or why not, up to 160 characters",
  "problem": "the domain problem it addresses, up to 160 characters",
  "design": "what it measures and how a score is produced, up to 300 characters",
- "tasks_count": 100,
+ "evaluation": "The official test scores one completed workbook per case.",
+ "tasks_count": 100, "collection_count": 500,
+ "populations": {"main": {"name": "Official test", "use": "Model comparison", "protocol": "One workbook per case", "count": 100, "refs": ["s1.4"]}},
  "release": {
    "tasks": "public|partial|not_released|not_stated", "tasks_url": "...",
-   "subsets": [{"name": "Verified", "purpose": "domain|difficulty|verified|train|dev_test|lite|language|other", "size": 500, "note": "..."}],
+   "subsets": [{"name": "Test", "purpose": "domain|difficulty|verified|train|dev_test|lite|language|other", "size": 100, "note": "..."}],
    "trajectories": "yes|no|not_stated",
    "oracle": "yes|partial|no|not_stated",
    "verifier": ["tests|state_check|exact_match|llm_judge|expert_rubric|human|other"], "verifier_note": "...",
    "origin": ["real_artifacts|expert_written|generated|reformed|crowd|other"], "origin_note": "...", "reformed_from": ["SWE-bench"]},
  "harbor_format": {"value": "authors|third_party|no|not_stated", "quote": "Tasks are distributed in Harbor format.", "url": "..."},
- "best_reported": {"score": 11, "scale": 100, "unit": "percent", "denominator": 100,
-   "metric": "task pass rate", "measure": "task_success", "direction": "higher_is_better", "primary": true,
-   "scope": "overall", "version": "Full", "setting": "standard_agent", "agent": "Example Agent", "model": "Example Model",
-   "protocol": "one attempt with default tools", "source": "paper", "url": "https://example.org/paper",
-   "reason": "The paper reports the default agent on all tasks.", "quote": "Example Agent with Example Model passed 11% of all 100 tasks."},
- "other_results": [],
+ "refs": {"evaluation": ["s1.3"], "tasks_count": ["s1.4"], "collection_count": ["s1.5"]},
  "quotes": {"tasks_count": "all 100 tasks", "highlight": "...", "tasks": "...", "verifier": "...", "origin": "..."}}
 ```
 
 - `include: "unreadable"` means the available sources did not provide enough material to decide. These benchmarks await another review and count toward neither candidates nor rejections.
-- `quotes` are verbatim from what was read, at most 200 characters each. A fact with no quote must be `not_stated`. The validator checks that each quote occurs in the text that was read.
+- `refs` maps facts to saved passage IDs and `evidence` links each fact to the source URLs. The catalogue heading is a search hint.
+- `evaluation` names the release, split and unit of work. `tasks_count` counts scored units. `collection_count` gives the separately reported size of the wider collection. Either can be null. An official test split can cover the entire evaluation even if the collection is larger.
+- `populations` identifies the independent evaluations in the source. The reader selects a printed number and a citation for each known size. The `main` population supplies `tasks_count`. An unresolved size stays null.
+- Documents about a separate implementation stay in the archive. Only sources for this evaluation can support its score and sampling decision.
+- A proposed family link can be rejected when the reader explains the conflict and cites evidence for a distinct project. An unresolved relationship cannot carry scores into another edition.
+- A confirmed `edition` identifies the release and cites its source. When the authors compare releases, `compared_to` identifies the reference and `tasks`, `environment` and `grading` each record `same`, `changed` or `unknown`.
+
 - Free-text fields are plain sentences without rule codes or internal field names.
 
 ### `data/state/adapter_prs.jsonl`
@@ -240,8 +243,8 @@ Precedence when several apply, strongest first: `registry`, `hub`, `adapter_merg
 For benchmarks with `include: "yes"`. Written by code from the other files; no model call.
 
 ```json
-{"id": "bp-002461", "level": "critical|high|medium|low", "reasons": ["On 2 frontier model cards", "Tasks already in Harbor format", "No adapter yet in Professional Domains"],
- "saturation": "No (<20)|Somewhat (20-50)|Almost (50-80)|Yes (>80)|Hard to Define|Unknown", "score_pct": 11, "score_evidence": [], "best": {"score": 11, "scale": 100, "source": "paper|model card|leaderboard|release report", "date": "..."},
+{"id": "bp-002461", "level": "critical|high|medium|low|null", "reasons": ["A final state check distinguishes a balanced ledger from a file that merely opens."],
+ "score_pct": 11, "score_evidence": [], "best": {"score": 11, "scale": 100, "source": "paper|model card|leaderboard|release report", "date": "..."},
  "new": true}
 ```
 
@@ -251,41 +254,118 @@ One line per run: start, end, each stage's `RESULT` counters and seconds, model 
 
 ## The judge
 
-One harness, two tasks (`screen`, `profile`), two backends that share the prompt file, the output schema and the validator:
+Screening and factual profiles share their prompts, output schemas and validators across two backends.
 
 - `api`: an OpenAI-compatible endpoint from `.env` (`OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL`). Used by the daily run on GitHub.
 - `local`: `python3 -m bp judge export --task profile --limit N --batch 10` writes self-contained batch files to `data/work/judge/<task>/batch-NNN.json`, each holding the prompt and the packets. An agent reads a batch and writes `batch-NNN.out.json`. `python3 -m bp judge ingest --task profile` validates every answer and adds the valid ones to the state file; invalid ones are reported and stay in the queue.
 
-Each stored row carries the backend, model and prompt version. Daily profiling picks up
-new benchmarks, changed input, recovered sources and retries after seven days. A prompt
-change normally requests a new profile. The move from profile-3 to profile-4 is explicit
-so a regular daily run cannot start the whole migration just because the version changed.
+Both backends identify the evaluation once, in the profile. The requested edition,
+split and scoring rules determine which results belong together. For general model
+comparisons the reader prefers the official model evaluation when a competition
+has its own final. Independent tracks can each have a leader even when the authors
+report no common score. Equal set sizes alone cannot establish a match.
+If a packet has no paper, it follows up to two arXiv references in the supplied
+project materials. The reader checks which evaluation each paper describes.
+
+Each profile records its inputs and review criteria. New evidence, a changed
+source or revised criteria can queue another read. Unreadable profiles get
+another attempt after seven days or sooner if new material arrives.
 
 When the endpoint refuses calls for lack of credit, the stage stops asking, records how many were refused and exits with code 3. The runner treats 3 as "model unavailable": later stages still run on what is already known, and the health check reports it.
 
+### Review records
+
+API reviews keep compressed JSON lines in `data/raw/reviews/`. A separate state
+directory keeps them in its own `reviews/` folder. Setting `BP_REVIEW_DIR` puts
+them under `$BP_REVIEW_DIR/<state directory name>/`. Use a separate root for
+each experiment. Keep the records alongside the run that produced them. They
+contain source material and responses and are excluded from the website.
+
+Match a request in `profile`, `reports`, `scores`, `verify` or `series` to its
+`profile-checks`, `report-checks`, `score-checks`, `verify-checks` or `series-checks` record by
+`request_id`. Each file ends in `.jsonl.gz`. The request records include
+instructions, text inputs, returned answers, attempts and errors. Charts
+contribute to the request ID. The chart images stay with the original report.
+The checks show field changes, rejected results and the final judgment.
+
+Compare `source_input` to check whether two readings started with the same
+documents. The corresponding `sources/<source_input>.json.gz` stores the
+passages by source ID. Compare `request_id` to check whether instructions,
+excerpts and evaluation scope also matched. Identical requests share that ID. Use the stage,
+attempt and timestamp to distinguish responses. A score correction links to the
+original request in `parent`.
+
 ## Priority rules
 
-One research priority applies to both Index v2 and Harbor adapters. Scores and headroom are
-reference fields only. Missing information is neutral. Manual overrides remain separate.
+The research reader receives cited passages about the work, the evaluation
+definition, grading rules and strongest verified result on that evaluation.
+It also sees the newest dated result and model release, if available. A missing date leaves their order relative to the leader unknown.
+Model coverage counts distinct labels on the main set, including metrics in their original units.
+An exact case-insensitive label match can supply a missing release date when the
+tracked boards agree on the date and provider. The link travels with the date.
+Neither the score nor the date of a run transfers between boards.
+An unresolved lead carries its source, scope and reason without the score. The reader uses passages
+to understand the work and takes comparable scores from the score review.
 
-- Critical requires quoted public or partial tasks and a documented grading method.
-  Established projects need real artifacts or expert-written tasks and at least two direct
-  sources, including a named vendor. A monitored board can provide the second signal.
-  This is evidence of attention, not proof that the underlying measurements are independent.
-  An emerging project can qualify through a second read supporting tasks, grading, strong
-  value and a concrete difference from a named peer.
-- High uses the same task and verifier prerequisites, plus direct use, grounded tasks with
-  strong attention or released traces, or reviewed strong value.
-- Low is for explicitly unreleased tasks without direct use. Medium retains the rest for review.
-- Child mentions, pre-publication mentions, missing vendor links, and invalid or future dates
-  do not qualify as direct vendor evidence. Conflicting task or grader evidence blocks automatic
-  promotion. Status determines the action. Existing packages and assignments are not suggested again.
+The reader considers a sample in the evaluation's usual proportions before
+seeing which tasks a system passed. Three stars is the starting point when
+ordinary tasks are worth reviewing. Moving up requires evidence of a consequential
+difficulty for capable systems today. Moving down requires explaining why an
+ordinary sample would offer little. The reader cites passages about the
+work, results and limitations. Python resolves those citations, checks the
+response format and maps the rating to the corresponding label.
+
+| Priority | Evidence |
+|---|---|
+| Four | Sample first. Typical tasks involve meaningful work that still challenges strong systems. A relevant aggregate result can establish the challenge. |
+| Three | Sample routinely. Studying ordinary tasks would teach us something specific, with less reason to prioritize them. |
+| Two | Sample selectively. A specific question or subset still merits attention, but most tasks would add little. |
+| One | Defer. Even a targeted sample offers little useful information. |
+| Unrated | The review is pending, or an unresolved fact prevents choosing a sampling action. |
+
+There is no quota or fixed score cutoff. A single strong result can show
+that little remains to learn from typical tasks. The reader considers the date,
+model, agent and metric. A mean success rate over repeated attempts cannot
+identify which tasks remain unsolved.
+
+Missing or dated scores alone cannot establish difficulty or rule out a useful sample.
+When a gap could change the decision, the reader identifies the missing evidence. Task QC examines individual failures.
+Popularity and access are separate considerations.
+
+`verification.jsonl` stores the rating, rationale, cited evidence and any
+open question. Changes to the rubric, material, grading summary or relevant results
+reopen the affected review. Manual reviews take precedence on the site and
+retain the automatic assessment.
+
+### Choosing editions
+
+The source review identifies the edition and the task sets evaluated. If it
+identifies neither for a parent with confirmed editions, that entry is a series
+page. Its editions carry their own scores and stars. The page stays searchable
+and counts once in the catalogue, outside the sampling and missing-evidence totals.
+A standalone evaluation needs no version number.
+
+When at least two members of a family have their own reviews of the source
+material, a separate reader compares the work, environment and grading. It
+sees the evidence for each edition and its best result, without the ratings.
+For each member it selects that edition, points to another member covering
+the same work, or leaves the choice open. A corrected grader can make a
+release preferable even when both editions have the same priority. Distinct
+tasks or interaction modes can justify sampling several releases. The reader
+also states whether the selected edition contains additional work. A packaged
+subset leaves the rest of the evaluation eligible for adaptation.
+
+`series.jsonl` records the choices and reasons. A change to the comparison
+inputs reopens this decision. Each chosen ID must be a member that also
+selects itself. An unresolved comparison pauses suggestions for the affected
+editions. Their own scores and ratings stay visible.
 
 ### Independent sources
 
 `collect-boards` visits up to 20 Artificial Analysis evaluation pages, 20 active
 Harbor Hub datasets and 20 other Hub datasets per run, oldest check first.
-It reads the labeled leading result and methodology from Artificial Analysis.
+Backfill scans the full directory before screening. Pages without a labeled
+leading score can still supply the evaluation method.
 A linked project homepage or repository can supply more material if its name
 matches the evaluation and the link is unambiguous.
 For each Hub board it reads the ranking metric and all displayed entries. Trials
@@ -314,8 +394,8 @@ a candidate match. Check the original label, header, date, linked source and pro
 An unlisted pair means this Radar benchmark lacks that URL in its card list. Other
 reports or aliases may already cover the same evaluation. A reported score can come
 from a third party. Tables do not establish who ran the evaluation. Missing cells,
-unsupported layouts and PDFs are inconclusive. Only reviewed results can contribute
-to saturation. Curated report links remain separate.
+unsupported layouts and PDFs are inconclusive. Only reviewed results can establish
+a full-set success rate. Curated report links remain separate.
 
 ### AI reading of release evidence
 
@@ -331,9 +411,9 @@ pages. It keeps nearby text, table headers and captions with benchmark matches.
 `--charts` adds OCR for up to three charts from approved hosts. `--vision`
 also sends the images to a vision-capable model.
 
-The model identifies the benchmark, model, value and attribution, citing numbered
-lines across the document. Python checks the supplied IDs and the printed number,
-then builds the quote from those lines. A value visible only in an image stays
+The reader identifies the benchmark, model, attribution and numeric cell, citing
+numbered lines across the document. Python retrieves the printed value and
+assembles the quote from those lines. A value visible only in an image stays
 uncertain. The reader saves results and rejection reasons in
 `release_readings.jsonl`. Score review determines whether a result is comparable.
 
@@ -358,18 +438,22 @@ Each entry cites its source and describes public tasks separately from the bench
 Public counts do not guarantee automated grading. Samples alone cannot trigger an adapter
 suggestion. An independently usable subset can keep the highest priority.
 
-For mixed registries, map report URLs to named protocols. Unmapped mentions are context.
-A vendor using the same public tasks with another grader contributes to research priority
-only alongside direct adoption. Count each vendor once. Variant-only reports support High
-at most on their own. Instrument IDs route results to the relevant protocol record.
-Unresolved instruments cannot establish a full-benchmark percentage. Recheck the reviewed
-scopes when a release changes. Unreviewed entries still use the standard metadata rules.
+Instrument IDs route results to the relevant evaluation. A score with
+uncertain scope cannot establish a full-benchmark percentage. The site
+suggests adaptations for three- and four-star candidates with documented
+access and a grading method after checking existing coverage and work in progress.
+If the preferred edition drops below three stars, another eligible edition of the
+same work can take its place. The site applies this rule to manual changes too.
+An adapter for identical work covers a revised edition. A packaged subset leaves
+the rest of a larger evaluation open. Overview counts main entries first, then
+adds independently reviewed versions for sampling. After the edition comparison
+it separates available packages, work in progress, possible adaptations, and
+questions about access or grading.
 
-Run `python3 -m bp.judge.verify --limit 10` to preview a second read on cached, matching packets.
-`--apply` uses the configured model endpoint and stores evidence in verification.jsonl.
-Use `python3 -m bp daily --verify-limit 10` to include this before a final rerank. The default
-is zero additional calls. Peer candidates use same-area lexical overlap, not a proof of novelty.
-Regenerating profiles changes their fingerprints and invalidates obsolete reviews.
+Run `python3 -m bp.judge.verify --limit 10` to preview pending research reviews.
+Add `--apply` to call the configured model. Individual ratings and family
+comparisons share a daily budget of 32 requests by default.
+Use `--verify-limit 0` to skip this stage.
 
 ## Daily public discovery
 
@@ -409,40 +493,90 @@ previous and new levels, automatic level and issue number in
 `data/priority-reviews.json`. It reports conflicts in the issue, applies
 the other changes and closes the issue.
 
+Each rated edition can be edited separately. A change leaves the other
+editions and the series page untouched.
+
 Refresh the site after the issue closes. The site reads the shared history
 from `main` and updates rankings and suggestions. The daily export includes
 the same decisions. The source Adapter List keeps its own priority.
 
 ## Score evidence and classification
 
-The profile reader and the reader for model cards, leaderboards and release reports
-share `bp/judge/prompts/results.md`. They identify the primary outcome, units, direction,
+Daily checks up to 24 benchmarks for new evidence. Changes to the primary material
+or source links take precedence. Unchanged entries become eligible after seven
+days for linked feeds or missed sources and 30 days otherwise.
+`python3 -m bp.collect.evidence --ids-file ids.txt` restricts this search to a selection.
+The collector follows project and edition links in the original material,
+refreshes supported leaderboard feeds and follows their citations. It looks up
+recent and relevant papers on arXiv. For uncited self-reported results it checks
+Hugging Face for the leading model, the latest run and the most recently released
+model. It matches publisher and repository names, then presents the original
+table to each relevant evaluation. A model card can report several checkpoints
+in adjacent columns. Only the named checkpoint gets credit for a result. The
+score reader applies the same criteria to every source.
+For linked Hugging Face Spaces, the collector reads published CSV, TSV or JSON
+result files from a single revision, or a static page when no table is available.
+It records the revision URL for each file and never runs project code.
+`score_sources.jsonl` lists the benchmark, document URL, date and source digest.
+The original excerpts stay in the private review archive.
+
+The score reader applies `bp/judge/prompts/results.md` to original documents,
+model cards, leaderboards and release reports. The document prompt selects results
+from sources. The row prompt covers every supplied ID. Each has its own cache key.
+Both identify the primary outcome, units, direction,
 evaluation population, protocol, agent and model for each row. A model-only benchmark
 can use a standalone model. A domain agent or an author's system qualifies under the
 same rules as any other agent. Benchmark-specific optimization, extra privileges,
 different versions and subsets cannot establish the full benchmark score.
 
-`review-scores` checks up to 10 batches per daily run, each with at most 16 results
-for one benchmark. Set `--score-limit 0` to disable it. The reader sees the original
-rows and the target evaluation. It returns a judgment for each short row ID in the
-batch. The source supplies the score at its original precision. A saved decision in
-`score_reviews.jsonl` depends on the source row, target and review criteria, independent
-of batch order or response format. A profile update can reuse a previous decision
-when the reader confirms equivalent evaluation conditions and the task count,
-split names, purposes and sizes, grading methods and edition still match. Changes to the source row
-always require a new decision. Missing evidence stays unresolved.
+For a document or a release report, each line keeps its original text followed by
+a local index of numbers. The reader selects `value_id` and, for a count, the
+denominator's `total_id`. The selected cells supply the value, its source and
+the relevant passages. If the authors say a system solved every item, the
+reader cites that statement and uses the size of that exact set for both counts.
+Other citations can identify headers and protocols in any order. A malformed document result gets one correction using just the addressed
+excerpts. A remaining problem stays in `unresolved` alongside the accepted results.
+When one document suggests conflicting definitions of success or conflicting
+assignments to an evaluation set, a separate reading compares the cited passages.
+It can revise the interpretation while keeping the original cells and values.
 
-A version or subset with its own material can have a separate reading. The
-reader quotes the release change and distinguishes corrections, revisions,
-tracks and subsets. An edition gets its own results and priority only when
-the change is documented. The family still counts once in the Index. A result
+The source fixes the direction, units and scale when it states them explicitly.
+A conflicting review keeps the original value out of completion-rate comparisons.
+About and the preview summary distinguish pending reviews, unconfirmed results
+and unavailable supplementary sources.
+
+`review-scores` checks up to 10 batches per daily run. Set `--score-limit 0` to disable it.
+A batch covers one set of documents, up to 16 separate results or one shared
+leaderboard column. One decision covers rows that share the column rules.
+A documented exception can change the setup, population or any other affected field.
+For runs without a source link, the reader can see which citations other rows
+carry. Those links cannot identify the run. When the same document already
+goes to an edition, a family reading does not send that table again. The
+source supplies each score at its original precision. A saved decision in
+`score_reviews.jsonl` depends on the source row, target and review criteria, independent
+of batch order. A new run leaves unchanged rows intact. A change to the shared
+protocol reopens the affected column. If the reading identifies an edition, the remaining budget can
+send the original row to that edition for its own decision in the same run.
+Changing the source, evaluation context or criteria queues a fresh decision.
+
+A version, track or subset gets its own results and priority when the sources
+identify it and describe the evaluation. A separate changelog is optional.
+The reader cites the evidence for any changes to tasks, environment or grading.
+About and `bp plan` list editions that the reader
+could not confirm, including how many results were linked to each. These stay
+separate from unfinished requests. The family still counts once in the Index. A result
 that identifies a child, or that leaves the version unspecified in a family
 with multiple versions, cannot set the family score. Explicit release labels and
 unique version numbers route the source evidence to that edition for its own
-assessment. If the edition lacks its own link, a matching result can lead the
-reader to a shared paper, repository or attributed leaderboard description.
+assessment. A version with its own paper can still use a shared project page
+for results that identify that version. If the edition lacks its own link,
+a matching result can lead the reader to a shared paper, repository or
+attributed leaderboard description.
 The score itself cannot establish the edition. Older profiles without an edition
 decision get one review. An inconclusive reading waits for the material to change.
+A reported result can help identify an edition when direct material is scarce.
+Only the external score review decides if that result is comparable. When the
+edition cited as a baseline becomes available, its comparison is reconsidered.
 
 Each run considers one batch per benchmark before a second batch for any
 benchmark. Direct leaderboards take precedence within a round.
@@ -451,32 +585,72 @@ Rows share the board's evaluation notes. For sparse listings the collector check
 board's evaluation page and caches the relevant text for 30 days. Generic units such as
 `score` remain in `raw_unit` when the reader identifies a more precise unit. The value
 alone cannot establish whether a result is a fraction or a percentage.
+A leaderboard must identify what a result measures. Its numerical range alone
+cannot establish a success rate. A mean across different systems can provide
+context, but cannot stand in for an individual system's performance.
 
 The profile validator checks quotes against the supplied text. External reviews keep
 the source row's value, model, URL and date. Only an explicit higher-is-better primary task
 success measure with evidence and a known standard setting qualifies. A count needs a
-quoted denominator equal to both the scale and the full task total. A percent or fraction
+quoted denominator equal to the scale and consistent with any known task total. A percent or fraction
 needs the corresponding scale and no conflicting task count. One qualifying result
-suffices. The highest eligible percentage across all sources wins. Priority is
-independent of the score and the Adapter List's priority.
+suffices. Each population has its own eligible results. Only the strongest
+comparable percentage on `main` sets the headline score. Other populations
+have separate leaders and cannot replace a missing headline score. The reader sets the stars independently of the Adapter List.
 
 The site displays the original results, including ratings, losses, error rates,
 subsets and records awaiting review. `score_pct` stays null when no row qualifies.
-`Unknown` means no score was extracted. `Hard to Define` means results exist but none
-qualify. The client also identifies historical scores awaiting interpretation.
+Published metrics keep their own scale, evaluation set and protocol. The reviewer
+explains which tasks strong systems can already handle and what a sample would teach.
+The site shows this assessment alongside the strongest comparable completion rate,
+the latest dated run and the latest dated model release when available.
+When a family page describes several editions, the reader checks whether the
+original tasks and scoring rules identify a main set. Results for other versions
+stay separate even when the original edition has no verified score.
 
 ## Benchmark backfill
 
-The manual **Benchmark Backfill** workflow and **daily** share a concurrency group.
-The daily publisher waits for `data/bootstrap/profile-4.json`. The backfill saves
-review progress in the Actions cache and continues on another runner after 270
-minutes. By default, a run requires a matching cache. Select **Start from
-scratch** to begin a new review of all eligible candidates.
+Configure **Benchmark Backfill** under **Settings → Secrets and variables → Actions**.
+Keep the existing `OPENAI_*` settings for **daily**.
 
-Before publication the workflow refreshes adapter links, reads the latest manual
-priority changes and checks for pending profiles, report readings and score reviews.
-The completion record, validated site data and updated catalogue go to `main` in
-one commit. Only then does the workflow deploy Pages. Subsequent updates use **daily**.
+| Type | Name | Value |
+|---|---|---|
+| Secret | `BACKFILL_BASE_URL` | OpenAI-compatible API base URL, including the version path |
+| Secret | `BACKFILL_API_KEY` | API key for this endpoint |
+| Secret | `BACKFILL_CHECKPOINT_KEY` | Separate random password, e.g. the output of `openssl rand -hex 32`. Keep it until publication. |
+| Variable | `BACKFILL_MODEL` | Model ID accepted by the endpoint |
+| Variable | `BACKFILL_REASONING_EFFORT` | Optional. Defaults to `high`. |
+
+Run the workflow on `main`. Each segment shares the **daily** queue. While you
+inspect a preview, **daily** continues using the published reader and site.
+
+1. Choose **start** with an empty checkpoint to review the entire catalogue.
+   The job can reuse downloaded sources. It saves encrypted progress as an
+   artifact and queues **resume** after 270 minutes. If the job stops, choose
+   **resume** with the checkpoint ID from the last saved summary. Keep the reader,
+   model and effort unchanged. A missing or expired checkpoint stops the run.
+2. Read the distribution in the run summary. Download and unzip **bench-pool-preview**.
+   In the folder containing `index.html`, run `python3 -m http.server 8000 --bind 127.0.0.1`
+   and open [the preview](http://127.0.0.1:8000/). The same counts are in
+   `distribution.md`. Automatic continuations keep their checkpoints for 3 days.
+   Finished previews and checkpoints saved after a failure are kept for 14 days.
+3. Choose **publish** with the checkpoint ID shown next to the approved preview.
+   Publication checks the saved files without calling the model. If the catalogue
+   or site has changed, choose **resume** with that ID to reconcile published IDs
+   and regenerate the preview. Review the new summary and publish its new ID.
+
+Publication writes the checked catalogue, site data and completion record to
+`main` in one commit and saves a new source cache for **daily**. Only the
+encrypted checkpoint contains private review records.
+
+The separate **deploy** job retries Pages once after 30 seconds. If it still
+fails, select **Re-run failed jobs** on that run. This retries deployment
+without reading the checkpoint, calling the model or writing to the repository
+or cache. If the site on `main` has changed, check the latest **daily** run.
+
+A failed model call leaves the review pending. When a reported value still lacks
+support after one targeted check, the review keeps its other results. About lists
+these unconfirmed results separately. They cannot establish the best result.
 
 ### Upgrade older report reviews
 
@@ -484,7 +658,7 @@ Normal **daily** runs handle new and changed reports under the report budget.
 Select **Upgrade older report reviews** only to reprocess unchanged documents
 with the latest reader. This mode ignores the daily report limit and includes
 older readings marked `no_material`. It skips documents whose content changed.
-The backfill cache supplies original documents when available. A replacement
+The source cache supplies original documents when available. A replacement
 download must match the published source hash.
 
 Only pending scores extracted by the report reader go to score review.
@@ -500,18 +674,22 @@ The batch commands leave the tracked data and site untouched.
 
 | Stage | Work |
 | --- | --- |
-| `prepare` | Copy state once. Reconcile matching names and papers, keep conflicting versions separate and redirect merged IDs. |
-| `sources` | Refresh the external feeds and report tables without repeating discovery or screening. |
-| `profile` | Read included profile-3 candidates for both classification and results. Higher priorities go first. |
-| `reports` | Read matching release documents. Reuse unchanged readings. |
-| `scores` | Review pending external results against the new profiles. |
+| `prepare` | Copy state once. Use `--all` to start with empty review outputs. Reconcile matching names and papers, keep conflicting versions separate and redirect merged IDs. |
+| `sources` | Refresh model cards, Harbor, direct boards and release documents. |
+| `reports` | Read matching release documents with the current criteria. |
+| `catalogue` | Resolve, screen and recover source links using the same stages as Daily. |
+| `review` | Run profiles, scores and research reviews for `--ids-file PATH` or `--all`. Read any editions identified by those scores before assigning priorities. |
+| `profile` | Read candidates and editions needing current evidence. |
+| `scores` | Review pending external results against those profiles. |
+| `verify` | Review the work and its measurement from cited evidence. |
 | `export` | Recalculate links and priority from local state, then write and validate the site data under `site/`. |
 | `usage` | Summarize model responses and token counts by stage. This step only reads local logs. |
 
-For each model stage choose `--ids-file PATH` for a selection of benchmark IDs or
-`--all` for all eligible IDs. A release report can cover several benchmarks.
-Score review stays inside the selection. Profile and score review default to 10
-and 4 workers respectively. Override either with `--workers N`.
+Use `--ids-file PATH` to restrict the report, profile, score and research stages.
+A report may cover several benchmarks. Use `--all` to process the full queue.
+Daily leaves a review pending when its original sources cannot be recovered and moves to the next entry. A full backfill requires all selected sources before export.
+The catalogue stage requires `--all` and can screen new records. The default
+worker counts are ten for profiles and four each for scores and research.
 
 Profile, report and score review use a 240-second request timeout and at most
 three attempts. Backfill reserves the last attempt for a single pass over
@@ -522,24 +700,25 @@ completed reports with chart warnings. Daily runs can revisit them after seven d
 Only a reported length limit can raise the output budget, once. A rejected
 key or exhausted quota stops the stage.
 
+Backfill reuses a completed evidence search across runners while its inputs and
+saved materials remain intact. Daily resumes the regular refresh schedule.
 Progress logs show completed and remaining items, elapsed time and token counts.
 Each response adds usage and attempt details to the stage's `.usage.jsonl`.
 Repeating a stage reuses completed profiles, unchanged readings and matching score
 reviews. Pending release reports or external scores block the full export.
 
-After a complete `profile --all` pass, an explicit `unreadable` answer keeps
-the reason and awaits new sources or the regular retry. Unusable replies leave
-the benchmark awaiting review in the index and due for daily processing. Neither
-group contributes to priorities, saturation or adapter suggestions. Interrupted
-requests, endpoint failures and missing sources leave the migration pending.
-
-Long papers retain the opening and prioritize evaluation methods, result tables
-and appendices within the text budget. Losing a previously available paper,
-README or expected project page keeps the old profile for another attempt.
-Before using new data, compare changed admissions, task access, sources, domains,
-scores and adapter links with the original state.
+A completed `unreadable` assessment waits for better sources. Invalid model
+replies and interrupted calls stay pending. Daily preserves an existing
+profile if an expected document temporarily disappears. The migration builds
+its replacement from the material currently available in the isolated workspace.
 
 ## Daily reading and recovery
+
+Screening records a digest of the title, sources, links and text shown to
+the reader. Rejected leads return when those inputs change. Older rejections
+without a digest are revisited for leaderboard pages with links and a description.
+The initial profile migration revisits previous exclusions as well as accepted
+benchmarks and editions with material to read.
 
 The index partitions independent benchmarks into candidates, waiting, unreadable
 and excluded. A summary alone cannot qualify a benchmark. Missing evidence is
@@ -554,18 +733,18 @@ pushes come first, with space reserved for unreleased tasks and older sources.
 A repository check for an unreleased benchmark leaves citation and dataset dates
 unchanged. A new fetch with unchanged text does not trigger a profile review.
 
-Ten workers read new, changed or recovered profiles and retries. The schedule
-adds up to three edition reviews and three higher results to check in the original
-material. Each completed follow-up is tied to that document's content. If a
-recheck cannot read the source, the existing profile stays in use and the
-next check waits seven days unless new material arrives. A positive
-`--profile-limit` replaces the two daily caps with a single budget for all pending
-profiles. Explicit IDs take precedence, then recent frontier model cards, tracking
-boards, GitHub stars and recency. Release reports use a separate budget.
+Ten workers read new, changed and recovered profiles. Daily also schedules
+up to three edition reads and 16 upgrades. A positive `--profile-limit`
+sets one cap for all pending profiles. A possible first or higher full-set result
+with missing evidence can prompt a new source search. Confirmed editions use
+their own results for this decision. Unresolved research questions also go
+back to source discovery.
+Explicit IDs take precedence in the reading queue. Attention can affect
+reading order without changing an evaluation's rating.
 
-At 260 minutes from pipeline start the reader stops taking work to leave
-time for validation, persistence and publication. After a successful save
-and run, up to three continuation runs can resume at the profile stage.
+At 260 minutes from pipeline start the readers stop taking new work to leave
+time for validation, persistence and publication. Only deferred profiles trigger
+automatic continuations (up to three). Other pending reviews wait for the next daily run.
 A hard runner interruption can lose work since the last push. Model failures
 remain due. Missing sources are searched again after three days, including
 benchmarks whose existing links failed. Newly recovered sources bypass the

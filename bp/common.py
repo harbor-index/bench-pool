@@ -6,17 +6,21 @@ except where docs/design.md says so, so stages can be built and tested alone.
 from __future__ import annotations
 
 import datetime as dt
+import gzip
 import hashlib
 import http.client
+import io
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from pathlib import Path
 
 from bp.taxonomy import AREAS
@@ -40,6 +44,10 @@ def today() -> dt.date:
 
 def now() -> str:
     return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def daily_deadline_reached() -> bool:
+    return time.time() >= float(os.getenv("BP_PROFILE_DEADLINE") or "inf")
 
 
 def say(*parts) -> None:
@@ -80,16 +88,60 @@ def write_json(path: Path, obj, indent: int | None = 1) -> None:
     _atomic(path, json.dumps(obj, ensure_ascii=False, indent=indent, sort_keys=False) + "\n")
 
 
+STATE_PART_BYTES = 48 * 1024 * 1024
+
+
+def _part(path, index):
+    return path if not index else path.with_name(f"{path.name}.part-{index:04d}")
+
+
+def jsonl_parts(path: Path) -> list[Path]:
+    """Finish a complete staged set if a runner stopped during replacement."""
+    pending = path.with_name(path.name + ".pending")
+    manifest = pending / "parts"
+    if not manifest.exists():
+        return [path, *sorted(path.parent.glob(path.name + ".part-*"))] if path.exists() else []
+    parts = [_part(path, i) for i in range(read_json(manifest))]
+    for dest in parts:
+        source = pending / dest.name
+        if source.exists():
+            source.replace(dest)
+    for old in set(path.parent.glob(path.name + ".part-*")).difference(parts):
+        old.unlink()
+    manifest.unlink()
+    pending.rmdir()
+    return parts
+
+
 def read_jsonl(path: Path) -> list[dict]:
-    if not path.exists():
-        return []
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    rows = []
+    for part in jsonl_parts(path):
+        with part.open(encoding="utf-8") as stream:
+            rows.extend(json.loads(line) for line in stream if line.strip())
+    return rows
 
 
 def write_jsonl(path: Path, rows: list[dict], key: str = "id") -> None:
     """One record a line, sorted by `key`, so a daily commit is a small readable diff."""
-    rows = sorted(rows, key=lambda r: str(r.get(key, "")))
-    _atomic(path, "".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in rows))
+    previous = jsonl_parts(path)
+    pending = path.with_name(path.name + ".pending")
+    if pending.exists():  # Interrupted before the complete set was marked ready.
+        shutil.rmtree(pending)
+    lines, size, index = [], 0, 0
+    for row in sorted(rows, key=lambda r: str(r.get(key, ""))):
+        line = json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n"
+        length = len(line.encode())
+        if size and size + length > STATE_PART_BYTES and path.parent.name == "state":
+            _atomic(pending / _part(path, index).name, "".join(lines))
+            index += 1
+            lines, size = [], 0
+        lines.append(line)
+        size += length
+    if not index and len(previous) <= 1:
+        return _atomic(path, "".join(lines))
+    _atomic(pending / _part(path, index).name, "".join(lines))
+    write_json(pending / "parts", index + 1)
+    jsonl_parts(path)
 
 
 def by_id(rows: list[dict], key: str = "id") -> dict[str, dict]:
@@ -99,6 +151,17 @@ def by_id(rows: list[dict], key: str = "id") -> dict[str, dict]:
 def has_profile_source(row: dict | None) -> bool:
     read = (row or {}).get("read") or {}
     return bool(read.get("paper") or read.get("readme") or read.get("pages"))
+
+
+def apply_relationships(benchmarks, profiles):
+    """A documented split overrides a proposed family link only for that exact pair."""
+    by_id = {b["id"]: b for b in benchmarks}
+    for b in benchmarks:
+        parent = by_id.get(b.get("parent"))
+        p = profiles.get(b["id"], {})
+        if (parent and p.get("relationship") == "unrelated" and p.get("identity_note")
+                and p.get("evidence", {}).get("identity") and p.get("proposed_parent") == parent["id"]):
+            b.update(proposed_parent=parent["id"], parent=None, relation=None)
 
 
 def needs_sources(row: dict) -> bool:
@@ -113,7 +176,7 @@ def keep_good(old: dict | None, new: dict, ok) -> dict:
     """
     if old and ok(old) and not ok(new):
         kept = dict(old)
-        kept["last_attempt"] = {"at": now(), "note": str(new.get("note") or new.get("status") or "no answer")[:200]}
+        kept["last_attempt"] = {"at": now(), "note": str(new.get("note") or new.get("error") or new.get("status") or "no answer")[:200]}
         return kept
     return new
 
@@ -124,10 +187,14 @@ def digest(*parts: str) -> str:
 
 # ------------------------------------------------------------------ names
 
+def name_parts(text: str) -> str:
+    """Keep meaningful punctuation when forming benchmark keys."""
+    text = re.sub(r"(?<=\w)\*(?=\w)", " star ", text)
+    return re.sub(r"(?<=\d)\.(?=\d)", " dot ", text.replace("+", " plus "))
+
+
 def norm(text: str) -> str:
-    """Letters and digits only, lower case: 'SWE Atlas - Test Writing' -> 'sweatlastestwriting', 'MBPP+' -> 'mbppplus'."""
-    # a plus sign is part of the name: MBPP+ is not MBPP, SWE-Bench++ is not SWE-bench
-    return re.sub(r"[^a-z0-9]+", "", (text or "").lower().replace("+", " plus "))
+    return re.sub(r"[^a-z0-9]+", "", name_parts(text or "").lower())
 
 
 # ------------------------------------------------------------------ web
@@ -136,6 +203,20 @@ class FetchError(Exception):
     def __init__(self, url: str, status: int | None, note: str):
         super().__init__(f"{status or 'error'} {url}: {note}")
         self.url, self.status, self.note = url, status, note
+
+
+def http_body(raw: bytes, limit: int = 64 * 1024 * 1024) -> bytes:
+    """Some feeds return gzip even for identity requests. Bound the expanded body."""
+    if not raw.startswith(b"\x1f\x8b"):
+        return raw
+    try:
+        with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+            body = stream.read(limit + 1)
+    except (EOFError, zlib.error) as err:
+        raise OSError("invalid gzip response") from err
+    if len(body) > limit:
+        raise OSError("oversized gzip response")
+    return body
 
 
 def fetch(url: str, headers: dict | None = None, timeout: int = 60, tries: int = 3, data: bytes | None = None,
@@ -149,12 +230,13 @@ def fetch(url: str, headers: dict | None = None, timeout: int = 60, tries: int =
             with urllib.request.urlopen(urllib.request.Request(url, headers=head, data=data), timeout=timeout) as resp:
                 if response_headers is not None:
                     response_headers.update({k.lower(): v for k, v in resp.headers.items()})
-                return resp.read()
+                return http_body(resp.read())
         except urllib.error.HTTPError as err:
             last = FetchError(url, err.code, err.reason or "")
-            if err.code not in (429, 500, 502, 503, 504):
+            if err.code not in (429, 500, 502, 503, 504) or attempt + 1 == tries:
                 raise last from None
-            wait = int(err.headers.get("Retry-After") or 0) or 5 * (attempt + 1) ** 2
+            delay = (err.headers.get("Retry-After") or "").strip()
+            wait = int(delay) if delay.isdecimal() else 5 * (attempt + 1) ** 2
         except (OSError, http.client.HTTPException) as err:   # includes a body cut off mid-download
             last = FetchError(url, None, (str(err) or type(err).__name__)[:120])
             wait = 5 * (attempt + 1)

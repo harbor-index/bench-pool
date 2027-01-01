@@ -1,4 +1,4 @@
-/* Shared labels, icons, formatters, gauges and micro-interaction helpers for Harbor Observatory. */
+/* Shared labels, icons and formatters for bench-pool. */
 
 export const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : "#");
@@ -12,10 +12,12 @@ export function taskCount(c) {
   if (scope?.public != null && scope.total != null) {
     return `${num(scope.public)} public / ${num(scope.total)} total`;
   }
-  return c.tasks_count ? `${num(c.tasks_count)} total` : "";
+  return c.tasks_count ? plural(c.tasks_count, "scored unit") : "";
 }
 
 export const num = (v) => Number(v).toLocaleString("en-US");
+export const evaluationText = (text, counts) => text.replace(/\b(tasks_count|collection_count)_id\s+n\d+\b/g,
+  (ref, field) => counts[field] ? num(counts[field]) : ref);
 export const short = (v) => (v == null ? "" : v >= 100000 ? Math.round(v / 1000) + "k" : v >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, "") + "k" : String(v));
 export const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many || one + "s"}`;
 
@@ -72,20 +74,28 @@ export const subKey = b => b.sub || "No subdomain yet";
 
 /* ------------------------------------------------------------------ levels */
 export const LEVEL = {
-  critical: [4, "Documented tasks and grading, with established adoption or reviewed capability differences"],
-  high: [3, "Documented tasks and grading with supporting value evidence"],
-  medium: [2, "Keep for review"],
-  low: [1, "Tasks explicitly unreleased, revisit at release"],
+  critical: [4, "Representative tasks should expose an important difficulty that strong systems still face.", "Sample first"],
+  high: [3, "Ordinary tasks can teach us something specific about the core work, even if current performance is uncertain.", "Routine sampling"],
+  medium: [2, "A representative sample would teach us little. Select particular cases or run a controlled comparison.", "Targeted sampling only"],
+  low: [1, "Even a targeted sample is unlikely to teach us much.", "Defer sampling"],
 };
 export const LEVELS = Object.keys(LEVEL);
+export const PRIORITY_FILTERS = [...LEVELS, "unrated", "series"];
+export const priorityKey = c => c.series_only ? "series" : c.level || "unrated";
+export function editionLabel(c) {
+  const name = c.edition?.name;
+  return c.level && name && (c.children?.length || name !== c.name) ? `Rated edition · ${name}` : "";
+}
 export function levelLabel(lv) {
+  if (lv === "series") return "Series";
+  if (!lv || lv === "unrated") return "Unrated";
   const [stars] = LEVEL[lv];
   return `Priority · ${plural(stars, "star")}`;
 }
 export function levelChip(lv, cls = "") {
   if (!lv) return "";
-  const [stars, criteria] = LEVEL[lv];
-  return `<span class="lv ${lv} ${cls}" role="img" aria-label="${levelLabel(lv)}" title="Automatic criteria · ${esc(criteria)}">${"★".repeat(stars)}</span>`;
+  const [stars, criteria, action] = LEVEL[lv];
+  return `<span class="lv ${lv} ${cls}" role="img" aria-label="${levelLabel(lv)}" title="${action} · ${esc(criteria)}">${"★".repeat(stars)}</span>`;
 }
 export function priorityReasons(c) {
   const review = c.manual_review;
@@ -123,51 +133,12 @@ export function harborChip(s, cls = "", long = false) {
 }
 export const PACKAGED = { authors: "the authors", team: "the Harbor team, through an adapter", third_party: "a third party" };
 
-/* ------------------------------------------------------------------ saturation & gauges */
+/* Results */
 export const scoreText = pct => `${+pct.toFixed(2)}%`;
 export function missingScore(c) {
-  if (c.saturation !== "Hard to Define") return "No score yet";
-  return c.pending_review || c.score_evidence?.some(r => r.excluded === "unreviewed") ? "Pending review" : "Not comparable";
-}
-export const scoreTone = pct => pct > 80 ? "hot" : pct >= 50 ? "amber" : pct >= 20 ? "sky" : "mint";
-export const SAT = {
-  "No (<20)": ["Far from solved", 1, "Best known score below 20%"],
-  "Somewhat (20-50)": ["Room to grow", 2, "Best known score from 20% to below 50%"],
-  "Almost (50-80)": ["Getting close", 3, "Best known score 50–80%"],
-  "Yes (>80)": ["Saturated", 4, "Best known score above 80%"],
-  "Hard to Define": ["Hard to say", 0, "Scores are not comparable on one scale"],
-  Unknown: ["No score yet", 0, "No score found yet"],
-};
-export function satMeter(s) {
-  const [word, n, help] = SAT[s] || SAT.Unknown;
-  const cls = n === 4 ? "hot" : n === 0 ? "none" : "";
-  const bars = n ? [1, 2, 3, 4].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("") : "";
-  return `<span class="sat ${cls}" title="${esc(help)}">${bars ? `<span class="meter" aria-hidden="true">${bars}</span>` : ""}<span>${word}</span></span>`;
-}
-export const SAT_RANK = (s) => (SAT[s] || SAT.Unknown)[1] || 9;
-
-/** Semi-circular SVG headroom gauge (score 0..100, marks 80% saturation line) */
-export function headroomGauge(pct, empty) {
-  const has = pct != null && !Number.isNaN(pct);
-  const clamped = has ? Math.max(0, Math.min(100, pct)) : 0;
-  const r = 42, cx = 56, cy = 54;
-  const C = Math.PI * r;
-  const dash = has ? (clamped / 100) * C : 0;
-  const tone = !has ? "none" : scoreTone(clamped);
-  const label = has ? scoreText(clamped) : "—";
-  const sub = has ? `${scoreText(100 - clamped)} headroom` : empty;
-  // 80% tick on the semi-circle (from left 180deg to right 0deg)
-  const ang = Math.PI * (1 - 0.8);
-  const tx1 = cx + Math.cos(ang) * (r - 5), ty1 = cy - Math.sin(ang) * (r - 5);
-  const tx2 = cx + Math.cos(ang) * (r + 5), ty2 = cy - Math.sin(ang) * (r + 5);
-  return `<div class="hgauge ${tone}" aria-label="${has ? `Best score ${label}, ${sub}` : empty}">
-    <svg viewBox="0 0 112 66" width="112" height="66" aria-hidden="true">
-      <path class="hg-track" d="M${cx - r},${cy} A${r},${r} 0 0,1 ${cx + r},${cy}" />
-      ${has ? `<path class="hg-fill" d="M${cx - r},${cy} A${r},${r} 0 0,1 ${cx + r},${cy}" stroke-dasharray="${dash.toFixed(1)} ${C.toFixed(1)}" />` : ""}
-      <line class="hg-mark" x1="${tx1.toFixed(1)}" y1="${ty1.toFixed(1)}" x2="${tx2.toFixed(1)}" y2="${ty2.toFixed(1)}" />
-    </svg>
-    <div class="hg-val"><b>${label}</b><span>${sub}</span></div>
-  </div>`;
+  if (c.series_only) return "See versions";
+  if (c.pending_review || c.score_evidence?.some(r => r.excluded === "unreviewed")) return "Pending review";
+  return c.score_evidence?.length ? "Not comparable" : "No full-set result";
 }
 
 /** Mini SVG Harbor coverage donut ring for area cards */

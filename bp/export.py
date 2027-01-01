@@ -24,13 +24,14 @@ from zlib import crc32
 from .collect import boards as direct_boards
 from . import common
 from . import plan
-from .judge import queue, scores
+from .judge import queue, series, verify
 from . import priority as prio
 from .judge.release import review_rows as ai_rows
 from .collect.adapter import canonical
 from .link import bench_link_keys, row_status
 
 LEVEL_RANK = {lv: i for i, lv in enumerate(prio.LEVELS)}
+ROUTINE_LEVELS = ("critical", "high")
 HARBOR_FORMAT = ("authors_harbor", "third_party_harbor")   # packaged by someone else: nothing for the team to adapt
 IN_PROGRESS = ("Working", "Under Review")
 FILES = ("candidates.json", "areas.json", "adapter.json", "new.json", "index.json", "details.json")
@@ -43,23 +44,43 @@ CREDITS = [
 EPOCH_CREDIT = {"name": "Epoch AI", "license": "CC BY 4.0", "use": "benchmark leaderboard"}
 
 
-def split_evidence(candidates: list[dict]) -> dict:
-    """Keep search, comparison and spotlight fields in the first load."""
+def evaluation_scope(profile, documents=()):
+    evidence = profile.get("evidence") or {}
+    keys = ("evaluation", "tasks_count", "collection_count")
+    urls = dict.fromkeys(url for key in keys for url in evidence.get(key, []))
+    sets = {name: {k: v for k, v in group.items() if k != "refs"}
+            for name, group in (profile.get("populations") or {}).items()}
+    tables = [{"url": doc["url"], "count": doc["tables"]} for doc in documents if doc.get("tables")]
+    return {**{key: profile.get(key) for key in keys}, "scope_sources": list(urls), "populations": sets,
+            **({"table_sources": tables} if tables else {})}
+
+
+def split_evidence(candidates: list[dict], index, details) -> dict:
+    """Keep search and comparison fields in the first load."""
     files = {}
+
+    def add(entry, detail):
+        bid = entry["id"]
+        name = EVIDENCE_FILES[crc32(bid.encode()) % len(EVIDENCE_FILES)]
+        entry["detail_file"] = name
+        files.setdefault(name, {})[bid] = detail
+
+    for b in index:
+        if "assessment" in details.get(b["id"], {}):
+            add(b, details.pop(b["id"]))
     for c in candidates:
-        name = EVIDENCE_FILES[crc32(c["id"].encode()) % len(EVIDENCE_FILES)]
-        c["detail_file"] = name
         detail = {k: c.pop(k) for k in ("score_evidence", "best", "best_reported", "links", "quotes", "release")}
-        files.setdefault(name, {})[c["id"]] = detail
+        for key in ("verification", "scope_sources", "populations", "table_sources", "recent",
+                    "comparison_results", "reported", "coverage"):
+            if key in c:
+                detail[key] = c.pop(key)
+        add(c, detail)
         if any(r["excluded"] == "unreviewed" for r in detail["score_evidence"]):
             c["pending_review"] = True
         if detail["best"]:
             c["best"] = {"metric": detail["best"].get("metric")}
         c["release"] = {k: v for k, v in (detail["release"] or {}).items()
                         if k in ("tasks", "oracle", "verifier", "trajectories")}
-        quote = detail["quotes"].get("highlight") or detail["quotes"].get("tasks")
-        if quote:
-            c["spotlight_quote"] = quote[:129]
     return files
 
 
@@ -88,13 +109,13 @@ def state_of(b: dict, prof: dict | None) -> str:
     return {"yes": "candidate", "no": "excluded"}.get(prof.get("include"), "not_profiled")
 
 
-def reviewed_priorities(rows: dict, states: dict, history: dict) -> dict:
+def reviewed_priorities(rows: dict, states: dict, history: dict, state="candidate") -> dict:
     effective = {}
     for bid, row in rows.items():
-        if states.get(bid) != "candidate" or row.get("level") not in LEVEL_RANK:
+        if states.get(bid) != state or row.get("level") is not None and row["level"] not in LEVEL_RANK:
             continue
         events = history.get(bid)
-        if events and events[-1]["mode"] == "manual" and events[-1]["to"] in LEVEL_RANK:
+        if row["level"] and events and events[-1]["mode"] == "manual" and events[-1]["to"] in LEVEL_RANK:
             review = events[-1]
             row = {**row, "auto_level": row["level"], "level": review["to"], "manual_review": review}
         effective[bid] = row
@@ -169,14 +190,16 @@ def harbor_source(hs: dict) -> dict:
 def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> dict[str, object]:
     by_id, profiles, signals = st["by_id"], st["profiles"], st["signals"]
     states = {bid: state_of(b, profiles.get(bid)) for bid, b in by_id.items()}
-    prow = reviewed_priorities(prow, states, common.read_json(state_dir.parent / "priority-reviews.json", {}))
+    history = common.read_json(state_dir.parent / "priority-reviews.json", {})
+    prow = reviewed_priorities(prow, states, history)
     ment = prio.mentions(st, today)
     score_work = plan.score_queue(st, ment, today)
     to_read = [{"id": b["id"], "name": b["name"], "family": by_id[b["parent"]]["name"]}
-               for b in queue.targets(st["benchmarks"], st["harbor_status"], ment)
+               for b in queue.targets(st["benchmarks"], st["harbor_status"], ment, st["direct"])
                if queue.needs_edition(b, profiles.get(b["id"]), today)]
-    scores.apply_reviews(st, ment)
-    editions = prio.edition_rows(st, ment, today)
+    prio.prepare_scores(st, ment, today)
+    editions = reviewed_priorities(prio.edition_rows(st, ment, today), states, history, "child")
+    sampling = {bid: dict(choice) for bid, choice in series.decisions(st).items()}
     leads, readings = prio.report_rows(st, today)
     reports = st["release_reports"]
     # Pending includes current readings with no matching benchmark in the index.
@@ -200,6 +223,10 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                 p, prof = editions[bid], profiles[bid]
                 child.update(edition=prof["edition"], level=p["level"], tasks_count=prof["tasks_count"],
                              tasks=prof["release"]["tasks"], score_pct=p["score_pct"])
+                if bid in st["best_results"]:
+                    child["best"] = st["best_results"][bid]
+                if bid in sampling:
+                    child["sampling"] = sampling[bid]
             children[prio.top_of(bid, by_id)].append(child)
     top = [b for b in st["benchmarks"] if not b.get("parent")]
 
@@ -223,16 +250,18 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
             "id": b["id"], "name": b.get("name"), **domain(b), "mode": b.get("mode"), "mm": b.get("mm"),
             "published": b.get("published"), "first_seen": b.get("first_seen"), "new": p.get("new"),
             "links": b.get("links") or [], "problem": prof.get("problem"), "highlight": prof.get("highlight"),
-            "design": prof.get("design"), "tasks_count": prof.get("tasks_count"), "release": prof.get("release"),
+            "design": prof.get("design"), "release": prof.get("release"),
+            **evaluation_scope(prof, st.get("score_sources", {}).get(b["id"], ())),
             "read_at": prof.get("judged_at"),
             "harbor_format": hf.get("value"), "harbor_format_url": hf.get("url"),
-            "saturation": p.get("saturation"), "best": p.get("best"), "score_pct": p.get("score_pct"),
+            "best": p.get("best"), "score_pct": p.get("score_pct"),
             "verification": p.get("verification"), "direct_vendors": p.get("direct_vendors", []),
             "direct_boards": p.get("direct_boards", []), "adapter_eligible": bool(p.get("adapter_eligible")),
             **({"report_readings": excerpts(readings[b["id"]])} if b["id"] in readings else {}),
             **({"report_leads": excerpts(leads[b["id"]])} if b["id"] in leads else {}),
             **({"task_scope": p["task_scope"]} if p.get("task_scope") else {}),
             "score_evidence": p.get("score_evidence", []),
+            **{k: p[k] for k in ("recent", "comparison_results", "reported", "coverage") if p.get(k)},
             "best_reported": {k: br.get(k) for k in ("score", "scale", "metric", "model")} if br.get("score") is not None else None,
             "quotes": quotes,
             "signals": {"stars": (sig.get("github") or {}).get("stars"), "citations": (sig.get("citations") or {}).get("count"),
@@ -247,6 +276,8 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
             "level": p.get("level"), "reasons": p.get("reasons") or [], "done": bool(p.get("done")),
             **({"auto_level": p["auto_level"], "manual_review": p["manual_review"]} if "manual_review" in p else {}),
             "children": children.get(b["id"], []),
+            **({"series_only": True} if p.get("series_only") else {}),
+            **({"sampling": sampling[b["id"]]} if b["id"] in sampling else {}),
             **({"edition": prof["edition"]} if prof.get("edition") else {}),
             **({"follow_up": p["follow_up"]} if p.get("follow_up") else {}),
         })
@@ -299,7 +330,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                       "new_30": sum(1 for b in unassigned if within(b.get("first_seen"), 30, today))})
 
     # ---- adapter mirror
-    level_of = {i: r["level"] for i, r in prow.items()}
+    level_of = {i: r["level"] for i, r in (prow | editions).items()}
     arows = []
     for r in st["adapter"].get("rows") or []:
         bid = linked.get((r.get("sheet"), r.get("row")))
@@ -312,7 +343,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                       "saturated": r.get("saturated"), "include": r.get("include"), "pr": r.get("pr"),
                       "pr_state": (r.get("pr_state") or {}).get("state"), "mismatch": r.get("mismatch"),
                       **({"pr_states": history} if history else {}),
-                      "benchmark": bid, "current": adapter_stage(r), "level": level_of.get(parent),
+                      "benchmark": bid, "current": adapter_stage(r), "level": level_of.get(bid),
                       **({"parent": parent} if parent != bid else {}),
                       **({"superseded": True} if r.get("superseded") else {}),
                       **({"listed_prs": listed} if listed and listed != [r.get("pr")] else {}),
@@ -320,16 +351,22 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     by_sheet = collections.defaultdict(collections.Counter)
     for r in arows:
         by_sheet[r["sheet"] or ""][r["status"] or "(blank)"] += 1
-    in_list = {r.get("parent") or r["benchmark"] for r in arows if r["benchmark"]}
+    listed = {r["benchmark"] for r in arows if r["benchmark"] and not r.get("superseded")}
+    available = set()
     # Already runnable in Harbor without an adapter from the team: one entry per top-level benchmark, with who packaged it.
     ready: dict[str, dict] = {}
     rank = {"authors": 0, "third_party": 1, "unknown": 2}
     sources = {bid: harbor_source(hs) for bid, hs in st["harbor_status"].items()}
     for bid, hs in st["harbor_status"].items():
         status, by = hs.get("status"), hs.get("packaged_by")
-        if by == "team" or bid not in by_id:
+        if bid not in by_id:
             continue
-        if not (status in HARBOR_FORMAT or by in ("authors", "third_party") or status in ("hub", "registry")):
+        if status in prio.DONE_STATUSES + HARBOR_FORMAT or by in ("authors", "third_party"):
+            available.add(bid)
+        elif status not in (None, "none") or any(pr["state"] in ("open", "merged") and not pr.get("migrated")
+                                                for pr in hs.get("adapter_prs", [])):
+            listed.add(bid)
+        if by == "team" or bid not in available or (status == "adapter_merged" and not by):
             continue
         who = by or ("authors" if status == "authors_harbor" else "third_party" if status == "third_party_harbor" else "unknown")
         tid = prio.top_of(bid, by_id)
@@ -342,39 +379,82 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
         frow = own_row(bid)
         item = {"id": tid, "name": by_id[tid].get("name"), **domain(by_id[tid]), "by": who,
                 **({"version": bid} if tid != bid else {}),
-                **source, "level": level_of.get(tid),
+                **source, "level": level_of.get(bid),
                 "sheet_status": (frow.get("status") or "No status") if frow else None}
         if tid not in ready or (ready[tid].get("version") and (tid == bid or rank[who] < rank[ready[tid]["by"]])):
             ready[tid] = item
     harbor_format = sorted(ready.values(), key=lambda x: ({"authors": 0, "third_party": 1, "unknown": 2}[x["by"]],
                                                           LEVEL_RANK.get(x["level"], 9), str(x["name"]).lower()))
-    ready_ids = set(ready)
-    pending = {prio.top_of(bid, by_id) for bid, hs in st["harbor_status"].items()
-               if any(pr["state"] in ("open", "merged") and not pr.get("migrated")
-                      for pr in hs.get("adapter_prs", []))}
-    covered = in_list | ready_ids | pending
+    # A complete edition covers its subsets, but a subset cannot stand in for the whole.
+    equivalents = collections.defaultdict(list)
+    for bid, choice in sorted(sampling.items()):
+        if choice.get("same_work"):
+            equivalents[choice["sample"]].append(bid)
+
+    def disposition(row, options):
+        bid = row["id"]
+        if bid in available:
+            return "ready"
+        if source := next((i for i in options if i in available), None):
+            row["covered_by"] = source
+            return "covered"
+        if bid in listed or not listed.isdisjoint(options):
+            return "underway"
+        if row["adapter_eligible"]:
+            return "adapt"
+        return "grading" if (prow.get(bid) or row).get("tasks_accessible") else "access"
+
+    unresolved = 0
+    for row in [*cands, *editions.values()]:
+        if row.get("series_only"):
+            row["can_suggest"] = False
+            continue
+        bid = row["id"]
+        choice = sampling.get(bid)
+        preferred = choice["sample"] if choice else bid
+        options = [preferred, *equivalents.get(preferred, ())] if choice and preferred else []
+        step = disposition(row, options)
+        if preferred and preferred != bid:
+            choice["options"] = options
+            choice["own_step"] = step
+            choice["sample"] = next((i for i in options if level_of.get(i) in ROUTINE_LEVELS), bid)
+        if choice and choice["sample"] != bid:
+            step = "duplicate" if choice["sample"] else "undecided"
+        row["next_step"] = step
+        row["can_suggest"] = row["next_step"] == "adapt"
+        if not row.get("level") and (row.get("verification") or not series.eligible(by_id[row["id"]], st)):
+            row["needs_evidence"] = True
+            unresolved += 1
+
     # A shared paper or codebase warrants a cross-link, not a shared status.
     related = collections.defaultdict(set)
-    for bid in covered:
+    for bid in listed | available:
         for key in bench_link_keys(by_id[bid]):
             if key[0] in ("repo", "arxiv", "hf"):
                 related[key].add(bid)
     for c in cands:
-        c["can_suggest"] = (c["adapter_eligible"] and c["id"] not in covered
-                            and c["harbor"] == "none" and not c["done"])
         if c["can_suggest"]:
             other = {i for k in bench_link_keys(by_id[c["id"]]) for i in related.get(k, ())}
             if other:
                 c["related_adapters"] = sorted(other)
     suggested = [{k: c[k] for k in ("id", "name", "area", "sub", "domain_source", "level", "reasons")}
-                 for c in cands if c["can_suggest"] and c["level"] in ("critical", "high")]
+                 for c in cands if c["can_suggest"] and c["level"] in ROUTINE_LEVELS]
+    edition_suggestions = []
+    for bid, row in editions.items():
+        if bid in sampling:
+            row["sampling"] = sampling[bid]
+        if row["can_suggest"] and row["level"] in ROUTINE_LEVELS:
+            b = by_id[bid]
+            edition_suggestions.append({"id": bid, "name": b["name"], **domain(b), "parent": b["parent"],
+                                        "level": row["level"], "score_pct": row["score_pct"],
+                                        "reasons": row["reasons"], "sampling": sampling.get(bid)})
     adapter = {"as_of": st["adapter"].get("as_of"),
                "counts": {"by_sheet_status": {s: dict(sorted(c.items())) for s, c in sorted(by_sheet.items())},
                           "by_priority": dict(sorted(collections.Counter(r["priority"] or "(blank)" for r in arows).items())),
                           "linked": sum(1 for r in arows if r["benchmark"]), "rows": len(arows)},
                "rows": arows,
                "mismatches": [{"sheet": r["sheet"], "row": r["row"], "name": r["name"], "mismatch": r["mismatch"]} for r in arows if r["mismatch"]],
-               "suggested": suggested, "harbor_format": harbor_format}
+               "suggested": suggested, "edition_suggestions": edition_suggestions, "harbor_format": harbor_format}
 
     # ---- new
     def new_item(b):
@@ -392,8 +472,14 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     def index_item(b):
         hs = (st["harbor_status"].get(b["id"]) or {}).get("status")
         source = sources.get(b["id"], {})
-        p = prow.get(b["id"]) or {}
+        p = prow.get(b["id"]) or editions.get(b["id"]) or {}
+        edition = editions.get(b["id"], {})
+        routing = {k: edition[k] for k in ("next_step", "covered_by", "can_suggest", "adapter_eligible",
+                                           "needs_evidence", "sampling", "score_pct", "manual_review") if k in edition}
+        if edition.get("can_suggest") or edition.get("sampling", {}).get("own_step") == "adapt":
+            routing["reasons"] = edition["reasons"]
         return {"id": b["id"], "name": b.get("name"), **domain(b), "mode": b.get("mode"), "published": b.get("published"),
+                **routing, **({"series_only": True} if p.get("series_only") else {}),
                 "state": states[b["id"]], **({"parent": b["parent"]} if b.get("parent") else {}),
                 **({"level": p["level"]} if p else {}), **({"auto_level": p["auto_level"]} if "auto_level" in p else {}),
                 **({"first_seen": b["first_seen"]} if b.get("first_seen") else {}),
@@ -417,10 +503,14 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
              "relation": b.get("relation"), "packaged_by": hs.get("packaged_by"),
              "adapter_prs": hs.get("adapter_prs") if not hs.get("adapter_row") else None,
              "why_not": prof.get("why_not") if prof.get("include") in ("no", "unreadable") else None,
-             "read_at": prof.get("judged_at")}
+             "identity_note": prof.get("identity_note"), "read_at": prof.get("judged_at")}
+        if b["id"] in children:
+            d["children"] = children[b["id"]]
         if b["id"] in editions:
             d.update(assessment=editions[b["id"]], edition=prof["edition"], release=prof["release"],
-                     tasks_count=prof["tasks_count"], design=prof["design"])
+                     design=prof["design"], **evaluation_scope(prof, st.get("score_sources", {}).get(b["id"], ())))
+        elif b["id"] in score_work["unconfirmed_editions"]:
+            d.update(unconfirmed=True, **evaluation_scope(prof))
         details[b["id"]] = {k: v for k, v in d.items() if v}
 
     # ---- meta (sizes are added by main)
@@ -472,18 +562,20 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                        "excluded": counts["excluded"],
                        "unreadable": counts["unreadable"],
                        "levels": {lv: sum(1 for r in prow.values() if r["level"] == lv) for lv in prio.LEVELS},
+                       "series": sum(1 for c in cands if c.get("series_only")),
+                       "unrated": sum(not c["level"] and not c.get("series_only") for c in cands),
                        "done": sum(1 for r in prow.values() if r.get("done"))},
             "sources": sources, "last_run": last_run,
             "edition_review": to_read,
-            "score_review": {**score_work, "follow_up": sum(bool(c.get("follow_up")) for c in cands),
-                             "reread": len(list(queue.follow_ups(prow.values(), profiles, today)))},
+            "research_review": {"queued": len(verify.pending(st)), "unresolved": unresolved},
+            "score_review": {**score_work, "follow_up": sum(bool(c.get("follow_up")) for c in cands)},
             "report_review": {"reports": len(reports), "queued": len(report_work), "items": report_work,
                               "tables": sum(bool(r.get("cells")) and not r.get("last_error") for r in reports),
                               "readings": sum(len(c.get("report_readings", [])) for c in cands),
                               "pending": len(active) - sum(len(c.get("report_readings", [])) for c in cands)},
             "judges": [{"task": t, "backend": b, "model": m, "prompt": p, "rows": n} for (t, b, m, p), n in sorted(judges.items(), key=str)],
             "credits": CREDITS + ([EPOCH_CREDIT] if uses_epoch else [])}
-    evidence = split_evidence(cands)
+    evidence = split_evidence(cands, index, details)
     return {"candidates.json": cands, "areas.json": areas, "adapter.json": adapter, "new.json": new, "index.json": index,
             "details.json": details, **evidence, "meta.json": meta}
 
@@ -538,6 +630,7 @@ def main(argv=None) -> int:
     counts = {"candidates": len(out["candidates.json"]), "index": len(out["index.json"]),
               "new_7": len(out["new.json"]["last_7"]), "new_30": len(out["new.json"]["last_30"]),
               "adapter_rows": len(out["adapter.json"]["rows"]), "suggested": len(out["adapter.json"]["suggested"]),
+              "edition_suggestions": len(out["adapter.json"]["edition_suggestions"]),
               "levels": meta["funnel"]["levels"]}
     common.say("RESULT " + json.dumps({"attempted": len(sizes), "ok": len(sizes), "failed": 0, **counts, "bytes": sizes}))
     return 0

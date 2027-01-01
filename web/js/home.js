@@ -1,14 +1,7 @@
-import { statusStrip } from "./reading.js";
-import { D, candidatesIn, levelCounts } from "./data.js";
-import {
-  esc, num, scoreText, scoreTone, date, areaIcon, AREA_SHORT, AREA_SCOPE, LEVELS, levelLabel, levelChip, priorityReasons, attention, countUp,
-} from "./util.js";
-
-const DOMAIN_HUE = {
-  1: "violet", 2: "cyan", 3: "indigo", 4: "emerald", 5: "sky",
-  6: "teal", 7: "amber", 8: "rose", 9: "fuchsia", 10: "peach", 11: "indigo",
-};
-const weight = (c) => c.critical * 100 + c.high * 10 + c.medium + c.low * 0.1;
+import { mountDomains } from "./domains.js";
+import { mountSelection } from "./selection.js";
+import { D, suggestions } from "./data.js";
+import { esc, num, date } from "./util.js";
 
 const PULSE_STAGES = [
   ["To be taken", "To be taken", "taken"],
@@ -16,28 +9,6 @@ const PULSE_STAGES = [
   ["Under Review", "Under review", "review"],
   ["Merged", "Merged", "merged"],
 ];
-
-function scoreRing(pct) {
-  const has = pct != null;
-  const r = 21, C = 2 * Math.PI * r;
-  const fill = has ? (pct / 100) * C : 0;
-  const tone = !has ? "na" : scoreTone(pct);
-  return `<div class="sring ${tone}" title="${has ? `Best known score: ${scoreText(pct)} (${scoreText(100 - pct)} headroom)` : "No comparable overall score"}">
-    <svg viewBox="0 0 50 50" width="50" height="50"><circle class="sr-bg" cx="25" cy="25" r="${r}"/>${has ? `<circle class="sr-fg" cx="25" cy="25" r="${r}" stroke-dasharray="${fill.toFixed(1)} ${C.toFixed(1)}"/>` : ""}</svg>
-    <span>${has ? scoreText(pct) : "—"}</span>
-  </div>`;
-}
-
-function bindSpotlight(root) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  root.querySelectorAll(".spot-glow").forEach((el) => {
-    el.addEventListener("pointermove", (e) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      el.style.setProperty("--my", `${e.clientY - r.top}px`);
-    });
-  });
-}
 
 function mountWave(el) {
   const end = new Date(D.fresh.today || D.today);
@@ -57,19 +28,19 @@ function mountWave(el) {
     line += ` C${mx.toFixed(1)},${y0.toFixed(1)} ${mx.toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;
   }
   const area = `${line} L${xy[xy.length - 1][0].toFixed(1)},${pad.t + ih} L${xy[0][0].toFixed(1)},${pad.t + ih} Z`;
-  const summary = `<b>${num(D.fresh.last_7.length)}</b> in 7d · ${num(D.fresh.last_30.length)} in 30d`;
+  const summary = `<a href="#/new">${num(D.fresh.last_7.length)} in 7 days</a> · <a href="#/new?range=30">${num(D.fresh.last_30.length)} in 30 days</a>`;
 
   el.innerHTML = `<div class="p-h">
-      <h2>30-day discovery wave</h2>
+      <h2>New benchmarks</h2>
       <span class="wave-read" id="wave-read">${summary}</span>
     </div>
     <svg class="wave-svg" id="wave-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
       <defs>
         <linearGradient id="finWave" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#8b5cf6"/><stop offset="55%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#10b981"/>
+          <stop offset="0%" stop-color="var(--lav)"/><stop offset="55%" stop-color="var(--sky)"/><stop offset="100%" stop-color="var(--mint)"/>
         </linearGradient>
         <linearGradient id="finFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.22"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0.01"/>
+          <stop offset="0%" stop-color="var(--lav)" stop-opacity="0.22"/><stop offset="100%" stop-color="var(--sky)" stop-opacity="0.01"/>
         </linearGradient>
       </defs>
       <path d="${area}" fill="url(#finFill)"/>
@@ -79,7 +50,7 @@ function mountWave(el) {
       <text class="w-ax" x="${pad.l}" y="${H - 4}">${date(pts[0][0], false)}</text>
       <text class="w-ax" x="${W - pad.r}" y="${H - 4}" text-anchor="end">${date(pts[pts.length - 1][0], false)}</text>
     </svg>
-    <div class="mod-foot"><span>Hover curve to scrub daily arrivals</span><a href="#/new">Open arrivals digest →</a></div>`;
+    <div class="mod-foot"><span>Last 30 days</span><a href="#/new?range=30">View new benchmarks →</a></div>`;
 
   const svg = el.querySelector("#wave-svg"), dot = el.querySelector("#w-dot"), guide = el.querySelector("#w-guide"), read = el.querySelector("#wave-read");
   svg.addEventListener("pointermove", (e) => {
@@ -96,180 +67,68 @@ function mountWave(el) {
   });
 }
 
-export function renderFinaleHome(app, openDrawer, onCompare, isCompared) {
-  const f = D.meta.funnel;
+export function renderHome(app, openDrawer) {
   const todo = D.candidates.filter((c) => c.hgroup === "not");
-  const lc = levelCounts(todo);
-  const wideOpen = todo.filter((c) => c.scorePct != null && c.scorePct < 20).length;
+  const scored = todo.filter(c => c.scorePct != null).length;
+  const follow = todo.filter(c => c.follow_up).length;
   const onCards = todo.filter((c) => (c.att.cards || 0) > 0).length;
   const pubCount = todo.filter((c) => c.tasksPublic).length;
   const fresh30 = todo.filter((c) => c.new).length;
 
-  const picks = todo.filter((c) => c.level === "critical").slice(0, 8);
-  let pickIdx = 0;
-
-  const domains = D.areas.map((a) => {
-    const k = a.area == null ? "none" : String(a.area);
-    const allA = candidatesIn(k);
-    const t = allA.filter((c) => c.hgroup === "not");
-    const inC = allA.filter((c) => c.hgroup === "in").length;
-    const goC = allA.filter((c) => c.hgroup === "going").length;
-    return { a, k, allA, todo: t, counts: levelCounts(t), inC, goC, hue: DOMAIN_HUE[a.area] || "sky" };
-  }).sort((x, y) => weight(y.counts) - weight(x.counts));
-
   const A = D.adapter;
+  const picks = suggestions(A).length;
+  const releases = A.harbor_format?.length || 0;
   const stageCounts = PULSE_STAGES.map(([st, label, cls]) => [label, D.currentAdapters.filter(r => (r.current ?? r.status) === st).length, cls]);
 
   const otherStages = D.currentAdapters.length - stageCounts.reduce((sum, [, count]) => sum + count, 0);
 
-  const renderPick = (c) => {
-    if (!c) return "";
-    const cmpOn = isCompared(c.id);
-    const quote = c.spotlight_quote || c.quotes?.highlight || c.quotes?.tasks || "";
-    return `<div class="beam-in">
-      <div class="bm-top">
-        <span class="bm-k"><i class="live-dot"></i>Priority Spotlight · ${pickIdx + 1} / ${picks.length}</span>
-        <div class="bm-nav">
-          <button type="button" class="bm-arr" data-step="-1" aria-label="Previous spotlight">←</button>
-          <button type="button" class="bm-arr" data-step="1" aria-label="Next spotlight">→</button>
-        </div>
-      </div>
-      <div class="bm-head">
-        <div class="bm-id">
-          <div class="bm-meta">${levelChip(c.level, "sm")}<span class="bm-area">${areaIcon(c.area, 13)}${esc(AREA_SHORT[c.area] || "")}</span></div>
-          <h2 class="bm-name">${esc(c.name)}</h2>
-        </div>
-        ${scoreRing(c.scorePct)}
-      </div>
-      <p class="bm-hl">${esc(c.highlight || c.problem || "")}</p>
-      <ul class="bm-reasons">${priorityReasons(c).slice(0, 3).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
-      ${quote ? `<blockquote class="bm-quote">“${esc(quote.slice(0, 128))}${quote.length > 128 ? "…" : ""}”</blockquote>` : ""}
-      <div class="bm-foot">
-        ${attention(c.att)}
-        <div class="bm-acts">
-          <button type="button" class="cmp-btn${cmpOn ? " on" : ""}" data-cmp="${c.id}">${cmpOn ? "✓ Pinned" : "+ Compare"}</button>
-          <button type="button" class="bm-cta" data-inspect="${c.id}">Inspect dossier →</button>
-        </div>
-      </div>
-    </div>`;
-  };
-
   app.innerHTML = `<div class="page wide">
-    <section class="fin-hero">
-      <div class="fh-left">
-        <div class="fh-pill"><span>Harbor Index</span> · ${esc(date(D.meta.today))}</div>
-        <h1><span class="prism-txt">${num(f.benchmarks)}</span> <span>benchmarks tracked</span></h1>
-        <div class="read-strip" aria-label="Review status">${statusStrip({
-          candidate: f.included, not_profiled: f.waiting,
-          unreadable: f.unreadable, excluded: f.excluded
-        })}</div>
-        <div class="fh-actions">
-          <a class="btn-primary" href="#/area/all">Explore unadapted candidates →</a>
-          <a class="btn-glass" href="#/adapters?v=suggest">Suggested (${A.suggested.length})</a>
-        </div>
+    <header class="selection-head">
+      <div>
+        <h1>Research selection</h1>
+        <p>Open a list to plan the work, or select a count to see the benchmarks at each stage.</p>
       </div>
-      <div class="beam-card" id="beam-card">${renderPick(picks[0])}</div>
-    </section>
+      <time datetime="${esc(D.meta.today)}">Updated ${esc(date(D.meta.today))}</time>
+      <a href="#/area/all?h=all">Explore Index →</a>
+    </header>
+    <section id="selection" aria-label="Research selection"></section>
+    <section class="panel domain-map" aria-label="Main candidates by domain"></section>
 
-    <section class="lens-strip" aria-label="Quick Index lenses">
-      <span class="lens-lbl">Not in Harbor yet</span>
-      <a class="lens-pill" href="#/area/all?lv=critical">${levelChip("critical", "plain")} <b>${num(lc.critical)}</b></a>
-      <a class="lens-pill" href="#/area/all?lv=high">${levelChip("high", "plain")} <b>${num(lc.high)}</b></a>
-      <a class="lens-pill" href="#/area/all?lens=open"><i class="ldot mint"></i>Wide headroom &lt;20% <b>${num(wideOpen)}</b></a>
-      <a class="lens-pill" href="#/area/all?lens=cards"><i class="ldot sky"></i>Frontier model cards <b>${num(onCards)}</b></a>
-      <a class="lens-pill" href="#/area/all?pub=1"><i class="ldot indigo"></i>Some or all tasks public <b>${num(pubCount)}</b></a>
-      <a class="lens-pill" href="#/area/all?nw=1" title="Published up to 30 days ago, using first seen if undated"><i class="ldot teal"></i>Age ≤ 30 days <b>${num(fresh30)}</b></a>
-    </section>
-
-    <section class="dom-sec">
-      <div class="sec-h">
-        <div>
-          <h2>Research domains <span class="p-n">${domains.length} areas</span></h2>
-          <p class="sec-sub">Four-star candidates carry the most weight in domain order. Select a benchmark for details or open its domain in Index.</p>
-        </div>
-        <a class="sec-link" href="#/area/all">Explore all in Index →</a>
-      </div>
-      <div class="dgrid">${domains.map((d, i) => {
-        const covPct = Math.round(((d.inC + d.goC) / Math.max(1, d.allA.length)) * 100);
-        const feat = i < 2;
-        const shown = d.todo.slice(0, feat ? 5 : 3);
-        const more = d.todo.length - shown.length;
-        return `<article class="dcard spot-glow ${d.hue}${feat ? " feat" : ""}" style="--i:${i}">
-          <div class="dc-head">
-            <a class="dc-title" href="#/area/${d.k}">
-              <span class="dc-ic">${areaIcon(d.a.area, 18)}</span>
-              <div><h3>${esc(d.a.name)}</h3><p>${esc(AREA_SCOPE[d.a.area] || "")}</p></div>
-            </a>
-            <div class="dc-num"><b>${d.todo.length}</b><span>unadapted</span></div>
-          </div>
-          <div class="dc-bars">
-            <div class="dc-lv">${LEVELS.filter((lv) => d.counts[lv]).map((lv) => `<i class="${lv}" style="flex:${d.counts[lv]}" title="${levelLabel(lv)} · ${d.counts[lv]}"></i>`).join("")}</div>
-            <span class="dc-cov">${covPct}% Harbor cov.</span>
-          </div>
-          <div class="dc-key">${LEVELS.filter((lv) => d.counts[lv]).map((lv) => `<span class="dk">${levelChip(lv, "plain")} ${d.counts[lv]}</span>`).join("")}</div>
-          <ol class="dc-list">${shown.map((c) => `<li>
-            <button type="button" class="dc-row" data-inspect="${c.id}">
-              ${levelChip(c.level, "sm")}
-              <span class="dc-nm">${esc(c.name)}</span>
-              ${c.new ? `<span class="newtag">new</span>` : ""}
-              ${feat && priorityReasons(c).length ? `<em class="dc-why">${esc(priorityReasons(c)[0])}</em>` : ""}
-              ${c.scorePct != null ? `<span class="dc-sc${c.scorePct > 80 ? " hot" : ""}">${scoreText(c.scorePct)}</span>` : ""}
-            </button>
-          </li>`).join("")}</ol>
-          <div class="dc-foot">
-            <span>${more > 0 ? `and ${more} more · ` : ""}${d.inC} in Harbor</span>
-            <a href="#/area/${d.k}">Open in Index →</a>
-          </div>
-        </article>`;
-      }).join("")}</div>
+    <section class="lens-strip" aria-label="Quick Index filters">
+      <span class="lens-lbl">Main candidates outside Harbor</span>
+      <a class="lens-pill" href="#/area/all?lens=scored">Full-set result <b>${num(scored)}</b></a>
+      <a class="lens-pill" href="#/area/all?lens=followup">Result to check <b>${num(follow)}</b></a>
+      <a class="lens-pill" href="#/area/all?lens=cards">Frontier model cards <b>${num(onCards)}</b></a>
+      <a class="lens-pill" href="#/area/all?pub=1">Some or all tasks public <b>${num(pubCount)}</b></a>
+      <a class="lens-pill" href="#/area/all?nw=1" title="Published up to 30 days ago, using first seen if undated">Age ≤ 30 days <b>${num(fresh30)}</b></a>
     </section>
 
     <section class="pulse-row">
-      <div class="panel spot-glow pulse-card">
+      <div class="panel pulse-card">
         <div class="p-h">
-          <h2>Adapter hand-off</h2>
+          <h2>Adapter List</h2>
           <span class="p-n">${num(D.currentAdapters.length)} entries · ${num(A.counts.rows)} sheet rows</span>
           <a class="p-more" href="#/adapters">Open Adapters →</a>
         </div>
-        <div class="p-bar">${stageCounts.map(([label, n, cls]) => `<a class="p-seg ${cls}" style="flex:${Math.max(n, 14)}" href="#/adapters?stage=${cls}" title="${label}: ${n}"><span>${n}</span></a>`).join("")}</div>
+        <div class="p-bar">${stageCounts.filter(([, n]) => n).map(([label, n, cls]) => `<a class="p-seg ${cls}" style="flex:${n}" href="#/adapters?stage=${cls}" title="${label}: ${n}"><span>${n}</span></a>`).join("")}</div>
         <div class="p-legend">${stageCounts.map(([label, n, cls]) => `<span><i class="${cls}"></i>${label} <b>${n}</b></span>`).join("")}
           ${otherStages ? `<span>Other statuses <b>${num(otherStages)}</b></span>` : ""}</div>
         <div class="p-chips">
-          <a class="p-chip lav" href="#/adapters?v=suggest"><b>${A.suggested.length}</b> suggested next</a>
-          <a class="p-chip mint" href="#/adapters?v=format"><b>${(A.harbor_format || []).length}</b> in Harbor format</a>
+          <a class="p-chip lav" href="#/adapters?v=suggest"><b>${num(picks)}</b> suggested adapters</a>
+          <a class="p-chip mint" href="#/adapters?v=format"><b>${num(releases)}</b> main ${releases === 1 ? "entry" : "entries"} with a Harbor release</a>
           <a class="p-chip rose" href="#/adapters?check=1"><b>${A.mismatches.length}</b> to check</a>
         </div>
       </div>
-      <div class="panel spot-glow wave-card" id="wave-slot"></div>
+      <div class="panel wave-card" id="wave-slot"></div>
     </section>
   </div>`;
 
   mountWave(app.querySelector("#wave-slot"));
 
-  const beamCard = app.querySelector("#beam-card");
-  beamCard.addEventListener("click", (e) => {
-    const step = e.target.closest("[data-step]");
-    if (step && picks.length) {
-      pickIdx = (pickIdx + +step.dataset.step + picks.length) % picks.length;
-      beamCard.innerHTML = renderPick(picks[pickIdx]);
-      return;
-    }
-    const cmp = e.target.closest("[data-cmp]");
-    if (cmp) {
-      onCompare(cmp.dataset.cmp);
-      beamCard.innerHTML = renderPick(picks[pickIdx]);
-      return;
-    }
-    const ins = e.target.closest("[data-inspect]");
-    if (ins) openDrawer(ins.dataset.inspect);
+  mountSelection(app.querySelector("#selection"));
+  app.querySelector(".page").addEventListener("click", e => {
+    const btn = e.target.closest("[data-inspect]");
+    if (btn) openDrawer(btn.dataset.inspect);
   });
-
-  app.addEventListener("click", (e) => {
-    if (e.target.closest("#beam-card")) return;
-    const ins = e.target.closest("[data-inspect]");
-    if (ins) openDrawer(ins.dataset.inspect);
-  });
-
-  bindSpotlight(app);
-  countUp(app);
+  mountDomains(app.querySelector(".domain-map"));
 }

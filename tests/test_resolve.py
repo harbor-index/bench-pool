@@ -351,10 +351,10 @@ class Candidates(unittest.TestCase):
             saved = {k: getattr(resolve, k) for k in ("SNAPSHOTS", "SOURCE_DIRS", "load_leaderboards", "load_model_cards", "load_hub", "load_adapter_rows")}
             try:
                 resolve.SNAPSHOTS, resolve.SOURCE_DIRS = snaps, []
-                resolve.load_leaderboards = lambda: [{"name": "Foo Board", "source": LB, "url": "https://llm-stats.com/x", "description": "d", "released": None, "links": []}]
-                resolve.load_model_cards = lambda: []
-                resolve.load_hub = lambda: []
-                resolve.load_adapter_rows = lambda: [{"name": "Baz", "link": "", "description": "x", "domain": "", "mode": "agentic", "earlier": False}]
+                resolve.load_leaderboards = lambda state: [{"name": "Foo Board", "source": LB, "url": "https://llm-stats.com/x", "description": "d", "released": None, "links": []}]
+                resolve.load_model_cards = lambda state: []
+                resolve.load_hub = lambda state: []
+                resolve.load_adapter_rows = lambda state: [{"name": "Baz", "link": "", "description": "x", "domain": "", "mode": "agentic", "earlier": False}]
                 seen = Counter()
                 cs = resolve.build_candidates(resolve.Keys({}), set(), seen)
             finally:

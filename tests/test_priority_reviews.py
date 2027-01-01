@@ -16,6 +16,16 @@ PREVIOUS = {"mode": "manual", "actor": "bob", "to": "low", "issue": 30}
 
 
 class Reviews(unittest.TestCase):
+    def test_rated_edition_can_change_independently(self):
+        index = [INDEX[0], dict(id="bp-000222", state="child", parent="bp-000123", level="high")]
+        text = ISSUE["body"].splitlines()[0].replace("bp-000123", "bp-000222")
+        history = {}
+        self.assertEqual(reviews.apply({**ISSUE, "body": text}, index, history)[0], 1)
+        self.assertEqual(list(history), ["bp-000222"])
+        self.assertEqual(history["bp-000222"][0]["to"], "medium")
+        index[1]["level"] = None
+        self.assertEqual(reviews.apply({**ISSUE, "body": text}, index, {})[0], 0)
+
     def test_batch_and_replay(self):
         history = {"bp-000222": [PREVIOUS]}
         with patch.object(reviews.common, "now", return_value="2026-12-12T12:00:00Z"):

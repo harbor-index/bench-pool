@@ -1,0 +1,10 @@
+Review all runs, including uncertain and incomparable ones. The input has one of two forms.
+
+- With `expected_ids`, return each listed ID exactly once in the `ids` array of a decision. Group IDs only when every decision field is shared.
+- With `table`, read the shared column once. The `columns` list names the cells in each row. Start with one complete decision for the column using `"ids":["all"]`. Use the table's rules for ordinary runs, even if individual scores vary widely. If the setup is unspecified, apply the same uncertainty throughout. Only when a row documents a different setup, append an exception with its ids, the fields that change and a reason. Identify the row detail that changes your judgment. Leave run-specific names and options in their original cells. Do not list the ordinary runs again.
+
+Read the source label, instrument, quoted report and applicable method together. In version, copy the shortest identifying name or edition label exactly as printed in the source row, quoted report or board context. Put explanations in protocol. If the family label leaves the release ambiguous, use unknown. Never borrow a missing label from the target. Dates and model names alone do not identify a split. An exception inherits only the unchanged column fields.
+
+For each task_success decision, identify the words in the supplied row or its board context that establish what the number counts. Give that evidence in reason. A leaderboard rank, a benchmark name and a score range establish neither a success rate nor coverage. A range such as 0–1 alone does not justify unit fraction. An aggregator’s own evaluation protocol applies to runs it evaluated under that protocol. For imported or self-reported scores require evidence connecting that run to the method. A link alone does not describe its contents.
+
+Each ID already binds the model, score, source and supporting text. For count give denominator as a positive integer if documented. Otherwise leave denominator null. Information shared by an evaluation board applies only to runs on that board. Do not borrow another run's settings.

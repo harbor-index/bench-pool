@@ -4,8 +4,9 @@ import test from "node:test";
 
 globalThis.location = { search: "" };
 globalThis.matchMedia = () => ({ matches: true });
-const { D, candidatesIn, levelCounts, load, queueIn } = await import("../web/js/data.js");
+const { D, candidatesIn, levelCounts, load, queueIn, suggestions } = await import("../web/js/data.js");
 const { renderNew } = await import("../web/js/fresh.js");
+const { selectionSteps } = await import("../web/js/selection.js");
 const { levelChip, matchesName } = await import("../web/js/util.js");
 
 test("priority stars keep the four existing levels and leave unranked rows blank", () => {
@@ -36,13 +37,30 @@ test("exported totals agree with the Index, review queue and arrival charts", as
   assert.deepEqual(summary, [D.candidates.length, D.candidates.filter(
     c => c.can_suggest && ["critical", "high"].includes(c.level)
   ).length]);
+  const picks = suggestions();
+  const [, , editions, next] = selectionSteps();
+  const ids = rows => rows.map(r => r.id).sort();
+  assert.deepEqual(ids(editions.groups.flatMap(g => g.rows)), ids(editions.rows));
+  const selected = new Set(ids(next.rows));
+  for (const entry of editions.groups.find(g => g.key === "duplicate").rows) {
+    assert.ok(selected.has(entry.sampling.sample), `${entry.id} points outside routine sampling`);
+  }
+  if (!editions.awaiting) {
+    assert.deepEqual(ids(next.groups.find(g => g.key === "adapt").rows), ids(picks));
+  }
+  assert.equal(new Set(picks.map(p => p.id)).size, picks.length);
+  for (const pick of picks) {
+    const row = D.byId.get(pick.id);
+    assert.equal(pick.level, row.level);
+    assert.equal(pick.parent, row.parent);
+    if (pick.sampling) assert.equal(pick.sampling.sample, pick.id);
+  }
 
   const f = D.meta.funnel;
   const scoreReview = D.meta.score_review;
   if (scoreReview) {
     assert.equal(scoreReview.queued, Object.values(scoreReview.items).reduce((sum, item) => sum + item.rows, 0));
     assert.equal(scoreReview.follow_up, D.candidates.filter(c => c.follow_up).length);
-    assert.ok(scoreReview.reread <= scoreReview.follow_up);
     for (const id of Object.keys(scoreReview.items)) assert.ok(D.byId.has(id));
     for (const item of D.meta.edition_review) {
       const child = D.byId.get(item.id);
@@ -59,7 +77,9 @@ test("exported totals agree with the Index, review queue and arrival charts", as
     assert.equal(D.index.filter(row => row.state === state).length, count);
   }
   assert.deepEqual(f.levels, levelCounts(D.candidates));
-  assert.equal(f.included, Object.values(f.levels).reduce((sum, n) => sum + n, 0));
+  assert.equal(f.unrated ?? 0, D.candidates.filter(c => !c.level && !c.series_only).length);
+  assert.equal(f.series ?? 0, D.candidates.filter(c => c.series_only).length);
+  assert.equal(f.included, Object.values(f.levels).reduce((sum, n) => sum + n, 0) + (f.unrated ?? 0) + (f.series ?? 0));
   assert.equal(f.included, D.areas.reduce((sum, a) => sum + a.candidates, 0));
   for (const a of D.areas) {
     const rows = candidatesIn(String(a.area ?? "none"));

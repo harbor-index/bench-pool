@@ -3,6 +3,7 @@
     OPENAI_BASE_URL=https://.../v1
     OPENAI_API_KEY=...
     OPENAI_MODEL=...
+    OPENAI_REASONING_EFFORT=high  # optional: require this effort from the endpoint
     OPENAI_MAX_TOKENS=24000        # optional: room for the reply, for models that reason at length
     OPENAI_THINKING=off            # optional: ask such a model to skip its long reasoning
 
@@ -25,7 +26,6 @@ from bp import common
 
 RETRY_WAITS = (15, 45, 120, 300, 300)      # seconds; an overloaded endpoint is waited out, not skipped
 RETRY_HTTP = (408, 429, 500, 502, 503, 504, 529)
-EFFORT = "medium"
 _usage_lock = threading.Lock()
 QUOTA_WORDS = re.compile(r"quota|credit|balance|billing|insufficient|payment|exceeded your|out of funds|recharge", re.I)
 
@@ -93,16 +93,21 @@ def complete(system: str, user: str | list, timeout: int = 900, waits=None, *, m
     if not conf:
         raise Unavailable("OPENAI_BASE_URL, OPENAI_API_KEY and OPENAI_MODEL must all be set (in .env or the environment)")
     base, key, model = conf
-    body = {"model": model, "reasoning_effort": EFFORT,
+    effort = os.environ.get("OPENAI_REASONING_EFFORT", "").strip()
+    body = {"model": model, "reasoning_effort": effort or "low",
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     if os.environ.get("OPENAI_THINKING", "").strip().lower() in ("off", "false", "0", "no"):
-        body["enable_thinking"] = False
+        if effort:
+            raise Unavailable("Choose either OPENAI_REASONING_EFFORT or OPENAI_THINKING=off")
+        body.pop("reasoning_effort")
+        body["thinking"] = {"type": "disabled"}
     configured_limit = os.environ.get("OPENAI_MAX_TOKENS", "").strip()
+    limit_key = "max_completion_tokens" if effort else "max_tokens"
     if configured_limit.isdigit():
-        body["max_tokens"] = int(configured_limit)
+        body[limit_key] = int(configured_limit)
     waits = list(RETRY_WAITS if waits is None else waits)
     while True:
-        payload = {**body, "max_tokens": max_tokens} if max_tokens else body
+        payload = {**body, limit_key: max_tokens} if max_tokens else body
         req = urllib.request.Request(base + "/chat/completions", data=json.dumps(payload).encode(),
                                      headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
                                               "User-Agent": common.UA})
@@ -111,7 +116,7 @@ def complete(system: str, user: str | list, timeout: int = 900, waits=None, *, m
                 data = json.loads(resp.read())
         except urllib.error.HTTPError as err:
             detail = err.read().decode("utf-8", "replace")[:300]
-            if err.code == 400 and "reasoning" in detail.lower() and "reasoning_effort" in body:
+            if not effort and err.code == 400 and "reasoning" in detail.lower() and "reasoning_effort" in body:
                 body.pop("reasoning_effort")            # this model takes no effort setting
                 continue
             if max_tokens and err.code in (400, 422) and "max_tokens" in detail.lower():
@@ -147,9 +152,12 @@ def complete(system: str, user: str | list, timeout: int = 900, waits=None, *, m
         if details is None:
             details = {}
         details["finish_reason"] = choice.get("finish_reason")
-        details["max_tokens"] = payload.get("max_tokens")
+        details["effort"] = payload.get("reasoning_effort")
+        details["content_chars"] = len(content) if isinstance(content, str) else 0
+        details["max_tokens"] = payload.get(limit_key)
         if path := os.environ.get("BP_USAGE_FILE"):
             record_usage(path, data, model, **details)
         usage = data.get("usage") or {}
-        details.update(input=usage.get("prompt_tokens"), output=usage.get("completion_tokens"))
+        details.update(model=data.get("model") or model,
+                       input=usage.get("prompt_tokens"), output=usage.get("completion_tokens"))
         return content

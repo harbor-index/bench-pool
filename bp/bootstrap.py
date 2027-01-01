@@ -31,7 +31,7 @@ def review(bench, cache, version, system, stop):
         stop.set()
         raise
     answer = store.parse_json(reply, dict)
-    clean, problems = schema.validate_profile(answer, packet["text"], bench["id"])
+    clean, problems = schema.validate_profile(answer, packet["text"], bench["id"], sections=packet["sections"])
     if clean is None:
         raise ValueError("invalid profile")
     return store.stamp("profile", clean, "api", api.model_name(), version, packet)

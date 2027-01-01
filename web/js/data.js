@@ -12,6 +12,44 @@ export const D = {};
 const publishedReviews = new Map();
 const levelRank = (level) => LEVELS.includes(level) ? LEVELS.indexOf(level) : LEVELS.length;
 
+export const ROUTE_LABELS = {
+  unread: "Awaiting review", unrated: "More evidence needed", defer: "Defer", targeted: "Targeted sampling",
+  pending: "Awaiting edition review", duplicate: "Use another edition", undecided: "Edition undecided", ready: "Ready for task review",
+  adapt: "Needs adaptation", underway: "Listed or in progress", access: "Awaiting task access",
+  grading: "Grading unclear", covered: "Covered by another edition",
+};
+
+function routed(entry) {
+  if (!entry || entry.series_only) return null;
+  let route = entry.next_step || "pending";
+  if (!entry.level) route = entry.needs_evidence ? "unrated" : "unread";
+  else if (entry.level === "low") route = "defer";
+  else if (entry.level === "medium") route = "targeted";
+  return { ...entry, route };
+}
+
+const isEdition = b => b?.parent && b.next_step;
+const evaluations = data => [...data.candidates, ...data.index.filter(isEdition)];
+export const isRoutineLevel = level => ["critical", "high"].includes(level);
+
+export function evaluation(id) {
+  const b = D.byId.get(id);
+  return isEdition(b) ? b : D.cand.get(id);
+}
+
+export function selectionRoute(id) {
+  return routed(evaluation(id));
+}
+
+export function selectionRoutes(data = D) {
+  return evaluations(data).map(routed).filter(Boolean);
+}
+
+export function suggestions(adapter = D.adapter) {
+  return adapter.suggested.concat(adapter.edition_suggestions || [])
+    .sort((a, b) => levelRank(a.level) - levelRank(b.level));
+}
+
 export async function load(onSummary) {
   const meta = await get("meta.json");
   const file = name => get(name, meta.integrity?.[name]);
@@ -37,9 +75,11 @@ export async function load(onSummary) {
     b.att = { cards: b.model_cards || 0, stars: b.stars || 0, cites: b.citations || 0, boards: b.leaderboards || 0 };
   }
   publishedReviews.clear();
-  for (const c of candidates) {
-    c.auto_level ??= c.level;
+  for (const c of evaluations(D)) {
+    if (!("auto_level" in c)) c.auto_level = c.level;
     if (c.manual_review) publishedReviews.set(c.id, c.manual_review);
+  }
+  for (const c of candidates) {
     const s = c.signals || {};
     c.att = {
       cards: s.model_cards || 0,
@@ -50,8 +90,7 @@ export async function load(onSummary) {
     c.attVal = attScore(c.att);
     c.hgroup = harborGroup(c.harbor);
     c.tasksPublic = ["public", "partial"].includes((c.release || {}).tasks);
-    c.scorePct = Number.isFinite(c.score_pct) && c.score_pct >= 0 && c.score_pct <= 100
-      && !["Unknown", "Hard to Define"].includes(c.saturation) ? c.score_pct : null;
+    c.scorePct = c.best && Number.isFinite(c.score_pct) ? c.score_pct : null;
   }
 
   D.children = new Map();
@@ -85,25 +124,37 @@ export async function load(onSummary) {
 
 export function applyReviews(history) {
   let changed = false;
-  for (const c of D.candidates) {
+  for (const c of evaluations(D)) {
     const b = D.byId.get(c.id);
-    if (b?.state !== "candidate" || !LEVELS.includes(c.auto_level)) continue;
+    if (!LEVELS.includes(c.auto_level)) continue;
     const last = history == null ? publishedReviews.get(c.id) : history[c.id]?.at(-1);
     const review = last?.mode === "manual" && LEVELS.includes(last.to) ? last : undefined;
     const level = review?.to ?? c.auto_level;
     if (c.level !== level || c.manual_review?.at !== review?.at) changed = true;
     c.level = b.level = level;
     c.manual_review = review;
-    if (review) b.auto_level = c.auto_level;
-    else delete b.auto_level;
+    if (!c.parent) {
+      if (review) b.auto_level = c.auto_level;
+      else delete b.auto_level;
+    }
   }
   if (!changed) return false;
+
+  // Reapply the saved edition comparison to the final priorities, including manual edits.
+  for (const entry of evaluations(D)) {
+    const choice = entry.sampling;
+    if (!choice?.options) continue;
+    choice.sample = choice.options.find(id => isRoutineLevel(D.byId.get(id)?.level)) ?? entry.id;
+    entry.next_step = choice.sample === entry.id ? choice.own_step : "duplicate";
+    entry.can_suggest = entry.next_step === "adapt";
+  }
 
   D.candidates.sort((a, b) => levelRank(a.level) - levelRank(b.level)
     || (b.published || b.first_seen || "").localeCompare(a.published || a.first_seen || "")
     || a.id.localeCompare(b.id));
   D.rank = new Map(D.candidates.map((c, i) => [c.id, i]));
   D.meta.funnel.levels = levelCounts(D.candidates);
+  D.meta.funnel.unrated = D.candidates.filter(c => !c.level && !c.series_only).length;
   for (const area of D.areas) {
     area.levels = levelCounts(D.candidates.filter((c) => c.area === area.area));
   }
@@ -112,17 +163,18 @@ export function applyReviews(history) {
   }
 
   const { rows, harbor_format } = D.adapter;
-  for (const row of rows) row.level = D.cand.get(row.parent || row.benchmark)?.level ?? null;
-  for (const item of harbor_format) item.level = D.cand.get(item.id)?.level ?? null;
+  for (const row of rows) row.level = D.byId.get(row.benchmark)?.level ?? null;
+  for (const item of harbor_format) item.level = D.byId.get(item.version || item.id)?.level ?? null;
   harbor_format.sort((a, b) => {
     const group = a.by.localeCompare(b.by) || levelRank(a.level) - levelRank(b.level);
     if (group) return group;
     const x = a.name.toLowerCase(), y = b.name.toLowerCase();
     return x < y ? -1 : x > y ? 1 : 0;
   });
-  D.adapter.suggested = D.candidates
-    .filter((c) => c.can_suggest && ["critical", "high"].includes(c.level))
+  const suggested = c => c.can_suggest && isRoutineLevel(c.level);
+  D.adapter.suggested = D.candidates.filter(suggested)
     .map(({ id, name, area, sub, domain_source, level, reasons }) => ({ id, name, area, sub, domain_source, level, reasons }));
+  D.adapter.edition_suggestions = D.index.filter(b => isEdition(b) && suggested(b));
   return true;
 }
 

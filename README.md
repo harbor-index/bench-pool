@@ -10,28 +10,23 @@ It is updated automatically once a day.
 
 ## What it does
 
-Every day it
-
-1. collects new records from [Benchmark Radar](https://benchmark-radar.org/) and from its own
-   searches of arXiv, Hugging Face, GitHub, lab blogs and Harbor Hub;
-2. keeps the ones that are benchmarks, and groups versions, subsets and ports under their parent;
-3. finds each benchmark's own repository and dataset;
-4. reads the paper and the repository and records short facts: what it tests, whether the tasks
-   are public, how answers are verified, whether reference solutions and run logs are released,
-   how the tasks were made, the best reported score. Every fact carries a quote from the text;
-   what the text does not say is recorded as "not stated";
-5. compares scores from the benchmark, model cards, leaderboards and release reports under the same rules,
-   and links the benchmark to the team's Adapter List, adapter pull requests and Harbor releases;
-6. shows a priority of one to four stars and the reasons behind it.
-
-The first cut is loose: a benchmark is included when someone other than its authors would care
-about it. Weaknesses are judged later, when an adapter is considered.
+1. Discover benchmarks in [Benchmark Radar](https://benchmark-radar.org/), papers, repositories,
+   data cards, model releases, leaderboards and Harbor Hub.
+2. Identify the project and group related editions. Look for reasons to include it across domains.
+3. Read the authors' material for the tasks, access, grading, and changes between releases.
+   Each claim links to the source that supports it.
+4. Review scores against the exact edition and protocol. Show the highest supported success rate
+   on the full evaluation alongside the original results.
+5. Decide how soon to sample tasks from each edition. Stars indicate whether to sample
+   first, routinely, selectively or later. Each decision links to its evidence.
+6. Compare related editions to choose which tasks to sample. Check the team's Adapter List,
+   pull requests and Harbor releases before suggesting adaptations.
 
 ## What is on the site
 
 | Page | Shows |
 |---|---|
-| Overview | Top-priority candidates and research areas |
+| Overview | Which tasks merit sampling, how editions overlap and where to find or adapt them |
 | Index | Every benchmark in an area, with filters, and its facts and reasons beside the list |
 | Adapters | Three separate things: the team's Adapter List as it is, what the pool suggests adapting next, and what is already in Harbor format |
 | New | What arrived in the past 7 or 30 days |
@@ -54,25 +49,34 @@ Python 3.10 or later, standard library only.
     python3 -m bp check              # cases with known answers
     python3 -m unittest discover -s tests -t .
 
-Keys go in `.env` (see `.env.example`). The model steps need an OpenAI-compatible endpoint; the
-rest runs without one and leaves new benchmarks as "not read yet".
+Configure an OpenAI-compatible endpoint in `.env` (see `.env.example`) for model stages.
+`python3 -m bp daily --skip-model` runs the other stages.
 
-### Refresh existing candidates
+### Reviewing updates
 
-Use `python3 -m bp plan --json` to list pending profiles, release reports and
-external results. This reads local files without contacting sources or models.
-A missing local page does not invalidate a saved review.
+`python3 -m bp plan --json` lists pending profiles, reports, scores and research reviews offline.
+Daily handles new and changed material. By default it adds up to three new edition reads and
+16 profile upgrades. It budgets two release reports, ten score batches and 32 reviews shared
+between ratings and edition comparisons.
+Daily also checks up to 24 benchmarks for new sources, prioritizing changed links.
+Each score batch covers one set of documents, one leaderboard column or up to 16 separate results.
+A new run on a leaderboard queues just that row. Changing the shared evaluation rules reopens the affected rows.
+The [review records](docs/design.md#review-records) preserve inputs, answers and validation decisions.
 
-**Actions → daily** picks up new and changed evidence. The default schedule
-reserves up to three edition reviews and three evidence checks per run. A positive
-profile budget replaces those limits with a single cap on pending profiles.
-Reports and score batches have independent budgets. A score batch covers up
-to 16 rows for one benchmark. Leave **Upgrade older report reviews** unchecked
-for new or changed documents. The upgrade option revisits unchanged documents
-with the latest reader and can process many reports in one run.
+To try a selection after collection and resolution, use a separate checkout. Put one ID
+per line in `ids.txt`, including any editions to review. The same command checks linked
+leaderboards, follows their citations and looks for supporting papers and model cards.
 
-Use [Benchmark Backfill](docs/design.md#benchmark-backfill) for the profile
-migration. Daily updates reuse the existing state.
+    python3 -m bp daily --ids-file ids.txt --profile-limit 2 --score-limit 2 --verify-limit 2
+
+This starts at profiling and skips repository scans. Only the listed IDs get individual
+reviews. A comparison can also use existing evidence from other editions in the same family.
+It checks the rebuilt site against local data. Sample runs cannot request a deployment
+or launch a continuation. Repeat the command to resume pending work. Run
+`python3 -m bp check` on the complete catalogue to test pool-wide expectations.
+
+Use [Benchmark Backfill](docs/design.md#benchmark-backfill) to refresh the catalogue.
+Review the distribution and site preview before publishing the selected checkpoint.
 
 ## More
 

@@ -237,6 +237,7 @@ __marimo__/
 
 # second version: derived files rebuilt every run
 /data/work/
+/data/state/*.jsonl.pending/
 
 /auth/.wrangler/
 /auth/.dev.vars*

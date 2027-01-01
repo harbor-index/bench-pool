@@ -10,11 +10,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from bp import check, health as H  # noqa: E402
+from bp import check, daily, health as H  # noqa: E402
 
 
 def st(name, exit=0, **result):
@@ -31,6 +32,11 @@ def codes(findings, level=None):
 
 
 class ModelStage(unittest.TestCase):
+    def test_waiting_for_original_sources_is_not_a_failed_model_call(self):
+        rec = run("r", [st("review-scores", selected=0, reviewed=0, attempted=0, ok=0, missing_sources=1)])
+        self.assertFalse(H.model_findings(rec))
+        self.assertIn("source_pending", codes(H.stage_findings(rec, None), "warning"))
+
     def test_2026_12_05_is_red(self):
         """0 of 80 screened, 0 of 57 judged, refused for lack of credit: the run must fail and say why."""
         rec = run("r", [
@@ -48,8 +54,10 @@ class ModelStage(unittest.TestCase):
         self.assertEqual(codes(found, "error"), ["model_silent"])
         self.assertIn("every answer failed", found[0]["text"])
 
-    def test_unreadable_and_fixed_count_as_answers(self):
+    def test_fixed_answers_count_and_unreadable_inputs_do_not_mask_refusals(self):
         self.assertEqual(H.model_findings(run("r", [st("profile", attempted=5, ok=0, fixed=2, unreadable=3)])), [])
+        found = H.model_findings(run("r", [st("profile", exit=3, attempted=0, ok=0, unreadable=3)]))
+        self.assertEqual(codes(found, "error"), ["model_silent"])
 
     def test_nothing_due_is_fine(self):
         self.assertEqual(H.model_findings(run("r", [st("screen", attempted=0, ok=0)])), [])
@@ -86,6 +94,16 @@ class Counts(unittest.TestCase):
 
 
 class Sources(unittest.TestCase):
+    def test_exit_zero_does_not_hide_partial_results(self):
+        rec = run("r", [st("collect-boards", boards=2, failed=3), st("profile", source_errors=1),
+                        st("signals", failed=2, problems=["429"]), st("link", scan_errors=1),
+                        st("links", papers={"incomplete": 1}), st("review-scores", incomplete=1, unresolved=1),
+                        st("collect-reports", feed_errors=1)])
+        warnings = H.stage_findings(rec, None)
+        self.assertCountEqual(codes(warnings, "warning"), ["boards_partial", "judge_partial", "signals_partial",
+                                                         "scans_partial", "links_partial", "scores_partial", "scores_unresolved", "feed_partial"])
+        self.assertIn("429", str(warnings))
+
     def rec(self, rid, arxiv):
         return run(rid, [st("collect-sources", connectors={"arxiv": {"fetched": arxiv, "written": arxiv, "failed": 0},
                                                             "github": {"fetched": 5, "written": 5, "failed": 0}}),
@@ -144,7 +162,7 @@ class Export(unittest.TestCase):
 
 class Stages(unittest.TestCase):
     def test_partial_sources_and_pending_rows_are_visible(self):
-        record = run("a", [st("collect-boards", failed=2), st("collect-reports", feed_errors=1),
+        record = run("a", [st("collect-boards", boards=1, failed=2), st("collect-reports", feed_errors=1),
                            st("review-scores", queued=37, reviewed=15, waiting=21, incomplete=1)])
         findings = H.stage_findings(record, None)
         self.assertIn("boards_partial", codes(findings))
@@ -177,7 +195,7 @@ class Main(unittest.TestCase):
         self.state.mkdir()
         self.out.mkdir()
         for name in ("benchmarks", "profiles", "signals"):
-            (self.state / f"{name}.jsonl").write_text('{"id":"a"}\n' * 10)
+            (self.state / f"{name}.jsonl").write_text('{"id":"a","name":"A"}\n' * 10)
         for name in H.EXPORT_FILES:
             (self.out / name).write_text("x" * 100)
         (self.out / "meta.json").write_text(json.dumps({"padding": "x" * 100}))
@@ -226,7 +244,7 @@ class Main(unittest.TestCase):
         steps = [st("collect-sources", exit=1), st("export", candidates=10), st("check")]
         _, output = self.call(run("today", steps))
         self.assertTrue(json.loads(output.split("RESULT ")[-1])["publishable"])
-        (self.state / "benchmarks.jsonl").write_text('{"id":"a"}\n')
+        (self.state / "benchmarks.jsonl").write_text('{"id":"a","name":"A"}\n')
         _, output = self.call(run("tomorrow", steps))
         self.assertFalse(json.loads(output.split("RESULT ")[-1])["publishable"])
 
@@ -237,6 +255,82 @@ class Main(unittest.TestCase):
                 code, output = self.call(run("today", [st("export"), *check]))
                 self.assertEqual(code, 1)
                 self.assertFalse(json.loads(output.split("RESULT ")[-1])["publishable"])
+
+    def test_direct_boards_must_reach_the_export_even_when_the_catalogue_is_cached(self):
+        steps = [st("export", candidates=10), st("check")]
+        for i, failed in enumerate((dict(stage="collect-boards", exit=1, result=None),
+                                    st("collect-boards", boards=0), st("collect-boards", boards=2))):
+            code, output = self.call(run(f"failure-{i}", [failed, *steps]))
+            self.assertEqual(code, 1)
+            self.assertFalse(json.loads(output.split("RESULT ")[-1])["publishable"])
+
+        (self.out / "meta.json").write_text(json.dumps({"sources": {"direct": {"source": {"boards": 2}}}}))
+        for i, recovered in enumerate((st("collect-boards", exit=1, ok=0, failed=1, boards=2),
+                                       st("collect-boards", attempted=0, ok=0, reused=2, boards=2),
+                                       st("collect-boards", boards=2))):
+            code, output = self.call(run(f"recovered-{i}", [recovered, *steps]))
+            self.assertEqual(code, 0, output)
+            self.assertTrue(json.loads(output.split("RESULT ")[-1])["publishable"])
+
+    def test_total_model_failure_blocks_publication_but_partial_batches_can_be_saved(self):
+        steps = [st("export", candidates=10), st("check")]
+        for name in ("screen", "profile", "read-reports", "review-scores"):
+            failed = st(name, exit=1, ok=0, failed=1)
+            code, output = self.call(run(name, [failed, *steps]))
+            self.assertEqual(code, 1)
+            self.assertFalse(json.loads(output.split("RESULT ")[-1])["publishable"])
+        partial = st("review-scores", exit=1, ok=0, failed=1, selected=2, reviewed=1, incomplete=1)
+        code, output = self.call(run("partial", [partial, *steps]))
+        self.assertEqual(code, 0)
+        self.assertTrue(json.loads(output.split("RESULT ")[-1])["publishable"])
+
+    def test_resuming_or_upgrading_cannot_erase_a_published_board_catalogue(self):
+        self.meta.write_text(json.dumps({"sources": {"direct": {"board": {"boards": 2}}}}))
+        for steps in ([], [st("export"), st("check")]):
+            code, output = self.call(run("resume", steps, partial=True))
+            self.assertEqual(code, 1)
+            self.assertIn("lost all previously published", output)
+        # A collection-only dry check has not exported this catalogue yet.
+        self.assertEqual(self.call(run("collect", [st("collect-boards", boards=2)], partial=True))[0], 0)
+
+    def test_a_valid_sample_stays_local(self):
+        self.meta.write_text(json.dumps({"files": {"candidates.json": 20000}}))
+        record = run("sample", [st("export"), st("check")], partial=True)
+        record["options"] = {"sample": True}
+        code, text = self.call(record)
+        self.assertEqual(code, 0, text)
+        self.assertFalse(json.loads(text.split("RESULT ")[-1])["publishable"])
+
+    def test_health_error_cannot_enable_the_workflow_export_flag(self):
+        output = self.state / "outputs"
+        with (patch.dict(os.environ, GITHUB_OUTPUT=str(output)), contextlib.redirect_stdout(io.StringIO()),
+              patch.object(daily, "run_stage", return_value=st("health", exit=1, publishable=True))):
+            self.assertEqual(daily.main(["--only", "health", "--logs", str(self.state)]), 1)
+        self.assertFalse(output.exists())
+
+    def test_deadline_leaves_unfinished_reviews_for_the_next_daily_budget(self):
+        output = self.state / "outputs"
+        with (patch.dict(os.environ, GITHUB_OUTPUT=str(output), BP_PROFILE_DEADLINE="0"),
+              contextlib.redirect_stdout(io.StringIO()),
+              patch.object(daily, "run_stage", side_effect=lambda name, *_: st(name, publishable=True)) as ran):
+            self.assertEqual(daily.main(["--from", "collect-evidence", "--logs", str(self.state)]), 0)
+        self.assertEqual([c.args[0] for c in ran.call_args_list], ["priority", "export", "check", "health"])
+        self.assertEqual(output.read_text(), "exported=true\n")
+
+    def test_invalid_metadata_is_reported_without_rewriting_the_file(self):
+        meta = self.out / "meta.json"
+        meta.write_text("{")
+        code, output = self.call(run("bad", [st("export"), st("check")]))
+        self.assertEqual(code, 1)
+        self.assertFalse(json.loads(output.split("RESULT ")[-1])["publishable"])
+        self.assertEqual(meta.read_text(), "{")
+
+    def test_missing_or_invalid_result_is_not_a_success(self):
+        for lines in ([], ["RESULT []"], ["RESULT malformed"]):
+            missing = dict(stage="profile", exit=0, result=daily.parse_result(lines))
+            code, output = self.call(run("missing", [missing, st("export"), st("check")]))
+            self.assertEqual(code, 1)
+            self.assertFalse(json.loads(output.split("RESULT ")[-1])["publishable"])
 
     def test_standalone_check_requires_a_passing_case(self):
         cases = self.state / "cases.json"

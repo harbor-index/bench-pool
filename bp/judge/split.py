@@ -3,7 +3,7 @@
     python3 -m bp.judge.split            # every unanswered batch in data/work/judge/profile
 
 Writes data/work/judge/read/<batch>/{instructions.md, answer_shape.json, items.json, <id>.txt}.
-Lines are wrapped at 400 characters so a file viewer shows all of them; the quote check ignores line breaks.
+Lines are wrapped at 400 characters so a file viewer shows all of them.
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def main() -> int:
         index = []
         for item in batch["items"]:
             lines = []
-            for line in item["text"].split("\n"):
+            for line in item["reading"].split("\n"):
                 lines += textwrap.wrap(line, 400, break_long_words=True, replace_whitespace=False, drop_whitespace=False) or [""]
             file = folder / f"{item['id']}.txt"
             file.write_text("\n".join(lines))

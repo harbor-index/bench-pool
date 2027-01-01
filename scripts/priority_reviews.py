@@ -31,7 +31,8 @@ def api(path, data=None, *, method=None, raw=False):
 
 
 def apply(issue, index, history):
-    automatic = {row["id"]: row.get("auto_level", row.get("level")) for row in index if row["state"] == "candidate"}
+    automatic = {row["id"]: row.get("auto_level", row.get("level")) for row in index
+                 if row["state"] in ("candidate", "child") and not row.get("series_only")}
     seen, results = set(), []
     saved = 0
     now = common.now()

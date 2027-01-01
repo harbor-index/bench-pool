@@ -1,7 +1,7 @@
 /* New arrivals: interactive 30-day bar chart (hover tooltip + click a day to filter),
    candidate digest grouped by level with direct drawer inspection, and unread breakdown by area. */
 import { D } from "./data.js";
-import { esc, num, scoreText, plural, date, areaIcon, LEVELS, levelChip, priorityReasons, attention, attScore, modeWord, setQuery, harborChip, bindSheen, fillList } from "./util.js";
+import { esc, num, scoreText, plural, date, areaIcon, PRIORITY_FILTERS, priorityKey, levelLabel, LEVEL, levelChip, priorityReasons, attention, attScore, modeWord, setQuery, harborChip, bindSheen, fillList } from "./util.js";
 
 function buildDaySeries(range) {
   const end = new Date(D.fresh.today || D.today);
@@ -25,6 +25,11 @@ function digestItem(c) {
 }
 
 export function renderNew(app, q, openDrawer) {
+  function show(next) {
+    setQuery(next);
+    renderNew(app, next, openDrawer);
+  }
+
   const range = q.range === "30" ? 30 : 7;
   const series = buildDaySeries(range);
   const pickDay = series.some(([day]) => day === q.day) ? q.day : "";
@@ -32,7 +37,7 @@ export function renderNew(app, q, openDrawer) {
   if (pickDay) items = items.filter((x) => String(x.first_seen || "").slice(0, 10) === pickDay);
 
   const cands = items.filter((x) => x.state === "candidate").map((x) => D.cand.get(x.id)).filter(Boolean);
-  const groups = new Map(LEVELS.map(lv => [lv, cands.filter(c => c.level === lv)]));
+  const groups = new Map(PRIORITY_FILTERS.map(lv => [lv, cands.filter(c => priorityKey(c) === lv)]));
   const pending = items.filter((x) => x.state === "not_profiled");
   const unreadable = items.filter((x) => x.state === "unreadable").length;
   const excluded = items.filter((x) => x.state === "excluded").length;
@@ -72,9 +77,9 @@ export function renderNew(app, q, openDrawer) {
     </header>
     <div class="newgrid">
       <div>
-        ${cands.length ? LEVELS.map((lv) => {
+        ${cands.length ? [...groups.keys()].map((lv) => {
           const l = groups.get(lv);
-          return l.length ? `<section class="lvgroup"><h2>${lv ? levelChip(lv) : "Unrated"}<span class="muted">${l.length}</span></h2>
+          return l.length ? `<section class="lvgroup"><h2>${LEVEL[lv] ? levelChip(lv) : levelLabel(lv)}<span class="muted">${l.length}</span></h2>
             <ul class="digest" data-level="${lv}"></ul></section>` : "";
         }).join("") : `<p class="quiet-line">No candidates yet.</p>`}
 
@@ -117,16 +122,12 @@ export function renderNew(app, q, openDrawer) {
   svg.addEventListener("click", (e) => {
     const g = e.target.closest(".dbar"); if (!g) return;
     const nextDay = pickDay === g.dataset.day ? "" : g.dataset.day;
-    const q2 = { range: range === 30 ? "30" : "", day: nextDay };
-    setQuery(q2);
-    renderNew(app, q2, openDrawer);
+    show({ range: range === 30 ? "30" : "", day: nextDay });
   });
 
   const clearBtn = app.querySelector("#clear-day");
   if (clearBtn) clearBtn.addEventListener("click", () => {
-    const q2 = { range: range === 30 ? "30" : "" };
-    setQuery(q2);
-    renderNew(app, q2, openDrawer);
+    show({ range: range === 30 ? "30" : "" });
   });
 
   app.querySelector("#range").addEventListener("click", (e) => {
@@ -136,9 +137,7 @@ export function renderNew(app, q, openDrawer) {
   app.querySelector(".byarea-new").addEventListener("click", (e) => {
     const b = e.target.closest("[data-open]"); if (!b) return;
     const k = b.dataset.open;
-    const q2 = { range: range === 30 ? "30" : "", day: pickDay, open: open === k ? "" : k };
-    setQuery(q2);
-    renderNew(app, q2, openDrawer);
+    show({ range: range === 30 ? "30" : "", day: pickDay, open: open === k ? "" : k });
   });
   app.querySelector(".newgrid").addEventListener("click", (e) => {
     const ins = e.target.closest("[data-inspect]");

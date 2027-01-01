@@ -243,7 +243,8 @@ class TopRow(unittest.TestCase):
     def test_sparse_board_page_shared_and_cached(self):
         url = "https://artificialanalysis.ai/evaluations/example"
         board = dict(source="Artificial Analysis", url=url, description="Coding", scores=[{}, {}])
-        html = ("<script>score 99</script><p>Accuracy counts tasks solved in one attempt.</p>"
+        html = ("<script>score 99</script><div><button aria-pressed='true'>Full</button></div>"
+                "<p>Accuracy counts tasks solved in one attempt.</p>"
                 "<table><tr><td>A score from an unrelated model on a different task</td></tr></table>")
         entries = [dict(board), dict(board), dict(board, url=url + "-empty", scores=[]),
                    dict(board, url=url + "-complete", scores=[dict(protocol="single pass")]),
@@ -253,9 +254,32 @@ class TopRow(unittest.TestCase):
             radar.add_board_context(entries)
             radar.add_board_context([dict(board)])
         fetch.assert_called_once()
-        self.assertEqual(entries[0]["context"], "Coding\nAccuracy counts tasks solved in one attempt.")
+        self.assertEqual(entries[0]["context"], "Coding\n[selected] Full\nAccuracy counts tasks solved in one attempt.")
         self.assertEqual(entries[1]["context_url"], url)
         self.assertTrue(all("context" not in b for b in entries[2:]))
+
+    def test_method_fetch_does_not_depend_on_summary_length(self):
+        base = "https://llm-stats.com/benchmarks/"
+        boards = [dict(source="LLM Stats", url=base + name, description="Topic " * 50, scores=[{}])
+                  for name in ("one", "two")]
+        page = "<p>The average percentage of questions answered correctly.</p>"
+        with tempfile.TemporaryDirectory() as tmp, patch.object(radar, "RADAR", Path(tmp)), \
+                patch.object(radar.common, "fetch_text", return_value=page) as fetch:
+            radar.add_board_context([dict(b) for b in boards], limit=1)
+            radar.add_board_context(boards, limit=1)
+        self.assertEqual(fetch.call_count, 2)
+        self.assertTrue(all("answered correctly" in board["context"] for board in boards))
+
+    def test_run_details_and_model_release_do_not_replace_each_other(self):
+        a, b = radar.board_scores([
+            dict(model="M", model_release_date="2025-02-14", started_at="2026-03-04T08:00:00Z",
+                 source_link="https://example.org/edition", shots=0, notes="No tools", score=0.3),
+            dict(model="N", run_date="2026-02-01", source="Official report", score=0.9)
+        ], {})["scores"]
+        self.assertEqual((a["date"], a["model_released"], a["shots"], a["notes"]),
+                         ("2026-03-04", "2025-02-14", 0, "No tools"))
+        self.assertEqual((a["run_source"], b["run_source"], b["date"]),
+                         ("https://example.org/edition", "Official report", "2026-02-01"))
 
     def test_epoch_preserves_scores_and_separates_release_date(self):
         archive = io.BytesIO()

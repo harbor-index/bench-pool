@@ -414,6 +414,20 @@ class Build(unittest.TestCase):
 
 
 class ScanCache(unittest.TestCase):
+    def test_missing_scan_reuses_only_matching_evidence_until_a_complete_rescan(self):
+        b = bench("b", "Example", repo="o/r")
+        key = ("github", "o/r")
+        def build(scans, prior=None):
+            rows, _ = link.build([b], {}, {}, [], scans, verbose=False, previous=prior)
+            return rows[0]
+        good = build({key: {"task_dirs": 1, "examples": ["task"]}})
+        self.assertEqual(good["status"], "authors_harbor")
+        for scans in ({}, {key: {"error": "429"}}, {key: {"truncated": True}}):
+            self.assertEqual(build(scans, {"b": good}), good)
+        self.assertEqual(build({key: {"files": 7}}, {"b": good})["status"], "none")
+        b["repo"] = "o/new"
+        self.assertEqual(build({}, {"b": good})["status"], "none")
+
     def test_failed_rescan_keeps_good_answer(self):
         import tempfile
         from pathlib import Path
@@ -426,6 +440,9 @@ class ScanCache(unittest.TestCase):
             self.assertEqual(res["task_dirs"], 3)
             self.assertIn("last_attempt", res)
             self.assertTrue(link.scan_hit(res))
+            self.assertEqual(res["last_attempt"]["note"], "500 boom")
+            self.assertEqual(res["checked"], good["checked"])
+            self.assertFalse(link.scan_due(res))
             self.assertEqual(link.common.read_json(link.scan_path("github", "o/r"))["task_dirs"], 3)
             # with no earlier answer, the error is stored as an error, not as "no task files"
             with mock.patch.object(link, "scan_github", side_effect=link.FetchError("u", 500, "boom")):

@@ -1,45 +1,82 @@
 name: Benchmark Backfill
+run-name: Benchmark Backfill · ${{ inputs.mode }} ${{ inputs.checkpoint }}
 
 on:
   workflow_dispatch:
     inputs:
-      start_fresh:
-        description: Start from scratch and re-evaluate all eligible benchmarks
-        type: boolean
-        default: false
-
-permissions:
-  contents: write
-  actions: write
-  pages: write
-  id-token: write
+      mode:
+        description: Start a new review, resume saved work, or publish a checked preview
+        type: choice
+        options: [resume, start, publish]
+        default: resume
+        required: true
+      checkpoint:
+        description: Checkpoint ID from the run summary (leave blank for start)
+        type: string
 
 concurrency:
   group: daily
-  cancel-in-progress: false
+  queue: max
+
+env:
+  WORK: data/work/backfill
+  MODE: ${{ inputs.mode }}
+  CHECKPOINT: ${{ inputs.checkpoint }}
 
 jobs:
-  backfill:
-    if: github.ref == 'refs/heads/main'
+  review:
+    if: github.ref == 'refs/heads/main' && inputs.mode != 'publish'
     runs-on: ubuntu-latest
     timeout-minutes: 345
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    env:
-      WORK: data/work/backfill
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Check catalogue
+      - name: Check review settings
+        env:
+          BASE_URL: ${{ secrets.BACKFILL_BASE_URL }}
+          API_KEY: ${{ secrets.BACKFILL_API_KEY }}
+          MODEL: ${{ vars.BACKFILL_MODEL }}
+          EFFORT: ${{ vars.BACKFILL_REASONING_EFFORT || 'high' }}
+          CHECKPOINT_KEY: ${{ secrets.BACKFILL_CHECKPOINT_KEY }}
         run: |
-          if [ -f data/bootstrap/profile-4.json ]; then
-            echo "This catalogue has already been migrated. Use daily for incremental updates."
+          if [ -f data/bootstrap/profile-10.json ]; then
+            echo "::error::This catalogue has already been migrated. Use daily for incremental updates."
             exit 1
           fi
-          echo "BASE=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
-          echo "KEY=backfill-${{ hashFiles('data/state/benchmarks.jsonl', 'data/state/profiles.jsonl', 'data/ids.json', 'bp/judge/prompts/**') }}" >> "$GITHUB_ENV"
+          if [[ "$MODE" == start && -n "$CHECKPOINT" ]]; then
+            echo "::error::Choose resume to continue from a checkpoint."
+            exit 1
+          fi
+          : "${BASE_URL:?Set the BACKFILL_BASE_URL secret}"
+          : "${API_KEY:?Set the BACKFILL_API_KEY secret}"
+          : "${MODEL:?Set the BACKFILL_MODEL variable}"
+          : "${CHECKPOINT_KEY:?Set the BACKFILL_CHECKPOINT_KEY secret}"
+          printf '%s\n' "$(git rev-parse HEAD:bp)" "$MODEL" "$EFFORT" > "$RUNNER_TEMP/reader"
+          echo "CATALOGUE=${{ hashFiles('data/ids.json', 'data/state/benchmarks.jsonl*', 'data/state/screen.jsonl*', 'data/state/found_links.jsonl*') }}" >> "$GITHUB_ENV"
+
+      - name: Restore source downloads
+        if: inputs.mode == 'start'
+        uses: actions/cache/restore@v4
+        with:
+          path: data/raw
+          key: raw-${{ github.run_id }}
+          restore-keys: raw-
+      - name: Restore review progress
+        if: inputs.mode == 'resume'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECKPOINT_KEY: ${{ secrets.BACKFILL_CHECKPOINT_KEY }}
+        run: |
+          bash scripts/backfill-checkpoint.sh restore
+          cmp -s "$WORK/reader" "$RUNNER_TEMP/reader" || {
+            echo "::error::Reader code, model or effort differs from the checkpoint."
+            exit 1
+          }
+          rm -f "$WORK/ready"
 
       - uses: actions/setup-python@v5
         with:
@@ -53,39 +90,23 @@ jobs:
           python3 -m unittest discover -s tests
           node --test tests/*.test.mjs
 
-      - uses: actions/cache/restore@v4
-        with:
-          path: data/raw
-          key: raw-${{ github.run_id }}
-          restore-keys: raw-
-      - name: Restore review progress
-        if: ${{ !inputs.start_fresh }}
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            data/work/backfill
-            data/raw/release-reports
-          key: ${{ env.KEY }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: ${{ env.KEY }}-
-          fail-on-cache-miss: true
-
       - name: Prepare review state
         run: |
-          if [ "${{ inputs.start_fresh }}" = true ]; then
-            python3 -m bp backfill prepare --apply
-          elif [ ! -s "$WORK/state/benchmarks.jsonl" ] || [ ! -s "$WORK/state/profiles.jsonl" ]; then
-            echo "::error::The restored cache is missing benchmark or profile data. Cannot resume."
-            exit 1
+          if [ "$MODE" = start ]; then
+            python3 -m bp backfill prepare --all --apply
+            cp "$RUNNER_TEMP/reader" "$WORK/reader"
+          elif [ "$(cat "$WORK/published")" != "$CATALOGUE" ]; then
+            python3 -m bp backfill sync --apply
           fi
+          echo "$CATALOGUE" > "$WORK/published"
 
       - name: Review candidates
         id: review
         env:
-          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
-          OPENAI_MAX_TOKENS: ${{ secrets.OPENAI_MAX_TOKENS }}
-          OPENAI_THINKING: ${{ secrets.OPENAI_THINKING }}
+          OPENAI_BASE_URL: ${{ secrets.BACKFILL_BASE_URL }}
+          OPENAI_API_KEY: ${{ secrets.BACKFILL_API_KEY }}
+          OPENAI_MODEL: ${{ vars.BACKFILL_MODEL }}
+          OPENAI_REASONING_EFFORT: ${{ vars.BACKFILL_REASONING_EFFORT || 'high' }}
           GITHUB_TOKEN: ${{ github.token }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
@@ -95,9 +116,12 @@ jobs:
             python3 -m bp backfill sources --all --apply
             touch "$WORK/sources.ready"
           fi
-          python3 -m bp backfill profile --all --apply
-          python3 -m bp backfill reports --all --apply
-          python3 -m bp backfill scores --all --apply
+          if [ ! -f "$WORK/catalogue.ready" ]; then
+            python3 -m bp backfill reports --all --apply
+            python3 -m bp backfill catalogue --all --apply
+            touch "$WORK/catalogue.ready"
+          fi
+          python3 -m bp backfill review --all --apply
           REVIEW
           if [ "$status" = 124 ]; then
             echo "resume=true" >> "$GITHUB_OUTPUT"
@@ -105,53 +129,158 @@ jobs:
             exit "$status"
           fi
 
-      - name: Save review progress
-        if: ${{ !cancelled() && (steps.review.outcome == 'success' || steps.review.outcome == 'failure') }}
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            data/work/backfill
-            data/raw/release-reports
-          key: ${{ env.KEY }}-${{ github.run_id }}-${{ github.run_attempt }}
-
-      - name: Continue on a fresh runner
-        if: steps.review.outputs.resume == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run backfill.yml --ref main
-
-      - name: Build and check the complete site
-        id: build
-        if: steps.review.outcome == 'success' && steps.review.outputs.resume != 'true'
+      - name: Build and check the complete preview
+        if: steps.review.outputs.resume != 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          git pull --ff-only origin main
-          git diff --exit-code --quiet "$BASE" HEAD -- bp data web .github ':!data/priority-reviews.json'
           python3 -m bp.collect.adapter --state-dir "$WORK/state"
           python3 -m bp backfill export --all --apply
+          python3 -m bp check --state-dir "$WORK/state"
           python3 -m bp backfill usage
-          cp "$WORK/ids.json" data/ids.json
-          for file in adapter.json adapter_prs.jsonl benchmarks.jsonl profiles.jsonl harbor_status.jsonl \
-                      model_cards.json leaderboards.json release_reports.jsonl release_readings.jsonl \
-                      score_reviews.jsonl priority.jsonl; do
-            cp "$WORK/state/$file" "data/state/$file"
-            git add -- "data/state/$file"
-          done
-          cp "$WORK/site/"{adapter,areas,candidates,details,index,meta,new,evidence-*}.json web/data/v2/
-          python3 -m bp.site_check > data/bootstrap/profile-4.json
-          node --test tests/site-counts.mjs
-          git add -- data/ids.json data/bootstrap/profile-4.json web/data/v2
+          bash scripts/stage-backfill.sh
+          sed -i 's/<html /<html data-preview="local" /' web/index.html
+          node scripts/distribution.mjs > web/distribution.md
+          cat web/distribution.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload site for review
+        id: preview
+        if: steps.review.outputs.resume != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: bench-pool-preview
+          path: web
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Seal review progress
+        id: seal
+        if: ${{ !cancelled() && (steps.review.outcome == 'success' || steps.review.outcome == 'failure') }}
+        env:
+          CHECKPOINT_KEY: ${{ secrets.BACKFILL_CHECKPOINT_KEY }}
+        run: |
+          if [ "${{ steps.preview.outcome }}" = success ]; then
+            git rev-parse HEAD:data HEAD:web HEAD:bp HEAD:scripts > "$WORK/ready"
+          fi
+          bash scripts/backfill-checkpoint.sh save
+
+      - name: Save review progress
+        id: save
+        if: ${{ !cancelled() && steps.seal.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: bench-pool-checkpoint
+          path: ${{ runner.temp }}/checkpoint.gpg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: ${{ steps.review.outputs.resume == 'true' && 3 || 14 }}
+
+      - name: Report checkpoint
+        if: ${{ !cancelled() && steps.save.outcome == 'success' }}
+        env:
+          ID: ${{ steps.save.outputs.artifact-id }}
+          PREVIEW: ${{ steps.preview.outputs.artifact-url }}
+        run: |
+          echo "Checkpoint ID: **$ID**" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$PREVIEW" ]; then
+            echo "[Download the preview]($PREVIEW). To release this version, choose **publish** with this ID." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Use **resume** with this ID if the review stops." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Continue on a fresh runner
+        if: steps.review.outputs.resume == 'true' && steps.save.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run backfill.yml --ref main -f mode=resume -f checkpoint=${{ steps.save.outputs.artifact-id }}
+
+  publish:
+    if: github.ref == 'refs/heads/main' && inputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      site: ${{ steps.catalogue.outputs.site }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Check the approved preview against main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECKPOINT_KEY: ${{ secrets.BACKFILL_CHECKPOINT_KEY }}
+        run: |
+          bash scripts/backfill-checkpoint.sh restore
+          if [ ! -f "$WORK/ready" ]; then
+            echo "::error::This checkpoint has no complete preview. Choose resume."
+            exit 1
+          fi
+          git rev-parse HEAD:data HEAD:web HEAD:bp HEAD:scripts | cmp -s "$WORK/ready" - || {
+            echo "::error::The catalogue or site has changed. Resume from this ID and inspect the updated preview."
+            exit 1
+          }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Publish the checked catalogue
+        id: catalogue
+        run: |
+          bash scripts/stage-backfill.sh
+          mkdir -p data/raw/reviews
+          cp -R "$WORK/state/reviews/sources" data/raw/reviews/
+          git add -- data/ids.json data/state data/bootstrap/profile-10.json web/data/v2
           git config user.name "bench-pool daily"
           git config user.email "actions@users.noreply.github.com"
-          git commit -m "Refresh benchmark profiles and scores"
+          git commit -m "Refresh benchmark reviews"
           git push origin HEAD:main
-          chmod -R a+rX web
-
-      - uses: actions/upload-pages-artifact@v3
-        if: steps.build.outcome == 'success'
+          echo "site=$(git rev-parse HEAD:web)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/save@v4
         with:
+          path: data/raw
+          key: raw-${{ github.run_id }}-${{ github.run_attempt }}
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url || steps.retry.outputs.page_url }}
+    env:
+      ARTIFACT: github-pages-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: web
+          persist-credentials: false
+      - name: Check that the published site is still current
+        run: |
+          if [ "$(git rev-parse HEAD:web)" != "${{ needs.publish.outputs.site }}" ]; then
+            echo "::error::The site on main has changed. Check the latest daily deployment."
+            exit 1
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: ${{ env.ARTIFACT }}
           path: web
       - uses: actions/deploy-pages@v4
         id: deploy
-        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        with:
+          artifact_name: ${{ env.ARTIFACT }}
+      - name: Wait for the Pages artifact
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - uses: actions/deploy-pages@v4
+        id: retry
+        if: steps.deploy.outcome == 'failure'
+        with:
+          artifact_name: ${{ env.ARTIFACT }}

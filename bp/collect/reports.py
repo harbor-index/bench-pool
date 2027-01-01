@@ -10,11 +10,13 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
+import subprocess
 import time
 import unicodedata
 import http.client
 import urllib.parse
 import urllib.request
+import zlib
 
 from bp import common
 
@@ -154,25 +156,46 @@ def cache_path(url):
 
 
 def due(previous, today):
-    # A new runner may restore the committed metadata without the raw report.
-    # Refill the cache using the normal request budget, but honour error backoff.
-    return previous["retry"] <= today.isoformat() or (
-        not previous.get("last_error") and not cache_path(previous["card"]["url"]).is_file()
-    )
+    # A restored cache can be missing or older than the committed metadata.
+    # Refill it under the normal request budget, honouring error backoff.
+    if previous["retry"] <= today.isoformat():
+        return True
+    if previous.get("last_error"):
+        return False
+    url = previous["card"]["url"]
+    if not previous.get("sha256"):
+        return not cache_path(url).is_file()
+    try:
+        return hashlib.sha256(read(url, offline=True)).hexdigest() != previous["sha256"]
+    except (OSError, ValueError, EOFError):
+        return True
 
 
-def read(url, offline):
-    p = cache_path(url)
+def document_url(url):
+    """Resolve a citation to the public paper without changing its identity in the catalogue."""
+    match = re.fullmatch(r"https?://(?:www\.)?arxiv\.org/(?:abs|pdf)/([0-9]+\.[0-9]+(?:v\d+)?)(?:\.pdf)?/?(?:[?#].*)?", url)
+    if match:
+        return "https://arxiv.org/pdf/" + match[1]
+    if url.startswith("https://huggingface.co/") and url.endswith(".pdf"):
+        return url.replace("/blob/", "/resolve/", 1)
+    return url
+
+
+def read(url, offline, *, path=None):
+    p = path or cache_path(url)
     if offline:
-        with gzip.open(p, "rb") as f:
-            raw = f.read(MAX_BYTES + 1)
+        try:
+            with gzip.open(p, "rb") as f:
+                raw = f.read(MAX_BYTES + 1)
+        except zlib.error as err:
+            raise OSError("invalid cached report") from err
     else:
         if urllib.parse.urlsplit(url).scheme != "https":
             raise ValueError("https required")
         with urllib.request.urlopen(
-            urllib.request.Request(url, headers={"User-Agent": common.UA}), timeout=16
+            urllib.request.Request(document_url(url), headers={"User-Agent": common.UA}), timeout=16
         ) as r:
-            raw = r.read(MAX_BYTES + 1)
+            raw = common.http_body(r.read(MAX_BYTES + 1), MAX_BYTES)
     if not raw or len(raw) > MAX_BYTES:
         raise ValueError("empty or oversized")
     if not offline:
@@ -194,6 +217,25 @@ def inventory(entries):
             if c.get("url") and c.get("model") and c.get("published"):
                 cards[(c["url"], c["model"])] = c
     return cards, names
+
+
+def label_words(text):
+    return " " + re.sub(r"[\W_]+", " ", unicodedata.normalize("NFKC", text).casefold()).strip() + " "
+
+
+def searchable_label(title):
+    length = len(key(title))
+    return length >= 6 or length >= 4 and any(c.isdigit() for c in title)
+
+
+def mentioned(raw, names):
+    """Route a publication to other named evaluations, without attributing any result."""
+    from bp.judge.packets import html_to_text
+    from bp.judge.release_material import pdf_pages
+
+    text = "\n".join(pdf_pages(raw)) if raw.startswith(b"%PDF") else html_to_text(raw.decode("utf8", "replace"))
+    words = label_words(text)
+    return sorted({rid for name, rid in names.items() if rid and name in words})
 
 
 def review_rows(entries, reports):
@@ -224,7 +266,7 @@ def main(argv=None):
     parser.add_argument("--state-dir", type=Path, default=common.STATE)
     parser.add_argument("--limit", type=int, default=12)
     parser.add_argument("--discover", action="store_true", help="also discover first-party release announcements")
-    parser.add_argument("--strict", action="store_true", help="retry unavailable reports and require all downloads")
+    parser.add_argument("--strict", action="store_true", help="process the entire queue and require all accessible sources")
     parser.add_argument("--offline", action="store_true", help="reparse cached reports without fetching")
     parser.add_argument("--csv", type=Path, help="export the review queue from state without fetching")
     args = parser.parse_args(argv)
@@ -259,6 +301,11 @@ def main(argv=None):
                 )
         return 0
     cards, names = inventory(entries)
+    labels = {}
+    for b in [*entries, *common.read_jsonl(state / "benchmarks.jsonl")]:
+        title = b["name"]
+        if searchable_label(title):
+            labels.setdefault(label_words(title), b.get("radar_id") or b["id"])
     if not cards:
         common.say('RESULT {"attempted":0,"ok":0,"failed":1}')
         return 1
@@ -280,14 +327,14 @@ def main(argv=None):
         if prev and prev["card"] == card:
             rows[rid] = prev
             if not cached and not downloaded and not due(prev, today) and not (args.strict and prev.get("last_error")):
-                if prev.get("last_error") or all("context" in c for c in prev["cells"]):
+                if prev.get("last_error") or "targets" in prev:
                     continue
                 cached = True
         queue.append((rid, card, cached, downloaded))
     queue.sort(key=lambda t: t[1]["published"], reverse=True)
     queue.sort(key=lambda t: rows.get(t[0], {}).get("retry", ""))
-    batch = queue[: max(args.limit, 0)]
-    failed = 0
+    batch = queue if args.strict else queue[: max(args.limit, 0)]
+    failed = unavailable = 0
     for rid, card, cached, downloaded in batch:
         days = 7 if card["url"] in articles else 30
         record = dict(
@@ -301,13 +348,17 @@ def main(argv=None):
                 if record.get("sha256") != digest:
                     raise ValueError("cache differs from the last report")
             status, hits = extract(raw, card, names)
-            record.update(status=status, cells=hits, sha256=digest)
-        except (OSError, ValueError, EOFError, http.client.HTTPException) as err:
+            record.update(status=status, cells=hits, sha256=digest, targets=mentioned(raw, labels))
+        except (OSError, ValueError, EOFError, http.client.HTTPException, subprocess.SubprocessError) as err:
             failed += 1
             if cached:
                 continue
-            record = rows.get(rid, dict(record, status="unavailable", cells=[]))
-            record.update(last_error=type(err).__name__, retry=(today + dt.timedelta(days=3)).isoformat())
+            record = rows.get(rid, dict(record, cells=[]))
+            if not record.get("sha256"):
+                missing = getattr(err, "code", None) in (401, 403, 404, 410)
+                record["status"] = "unavailable" if missing else "failed"
+                unavailable += int(missing)
+            record.update(last_error=str(err) or type(err).__name__, retry=(today + dt.timedelta(days=3)).isoformat())
         rows[rid] = record
         if not cached and not downloaded:
             time.sleep(0.5)
@@ -321,6 +372,7 @@ def main(argv=None):
                 attempted=len(batch),
                 ok=len(batch) - failed,
                 failed=failed,
+                unavailable=unavailable,
                 pending=len(queue) - len(batch),
                 feed_errors=sum(len(feed["errors"]) for feed in discovered.get("feeds", {}).values()),
                 reports=len(rows),
@@ -330,7 +382,8 @@ def main(argv=None):
         )
     )
     if args.strict:
-        return int(bool(failed or len(queue) > len(batch)))
+        usable = any(r.get("sha256") and not r.get("last_error") for r in rows.values())
+        return int(failed > unavailable or not usable)
     return int(bool(batch) and failed == len(batch))
 
 

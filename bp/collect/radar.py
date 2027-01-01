@@ -446,7 +446,13 @@ def board_scores(rows: list[dict], meta: dict) -> dict:
         result = {"model": model, "org": row.get("organization") or None, "score": score,
                   "scale": scale if scale is not None else number(meta.get("scale") or meta.get("max_score")),
                   "unit": row.get("unit") or meta.get("unit"), "direction": row.get("direction") or meta.get("direction"),
-                  "date": _day(row.get("score_date") or row.get("evaluation_date")), **_context(row, meta)}
+                  "date": _day(row.get("score_date") or row.get("evaluation_date")
+                               or row.get("run_date") or row.get("started_at")), **_context(row, meta)}
+        if source := row.get("source_link") or row.get("source"):
+            result["run_source"] = source
+        for key in ("shots", "notes"):
+            if row.get(key) not in (None, ""):
+                result[key] = row[key]
         if row.get("model_release_date"):
             result["model_released"] = _day(row["model_release_date"])
         if row.get("self_reported") not in (None, ""):
@@ -463,38 +469,46 @@ def _board_context(meta: dict) -> str:
 
 def _board_page(url: str) -> dict:
     """Keep the evaluation instructions separate from tables of model results."""
+    from bp.judge.packets import mark_selections
     from bp.judge.release_material import Article
 
     article = Article()
-    article.feed(common.fetch_text(url, timeout=12, tries=1))
+    article.feed(mark_selections(common.fetch_text(url, timeout=12, tries=2)))
     article.close()
     article.flush()
     relevant = re.compile(r"\b(score[sd]?|scoring|accuracy|solved|correct|pass@\d+|attempts?|"
-                          r"tools?|protocol|questions?|tasks?|test set|evaluated)\b", re.I)
+                          r"tools?|protocol|questions?|tasks?|test set|evaluat\w*|splits?|grading|"
+                          r"answers?|metrics?|harness|agents?|subsets?)\b", re.I)
     prose = (s for i, s in enumerate(article.blocks, 1)
-             if i not in article.table_blocks and len(s) > 30 and relevant.search(s))
-    return {"text": "\n".join(dict.fromkeys(prose))[:1200]}
+             if i not in article.table_blocks and ("[selected]" in s or len(s) > 30 and relevant.search(s)))
+    return {"text": "\n".join(dict.fromkeys(prose))[:3200]}
 
 
-def add_board_context(entries: list[dict]) -> None:
-    """Read sparse boards' own evaluation pages once per URL, sharing across models."""
+def add_board_context(entries: list[dict], limit: int = 32) -> None:
+    """Share the board's own method across runs. Limit network fetches, not cache hits."""
     from bp.judge.packets import Cache
 
     cache = Cache(RADAR / "board-context")
-    pages = {}
+    boards = {}
     for entry in entries:
         url = entry.get("url") or ""
         base = BOARD_PAGES.get(entry["source"])
-        context = entry.get("context") or entry.get("description") or ""
-        if not base or not url.startswith(base) or url == base or len(context) >= 100:
+        if not base or not url.startswith(base) or url == base:
             continue
         if entry.get("context_url") or all(row.get("protocol") for row in entry.get("scores", [])):
             continue
-        if url not in pages:
+        boards.setdefault(url, []).append(entry)
+
+    for url, group in sorted(boards.items(), key=lambda item: -len(item[1][0]["scores"])):
+        page = cache.get(url)
+        if limit and not cache.fresh(url, 30):
             page = cache.load(url, lambda: _board_page(url), 30, [])
-            pages[url] = page["text"] if page else ""
-        if pages[url]:
-            entry["context"] = (context + "\n" + pages[url]).strip()
+            limit -= 1
+        if not page or not page.get("text"):
+            continue
+        for entry in group:
+            context = entry.get("context") or entry.get("description") or ""
+            entry["context"] = "\n".join(dict.fromkeys((context + "\n" + page["text"]).strip().splitlines()))
             entry["context_url"] = url
 
 
@@ -582,6 +596,11 @@ def collect_boards(manifest_text: str, dates: dict[str, str], previous: dict | N
             if snap.get("score_row_count") is not None and len(score_rows) != snap["score_row_count"]:
                 raise ValueError(f"{score_path.name}: {len(score_rows)} rows, manifest says {snap['score_row_count']}")
             found = board_entries(snap, bench_rows, score_rows, dates)
+            live = {e["source_id"]: e for e in old_by_snap.get(sid, []) if e.get("retrieved")}
+            for entry in found:
+                if newer := live.get(entry["source_id"]):
+                    for key in ("top", "models", "scores", "retrieved"):
+                        entry[key] = newer[key]
             entries += found
             stat["with_scores"] += 1
             say(f"  {sid}: {len(found)} benchmarks, {sum(len(e['scores']) for e in found)} scores")

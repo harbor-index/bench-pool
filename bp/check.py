@@ -157,7 +157,14 @@ def main(argv=None) -> int:
     parser.add_argument("--state-dir", type=Path, default=common.STATE)
     parser.add_argument("--checkset", type=Path, default=CHECKSET)
     parser.add_argument("--stage", help="only the cases for this stage (resolve, link, profile, priority, ...)")
+    parser.add_argument("--sample-out", type=Path, help="check a sample export against its state instead of pool-wide expectations")
     args = parser.parse_args(argv)
+    if args.sample_out:
+        from . import site_check
+
+        stats = site_check.validate(args.sample_out, args.state_dir)
+        common.say("RESULT " + json.dumps({"attempted": 1, "ok": 1, "failed": 0, **stats}))
+        return 0
     cases = (common.read_json(args.checkset, {}) or {}).get("cases") or []
     if args.stage:
         cases = [c for c in cases if c.get("stage") == args.stage]

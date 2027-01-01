@@ -59,9 +59,6 @@ SNAPSHOTS = common.RAW / "snapshots"
 SOURCE_DIRS = [common.SOURCES, common.RAW / "sources"]
 LABELS = DATA / "labels.jsonl"
 SCREEN = common.STATE / "screen.jsonl"
-BENCHMARKS = common.STATE / "benchmarks.jsonl"
-CANDIDATES = common.WORK / "candidates.jsonl"
-IDS = DATA / "ids.json"
 ALIASES = DATA / "aliases.json"
 FAMILIES = DATA / "families.json"
 FOUND = common.STATE / "found_links.jsonl"     # written by bp/links.py
@@ -199,8 +196,8 @@ def _new_rules(name: str) -> str:
     s = (name or "").strip().replace("’", "'")
     s = re.sub(r"\s+\(?(benchmark|leaderboard)\)?$", "", s, flags=re.I)
     s = re.sub(r"(?<![A-Za-z])v(?=\d)", "", s, flags=re.I)
-    s = re.sub(r"(\d)\.0\b", r"\1", s)
-    s = s.replace("+", " plus ").replace("&", " and ")
+    s = re.sub(r"(?<![\d.])(\d+)\.0$", r"\1", s)
+    s = common.name_parts(s).replace("&", " and ")
     # "Long-Horizon Terminal-Bench (LHTB)": an acronym of the name in parentheses is the same name.
     m = re.match(r"^(.*\S)\s*\(([^()\s]+)\)$", s)
     if m and abbreviates(m.group(2), m.group(1)) and norm_name(m.group(2)) != norm_name(m.group(1)):
@@ -426,35 +423,103 @@ def direct_boards(state):
                 yield entry, by_id.get(match(entry))
 
 
-def load_leaderboards() -> list[dict]:
+def edition_leads(state):
+    """Pass observed release labels through screening. A score is a lead, never proof of identity."""
+    from bp import priority
+
+    st = priority.load(state)
+    known = {_new_rules(n) for b in st["benchmarks"] for n in (b["name"], *b.get("aliases", []))}
+    mentions = priority.mentions(st)
+    priority.external.apply_reviews(st, mentions)
+    for bench in st["benchmarks"]:
+        bid = bench["id"]
+        root = st["by_id"][priority.top_of(bid, st["by_id"])]
+        names = {common.norm(n) for n in [root["name"], *root.get("aliases", [])]}
+        profile = st["profiles"].get(bid, {})
+        edition = profile.get("edition") or {}
+        rows = list(mentions.get(bid, {}).get("scores", []))
+        rows.extend([profile.get("best_reported"), *profile.get("other_results", [])])
+        prior = edition.get("compared_to")
+        if prior:
+            rows.append({**edition, "version": prior})
+            for key, urls in profile.get("evidence", {}).items():
+                if urls:
+                    rows.append({"version": prior, "quote": profile["quotes"][key], "url": urls[0]})
+        for row in rows:
+            if not row or row.get("via") or not row.get("url"):
+                continue
+            label = priority.report_title(str(row.get("version") or row.get("label") or ""))
+            if re.fullmatch(r"v?\d+(?:\.\d+)*", label, re.I):
+                label = f"{root['name']} {label}"
+            if _new_rules(label) in known or label == edition.get("name"):
+                continue
+            if not any(common.norm(base) in names and kind == "version" for base, kind, _ in split_child(label)):
+                continue
+            evidence = " ".join(str(row.get(k) or "") for k in ("label", "instrument", "quote", "context"))
+            number = re.search(r"\d+(?:\.\d+)*$", label)
+            if not number:
+                continue
+            suffix = re.escape(number[0]) + r"(?!\d|\.\d)"
+            named = common.norm(label) in common.norm(evidence) and re.search(r"(?<![\d.])" + suffix, evidence)
+            compared = row.get("version") == prior and re.search(r"\bv(?:ersion)?\s*" + suffix, evidence, re.I)
+            if not (named or compared):
+                continue
+            known.add(_new_rules(label))
+            yield {"name": label, "url": row["url"], "source": "Reported edition", "released": None,
+                   "description": (row.get("context") or row.get("quote") or evidence)[:800]}
+    # A newly resolved edition stops appearing in the parent's score queue.
+    for bench in st["benchmarks"]:
+        if "Reported edition" in bench.get("sources", []) and bench.get("links"):
+            yield {"name": bench["name"], "url": bench["links"][0]["url"], "source": "Reported edition",
+                   "released": None, "description": bench.get("summary") or ""}
+
+
+def board_key(name):
+    return norm_name(common.name_parts(name))
+
+
+def board_id(name, previous=None):
+    """An existing ID may have collapsed a decimal or a symbol in this title."""
+    legacy = norm_name(name)
+    key = board_key(name)
+    if previous:
+        if norm_name(previous) == legacy and board_key(previous) != key:
+            return "lb-exact-" + key
+        return "lb-" + legacy
+    return "lb-" + key
+
+
+def load_leaderboards(state=common.STATE) -> list[dict]:
     """Entries {name, source, url, description, released, links}. The new state file when present;
     descriptions and links come from the first version's file, which has them."""
     old = common.read_json(DATA / "leaderboards.json", []) or []
-    old_by = {(e.get("key") or norm_name(e["name"]), e["source"]): e for e in old}
-    new = common.read_json(common.STATE / "leaderboards.json", {})
+    old_by = {(board_key(e["name"]), e["source"]): e for e in old}
+    new = common.read_json(state / "leaderboards.json", {})
     out = []
     for entry in new.get("benchmarks") or old:
         name, source = entry["name"], entry["source"]
-        prev = old_by.get((norm_name(name), source), {})
+        prev = old_by.get((board_key(name), source), {})
         out.append({"name": name, "source": source, "url": entry.get("url") or prev.get("url") or "",
                     "description": entry.get("description") or prev.get("description") or "",
                     "released": entry.get("released") or prev.get("released"),
                     "links": entry.get("links") or prev.get("links") or []})
-    for entry, previous in direct_boards(common.STATE):
-        if not previous or "lb-" + norm_name(entry["name"]) in previous.get("rids", []):
+    for entry, previous in direct_boards(state):
+        if not previous or {board_id(entry["name"]), board_id(entry["name"], previous["name"])}.intersection(previous.get("rids", [])):
             out.append({"name": entry["name"], "source": entry["source"], "url": entry["url"],
                         "description": entry["context"], "released": None, "links": entry.get("links", [])})
+    seen = {_new_rules(e["name"]) for e in out}
+    out.extend(entry for entry in edition_leads(state) if _new_rules(entry["name"]) not in seen)
     return out
 
 
-def load_model_cards() -> list[dict]:
-    mc = common.read_json(common.STATE / "model_cards.json") or {}
+def load_model_cards(state=common.STATE) -> list[dict]:
+    mc = common.read_json(state / "model_cards.json") or {}
     return mc.get("benchmarks") or []
 
 
-def load_hub() -> list[dict]:
+def load_hub(state=common.STATE) -> list[dict]:
     """[{slug, description, links, tasks}] from data/state/harbor.json, else the first version's file."""
-    new = common.read_json(common.STATE / "harbor.json")
+    new = common.read_json(state / "harbor.json")
     if new and new.get("hub"):
         out = []
         for h in new["hub"]:
@@ -468,7 +533,7 @@ def load_hub() -> list[dict]:
              "tasks": info.get("tasks")} for slug, info in (old.get("hub_info") or {}).items()]
 
 
-def load_adapter_rows() -> list[dict]:
+def load_adapter_rows(state=common.STATE) -> list[dict]:
     """The Adapter List: data/state/adapter.json, else the first version's export. A row that has
     left the sheet but is in the first version's export (with a link) is kept, marked `earlier`:
     it is still a benchmark, and its permanent id must keep resolving."""
@@ -476,7 +541,7 @@ def load_adapter_rows() -> list[dict]:
         return {"name": r["name"], "link": r.get("link") or "", "description": r.get("description") or "",
                 "domain": r.get("domain") or "", "mode": r.get("mode"), "earlier": earlier,
                 "notes_links": r.get("notes_links") or []}
-    new = common.read_json(common.STATE / "adapter.json")
+    new = common.read_json(state / "adapter.json")
     full = common.read_json(DATA / "adapter_list.json")
     old_rows = [r for r in (full or {}).get("rows") or [] if r.get("name")]
     if new and new.get("rows"):
@@ -495,7 +560,7 @@ def load_adapter_rows() -> list[dict]:
 
 # ---------------------------------------------------------------- step 1: candidates
 
-def build_candidates(keys: Keys, known_rids: set[str], seen: Counter) -> list[dict]:
+def build_candidates(keys: Keys, known_rids: set[str], seen: Counter, state=common.STATE) -> list[dict]:
     """All candidates. Internal fields start with "_" and are not written."""
     groups = Groups()
     records: list[tuple[str, str, dict, bool]] = []
@@ -581,14 +646,16 @@ def build_candidates(keys: Keys, known_rids: set[str], seen: Counter) -> list[di
 
     # Benchmarks on aggregator leaderboards and named on model cards.
     boards: dict[str, list[dict]] = {}
-    for entry in load_leaderboards():
-        boards.setdefault(norm_name(entry["name"]), []).append(entry)
-    for b in load_model_cards():
-        k = norm_name(b["name"])
+    for entry in load_leaderboards(state):
+        boards.setdefault(board_key(entry["name"]), []).append(entry)
+    for b in load_model_cards(state):
+        k = board_key(b["name"])
         if k and k not in boards:
             boards[k] = [{"name": b["name"], "source": "Model cards", "url": b.get("url") or "", "description": "",
                           "released": b.get("released"), "links": [b["url"]] if b.get("url") else [],
                           "_cards": True}]
+    old_titles = {r["id"]: r.get("name") for r in common.read_jsonl(state / "screen.jsonl")
+                  if r["id"].startswith("lb-")}
     for key, entries in boards.items():
         if not key:
             continue
@@ -597,8 +664,10 @@ def build_candidates(keys: Keys, known_rids: set[str], seen: Counter) -> list[di
         links = [{"url": e["url"], "kind": "leaderboard"} for e in entries
                  if e["url"] and not e.get("_cards") and e.get("source") != "Benchmark Saturation"]
         links += [{"url": u, "kind": link_kind(u)} for e in entries for u in e.get("links") or []]
+        legacy = "lb-" + norm_name(lead["name"])
+        rid = board_id(lead["name"], old_titles.get(legacy))
         candidates.append({
-            "rid": "lb-" + key, "title": lead["name"], "summary": lead["description"][:SUMMARY_CANDIDATE],
+            "rid": rid, "title": lead["name"], "summary": lead["description"][:SUMMARY_CANDIDATE],
             "links": _dedup_links(links),
             "published": min((e["released"] for e in entries if e.get("released")), default=None),
             "first_seen": None, "sources": sorted({e["source"] for e in entries}),
@@ -608,11 +677,11 @@ def build_candidates(keys: Keys, known_rids: set[str], seen: Counter) -> list[di
     seen["leaderboard candidates"] = len(boards)
 
     # Harbor Hub datasets that are not another version or subset of something already here.
-    adapter_rows = load_adapter_rows()
+    adapter_rows = load_adapter_rows(state)
     known = {family_key(c["title"], keys) for c in candidates}
     known |= {family_key(r["name"], keys) for r in adapter_rows}
     n_hub = 0
-    for h in load_hub():
+    for h in load_hub(state):
         slug = h["slug"]
         if "/" not in slug or HUB_NOT_EVAL.search(slug) or not h["description"]:
             continue
@@ -1162,6 +1231,8 @@ class Resolver:
         keys = ("id", "key", "name", "aliases", "parent", "relation", "mode", "area", "sub", "mm", "links", "arxiv",
                 "repo", "hf_dataset", "published", "first_seen", "sources", "rids", "summary")
         out = {k: g.get(k) for k in keys}
+        if g.get("proposed_parent"):
+            out["proposed_parent"] = g["proposed_parent"]
         if g.get("screen_prompt") not in (None, "legacy-1", "legacy-2", "screen-1"):
             out["screen_prompt"] = g["screen_prompt"]
         return out
@@ -1302,20 +1373,24 @@ def _clip(text: str, n: int) -> str:
 
 # ---------------------------------------------------------------- orchestration
 
-def compute(ids: dict | None = None) -> tuple[list[dict], list[dict], Resolver, Counter]:
+def candidate_file(state):
+    return (common.WORK if state.resolve() == common.STATE else state.parent) / "candidates.jsonl"
+
+
+def compute(ids: dict | None = None, state=common.STATE) -> tuple[list[dict], list[dict], Resolver, Counter]:
     keys = Keys(load_aliases())
-    screen = common.by_id(common.read_jsonl(SCREEN))
-    ids = ids if ids is not None else (common.read_json(IDS) or {"next": 1, "by_key": {}, "by_record": {}, "merged": {}})
+    screen = common.by_id(common.read_jsonl(state / "screen.jsonl"))
+    ids = ids if ids is not None else (common.read_json(state.parent / "ids.json") or {"next": 1, "by_key": {}, "by_record": {}, "merged": {}})
     seen = Counter()
-    candidates = build_candidates(keys, set(screen) | set(ids.get("by_record", {})), seen)
-    res = Resolver(candidates, screen, ids, keys, load_families(), load_found())
+    candidates = build_candidates(keys, set(screen) | set(ids.get("by_record", {})), seen, state)
+    res = Resolver(candidates, screen, ids, keys, load_families(), load_found(state / "found_links.jsonl"))
     groups = res.run()
+    common.apply_relationships(groups, common.by_id(common.read_jsonl(state / "profiles.jsonl")))
     return candidates, groups, res, seen
 
 
-def explain(name: str) -> int:
-    ids = json.loads(IDS.read_text()) if IDS.exists() else None   # a copy: nothing is written
-    candidates, groups, res, _ = compute(ids)
+def explain(name: str, state=common.STATE) -> int:
+    candidates, groups, res, _ = compute(state=state)
     key = res.keys.new(name)
     hits = [g for g in groups if key in g["_names"] or key == g["key"]]
     if not hits:
@@ -1350,24 +1425,28 @@ def explain(name: str) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python3 -m bp.resolve", description=__doc__.split("\n")[0])
+    ap.add_argument("--state-dir", type=Path, default=common.STATE)
     ap.add_argument("--seed-screen", action="store_true", help="convert data/labels.jsonl into data/state/screen.jsonl")
     ap.add_argument("--explain", metavar="NAME", help="show how a name was resolved; writes nothing")
     ap.add_argument("--dry-run", action="store_true", help="compute and print counters; write nothing")
     args = ap.parse_args(argv)
 
+    state = args.state_dir.resolve()
+    screen = state / "screen.jsonl"
+    id_file = state.parent / "ids.json"
     if args.seed_screen:
-        counts = seed_screen()
+        counts = seed_screen(screen=screen)
         common.say(f"screen seeded from {LABELS.name}: {counts}")
         common.say("RESULT " + json.dumps({"attempted": counts["legacy rows"], "ok": counts["legacy rows"], "failed": 0, **counts}))
         return 0
     if args.explain:
-        return explain(args.explain)
+        return explain(args.explain, state)
 
-    if not SCREEN.exists():
-        common.warn(f"{SCREEN} is missing: run `python3 -m bp.resolve --seed-screen` first")
-    ids = common.read_json(IDS) or {"next": 1, "by_key": {}, "by_record": {}, "merged": {}}
+    if not screen.exists():
+        common.warn(f"{screen} is missing: run `python3 -m bp.resolve --seed-screen` first")
+    ids = common.read_json(id_file) or {"next": 1, "by_key": {}, "by_record": {}, "merged": {}}
     before = {p for p in list(ids.get("by_key", {}).values()) + list(ids.get("by_record", {}).values())}
-    candidates, groups, res, seen = compute(ids)
+    candidates, groups, res, seen = compute(ids, state)
     if not candidates:
         common.warn("no candidates: nothing to do")
         return 1
@@ -1397,9 +1476,9 @@ def main(argv: list[str] | None = None) -> int:
     common.say(f"ids: {counters['ids newly assigned']} new, {counters['ids merged']} merged, "
                f"{counters['old ids split off']} split off, {len(lost)} old ids not resolving {lost[:10]}")
     if not args.dry_run:
-        common.write_jsonl(CANDIDATES, [public_candidate(c) for c in candidates], key="rid")
-        common.write_jsonl(BENCHMARKS, [Resolver.public(g) for g in groups])
-        common.write_json(IDS, _sorted_ids(ids), indent=0)
+        common.write_jsonl(candidate_file(state), [public_candidate(c) for c in candidates], key="rid")
+        common.write_jsonl(state / "benchmarks.jsonl", [Resolver.public(g) for g in groups])
+        common.write_json(id_file, _sorted_ids(ids), indent=0)
     common.say("RESULT " + json.dumps(counters))
     return 0
 

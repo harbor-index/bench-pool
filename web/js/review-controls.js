@@ -1,10 +1,11 @@
-import { D } from "./data.js";
+import { evaluation } from "./data.js";
 import { clearApplied, draftKey, drafts, hasConflict, issueLinks, persist, records, restoreDrafts, reviews, stage, target } from "./reviews.js";
 import { LEVELS, esc, levelChip, levelLabel } from "./util.js";
 
 const time = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "long", timeZone: "UTC" });
 
 export function reviewHistory(id) {
+  if (reviews.preview) return "";
   if (reviews.history === undefined) return `<p class="quiet-line" data-loading-review="${esc(id)}">Loading review history…</p>`;
   const entries = records(id);
   const items = entries.map((event, i) => {
@@ -34,7 +35,7 @@ function editorNote(c, change) {
 }
 
 export function reviewEditor(c) {
-  if (!reviews.history || !LEVELS.includes(c.auto_level)) return "";
+  if ((!reviews.preview && !reviews.history) || !LEVELS.includes(c.auto_level)) return "";
   const change = drafts.get(c.id);
   const selected = change ? target(change) : c.level;
   const choices = LEVELS.map(level => `<label class="review-choice">
@@ -52,7 +53,7 @@ export function reviewEditor(c) {
 function drawBatch() {
   const ready = [];
   const rows = [...drafts.values()].map(change => {
-    const c = D.cand.get(change.id);
+    const c = evaluation(change.id);
     const conflict = hasConflict(change, c);
     if (!conflict) ready.push(change);
     return `<div class="review-row">
@@ -71,7 +72,8 @@ function drawBatch() {
     return `<a class="cmp-go" href="${esc(href)}" rel="noopener" target="_blank"><span>${label}</span> ↗</a>`;
   }).join("");
   const help = document.getElementById("review-help");
-  help.textContent = !reviews.history ? "Reload the page to get the latest shared reviews."
+  help.textContent = reviews.preview ? "Local preview. Reload to discard these changes."
+    : !reviews.history ? "Reload the page to get the latest shared reviews."
     : !links.length ? "Undo the outdated changes and choose again."
     : links.length > 1 ? "Open each batch and click Create issue on GitHub. Refresh after processing."
     : "In the new GitHub tab, click Create issue. Refresh here once the issue closes.";
@@ -90,7 +92,7 @@ export function bindReviews(refresh) {
     trigger.hidden = !drafts.size;
     document.getElementById("review-count").textContent = drafts.size;
     for (const form of document.querySelectorAll(".review-editor")) {
-      const c = D.cand.get(form.dataset.reviewId);
+      const c = evaluation(form.dataset.reviewId);
       const change = drafts.get(c.id);
       form.elements.level.value = change ? target(change) : c.level;
       form.querySelector("fieldset").disabled = Boolean(change && hasConflict(change, c));
@@ -101,6 +103,7 @@ export function bindReviews(refresh) {
   }
 
   function saveDrafts() {
+    if (reviews.preview) return sync();
     try { persist(); }
     catch { warn("Changes are only available in this tab. Keep it open until submitted."); }
     sync();
@@ -114,19 +117,21 @@ export function bindReviews(refresh) {
     if (drafts.size !== size) saveDrafts();
     else sync();
   }
-  if (!reviews.history) warn("Could not load shared reviews. Showing the last published priorities.");
-  readDrafts();
+  if (!reviews.preview) {
+    if (!reviews.history) warn("Could not load shared reviews. Showing the last published priorities.");
+    readDrafts();
+    window.addEventListener("storage", e => { if (e.key === draftKey) readDrafts(); });
+  }
   for (const placeholder of document.querySelectorAll("[data-loading-review]")) {
     const id = placeholder.dataset.loadingReview;
-    const c = D.cand.get(id);
+    const c = evaluation(id);
     placeholder.outerHTML = (c ? reviewEditor(c) : "") + reviewHistory(id);
   }
-  window.addEventListener("storage", e => { if (e.key === draftKey) readDrafts(); });
   dialog.addEventListener("keydown", e => e.stopPropagation());
   document.addEventListener("change", e => {
     const form = e.target.closest(".review-editor");
     if (!form) return;
-    stage(D.cand.get(form.dataset.reviewId), e.target.value);
+    stage(evaluation(form.dataset.reviewId), e.target.value);
     saveDrafts();
   });
   document.addEventListener("click", e => {
@@ -138,7 +143,7 @@ export function bindReviews(refresh) {
     } else if (e.target === dialog || el.hasAttribute("data-review-close")) {
       dialog.close();
     } else if (el.hasAttribute("data-restore")) {
-      stage(D.cand.get(el.closest("form").dataset.reviewId), "auto");
+      stage(evaluation(el.closest("form").dataset.reviewId), "auto");
       saveDrafts();
     } else if (el.dataset.undo) {
       drafts.delete(el.dataset.undo);
