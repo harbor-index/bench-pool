@@ -1,4 +1,4 @@
-import { D, details, ROUTE_LABELS, selectionRoute } from "./data.js";
+import { D, details, isRoutineLevel, ROUTE_LABELS, selectionRoute } from "./data.js";
 import { selectedForSampling } from "./selection.js";
 import { brand } from "./brands.js";
 import { pullRequests } from "./adapters.js";
@@ -119,6 +119,10 @@ const scoreNotes = {
   scope: "Overall scope unconfirmed",
   "nonstandard protocol": "Nonstandard protocol",
   "unknown scale": "Unknown scale",
+  "conflicting direction": "Review conflicts with the source’s ranking direction",
+  "conflicting edition": "Conflicting edition references",
+  "conflicting unit": "Review conflicts with the published unit",
+  "conflicting scale": "Review conflicts with the published scale",
   "conflicting denominator": "Conflicting denominator",
   "unverified denominator": "Unverified denominator",
   "out of range": "Outside the stated scale",
@@ -336,13 +340,19 @@ function routeInfo(id) {
   return D.index && D.candidates ? selectionRoute(id) : null;
 }
 
+function editionReason(choice) {
+  return choice?.options && choice.sample !== choice.options[0]
+    ? "The preferred edition is below the threshold for routine sampling."
+    : choice?.reason;
+}
+
 function seriesChoice(c) {
   const versions = (D.children.get(c.id) || []).map(k => routeInfo(k.id)).filter(Boolean);
   const selected = versions.filter(selectedForSampling);
   const choices = selected.map(v => {
     const overlaps = versions.filter(r => r.route === "duplicate" && r.sampling?.sample === v.id);
     return `<div class="chosen-edition"><h3>${editionLink(v.id)} <span>${esc(ROUTE_LABELS[v.route])}</span></h3>
-      ${v.sampling?.reason ? `<p>${esc(v.sampling.reason)}</p>` : ""}
+      ${v.sampling?.reason ? `<p>${esc(editionReason(v.sampling))}</p>` : ""}
       ${overlaps.length ? `<p class="overlap"><b>Overlapping tasks</b> ${overlaps.map(r => editionLink(r.id)).join(", ")}</p>` : ""}
     </div>`;
   });
@@ -366,13 +376,14 @@ function childrenList(id, releases) {
     const best = child.best;
     const score = child.score_pct == null || !best ? "" : scoreText(child.score_pct);
     const run = score && [best.model, best.agent, best.date ? date(best.date) : "Result date unavailable"].filter(Boolean).join(" · ");
-    const sample = child.sampling;
+    const level = k.level ?? child.level;
+    const sample = isRoutineLevel(level) && (row?.sampling || child.sampling);
     const choice = !sample ? "" : sample.sample === k.id ? "Representative edition" : sample.sample
       ? `Use ${D.byId.get(sample.sample)?.name || sample.sample}` : "Edition undecided";
     const outcome = [choice, !["duplicate", "undecided"].includes(row?.route) && ROUTE_LABELS[row?.route]].filter(Boolean);
     return `<li><a href="#/b/${esc(k.id)}"><span><b>${esc(k.name)}</b><small>${esc(info.join(" · "))}</small>
       ${run ? `<small>${esc(run)}</small>` : ""}${outcome.length ? `<small class="sample-choice">${esc(outcome.join(" · "))}</small>` : ""}</span>
-      <span class="edition-meta">${levelChip(k.level ?? child.level, "sm") || "Unrated"}${score ? `<strong title="Best full-set result">${score}</strong>` : ""}${k.harbor ? harborChip(k.harbor, "sm") : ""} <span aria-hidden="true">›</span></span></a></li>`;
+      <span class="edition-meta">${levelChip(level, "sm") || "Unrated"}${score ? `<strong title="Best full-set result">${score}</strong>` : ""}${k.harbor ? harborChip(k.harbor, "sm") : ""} <span aria-hidden="true">›</span></span></a></li>`;
   });
   return `<section class="isec"><h3>Versions and subsets <span class="n">${kids.length}</span></h3>
     <p class="quiet-line">Each version keeps its own priority and full-set results. Several versions can represent distinct tasks.</p>
@@ -422,8 +433,9 @@ function reviewEvidence(review) {
 }
 
 function sampling(c) {
-  if (!c.sampling) return "";
-  const { sample, reason } = c.sampling;
+  if (!c.sampling || !isRoutineLevel(c.level)) return "";
+  const { sample } = c.sampling;
+  const reason = editionReason(c.sampling);
   const choice = sample === c.id ? "This entry represents the tasks" : sample
     ? `Use ${editionLink(sample)}` : "No edition selected";
   return `<section class="isec edition-choice"><h3>Edition choice</h3><strong>${choice}</strong>

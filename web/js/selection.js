@@ -1,4 +1,4 @@
-import { D, matchesDomain, ROUTE_LABELS, selectionRoutes, suggestions } from "./data.js";
+import { D, isRoutineLevel, matchesDomain, ROUTE_LABELS, selectionRoutes, suggestions } from "./data.js";
 import { editionLabel, esc, LEVEL, LEVELS, levelChip, matchesName, num, parseHash, plural, setQuery, STATE } from "./util.js";
 
 const destinations = ["adapt", "ready", "covered", "underway", "access", "grading"];
@@ -11,7 +11,7 @@ const routeGroup = (rows, key) => group(key, ROUTE_LABELS[key], byRoute(rows, ke
 export function selectionSteps(data = D, entries = selectionRoutes(data)) {
   const main = data.index.filter(b => !b.parent);
   const state = key => main.filter(b => b.state === key);
-  const routine = entries.filter(b => ["critical", "high"].includes(b.level));
+  const routine = entries.filter(b => isRoutineLevel(b.level));
   const selected = routine.filter(selectedForSampling);
   const pending = routeGroup(routine, "pending");
   const versions = entries.filter(b => b.parent);

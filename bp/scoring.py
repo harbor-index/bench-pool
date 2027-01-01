@@ -6,6 +6,8 @@ import math
 
 def assess(s, tasks):
     """The reader determines meaning and coverage. Only explicit judgments can qualify."""
+    if s.get("conflict"):
+        return None, "conflicting " + s["conflict"]
     if s.get("audit") in ("unknown", "contradicted"):
         return None, "unconfirmed by review"
     if s.get("via"):

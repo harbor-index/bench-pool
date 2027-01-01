@@ -34,7 +34,11 @@ def score_queue(st, mentions, today):
         for key in active:
             issues = reviews[key]["fields"].get("unresolved")
             if issues:
-                unresolved[target["id"]] = {"name": target["name"], "rows": len(issues)}
+                item = unresolved.setdefault(target["id"], {"name": target["name"], "rows": 0})
+                item["rows"] += len(issues)
+    unavailable = {bid: {"name": st["by_id"][bid]["name"], "rows": count}
+                   for bid, count in st.get("missed_sources", {}).items()
+                   if bid in st["by_id"] and queue.reviewed(st["profiles"].get(bid))}
     unconfirmed = {}
     for bid, profile in st["profiles"].items():
         bench = st["by_id"].get(bid)
@@ -43,7 +47,7 @@ def score_queue(st, mentions, today):
             unconfirmed[bid] = {"name": bench["name"], "rows": len(mentions.get(bid, {}).get("scores", []))}
     return {"queued": sum(t["rows"] for t in tasks.values()), "batches": len(batches),
             "benchmarks": len(tasks), "items": tasks, "reused": reused, "unresolved": unresolved,
-            "unconfirmed_editions": unconfirmed}
+            "unavailable_sources": unavailable, "unconfirmed_editions": unconfirmed}
 
 
 def plan(state, cache, profile_limit=0):

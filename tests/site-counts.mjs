@@ -41,6 +41,10 @@ test("exported totals agree with the Index, review queue and arrival charts", as
   const [, , editions, next] = selectionSteps();
   const ids = rows => rows.map(r => r.id).sort();
   assert.deepEqual(ids(editions.groups.flatMap(g => g.rows)), ids(editions.rows));
+  const selected = new Set(ids(next.rows));
+  for (const entry of editions.groups.find(g => g.key === "duplicate").rows) {
+    assert.ok(selected.has(entry.sampling.sample), `${entry.id} points outside routine sampling`);
+  }
   if (!editions.awaiting) {
     assert.deepEqual(ids(next.groups.find(g => g.key === "adapt").rows), ids(picks));
   }

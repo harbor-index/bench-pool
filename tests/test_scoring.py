@@ -19,6 +19,13 @@ def result(score=89, **changes):
 
 
 class Evidence(unittest.TestCase):
+    def test_literal_percent_is_not_a_fraction(self):
+        docs = records.passages({"s1": dict(kind="paper", url="source", text="Pass rate 0.8%")})
+        _, values = records.numbered(docs)
+        row = scores.publication(result(value_id="n1", unit="fraction"), docs, values)
+        self.assertEqual((row["raw_value"], row["unit"]), ("0.8%", "percent"))
+        self.assertEqual(scoring.assess(row, None), (None, "conflicting unit"))
+
     def test_release_dates_match_exact_labels_and_preserve_uncertainty(self):
         today = dt.date(2026, 1, 1)
         row = dict(model="A full", org="Lab", url="board", model_released="2025-01-01")

@@ -141,6 +141,27 @@ test("changing one edition updates sampling and suggestions without changing its
   assert.deepEqual(suggestions().map(b => b.id), ["v"]);
 });
 
+test("manual ratings never hide eligible editions behind a deferred one", () => {
+  const preferred = { id: "p", parent: "f", level: "critical", auto_level: "critical", next_step: "ready" };
+  const duplicate = id => ({ id, parent: "f", level: "high", auto_level: "high", next_step: "duplicate",
+    sampling: { sample: "p", options: ["p", "a", "b"], own_step: "adapt" } });
+  const index = [preferred, duplicate("a"), duplicate("b")];
+  Object.assign(D, {
+    candidates: [], index, cand: new Map(), byId: new Map(index.map(b => [b.id, b])),
+    areas: [], fresh: { last_7: [], last_30: [] }, meta: { funnel: {} },
+    adapter: { rows: [], harbor_format: [], suggested: [], edition_suggestions: [] },
+  });
+  const demote = [{ mode: "manual", to: "medium", at: "2026-01-01" }];
+  applyReviews({ p: demote });
+  assert.deepEqual(suggestions().map(v => v.id), ["a"]);
+  assert.equal(index[2].sampling.sample, "a");
+  applyReviews({ p: demote, a: demote });
+  assert.deepEqual(suggestions().map(v => v.id), ["b"]);
+  applyReviews({});
+  assert.deepEqual(selectionSteps()[3].rows.map(v => v.id), ["p"]);
+  assert.deepEqual(suggestions(), []);
+});
+
 test("entries without an edition decision remain pending, separate from published suggestions", () => {
   const candidates = [{ id: "a", level: "critical" }, { id: "b", level: "high" }, { id: "c", level: "low" }];
   const data = { candidates, index: candidates.map(c => ({ ...c, state: "candidate" })) };

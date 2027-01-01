@@ -201,6 +201,9 @@ def main(argv=None) -> int:
         if record["stopped"]:
             record["stages"].append({"stage": label, "skipped": f"run stopped at {record['stopped']}"})
             continue
+        if label in ("collect-evidence", "review-scores", "verify") and common.daily_deadline_reached():
+            record["stages"].append({"stage": label, "skipped": "deadline"})
+            continue
         row = run_stage(label, cmd, logs / f"{label}.log")
         record["stages"].append(row)
         code = row["exit"]

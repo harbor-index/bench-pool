@@ -1,12 +1,13 @@
 import gzip
 import hashlib
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from bp import backfill, common, export, priority, site_check
+from bp import backfill, common, export, health, priority, site_check
 from bp.judge import api, packets, queue, records, release, runner, scores, verify
 from tests.test_external_scores import judgment
 from tests.test_judge import PAPER, good_profile
@@ -20,9 +21,39 @@ class Backfill(unittest.TestCase):
             common.write_jsonl(path, rows[::-1])
             self.assertTrue(any(path.parent.glob("profiles.jsonl.part-*")))
             self.assertEqual(common.read_jsonl(path), rows)
+            self.assertEqual(health.count_state(self.state)["profiles"], len(rows))
             common.write_jsonl(path, rows[:1])
             self.assertEqual(common.read_jsonl(path), rows[:1])
             self.assertFalse(any(path.parent.glob("profiles.jsonl.part-*")))
+
+    def test_interrupted_replacement_never_combines_generations(self):
+        path = self.state / "profiles.jsonl"
+        old = [{"id": c} for c in "bcdefg"]
+        new = [{"id": c} for c in "abcdefg"]
+        replace = Path.replace
+
+        def interrupt(part, target):
+            if part.name.endswith("part-0001"):
+                raise InterruptedError
+            return replace(part, target)
+
+        with patch.object(common, "STATE_PART_BYTES", 22):
+            common.write_jsonl(path, old)
+            with patch.object(common, "write_json", side_effect=InterruptedError), self.assertRaises(InterruptedError):
+                common.write_jsonl(path, new)
+            self.assertEqual(common.read_jsonl(path), old)
+            with patch.object(Path, "replace", interrupt), self.assertRaises(InterruptedError):
+                common.write_jsonl(path, new)
+            # The report refresh saves only the <name>.jsonl* paths.
+            restored = self.work / "restored"
+            restored.mkdir()
+            for item in path.parent.glob(path.name + "*"):
+                (shutil.copytree if item.is_dir() else shutil.copy)(item, restored / item.name)
+            self.assertEqual(common.read_jsonl(restored / path.name), new)
+            self.assertEqual(common.read_jsonl(path), new)
+            self.assertEqual(health.count_state(self.state)["profiles"], len(new))
+            common.write_jsonl(path, old[:1])
+            self.assertEqual(common.read_jsonl(path), old[:1])
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -45,7 +76,10 @@ class Backfill(unittest.TestCase):
         common.write_jsonl(data / "state/profiles.jsonl", self.profiles)
 
     def test_resume_respects_ids_published_by_daily(self):
+        common.write_json(common.DATA / "adapter-links.json", {"obsolete": "link"})
         backfill.main(["prepare", "--all", "--apply"])
+        (common.DATA / "adapter-links.json").unlink()
+        common.write_json(common.DATA / "task-scopes.json", {"new": "scope"})
         live = dict(next=4, by_key={"first": "a", "new": "b"}, by_record={"p": "a", "q": "b"}, merged={})
         staged = dict(next=5, by_key={"first": "a", "other": "b", "third": "c"},
                       by_record={"p": "a", "r": "b", "s": "c"}, merged={})
@@ -56,8 +90,20 @@ class Backfill(unittest.TestCase):
         common.write_jsonl(self.state / "screen.jsonl", [{"id": "r"}])
         common.write_jsonl(self.state / "profiles.jsonl", [{"id": i} for i in "abc"])
         common.write_jsonl(self.state / "score_reviews.jsonl", [{"id": "hash", "benchmark": "b"}])
+        paper = dict(kind="paper", url="https://example.org/paper")
+        code = dict(kind="code", url="https://example.org/new")
+        common.write_jsonl(common.DATA / "state/found_links.jsonl", [
+            dict(id="a", checked="2026-12-29", links=[code]), dict(id="b", links=[paper])])
+        common.write_jsonl(self.state / "found_links.jsonl", [
+            dict(id="a", checked="2026-12-28", links=[dict(code, url="old"), paper]),
+            dict(id="b", links=[code])])
         (self.work / "catalogue.ready").touch()
         backfill.main(["sync", "--apply"])
+        self.assertFalse((self.work / "adapter-links.json").exists())
+        self.assertEqual(common.read_json(self.work / "task-scopes.json"), {"new": "scope"})
+        found = common.by_id(common.read_jsonl(self.state / "found_links.jsonl"))
+        self.assertEqual(found["a"]["links"], [code, paper])
+        self.assertEqual(found["b"]["links"], [paper])
         ids = common.read_json(self.work / "ids.json")
         self.assertEqual(ids["by_record"], {"p": "a", "q": "b", "s": "c"})
         self.assertEqual(ids["next"], 5)
@@ -66,6 +112,18 @@ class Backfill(unittest.TestCase):
         self.assertFalse(common.read_jsonl(self.state / "score_reviews.jsonl"))
         self.assertFalse((self.work / "catalogue.ready").exists())
         self.assertEqual(common.read_json(common.DATA / "ids.json"), live)
+
+    def test_resume_merges_paper_and_catalogue_lookups_by_their_own_dates(self):
+        dataset = {"kind": "data", "url": "updated", "from": "arxiv paper links"}
+        repo = {"kind": "code", "url": "current"}
+        published = dict(checked="2026-12-29", paper_checked="2026-12-27",
+                         links=[repo, dict(dataset, url="old")])
+        staged = dict(checked="2026-12-28", paper_checked="2026-12-30",
+                      links=[dict(repo, url="old"), dataset])
+        merged = backfill.merge_links(published, staged)
+        self.assertEqual(merged["links"], [repo, dataset])
+        self.assertEqual(merged["checked"], published["checked"])
+        self.assertEqual(merged["paper_checked"], staged["paper_checked"])
 
     def test_preview_creates_nothing_and_selection_is_isolated(self):
         with patch("bp.backfill.subprocess.call", return_value=0) as invoke:
@@ -124,9 +182,11 @@ class Backfill(unittest.TestCase):
 
     def test_new_edition_sources_are_read_before_the_final_review(self):
         backfill.main(["prepare", "--apply"])
+        common.write_json(common.DATA / "task-scopes.json", {"a": {"name": "A"}})
         with patch.object(backfill, "selection", side_effect=[["b"], []]), \
                 patch.object(backfill, "run_stage", return_value=0) as run:
             self.assertEqual(backfill.main(["review", "--all", "--apply"]), 0)
+            self.assertEqual(common.read_json(self.work / "task-scopes.json"), {"a": {"name": "A"}})
             self.assertEqual([c.args[0] for c in run.call_args_list],
                              ["profile", "scores", "profile", "scores", "verify"])
 

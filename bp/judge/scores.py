@@ -33,6 +33,11 @@ def comparison(bench, profile):
             "scope_evidence": quotes.get("evaluation")}
 
 
+def reader_row(row):
+    """The original cell is for validation. The reader already sees the number and quote."""
+    return {k: v for k, v in row.items() if k != "raw_value"}
+
+
 def groups(st, mentions, *, reports_only=False):
     """Bind each decision to its own source row and evaluation, independent of other rows."""
     for bid, info in mentions.items():
@@ -58,7 +63,7 @@ def groups(st, mentions, *, reports_only=False):
                 continue
             if row.get("via") or not row.get("url") or not row.get("model") or row.get("score") is None:
                 continue
-            evidence = json.dumps(row, sort_keys=True)
+            evidence = json.dumps(reader_row(row), sort_keys=True)
             rows[common.digest(CRITERIA_ID, context, evidence)] = row
         if rows:
             yield evaluation, rows
@@ -72,18 +77,22 @@ def apply_reviews(st, mentions, today=None):
                for entry in page.get("data", []) if isinstance(entry, dict)}
     publications = []
     for target, rows in groups(st, mentions):
+        if editions := mentions[target["id"]].get("siblings"):
+            target = dict(target, editions=editions)
         for key, row in rows.items():
             review = st.get("score_reviews", {}).get(key)
             if review and "documents" in row:
-                publications.append((target["id"], key, review["fields"]["results"]))
+                publications.append((target, key, review["fields"]["results"]))
             elif review:
-                row.update(review["fields"], review_id=key)
+                row.update(respect_source(row, review["fields"], target), review_id=key)
             elif (row.get("date") or "") <= through:
                 waiting.add(target["id"])
             if date := checked.get(row.get("context_url")):
                 row["observed"] = date
-    for bid, key, results in publications:
-        mentions[bid]["scores"].extend(dict(r, review_id=key) for r in results)
+    for target, key, results in publications:
+        for result in results:
+            fields = respect_source({}, result, target)
+            mentions[target["id"]]["scores"].append(dict(fields, review_id=key))
     return waiting
 
 
@@ -96,6 +105,65 @@ def cited_version(row, version):
     span = re.compile(r"(?<!\w)(?<!\d\.)" + literal + r"(?=$|\W|[⁰¹²³⁴⁵⁶⁷⁸⁹])(?!\.\d)", re.I)
     fields = ("label", "version", "instrument", "context", "quote", "protocol", "run_source", "notes")
     return version if any(span.search(row[k]) for k in fields if isinstance(row.get(k), str)) else "unknown"
+
+
+def bind_edition(row, fields, target):
+    """Only a unique release reference can route a result to another review."""
+    from bp.priority import match_edition
+
+    editions = target["editions"]
+    family = target.get("name", "")
+    refs = {fields.get("edition_id")}
+    for version in (row.get("version"), fields.get("version")):
+        refs.add(editions.get(match_edition(version, family, editions)))
+    refs.discard(None)
+    if len(refs) > 1:
+        fields.pop("edition_id", None)
+        fields.update(scope="unknown", conflict="edition")
+    elif refs:
+        ref, = refs
+        own = target.get("id")
+        if own not in editions.values():
+            own = editions.get(match_edition((target.get("edition") or {}).get("name"), family, editions))
+            fields["edition_id"] = ref
+        if ref != own:
+            fields["scope"] = "variant"
+
+
+def respect_source(row, review, target):
+    """Apply explicit source constraints to both new and saved readings."""
+    fields = dict(review)
+    direction = "lower_is_better" if row.get("lower_is_better") else row.get("direction")
+    if direction in ("lower_is_better", "higher_is_better") and direction != fields.get("direction"):
+        fields.update(direction=direction, conflict="direction")
+    if row.get("lower_is_better"):
+        fields["lower_is_better"] = True
+
+    # A family reading can suggest a unit. Only a printed percent sign fixes it.
+    unit = row.get("unit")
+    raw = row.get("raw_value", fields.get("raw_value"))
+    if raw is not None:
+        unit = "percent" if raw.endswith("%") else None
+        fields.pop("raw_unit", None)
+    elif unit and unit != fields.get("unit"):
+        fields["raw_unit"] = unit
+    if unit in ("percent", "fraction", "count", "native") and unit != fields.get("unit"):
+        fields.update(unit=unit, scale=row.get("scale"), conflict="unit")
+    scale = row.get("scale")
+    if scale is not None and fields.get("scale") is not None and fields["scale"] != scale:
+        fields.update(unit=unit or "native", scale=scale, conflict="scale")
+    if fields.get("conflict") and row.get("metric"):
+        fields["metric"] = row["metric"]
+
+    if row.get("scope") in ("subset", "variant", "unresolved_protocol"):
+        fields["scope"] = row["scope"]
+    if row.get("primary") is False:
+        fields["primary"] = False
+    if row.get("setting") == "nonstandard":
+        fields["setting"] = "nonstandard"
+    if target and target.get("editions") and fields.get("scope") in ("overall", "variant"):
+        bind_edition(row, fields, target)
+    return fields
 
 
 def decision(row, answer, target=None):
@@ -123,17 +191,13 @@ def decision(row, answer, target=None):
         population = answer.get("population")
         if isinstance(population, str) and population in target.get("populations", {}):
             fields["population"] = population
-    if "lower_is_better" in row:
-        fields["lower_is_better"] = fields["direction"] == "lower_is_better"
     unit = fields["unit"]
-    if row.get("unit") and row["unit"] != unit:
-        fields["raw_unit"] = row["unit"]
     n = row.get("denominator") if row.get("denominator") is not None else answer.get("denominator")
     if n is not None and (type(n) is not int or n <= 0):
         raise ValueError("invalid denominator")
     fields["denominator"] = n
     fields["scale"] = {"percent": 100, "fraction": 1, "count": n}.get(unit)
-    return fields
+    return respect_source(row, fields, target) if row else fields
 
 
 def publication(answer, sources, values, target=None):
@@ -142,8 +206,9 @@ def publication(answer, sources, values, target=None):
     cited = records.citation(sources, refs)
     doc = sources[ref.partition(".")[0]]
     fields = decision({}, dict(answer, denominator=total), target)
-    return {**fields, **cited, "model": answer.get("model"), "score": float(raw.removesuffix("%")),
-            "raw_value": raw, "value_ref": ref, "source": doc["kind"], "url": doc["url"]}
+    result = {**fields, **cited, "model": answer.get("model"), "score": float(raw.removesuffix("%")),
+              "raw_value": raw, "value_ref": ref, "source": doc["kind"], "url": doc["url"]}
+    return respect_source({}, result, target)
 
 
 def publications(answers, sources, values, payload, reader, label, tags):
@@ -233,7 +298,7 @@ def repair(issue, sources, values, payload, reader, label, tags):
 def column(row):
     """Share only identical leaderboard evidence, including the metric and source URL."""
     if row.get("source") == "leaderboard":
-        return {k: v for k, v in row.items() if k not in RUN_FIELDS}
+        return {k: v for k, v in reader_row(row).items() if k not in RUN_FIELDS}
 
 
 def shared_column(rows):
@@ -301,7 +366,7 @@ def row_request(rows):
         runs = [[ref, *(rows[key].get(k) for k in fields)] for ref, key in keys.items()]
         return keys, {"table": header, "columns": ["id", *fields], "rows": runs}
     keys = dict(zip(ascii_uppercase, rows))
-    return keys, {"expected_ids": list(keys), "rows": [dict(rows[k], id=ref) for ref, k in keys.items()]}
+    return keys, {"expected_ids": list(keys), "rows": [dict(reader_row(rows[k]), id=ref) for ref, k in keys.items()]}
 
 
 def table_decisions(answers, keys, target, rows):
@@ -463,10 +528,16 @@ def main(argv=None):
         jobs = {}
         sent = finished = 0
         while True:
-            while len(jobs) < args.workers and sent < len(items) and not reader.stopped.is_set():
+            while (len(jobs) < args.workers and sent < len(items)
+                   and not reader.stopped.is_set() and not common.daily_deadline_reached()):
                 batch = items[sent]
                 jobs[pool.submit(review, batch, reader)] = batch[0]
                 sent += 1
+            if finished >= 16 or (finished and not jobs):
+                if changed:
+                    common.write_jsonl(args.state_dir / "score_reviews.jsonl", list(reviews.values()))
+                reader.progress(len(completed), queued)
+                finished, changed = 0, False
             if not jobs:
                 break
             done, _ = wait(jobs, return_when=FIRST_COMPLETED)
@@ -482,11 +553,6 @@ def main(argv=None):
                     completed.add(key)
                     changed = True
             finished += len(done)
-            if finished >= 16 or not jobs and (sent == len(items) or reader.stopped.is_set()):
-                if changed:
-                    common.write_jsonl(args.state_dir / "score_reviews.jsonl", list(reviews.values()))
-                reader.progress(len(completed), queued)
-                finished, changed = 0, False
         if not retry:
             attempted += sent
         return routed
@@ -509,7 +575,7 @@ def main(argv=None):
                 if extra:
                     selected.extend(extra)
                     process(extra)
-    total = len({key for _, rows in selected for key in rows})
+    total = len({key for _, rows in selected[:attempted] for key in rows})
     reviewed = len(completed)
     ok = sum(rows.keys() <= completed for _, rows in selected[:attempted])
     stats = dict(attempted=attempted, ok=ok, failed=attempted - ok, reviewed=reviewed, queued=queued, selected=total,

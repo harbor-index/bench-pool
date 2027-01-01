@@ -330,6 +330,24 @@ class Comparability(unittest.TestCase):
         parent, _ = scores.groups(st, priority.mentions(st, TODAY))
         self.assertEqual([r["url"] for r in parent[1].values()], ["family"])
 
+    def test_unconfirmed_results_accumulate_separately_from_unavailable_sources(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp) / "state"
+            common.write_jsonl(state / "score_sources.jsonl", [
+                dict(id="demo", documents=[{"input": "extra"}], missed=["a", "b", "a"])])
+            st = fixture()
+            saved = priority.load(state)
+            st.update(score_sources=saved["score_sources"], missed_sources=saved["missed_sources"])
+        st["profiles"]["demo"].update(refs={}, input="paper")
+        mentions = {"demo": {"scores": []}}
+        for i, (_, group) in enumerate(scores.groups(st, mentions), 1):
+            key, = group
+            st["score_reviews"][key] = {"fields": {"results": [], "unresolved": list(range(i))}}
+        work = plan.score_queue(st, mentions, TODAY)
+        self.assertEqual(work["queued"], 0)
+        self.assertEqual(work["unresolved"]["demo"]["rows"], 3)
+        self.assertEqual(work["unavailable_sources"]["demo"]["rows"], 2)
+
     def test_new_run_in_a_reviewed_column_only_queues_changed_cells(self):
         st = fixture()
         row = dict(source="leaderboard", url="board", model="A", score=64)
@@ -376,7 +394,8 @@ class Comparability(unittest.TestCase):
         st["profiles"]["demo"].update(refs={}, input="paper")
         _, source = next(scores.groups(st, priority.mentions(st, TODAY)))
         key, = source
-        decision = result(72, version="v1.1", scope="variant", edition_id="mini")
+        decision = result(72, version="v1.1", scope="variant", edition_id="mini",
+                          raw_value="72%", unit="fraction")
         st["score_reviews"][key] = {"fields": {"results": [decision]}}
         m = priority.mentions(st, TODAY)
         _, child = queue.targets(st["benchmarks"], {}, m)
@@ -388,9 +407,34 @@ class Comparability(unittest.TestCase):
                                        judged_by={"prompt": queue.PROFILE_VERSION}, edition={"name": "Demo 1.1"})
         raw, = m["mini"]["scores"]
         self.assertEqual(raw["score"], 72)
+        self.assertEqual(raw["unit"], "percent")
+        self.assertEqual(decision["unit"], "fraction")
         self.assertNotIn("scope", raw)
         self.assertEqual(plan.score_queue(st, m, TODAY)["items"]["mini"]["rows"], 1)
         self.assertIsNone(priority.edition_rows(st, m, TODAY)["mini"]["score_pct"])
+
+    def test_edition_rechecks_a_plain_number_without_inheriting_the_family_unit(self):
+        st = fixture()
+        st["by_id"]["mini"].update(name="Demo 1.1", relation="version")
+        st["profiles"]["demo"].update(refs={}, input="paper", best_reported=None)
+        st["profiles"]["mini"] = dict(include="yes", read={"paper": True},
+                                      judged_by={"prompt": queue.PROFILE_VERSION}, edition={"name": "Demo 1.1"})
+        st["model_cards"]["benchmarks"] = []
+        st["leaderboards"]["benchmarks"] = []
+        st["release_reports"] = []
+        (_, family), = scores.groups(st, priority.mentions(st, TODAY))
+        key, = family
+        cell = result(0.8, version="v1.1", raw_value="0.8", quote="Demo v1.1: 0.8")
+        st["score_reviews"][key] = {"fields": {"results": [cell]}}
+        (target, rows), = scores.pending_batches(st, priority.mentions(st, TODAY), TODAY)
+        self.assertEqual(target["id"], "mini")
+        (key, raw), = rows.items()
+        fields = scores.decision(raw, dict(cell, unit="fraction"), target)
+        self.assertNotIn("raw_unit", fields)
+        st["score_reviews"][key] = {"fields": fields}
+        priority.prepare_scores(st, priority.mentions(st, TODAY), TODAY)
+        self.assertNotIn("demo", st["best_results"])
+        self.assertEqual(st["best_results"]["mini"]["pct"], 80)
 
     def test_edition_uses_attributed_description_only_without_own_documents(self):
         st = fixture()

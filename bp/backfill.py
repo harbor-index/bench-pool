@@ -7,9 +7,35 @@ import subprocess
 import sys
 from pathlib import Path
 
-from bp import common, daily, priority, resolve, site_check
+from bp import common, daily, links, priority, resolve, site_check
 from bp.collect import announcements
 from bp.judge import queue, records, release, scores, series, verify
+
+
+def sync_settings(data, work):
+    for name in ("task-scopes.json", "adapter-links.json", "priority-reviews.json"):
+        if (data / name).is_file():
+            shutil.copy(data / name, work)
+        else:
+            (work / name).unlink(missing_ok=True)
+
+
+def merge_links(published, staged):
+    """Paper lookups and catalogue lookups have separate refresh dates."""
+    rows = (published, staged)
+    merged = dict(max(rows, key=links.last_checked))
+    paper = max(rows, key=lambda r: r.get("paper_checked", ""))
+    merged.update({k: paper[k] for k in ("paper_checked", "paper_arxiv") if k in paper})
+    found = {}
+    for row in rows:
+        for link in row["links"]:
+            field = "paper_checked" if link.get("from") in links.PAPER_SOURCES else "checked"
+            date = row.get(field, "")
+            kind = link["kind"]
+            if kind not in found or date > found[kind][0]:
+                found[kind] = date, link
+    merged["links"] = [link for _, link in found.values()]
+    return merged
 
 
 def prepare(data, work, *, fresh=False):
@@ -35,9 +61,7 @@ def prepare(data, work, *, fresh=False):
             packet = sources / (digest + ".json.gz")
             if packet.is_file():
                 shutil.copyfile(packet, target / packet.name)
-    for name in ("task-scopes.json", "adapter-links.json", "priority-reviews.json"):
-        if (data / name).exists():
-            shutil.copy(data / name, work)
+    sync_settings(data, work)
     ids = common.read_json(data / "ids.json")
     benches, merged = resolve.reconcile(common.read_jsonl(state / "benchmarks.jsonl"),
                                         common.read_json(state / "adapter.json")["rows"], ids)
@@ -48,6 +72,7 @@ def prepare(data, work, *, fresh=False):
 
 def sync_daily(data, work):
     """Keep published IDs when daily and the unpublished catalogue added different entries."""
+    sync_settings(data, work)
     live = common.read_json(data / "ids.json")
     staged = common.read_json(work / "ids.json")
     owners = live["by_record"]
@@ -68,15 +93,21 @@ def sync_daily(data, work):
     for name in ("benchmarks", "screen", "found_links"):
         path = state / f"{name}.jsonl"
         rows = common.by_id(common.read_jsonl(data / "state" / path.name))
-        rows.update({r["id"]: r for r in common.read_jsonl(path) if name == "screen" or r["id"] not in displaced})
+        for row in common.read_jsonl(path):
+            bid = row["id"]
+            if name != "screen" and bid in displaced:
+                continue
+            if name == "found_links" and bid in rows and rows[bid] != row:
+                row = merge_links(rows[bid], row)
+            rows[bid] = row
         common.write_jsonl(path, list(rows.values()))
     if displaced:
         for name in ("profiles", "score_sources", "score_reviews", "verification", "series"):
             path = state / f"{name}.jsonl"
             key = "benchmark" if name == "score_reviews" else "id"
             common.write_jsonl(path, [r for r in common.read_jsonl(path) if r[key] not in displaced])
-    for name in ("adapter.json", "signals.jsonl"):
-        shutil.copy(data / "state" / name, state)
+    shutil.copy(data / "state/adapter.json", state)
+    common.write_jsonl(state / "signals.jsonl", common.read_jsonl(data / "state/signals.jsonl"))
     (work / "catalogue.ready").unlink(missing_ok=True)
     (work / "sources.ready").unlink(missing_ok=True)
 
@@ -170,6 +201,8 @@ def main(argv=None):
     if stage != "prepare" and not (work / "state/benchmarks.jsonl").is_file():
         parser.error("Prepare the local review first")
     if stage == "review" and args.apply:
+        if args.all:
+            sync_settings(common.DATA, work)
         # Reading a family result can supply the first source for another edition.
         while True:
             code = run_stage("profile", work, args) or run_stage("scores", work, args)
@@ -216,10 +249,8 @@ def run_stage(stage, work, args):
         return 0
     if stage == "export":
         if args.all:
+            sync_settings(common.DATA, work)
             require_complete(work)
-            history = common.DATA / "priority-reviews.json"
-            if history.exists():
-                shutil.copy(history, work)
         out = work / "site"
         code = (run("link", "--state", state, "--scan-limit", 0, "--quiet")
                 or run("priority", *local) or run("export", *local, "--out-dir", out))

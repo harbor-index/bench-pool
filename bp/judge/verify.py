@@ -183,10 +183,13 @@ def main(argv=None):
 
     selected, missing = queue.select_reads(args.state_dir, st, due, limit, source)
     attempted = ok = 0
+    chunk = 32 if args.backfill else args.workers
     with ThreadPoolExecutor(args.workers) as pool:
         for items in reader.passes(selected):
-            for start in range(0, len(items), 32):
-                group = items[start:start + 32]
+            for start in range(0, len(items), chunk):
+                if common.daily_deadline_reached():
+                    break
+                group = items[start:start + chunk]
                 if not reader.retrying:
                     attempted += len(group)
                 changed = set()

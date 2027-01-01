@@ -26,11 +26,19 @@ const STEPS = [
   ["handoff", "Edition choice", "We compare related editions before checking access, grading and existing Harbor work."],
 ];
 
+function reviewCounts(items, title, description = "") {
+  if (!items.length) return "";
+  return `<details><summary>${title}</summary>${description ? `<p>${description}</p>` : ""}
+    <dl class="defs dates review-list">${items.map(([id, item]) => `<div><dt><a href="#/b/${esc(id)}">${esc(item.name)}</a></dt><dd>${num(item.rows)}</dd></div>`).join("")}</dl>
+  </details>`;
+}
+
 function reviewQueue(meta) {
   const q = meta.score_review;
   if (!q) return "";
   const entries = Object.entries(q.items).sort((a, b) => b[1].rows - a[1].rows);
   const unresolved = Object.entries(q.unresolved || {});
+  const unavailable = Object.entries(q.unavailable_sources || {});
   const reports = meta.report_review.items;
   const editions = meta.edition_review;
   const unconfirmed = Object.entries(q.unconfirmed_editions || {});
@@ -38,13 +46,11 @@ function reviewQueue(meta) {
   return `<section class="panel sheen"><h2>Review queue</h2>
     ${research ? `<p>${num(research.queued)} research reviews pending · ${num(research.unresolved)} assessments need more evidence. These counts include individual editions.</p>` : ""}
     <p>Pending score reviews · ${num(q.queued)} across ${num(q.benchmarks)} benchmarks and editions. Each review covers the source documents for one benchmark or one external result.</p>
-    ${unresolved.length ? `<details><summary>Unconfirmed results (${num(unresolved.reduce((n, [, v]) => n + v.rows, 0))})</summary>
-      <p>The sources do not confirm these results. We exclude them from full-set comparisons.</p>
-      <dl class="defs dates review-list">${unresolved.map(([id, item]) => `<div><dt><a href="#/b/${esc(id)}">${esc(item.name)}</a></dt><dd>${num(item.rows)}</dd></div>`).join("")}</dl>
-    </details>` : ""}
-    ${entries.length ? `<details><summary>Pending results by benchmark</summary>
-      <dl class="defs dates review-list">${entries.map(([id, item]) => `<div><dt><a href="#/b/${esc(id)}">${esc(item.name)}</a></dt><dd>${num(item.rows)}</dd></div>`).join("")}</dl>
-    </details>` : ""}
+    ${reviewCounts(entries, "Pending results by benchmark")}
+    ${reviewCounts(unresolved, `Unconfirmed results (${num(unresolved.reduce((n, [, v]) => n + v.rows, 0))})`,
+      "The sources do not confirm these results. We exclude them from full-set comparisons.")}
+    ${reviewCounts(unavailable, `Entries with unavailable sources (${num(unavailable.length)})`,
+      "Counts show how many supplementary sources could not be refreshed for each entry. Daily retries these lookups separately.")}
     ${reports.length ? `<details><summary>Release reports to read (${num(reports.length)})</summary>
       <dl class="defs dates review-list">${reports.map(r => `<div><dt><a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${esc(r.model)} ↗</a></dt>
         <dd>${esc(date(r.published))}</dd></div>`).join("")}</dl>

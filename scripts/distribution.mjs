@@ -8,9 +8,15 @@ const steps = selectionSteps({ index: read("index"), candidates: read("candidate
 const [catalogue, priority, editions, selected] = steps;
 const share = (count, total) => total ? (100 * count / total).toFixed(1) + "%" : "—";
 
-console.log("# Benchmark distribution · " + read("meta").today);
+const { today, score_review: scores } = read("meta");
+console.log("# Benchmark distribution · " + today);
 console.log("\n" + catalogue.rows.length + " main entries and " + catalogue.linked.length + " linked versions. " +
   priority.versions.length + " versions have separate reviews. Series pages have no stars.");
+if (scores?.unavailable_sources) {
+  const unconfirmed = Object.values(scores.unresolved).reduce((n, item) => n + item.rows, 0);
+  console.log(`\nPending score reviews: ${scores.queued}. Unconfirmed results: ${unconfirmed}. ` +
+    `Entries with unavailable supplementary sources: ${Object.keys(scores.unavailable_sources).length}.`);
+}
 for (const step of steps) {
   if (step === selected && editions.awaiting) break;
   console.log("\n## " + step.title + " · " + step.rows.length + "\n");

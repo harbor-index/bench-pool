@@ -30,6 +30,7 @@ function routed(entry) {
 
 const isEdition = b => b?.parent && b.next_step;
 const evaluations = data => [...data.candidates, ...data.index.filter(isEdition)];
+export const isRoutineLevel = level => ["critical", "high"].includes(level);
 
 export function evaluation(id) {
   const b = D.byId.get(id);
@@ -139,6 +140,15 @@ export function applyReviews(history) {
   }
   if (!changed) return false;
 
+  // Reapply the saved edition comparison to the final priorities, including manual edits.
+  for (const entry of evaluations(D)) {
+    const choice = entry.sampling;
+    if (!choice?.options) continue;
+    choice.sample = choice.options.find(id => isRoutineLevel(D.byId.get(id)?.level)) ?? entry.id;
+    entry.next_step = choice.sample === entry.id ? choice.own_step : "duplicate";
+    entry.can_suggest = entry.next_step === "adapt";
+  }
+
   D.candidates.sort((a, b) => levelRank(a.level) - levelRank(b.level)
     || (b.published || b.first_seen || "").localeCompare(a.published || a.first_seen || "")
     || a.id.localeCompare(b.id));
@@ -161,7 +171,7 @@ export function applyReviews(history) {
     const x = a.name.toLowerCase(), y = b.name.toLowerCase();
     return x < y ? -1 : x > y ? 1 : 0;
   });
-  const suggested = c => c.can_suggest && ["critical", "high"].includes(c.level);
+  const suggested = c => c.can_suggest && isRoutineLevel(c.level);
   D.adapter.suggested = D.candidates.filter(suggested)
     .map(({ id, name, area, sub, domain_source, level, reasons }) => ({ id, name, area, sub, domain_source, level, reasons }));
   D.adapter.edition_suggestions = D.index.filter(b => isEdition(b) && suggested(b));

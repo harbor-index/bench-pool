@@ -31,6 +31,7 @@ from .collect.adapter import canonical
 from .link import bench_link_keys, row_status
 
 LEVEL_RANK = {lv: i for i, lv in enumerate(prio.LEVELS)}
+ROUTINE_LEVELS = ("critical", "high")
 HARBOR_FORMAT = ("authors_harbor", "third_party_harbor")   # packaged by someone else: nothing for the team to adapt
 IN_PROGRESS = ("Working", "Under Review")
 FILES = ("candidates.json", "areas.json", "adapter.json", "new.json", "index.json", "details.json")
@@ -198,7 +199,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
                if queue.needs_edition(b, profiles.get(b["id"]), today)]
     prio.prepare_scores(st, ment, today)
     editions = reviewed_priorities(prio.edition_rows(st, ment, today), states, history, "child")
-    sampling = series.decisions(st)
+    sampling = {bid: dict(choice) for bid, choice in series.decisions(st).items()}
     leads, readings = prio.report_rows(st, today)
     reports = st["release_reports"]
     # Pending includes current readings with no matching benchmark in the index.
@@ -350,18 +351,23 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
     by_sheet = collections.defaultdict(collections.Counter)
     for r in arows:
         by_sheet[r["sheet"] or ""][r["status"] or "(blank)"] += 1
-    covered = {r["benchmark"] for r in arows if r["benchmark"]}
+    listed = {r["benchmark"] for r in arows if r["benchmark"] and not r.get("superseded")}
+    available = set()
     # Already runnable in Harbor without an adapter from the team: one entry per top-level benchmark, with who packaged it.
     ready: dict[str, dict] = {}
     rank = {"authors": 0, "third_party": 1, "unknown": 2}
     sources = {bid: harbor_source(hs) for bid, hs in st["harbor_status"].items()}
     for bid, hs in st["harbor_status"].items():
         status, by = hs.get("status"), hs.get("packaged_by")
-        if by == "team" or bid not in by_id:
+        if bid not in by_id:
             continue
-        if not (status in HARBOR_FORMAT or by in ("authors", "third_party") or status in ("hub", "registry")):
+        if status in prio.DONE_STATUSES + HARBOR_FORMAT or by in ("authors", "third_party"):
+            available.add(bid)
+        elif status not in (None, "none") or any(pr["state"] in ("open", "merged") and not pr.get("migrated")
+                                                for pr in hs.get("adapter_prs", [])):
+            listed.add(bid)
+        if by == "team" or bid not in available or (status == "adapter_merged" and not by):
             continue
-        covered.add(bid)
         who = by or ("authors" if status == "authors_harbor" else "third_party" if status == "third_party_harbor" else "unknown")
         tid = prio.top_of(bid, by_id)
         source = sources[bid]
@@ -379,28 +385,21 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
             ready[tid] = item
     harbor_format = sorted(ready.values(), key=lambda x: ({"authors": 0, "third_party": 1, "unknown": 2}[x["by"]],
                                                           LEVEL_RANK.get(x["level"], 9), str(x["name"]).lower()))
-    covered.update(bid for bid, hs in st["harbor_status"].items()
-                   if bid in by_id and (hs.get("status") in prio.DONE_STATUSES
-                       or any(pr["state"] in ("open", "merged") and not pr.get("migrated")
-                              for pr in hs.get("adapter_prs", []))))
+    # A complete edition covers its subsets, but a subset cannot stand in for the whole.
+    equivalents = collections.defaultdict(list)
+    for bid, choice in sorted(sampling.items()):
+        if choice.get("same_work"):
+            equivalents[choice["sample"]].append(bid)
 
-    # A packaged subset does not cover the rest of its selected edition.
-    covered_by = {sampling[bid]["sample"]: bid for bid in sorted(covered)
-                  if sampling.get(bid, {}).get("same_work")}
-
-    def disposition(row):
+    def disposition(row, options):
         bid = row["id"]
-        hs = st["harbor_status"].get(bid, {})
-        status = hs.get("status", "none")
-        if bid in sampling and sampling[bid]["sample"] != bid:
-            return "duplicate" if sampling[bid]["sample"] else "undecided"
-        if status in prio.DONE_STATUSES + HARBOR_FORMAT or hs.get("packaged_by") in ("authors", "third_party"):
+        if bid in available:
             return "ready"
-        if bid in covered or status != "none":
-            return "underway"
-        if bid in covered_by:
-            row["covered_by"] = covered_by[bid]
+        if source := next((i for i in options if i in available), None):
+            row["covered_by"] = source
             return "covered"
+        if bid in listed or not listed.isdisjoint(options):
+            return "underway"
         if row["adapter_eligible"]:
             return "adapt"
         return "grading" if (prow.get(bid) or row).get("tasks_accessible") else "access"
@@ -410,7 +409,18 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
         if row.get("series_only"):
             row["can_suggest"] = False
             continue
-        row["next_step"] = disposition(row)
+        bid = row["id"]
+        choice = sampling.get(bid)
+        preferred = choice["sample"] if choice else bid
+        options = [preferred, *equivalents.get(preferred, ())] if choice and preferred else []
+        step = disposition(row, options)
+        if preferred and preferred != bid:
+            choice["options"] = options
+            choice["own_step"] = step
+            choice["sample"] = next((i for i in options if level_of.get(i) in ROUTINE_LEVELS), bid)
+        if choice and choice["sample"] != bid:
+            step = "duplicate" if choice["sample"] else "undecided"
+        row["next_step"] = step
         row["can_suggest"] = row["next_step"] == "adapt"
         if not row.get("level") and (row.get("verification") or not series.eligible(by_id[row["id"]], st)):
             row["needs_evidence"] = True
@@ -418,7 +428,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
 
     # A shared paper or codebase warrants a cross-link, not a shared status.
     related = collections.defaultdict(set)
-    for bid in covered:
+    for bid in listed | available:
         for key in bench_link_keys(by_id[bid]):
             if key[0] in ("repo", "arxiv", "hf"):
                 related[key].add(bid)
@@ -428,12 +438,12 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
             if other:
                 c["related_adapters"] = sorted(other)
     suggested = [{k: c[k] for k in ("id", "name", "area", "sub", "domain_source", "level", "reasons")}
-                 for c in cands if c["can_suggest"] and c["level"] in ("critical", "high")]
+                 for c in cands if c["can_suggest"] and c["level"] in ROUTINE_LEVELS]
     edition_suggestions = []
     for bid, row in editions.items():
         if bid in sampling:
             row["sampling"] = sampling[bid]
-        if row["can_suggest"] and row["level"] in ("critical", "high"):
+        if row["can_suggest"] and row["level"] in ROUTINE_LEVELS:
             b = by_id[bid]
             edition_suggestions.append({"id": bid, "name": b["name"], **domain(b), "parent": b["parent"],
                                         "level": row["level"], "score_pct": row["score_pct"],
@@ -466,7 +476,7 @@ def build(st: dict, prow: dict[str, dict], today: dt.date, state_dir: Path) -> d
         edition = editions.get(b["id"], {})
         routing = {k: edition[k] for k in ("next_step", "covered_by", "can_suggest", "adapter_eligible",
                                            "needs_evidence", "sampling", "score_pct", "manual_review") if k in edition}
-        if edition.get("can_suggest"):
+        if edition.get("can_suggest") or edition.get("sampling", {}).get("own_step") == "adapt":
             routing["reasons"] = edition["reasons"]
         return {"id": b["id"], "name": b.get("name"), **domain(b), "mode": b.get("mode"), "published": b.get("published"),
                 **routing, **({"series_only": True} if p.get("series_only") else {}),

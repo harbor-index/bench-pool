@@ -29,6 +29,8 @@ test("sampling links to the selected edition separately from the cited priority"
   assert.match(html, /Reported findings.*One attempt per task.*example\.org\/protocol/);
   assert.match(html, /Edition choice.*Use <a href="#\/b\/b">Beta.*Beta fixes two grading errors/s);
   assert.doesNotMatch(html, /<summary>Limitations|undefined/);
+  const deferred = renderCandidate({ id: "a", name: "Alpha", level: "medium", sampling, verification, reasons: [] }, true);
+  assert.doesNotMatch(deferred, /Edition choice|Representative edition/);
 });
 
 test("the best recorded score links to its dated source and keeps all raw results available", () => {

@@ -13,6 +13,7 @@ import io
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 import time
@@ -43,6 +44,10 @@ def today() -> dt.date:
 
 def now() -> str:
     return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def daily_deadline_reached() -> bool:
+    return time.time() >= float(os.getenv("BP_PROFILE_DEADLINE") or "inf")
 
 
 def say(*parts) -> None:
@@ -86,32 +91,57 @@ def write_json(path: Path, obj, indent: int | None = 1) -> None:
 STATE_PART_BYTES = 48 * 1024 * 1024
 
 
+def _part(path, index):
+    return path if not index else path.with_name(f"{path.name}.part-{index:04d}")
+
+
+def jsonl_parts(path: Path) -> list[Path]:
+    """Finish a complete staged set if a runner stopped during replacement."""
+    pending = path.with_name(path.name + ".pending")
+    manifest = pending / "parts"
+    if not manifest.exists():
+        return [path, *sorted(path.parent.glob(path.name + ".part-*"))] if path.exists() else []
+    parts = [_part(path, i) for i in range(read_json(manifest))]
+    for dest in parts:
+        source = pending / dest.name
+        if source.exists():
+            source.replace(dest)
+    for old in set(path.parent.glob(path.name + ".part-*")).difference(parts):
+        old.unlink()
+    manifest.unlink()
+    pending.rmdir()
+    return parts
+
+
 def read_jsonl(path: Path) -> list[dict]:
     rows = []
-    if path.exists():
-        for part in [path, *sorted(path.parent.glob(path.name + ".part-*"))]:
-            with part.open(encoding="utf-8") as stream:
-                rows.extend(json.loads(line) for line in stream if line.strip())
+    for part in jsonl_parts(path):
+        with part.open(encoding="utf-8") as stream:
+            rows.extend(json.loads(line) for line in stream if line.strip())
     return rows
 
 
 def write_jsonl(path: Path, rows: list[dict], key: str = "id") -> None:
     """One record a line, sorted by `key`, so a daily commit is a small readable diff."""
-    # Keep large state files below GitHub's per-file limit without splitting a record.
-    parts = [path]
-    lines, size = [], 0
+    previous = jsonl_parts(path)
+    pending = path.with_name(path.name + ".pending")
+    if pending.exists():  # Interrupted before the complete set was marked ready.
+        shutil.rmtree(pending)
+    lines, size, index = [], 0, 0
     for row in sorted(rows, key=lambda r: str(r.get(key, ""))):
         line = json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n"
         length = len(line.encode())
         if size and size + length > STATE_PART_BYTES and path.parent.name == "state":
-            _atomic(parts[-1], "".join(lines))
-            parts.append(path.with_name(f"{path.name}.part-{len(parts):04d}"))
+            _atomic(pending / _part(path, index).name, "".join(lines))
+            index += 1
             lines, size = [], 0
         lines.append(line)
         size += length
-    _atomic(parts[-1], "".join(lines))
-    for stale in set(path.parent.glob(path.name + ".part-*")).difference(parts):
-        stale.unlink()
+    if not index and len(previous) <= 1:
+        return _atomic(path, "".join(lines))
+    _atomic(pending / _part(path, index).name, "".join(lines))
+    write_json(pending / "parts", index + 1)
+    jsonl_parts(path)
 
 
 def by_id(rows: list[dict], key: str = "id") -> dict[str, dict]:

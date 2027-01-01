@@ -442,6 +442,8 @@ Instrument IDs route results to the relevant evaluation. A score with
 uncertain scope cannot establish a full-benchmark percentage. The site
 suggests adaptations for three- and four-star candidates with documented
 access and a grading method after checking existing coverage and work in progress.
+If the preferred edition drops below three stars, another eligible edition of the
+same work can take its place. The site applies this rule to manual changes too.
 An adapter for identical work covers a revised edition. A packaged subset leaves
 the rest of a larger evaluation open. Overview counts main entries first, then
 adds independently reviewed versions for sampling. After the edition comparison
@@ -537,6 +539,11 @@ excerpts. A remaining problem stays in `unresolved` alongside the accepted resul
 When one document suggests conflicting definitions of success or conflicting
 assignments to an evaluation set, a separate reading compares the cited passages.
 It can revise the interpretation while keeping the original cells and values.
+
+The source fixes the direction, units and scale when it states them explicitly.
+A conflicting review keeps the original value out of completion-rate comparisons.
+About and the preview summary distinguish pending reviews, unconfirmed results
+and unavailable supplementary sources.
 
 `review-scores` checks up to 10 batches per daily run. Set `--score-limit 0` to disable it.
 A batch covers one set of documents, up to 16 separate results or one shared
@@ -735,9 +742,9 @@ back to source discovery.
 Explicit IDs take precedence in the reading queue. Attention can affect
 reading order without changing an evaluation's rating.
 
-At 260 minutes from pipeline start the reader stops taking work to leave
-time for validation, persistence and publication. After a successful save
-and run, up to three continuation runs can resume at the profile stage.
+At 260 minutes from pipeline start the readers stop taking new work to leave
+time for validation, persistence and publication. Only deferred profiles trigger
+automatic continuations (up to three). Other pending reviews wait for the next daily run.
 A hard runner interruption can lose work since the last push. Model failures
 remain due. Missing sources are searched again after three days, including
 benchmarks whose existing links failed. Newly recovered sources bypass the

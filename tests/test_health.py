@@ -308,6 +308,15 @@ class Main(unittest.TestCase):
             self.assertEqual(daily.main(["--only", "health", "--logs", str(self.state)]), 1)
         self.assertFalse(output.exists())
 
+    def test_deadline_leaves_unfinished_reviews_for_the_next_daily_budget(self):
+        output = self.state / "outputs"
+        with (patch.dict(os.environ, GITHUB_OUTPUT=str(output), BP_PROFILE_DEADLINE="0"),
+              contextlib.redirect_stdout(io.StringIO()),
+              patch.object(daily, "run_stage", side_effect=lambda name, *_: st(name, publishable=True)) as ran):
+            self.assertEqual(daily.main(["--from", "collect-evidence", "--logs", str(self.state)]), 0)
+        self.assertEqual([c.args[0] for c in ran.call_args_list], ["priority", "export", "check", "health"])
+        self.assertEqual(output.read_text(), "exported=true\n")
+
     def test_invalid_metadata_is_reported_without_rewriting_the_file(self):
         meta = self.out / "meta.json"
         meta.write_text("{")

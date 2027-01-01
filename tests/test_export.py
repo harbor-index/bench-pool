@@ -171,12 +171,27 @@ class ExportCounts(unittest.TestCase):
             self.assertEqual(page["level"], "critical")
             self.assertEqual(common.by_id(page["children"])[edition]["level"], "medium")
             self.assertNotIn(edition, common.by_id(out["adapter.json"]["edition_suggestions"]))
+            choices[root] = dict(sample=edition, same_work=True, reason="Corrected tests")
+            changed = export.build(st, common.by_id(priority.compute(st, TODAY)), TODAY, Path(tmp) / "state")
+            fallback = common.by_id(changed["candidates.json"])[root]
+            self.assertEqual((fallback["sampling"]["sample"], fallback["next_step"]), (root, "adapt"))
+            self.assertIn(root, common.by_id(changed["adapter.json"]["suggested"]))
+            self.assertEqual(choices[root]["sample"], edition)
+            self.assertEqual(suggestions(), {edition})
+            choices[root] = dict(sample=root, reason="Distinct tasks")
         st["harbor_status"][root]["status"] = "registry"
         self.assertEqual(suggestions(), {edition})
         choices[root] = dict(sample=edition, same_work=False, reason="Only a subset of the selected edition")
         self.assertEqual(suggestions(), {edition})
         choices[root] = dict(sample=edition, same_work=True, reason="Same tasks, corrected tests")
         self.assertEqual(suggestions(), set())
+        for status in ("listed", "adapter_working", "adapter_review"):
+            st["harbor_status"][root]["status"] = status
+            out = export.build(st, common.by_id(priority.compute(st, TODAY)), TODAY, STATE)
+            child = common.by_id(out["index.json"])[edition]
+            self.assertEqual(child["next_step"], "underway")
+            self.assertNotIn("covered_by", child)
+            self.assertFalse(child["can_suggest"])
         st["harbor_status"][root]["status"] = "none"
         self.assertEqual(suggestions(), {edition})
         choices[edition] = dict(sample=None, reason="Unknown overlap")

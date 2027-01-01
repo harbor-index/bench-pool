@@ -48,6 +48,58 @@ def judgment(row):
 
 
 class ExternalScores(unittest.TestCase):
+    def test_source_limits_survive_new_and_cached_readings(self):
+        st = fixture()
+        base = dict(model="Model", score=98, source="leaderboard", url="board", metric="Source metric")
+        readings = [{"lower_is_better": True}, {"direction": "lower_is_better"},
+                    {"scope": "subset"}, {"scope": "variant"}, {"scope": "unresolved_protocol"},
+                    {"unit": "percent", "scale": 100, "score": 1}, {"scale": 1, "score": 0.8},
+                    {"unit": "native"}, {"primary": False}, {"setting": "nonstandard"}]
+        for source in readings:
+            with self.subTest(source=source):
+                row = {**base, **source}
+                answer = judgment(dict(row, id="A"))
+                if row.get("unit") == "percent":
+                    answer["unit"] = "fraction"
+                fresh = {**row, **scores.decision(row, answer)}
+                mentions = {"demo": {"scores": [row]}}
+                target, group = next(scores.groups(st, mentions))
+                key, = group
+                saved = scores.decision({}, answer)
+                st["score_reviews"][key] = {"fields": saved.copy()}
+                scores.apply_reviews(st, mentions, TODAY)
+                self.assertEqual(saved, st["score_reviews"][key]["fields"])
+                for item in (row, fresh):
+                    best, evidence = scoring.select([result(40), item], 100)
+                    self.assertEqual(best["pct"], 40)
+                    self.assertIsNone(evidence[1]["pct"])
+                    self.assertEqual(item["score"], source.get("score", 98))
+                    if item.get("conflict"):
+                        self.assertEqual(item["metric"], base["metric"])
+                if source.get("lower_is_better"):
+                    self.assertTrue(row["lower_is_better"])
+                    self.assertEqual(row["direction"], "lower_is_better")
+
+    def test_parent_only_shares_a_result_for_its_own_edition(self):
+        target = dict(name="Demo", editions={"Demo 2.1": "child"}, edition={"name": "Demo 1.0"})
+        row = dict(label="Demo 2.1", model="Model", score=92, url="board", source="leaderboard")
+        answer = dict(judgment(dict(row, id="A")), version="2.1", edition_id="child")
+        fields = scores.decision(row, answer, target)
+        self.assertEqual((fields["scope"], fields["edition_id"]), ("variant", "child"))
+        target["edition"] = {"name": "Demo v2.1"}
+        self.assertEqual(scores.decision(row, answer, target)["scope"], "overall")
+
+    def test_conflicting_edition_references_cannot_redirect_or_rank_a_result(self):
+        target = dict(name="Demo", editions={"Demo 1": "first", "Demo 2": "second"})
+        row = dict(model="A", version="v1", quote="A on v1 and v2")
+        answer = dict(judgment(dict(row, id="A")), version="v1", edition_id="second")
+        for fields in (scores.decision(row, answer, target),
+                       scores.respect_source(row, dict(answer, version="v2"), target)):
+            self.assertNotIn("edition_id", fields)
+            self.assertEqual(scoring.assess(fields, None), (None, "conflicting edition"))
+        other = scores.respect_source({}, result(version="v2"), dict(target, id="first"))
+        self.assertEqual(other["scope"], "variant")
+
     def test_unlinked_runs_can_see_the_mix_of_sources_without_inheriting_a_link(self):
         st = fixture()
         board = dict(name="Demo", source="Epoch AI", url="board", scores=[
@@ -385,6 +437,20 @@ class ExternalScores(unittest.TestCase):
         self.assertEqual(fields["unit"], "fraction")
         self.assertAlmostEqual(scoring.assess({**row, **fields, "review_id": "a"}, 100)[0], 67.8)
         self.assertEqual(scores.decision(row, dict(answer, unit="native"))["unit"], "native")
+
+    def test_daily_deadline_saves_running_batches_and_leaves_the_rest_pending(self):
+        st = fixture()
+        cards = st["model_cards"]["benchmarks"][0]["scores"]
+        cards.extend(dict(cards[0], model=str(i)) for i in range(scores.BATCH))
+        first, second = scores.pending_batches(st, priority.mentions(st, TODAY), TODAY)
+        with (tempfile.TemporaryDirectory() as tmp, patch.object(priority, "load", return_value=st),
+              patch.object(common, "today", return_value=TODAY),
+              patch.object(common, "daily_deadline_reached", side_effect=[False, True]),
+              patch.object(scores, "review", return_value={key: {} for key in first[1]}),
+              patch.object(scores.api, "model_name", return_value="mock")):
+            self.assertEqual(scores.main(["--apply", "--state-dir", tmp]), 0)
+            st["score_reviews"] = common.by_id(common.read_jsonl(Path(tmp) / "score_reviews.jsonl"))
+        self.assertEqual(scores.pending_batches(st, priority.mentions(st, TODAY), TODAY), [second])
 
     def test_parallel_groups_save_successes_and_retry_only_failed_rows(self):
         st = fixture()

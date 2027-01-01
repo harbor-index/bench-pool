@@ -90,7 +90,9 @@ def load(state: Path) -> dict:
         "adapter": common.read_json(state / "adapter.json", {}) or {},
     }
     st["directories"] = series.directories(st)
-    st["score_sources"] = {r["id"]: r["documents"] for r in common.read_jsonl(state / "score_sources.jsonl")}
+    sources = common.read_jsonl(state / "score_sources.jsonl")
+    st["score_sources"] = {r["id"]: r["documents"] for r in sources}
+    st["missed_sources"] = {r["id"]: len(set(r["missed"])) for r in sources if r.get("missed")}
     if st["release_reports"] or (state / "announcements.json").exists():
         st["report_entries"] = announcements.entries(state, st["model_cards"].get("benchmarks", []))
     from bp.link import apply_adapter_prs
@@ -349,7 +351,10 @@ def mentions(st: dict, today: dt.date | None = None, *, include_scores=True) -> 
             for row in info["scores"]:
                 if row.get("via") == current and row.get("scope") != "variant":
                     row["via"] = None
-    for info in out.values():
+    for bid, info in out.items():
+        root = top_of(bid, st["by_id"])
+        if root != bid and (siblings := out.get(root, {}).get("editions")):
+            info["siblings"] = siblings
         if info.get("reports"):
             info["reports"] = list({(r["url"], r["via"]): r for r in info["reports"]}.values())
         # Identical source rows share a review key. Keep distinct settings and sources.
@@ -371,10 +376,11 @@ def edition_items(st, root, info):
     if not profile:
         return
     by_id = {bid: title for title, bid in info["editions"].items()}
-    for _, rows in external.groups(st, {root: info}):
+    for target, rows in external.groups(st, {root: info}):
         for key, row in rows.items():
             fields = st["score_reviews"].get(key, {}).get("fields", {})
             for decision in fields.get("results", [fields]):
+                decision = external.respect_source(row, decision, target)
                 if decision.get("scope") not in ("variant", "overall") or not (title := by_id.get(decision.get("edition_id"))):
                     continue
                 if "documents" in row:
@@ -382,7 +388,7 @@ def edition_items(st, root, info):
                     sources = st.get("score_sources", {}).get(decision["edition_id"], ())
                     if any(doc["input"] == row["documents"] for doc in sources):
                         continue
-                    keys = ("model", "score", "metric", "unit", "denominator", "version", "source", "url", "quote")
+                    keys = ("model", "score", "metric", "unit", "denominator", "version", "source", "url", "quote", "raw_value")
                     yield "scores", title, {k: decision[k] for k in keys if k in decision}
                 else:
                     yield "scores", title, row

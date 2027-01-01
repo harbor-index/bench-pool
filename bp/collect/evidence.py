@@ -385,9 +385,11 @@ def main(argv=None):
     indexed = common.by_id(targets)
     names = {b["id"]: [b["name"], *b.get("aliases", [])] for b in catalogue}
     failures = defaultdict(list)
-    documents = 0
+    documents = checked = 0
     refreshed = set()
     for start in range(0, len(selected), 16):
+        if common.daily_deadline_reached():
+            break
         batch = set(selected[start:start + 16])
         families = {roots[bid] for bid in batch} - refreshed
         refreshed.update(families)
@@ -435,8 +437,9 @@ def main(argv=None):
             row.update(checked=today.isoformat(), input=signature(indexed[bid], by_id[bid], profiles[bid].get("input")),
                        missed=failures[bid])
         common.write_jsonl(path, [saved[bid] for bid in sorted(saved)])
-        common.say(f"evidence: {start + len(batch)}/{len(selected)} checked, {documents} linked documents")
-    common.say("RESULT " + json.dumps(dict(queued=len(pending), checked=len(selected),
+        checked += len(batch)
+        common.say(f"evidence: {checked}/{len(selected)} checked, {documents} linked documents")
+    common.say("RESULT " + json.dumps(dict(queued=len(pending), checked=checked,
                                          missed=sum(map(len, failures.values())), documents=documents)))
 
 

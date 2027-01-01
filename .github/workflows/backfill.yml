@@ -56,7 +56,7 @@ jobs:
           : "${MODEL:?Set the BACKFILL_MODEL variable}"
           : "${CHECKPOINT_KEY:?Set the BACKFILL_CHECKPOINT_KEY secret}"
           printf '%s\n' "$(git rev-parse HEAD:bp)" "$MODEL" "$EFFORT" > "$RUNNER_TEMP/reader"
-          echo "CATALOGUE=${{ hashFiles('data/ids.json', 'data/state/benchmarks.jsonl*', 'data/state/screen.jsonl*') }}" >> "$GITHUB_ENV"
+          echo "CATALOGUE=${{ hashFiles('data/ids.json', 'data/state/benchmarks.jsonl*', 'data/state/screen.jsonl*', 'data/state/found_links.jsonl*') }}" >> "$GITHUB_ENV"
 
       - name: Restore source downloads
         if: inputs.mode == 'start'

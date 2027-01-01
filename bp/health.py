@@ -43,8 +43,13 @@ def plural(n: int, word: str) -> str:
 
 def count_state(state: Path) -> dict:
     def lines(name):
-        p = state / name
-        return sum(1 for line in p.read_text().splitlines() if line.strip()) if p.exists() else None
+        parts = common.jsonl_parts(state / name)
+        if parts:
+            total = 0
+            for part in parts:
+                with part.open("rb") as stream:
+                    total += sum(1 for line in stream if line.strip())
+            return total
     return {k: lines(f"{k}.jsonl") for k in GROWING}
 
 
