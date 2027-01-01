@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-31",
+ "as_of": "2027-01-01",
  "source": "Benchmark Radar (CC BY-NC-SA 4.0)",
  "cards_total": 129,
  "benchmarks": [
@@ -1111,6 +1111,33 @@
    }
   },
   {
+   "name": "ACI-Bench",
+   "radar_id": "aci_bench",
+   "released": "2023-06-03",
+   "aliases": [
+    "ACI-Bench",
+    "ACI-BENCH",
+    "Ambient Clinical Intelligence Benchmark"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2306.02022",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "AfriMed-QA",
+   "radar_id": "afrimed_qa",
+   "released": "2024-11-23",
+   "aliases": [
+    "AfriMed-QA",
+    "AfriMedQA"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2411.15640",
+   "cards": [],
+   "scores": []
+  },
+  {
    "name": "Agent Arena",
    "radar_id": "agent_arena",
    "released": null,
@@ -1211,6 +1238,18 @@
    ],
    "domain": "safety",
    "url": "https://arxiv.org/abs/2606.23189",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "AgentClinic",
+   "radar_id": "agentclinic",
+   "released": "2024-05-13",
+   "aliases": [
+    "AgentClinic"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2405.07960",
    "cards": [],
    "scores": []
   },
@@ -1780,6 +1819,127 @@
    "url": "https://arxiv.org/abs/2508.07485",
    "cards": [],
    "scores": []
+  },
+  {
+   "name": "AI Intelligence Test",
+   "radar_id": "ai_intelligence_test",
+   "released": "2026-12-26",
+   "aliases": [
+    "AI Intelligence Test",
+    "AI Model Tester chess test"
+   ],
+   "domain": "reasoning",
+   "url": "https://github.com/qikeng2/ai-model-tester/tree/9544795bfc34bbfc6ef327bf4c895554d3697d18/docs/ai-intelligence-test",
+   "cards": [],
+   "scores": [
+    {
+     "model": "DeepSeek-V4.1-Flash-1214",
+     "org": "DeepSeek",
+     "score": 54.0,
+     "scale": null,
+     "unit": "boards",
+     "direction": "higher_is_better",
+     "date": "2026-12-28",
+     "url": "https://github.com/qikeng2/ai-model-tester/blob/9544795bfc34bbfc6ef327bf4c895554d3697d18/docs/ai-intelligence-test/README.md#flash-results-after-individual-rechecks",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "ai_intelligence_test_report_2026_12_28",
+     "metric": "boards_solved",
+     "protocol": "All 67 boards of the 2026-12-28 set (levels 1-4); a two-move board counts only when both moves match; author's runs via Claude Code CLI with tools and web search disabled through Ant Digital, effort high; groups of one to eight boards, incomplete answers retried one board at a time or with a higher output cap, first complete answer scored",
+     "instrument": "ai_intelligence_test_67_boards_2026_12_28",
+     "reported_at": "2026-12-28"
+    },
+    {
+     "model": "DeepSeek-V4.1-Flash-1214",
+     "org": "DeepSeek",
+     "score": 53.0,
+     "scale": null,
+     "unit": "boards",
+     "direction": "higher_is_better",
+     "date": "2026-12-28",
+     "url": "https://github.com/qikeng2/ai-model-tester/blob/9544795bfc34bbfc6ef327bf4c895554d3697d18/docs/ai-intelligence-test/README.md#flash-results-after-individual-rechecks",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "ai_intelligence_test_report_2026_12_28",
+     "metric": "boards_solved",
+     "protocol": "All 67 boards of the 2026-12-28 set (levels 1-4); a two-move board counts only when both moves match; author's runs via Claude Code CLI with tools and web search disabled through Ant Digital, effort low; groups of one to eight boards, incomplete answers retried one board at a time or with a higher output cap, first complete answer scored",
+     "instrument": "ai_intelligence_test_67_boards_2026_12_28",
+     "reported_at": "2026-12-28"
+    },
+    {
+     "model": "DeepSeek-V4.1-Flash-1214",
+     "org": "DeepSeek",
+     "score": 28.0,
+     "scale": null,
+     "unit": "boards",
+     "direction": "higher_is_better",
+     "date": "2026-12-28",
+     "url": "https://github.com/qikeng2/ai-model-tester/blob/9544795bfc34bbfc6ef327bf4c895554d3697d18/docs/ai-intelligence-test/README.md#flash-results-after-individual-rechecks",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "ai_intelligence_test_report_2026_12_28",
+     "metric": "boards_solved",
+     "protocol": "All 67 boards of the 2026-12-28 set (levels 1-4); a two-move board counts only when both moves match; author's runs via Claude Code CLI with tools and web search disabled through Ant Digital, effort off (thinking disabled); groups of one to eight boards, incomplete answers retried one board at a time or with a higher output cap, first complete answer scored",
+     "instrument": "ai_intelligence_test_67_boards_2026_12_28",
+     "reported_at": "2026-12-28"
+    },
+    {
+     "model": "GLM-5.3-Flash",
+     "org": "Z.ai",
+     "score": 52.0,
+     "scale": null,
+     "unit": "boards",
+     "direction": "higher_is_better",
+     "date": "2026-12-28",
+     "url": "https://github.com/qikeng2/ai-model-tester/blob/9544795bfc34bbfc6ef327bf4c895554d3697d18/docs/ai-intelligence-test/README.md#flash-results-after-individual-rechecks",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "ai_intelligence_test_report_2026_12_28",
+     "metric": "boards_solved",
+     "protocol": "All 67 boards of the 2026-12-28 set (levels 1-4); a two-move board counts only when both moves match; author's runs via Claude Code CLI with tools and web search disabled through Ant Digital, effort high; groups of one to eight boards, incomplete answers retried one board at a time or with a higher output cap, first complete answer scored",
+     "instrument": "ai_intelligence_test_67_boards_2026_12_28",
+     "reported_at": "2026-12-28"
+    },
+    {
+     "model": "GLM-5.3-Flash",
+     "org": "Z.ai",
+     "score": 53.0,
+     "scale": null,
+     "unit": "boards",
+     "direction": "higher_is_better",
+     "date": "2026-12-28",
+     "url": "https://github.com/qikeng2/ai-model-tester/blob/9544795bfc34bbfc6ef327bf4c895554d3697d18/docs/ai-intelligence-test/README.md#flash-results-after-individual-rechecks",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "ai_intelligence_test_report_2026_12_28",
+     "metric": "boards_solved",
+     "protocol": "All 67 boards of the 2026-12-28 set (levels 1-4); a two-move board counts only when both moves match; author's runs via Claude Code CLI with tools and web search disabled through Ant Digital, effort low; groups of one to eight boards, incomplete answers retried one board at a time or with a higher output cap, first complete answer scored",
+     "instrument": "ai_intelligence_test_67_boards_2026_12_28",
+     "reported_at": "2026-12-28"
+    },
+    {
+     "model": "GLM-5.3-Flash",
+     "org": "Z.ai",
+     "score": 33.0,
+     "scale": null,
+     "unit": "boards",
+     "direction": "higher_is_better",
+     "date": "2026-12-28",
+     "url": "https://github.com/qikeng2/ai-model-tester/blob/9544795bfc34bbfc6ef327bf4c895554d3697d18/docs/ai-intelligence-test/README.md#flash-results-after-individual-rechecks",
+     "document_type": "benchmark_leaderboard",
+     "from_card": false,
+     "source_id": "ai_intelligence_test_report_2026_12_28",
+     "metric": "boards_solved",
+     "protocol": "All 67 boards of the 2026-12-28 set (levels 1-4); a two-move board counts only when both moves match; author's runs via Claude Code CLI with tools and web search disabled through Ant Digital, effort off (thinking disabled); groups of one to eight boards, incomplete answers retried one board at a time or with a higher output cap, first complete answer scored",
+     "instrument": "ai_intelligence_test_67_boards_2026_12_28",
+     "reported_at": "2026-12-28"
+    }
+   ],
+   "metric": {
+    "name": "boards_solved",
+    "unit": "boards",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "AI Professions Prompt Benchmark",
@@ -2758,6 +2918,18 @@
      "kind": "technical_report"
     }
    ],
+   "scores": []
+  },
+  {
+   "name": "Android Bench 2.0",
+   "radar_id": "android_bench_2_0",
+   "released": "2026-09-17",
+   "aliases": [
+    "Android Bench 2"
+   ],
+   "domain": "coding_agent",
+   "url": "https://android-developers.googleblog.com/2026/09/android-bench-2-long-horizon-tasks.html",
+   "cards": [],
    "scores": []
   },
   {
@@ -6318,6 +6490,20 @@
    "scores": []
   },
   {
+   "name": "BioASQ",
+   "radar_id": "bioasq",
+   "released": "2015-04-30",
+   "aliases": [
+    "BioASQ",
+    "BioASQ Challenge",
+    "BioASQ-QA"
+   ],
+   "domain": "health",
+   "url": "https://bmcbioinformatics.biomedcentral.com/articles/10.1186/s12859-015-0564-6",
+   "cards": [],
+   "scores": []
+  },
+  {
    "name": "Biomedical image analysis (internal)",
    "radar_id": "biomedical_image_analysis",
    "released": null,
@@ -6698,6 +6884,19 @@
      "kind": "release_post"
     }
    ],
+   "scores": []
+  },
+  {
+   "name": "BLURB",
+   "radar_id": "blurb",
+   "released": "2020-07-31",
+   "aliases": [
+    "BLURB",
+    "Biomedical Language Understanding and Reasoning Benchmark"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2007.15779",
+   "cards": [],
    "scores": []
   },
   {
@@ -8390,6 +8589,19 @@
      "kind": "model_card"
     }
    ],
+   "scores": []
+  },
+  {
+   "name": "CheXpert",
+   "radar_id": "chexpert",
+   "released": "2019-01-21",
+   "aliases": [
+    "CheXpert",
+    "CheXpert CXR"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/1901.07031",
+   "cards": [],
    "scores": []
   },
   {
@@ -10112,6 +10324,31 @@
    }
   },
   {
+   "name": "CMB",
+   "radar_id": "cmb",
+   "released": "2023-08-17",
+   "aliases": [
+    "CMB",
+    "Comprehensive Medical Benchmark in Chinese"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2308.08833",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "CMExam",
+   "radar_id": "cmexam",
+   "released": "2023-06-05",
+   "aliases": [
+    "CMExam"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2306.03030",
+   "cards": [],
+   "scores": []
+  },
+  {
    "name": "CMMLU",
    "radar_id": "cmmlu",
    "released": null,
@@ -11832,6 +12069,19 @@
    "scores": []
   },
   {
+   "name": "CRAFT-MD",
+   "radar_id": "craft_md",
+   "released": "2025-01-02",
+   "aliases": [
+    "CRAFT-MD",
+    "Conversational Reasoning Assessment Framework for Testing in Medicine"
+   ],
+   "domain": "health",
+   "url": "https://www.nature.com/articles/s41591-024-03328-5",
+   "cards": [],
+   "scores": []
+  },
+  {
    "name": "CREBench",
    "radar_id": "crebench",
    "released": "2026-04-04",
@@ -12970,6 +13220,19 @@
    "scores": []
   },
   {
+   "name": "DDXPlus",
+   "radar_id": "ddxplus",
+   "released": "2022-05-18",
+   "aliases": [
+    "DDXPlus",
+    "DDXPlus Dataset"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2205.09148",
+   "cards": [],
+   "scores": []
+  },
+  {
    "name": "De novo binder design (internal)",
    "radar_id": "de_novo_binder_design",
    "released": null,
@@ -13605,6 +13868,19 @@
    ],
    "domain": "security",
    "url": "https://arxiv.org/abs/2505.19973",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "DiagnosisArena",
+   "radar_id": "diagnosisarena",
+   "released": "2025-05-20",
+   "aliases": [
+    "DiagnosisArena",
+    "Diagnosis Arena"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2505.14107",
    "cards": [],
    "scores": []
   },
@@ -21174,6 +21450,54 @@
    "scores": []
   },
   {
+   "name": "EgoArgus",
+   "radar_id": "egoargus",
+   "released": "2026-08-26",
+   "aliases": [
+    "EgoArgus: Benchmarking VLMs as Situational Assistants for Modality-Grounded User Supports"
+   ],
+   "domain": "multimodal",
+   "url": "https://arxiv.org/abs/2608.25561",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "EHRNoteQA",
+   "radar_id": "ehrnoteqa",
+   "released": "2024-02-25",
+   "aliases": [
+    "EHRNoteQA"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2402.16040",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "EHRSHOT",
+   "radar_id": "ehrshot",
+   "released": "2023-07-05",
+   "aliases": [
+    "EHRSHOT"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2307.02028",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "EHRSQL",
+   "radar_id": "ehrsql",
+   "released": "2023-01-16",
+   "aliases": [
+    "EHRSQL"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2301.07695",
+   "cards": [],
+   "scores": []
+  },
+  {
    "name": "Elastic agentic SOC evaluation",
    "radar_id": "elastic_agentic_soc_evaluation",
    "released": "2026-08-05",
@@ -21238,6 +21562,18 @@
    ],
    "domain": "safety",
    "url": "https://arxiv.org/abs/2502.17424v7",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "emrQA",
+   "radar_id": "emrqa",
+   "released": "2018-09-03",
+   "aliases": [
+    "emrQA"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/1809.00732",
    "cards": [],
    "scores": []
   },
@@ -21845,6 +22181,19 @@
      "kind": "release_post"
     }
    ],
+   "scores": []
+  },
+  {
+   "name": "ExpertCrowd-SWE",
+   "radar_id": "expertcrowd_swe",
+   "released": null,
+   "aliases": [
+    "EC-SWE",
+    "ExpertCrowd-SWE: Measuring Frontier Coding Agents on Expert-Authored Engineering Tasks in Unfamiliar Codebases"
+   ],
+   "domain": "coding_agent",
+   "url": "https://arxiv.org/abs/2611.13246",
+   "cards": [],
    "scores": []
   },
   {
@@ -24284,6 +24633,18 @@
     "unit": "score",
     "direction": "higher_is_better"
    }
+  },
+  {
+   "name": "GMAI-MMBench",
+   "radar_id": "gmai_mmbench",
+   "released": "2024-08-06",
+   "aliases": [
+    "GMAI-MMBench"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2408.03361",
+   "cards": [],
+   "scores": []
   },
   {
    "name": "GoBench",
@@ -31284,6 +31645,18 @@
    "scores": []
   },
   {
+   "name": "JAMA Clinical Challenge",
+   "radar_id": "jama_clinical_challenge",
+   "released": "2024-02-28",
+   "aliases": [
+    "JAMA Clinical Challenge"
+   ],
+   "domain": "health",
+   "url": "https://jamanetwork.com/collections/44038/clinical-challenge",
+   "cards": [],
+   "scores": []
+  },
+  {
    "name": "JAXBench",
    "radar_id": "jaxbench",
    "released": "2026-05-05",
@@ -37320,6 +37693,18 @@
    }
   },
   {
+   "name": "LongHealth",
+   "radar_id": "longhealth",
+   "released": "2024-01-25",
+   "aliases": [
+    "LongHealth"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2401.14490",
+   "cards": [],
+   "scores": []
+  },
+  {
    "name": "LongText-Bench",
    "radar_id": "longtext_bench",
    "released": null,
@@ -39347,14 +39732,77 @@
    "scores": []
   },
   {
+   "name": "Med-HALT",
+   "radar_id": "med_halt",
+   "released": "2023-07-28",
+   "aliases": [
+    "Med-HALT",
+    "MedHALT",
+    "Medical Domain Hallucination Test"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2307.15343",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "MedAgentBench",
+   "radar_id": "medagentbench",
+   "released": "2025-01-24",
+   "aliases": [
+    "MedAgentBench"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2501.14654",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "MedAlign",
+   "radar_id": "medalign",
+   "released": "2023-08-27",
+   "aliases": [
+    "MedAlign"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2308.14089",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "Medbullets",
+   "radar_id": "medbullets",
+   "released": "2024-02-28",
+   "aliases": [
+    "Medbullets",
+    "MedBullets"
+   ],
+   "domain": "health",
+   "url": "https://github.com/HanjieChen/ChallengeClinicalQA/tree/main/medbullets",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "MedCalc-Bench",
+   "radar_id": "medcalc_bench",
+   "released": "2024-06-17",
+   "aliases": [
+    "MedCalc-Bench"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2406.12036",
+   "cards": [],
+   "scores": []
+  },
+  {
    "name": "MedCalc-Bench Verified",
    "radar_id": "medcalc_bench_verified",
-   "released": null,
+   "released": "2025-12-14",
    "aliases": [
     "MedCalc-Bench Verified"
    ],
-   "domain": "uncategorized",
-   "url": null,
+   "domain": "health",
+   "url": "https://github.com/nikhilk7153/MedCalc-Bench-Verified",
    "cards": [
     {
      "model": "Claude Sonnet 4.6",
@@ -39364,6 +39812,18 @@
      "kind": "release_post"
     }
    ],
+   "scores": []
+  },
+  {
+   "name": "MedCaseReasoning",
+   "radar_id": "medcasereasoning",
+   "released": "2025-05-16",
+   "aliases": [
+    "MedCaseReasoning"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2505.11733",
+   "cards": [],
    "scores": []
   },
   {
@@ -39384,6 +39844,42 @@
      "kind": "release_post"
     }
    ],
+   "scores": []
+  },
+  {
+   "name": "MedConceptsQA",
+   "radar_id": "medconceptsqa",
+   "released": "2024-05-12",
+   "aliases": [
+    "MedConceptsQA"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2405.07348",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "MedHallu",
+   "radar_id": "medhallu",
+   "released": "2025-02-20",
+   "aliases": [
+    "MedHallu"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2502.14302",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "MedHELM",
+   "radar_id": "medhelm",
+   "released": "2025-05-26",
+   "aliases": [
+    "MedHELM"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2505.23802",
+   "cards": [],
    "scores": []
   },
   {
@@ -39421,15 +39917,104 @@
    "scores": []
   },
   {
+   "name": "MedMCQA",
+   "radar_id": "medmcqa",
+   "released": "2022-03-27",
+   "aliases": [
+    "MedMCQA"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2203.14371",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "MedMNIST v2",
+   "radar_id": "medmnist_v2",
+   "released": "2021-10-27",
+   "aliases": [
+    "MedMNIST v2",
+    "MedMNIST"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2110.14795",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "MedNLI",
+   "radar_id": "mednli",
+   "released": "2018-08-21",
+   "aliases": [
+    "MedNLI"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/1808.06752",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "MedQA (USMLE)",
+   "radar_id": "medqa",
+   "released": "2020-09-28",
+   "aliases": [
+    "MedQA (USMLE)",
+    "MedQA",
+    "USMLE / MedQA"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2009.13081",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "MedR-Bench",
+   "radar_id": "medr_bench",
+   "released": "2025-03-06",
+   "aliases": [
+    "MedR-Bench",
+    "MedRBench"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2503.04691",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "MedS-Bench",
+   "radar_id": "meds_bench",
+   "released": "2024-08-22",
+   "aliases": [
+    "MedS-Bench",
+    "MedS Bench"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2408.12547",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "MedSafetyBench",
+   "radar_id": "medsafetybench",
+   "released": "2024-03-06",
+   "aliases": [
+    "MedSafetyBench"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2403.03744",
+   "cards": [],
+   "scores": []
+  },
+  {
    "name": "MedXpertQA",
    "radar_id": "medxpertqa",
-   "released": null,
+   "released": "2025-01-30",
    "aliases": [
     "MedXpertQA",
     "MedXpertQA-MM"
    ],
-   "domain": "uncategorized",
-   "url": null,
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2501.18362",
    "cards": [
     {
      "model": "Muse Spark",
@@ -39468,8 +40053,8 @@
    "aliases": [
     "MentalHealthBench"
    ],
-   "domain": "uncategorized",
-   "url": null,
+   "domain": "health",
+   "url": "https://openai.com/index/introducing-mentalhealthbench/",
    "cards": [
     {
      "model": "GPT-6 Sol / Luna",
@@ -39669,6 +40254,32 @@
      "kind": "release_post"
     }
    ],
+   "scores": []
+  },
+  {
+   "name": "MIMIC-CDM",
+   "radar_id": "mimic_cdm",
+   "released": "2024-07-04",
+   "aliases": [
+    "MIMIC-CDM"
+   ],
+   "domain": "health",
+   "url": "https://www.nature.com/articles/s41591-024-03097-1",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "MIMIC-III Benchmarks",
+   "radar_id": "mimic_iii_benchmarks",
+   "released": "2017-03-22",
+   "aliases": [
+    "MIMIC-III Benchmarks",
+    "MIMIC-III clinical prediction benchmarks",
+    "mimic3-benchmarks"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/1703.07771",
+   "cards": [],
    "scores": []
   },
   {
@@ -40199,6 +40810,18 @@
      "kind": "release_post"
     }
    ],
+   "scores": []
+  },
+  {
+   "name": "MMedBench",
+   "radar_id": "mmedbench",
+   "released": "2024-02-21",
+   "aliases": [
+    "MMedBench"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2402.13963",
+   "cards": [],
    "scores": []
   },
   {
@@ -42617,6 +43240,19 @@
    }
   },
   {
+   "name": "MultiMedQA",
+   "radar_id": "multimedqa",
+   "released": "2022-12-26",
+   "aliases": [
+    "MultiMedQA",
+    "HealthSearchQA"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2212.13138",
+   "cards": [],
+   "scores": []
+  },
+  {
    "name": "MVbench",
    "radar_id": "mvbench",
    "released": "2025-06-01",
@@ -43220,6 +43856,13 @@
    "url": null,
    "cards": [
     {
+     "model": "Qwen2.5-VL (72B / 7B / 3B)",
+     "vendor": "Qwen",
+     "published": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "kind": "technical_report"
+    },
+    {
      "model": "Qwen3.6-35B-A3B / Qwen3.6-Flash",
      "vendor": "Qwen",
      "published": "2026-04-16",
@@ -43227,7 +43870,64 @@
      "kind": "release_post"
     }
    ],
-   "scores": []
+   "scores": [
+    {
+     "model": "Qwen2.5-VL-3B",
+     "org": "Qwen",
+     "score": 37.5,
+     "scale": null,
+     "unit": "points",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "mean_average_precision",
+     "protocol": "Table 6, ODinW-13; mAP over the 13 ODinW datasets",
+     "instrument": "odinw13",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-72B",
+     "org": "Qwen",
+     "score": 43.1,
+     "scale": null,
+     "unit": "points",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "mean_average_precision",
+     "protocol": "Table 6, ODinW-13; mAP over the 13 ODinW datasets",
+     "instrument": "odinw13",
+     "reported_at": "2025-02-19"
+    },
+    {
+     "model": "Qwen2.5-VL-7B",
+     "org": "Qwen",
+     "score": 37.3,
+     "scale": null,
+     "unit": "points",
+     "direction": "higher_is_better",
+     "date": "2025-02-19",
+     "url": "https://arxiv.org/abs/2502.13923",
+     "document_type": "technical_report",
+     "from_card": true,
+     "source_id": "qwen2_5_vl_technical_report",
+     "metric": "mean_average_precision",
+     "protocol": "Table 6, ODinW-13; mAP over the 13 ODinW datasets",
+     "instrument": "odinw13",
+     "reported_at": "2025-02-19"
+    }
+   ],
+   "metric": {
+    "name": "mean_average_precision",
+    "unit": "points",
+    "direction": "higher_is_better"
+   }
   },
   {
    "name": "OfficeQA Pro",
@@ -43620,6 +44320,18 @@
     "unit": "percent",
     "direction": "higher_is_better"
    }
+  },
+  {
+   "name": "OmniMedVQA",
+   "radar_id": "omnimedvqa",
+   "released": "2024-02-14",
+   "aliases": [
+    "OmniMedVQA"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2402.09181",
+   "cards": [],
+   "scores": []
   },
   {
    "name": "OmniVideoBench",
@@ -45805,6 +46517,19 @@
      "kind": "release_post"
     }
    ],
+   "scores": []
+  },
+  {
+   "name": "PathVQA",
+   "radar_id": "pathvqa",
+   "released": "2020-03-07",
+   "aliases": [
+    "PathVQA",
+    "Path-VQA"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2003.10286",
+   "cards": [],
    "scores": []
   },
   {
@@ -63216,12 +63941,12 @@
   {
    "name": "PhysicianBench",
    "radar_id": "physicianbench",
-   "released": null,
+   "released": "2026-05-04",
    "aliases": [
     "PhysicianBench"
    ],
-   "domain": "uncategorized",
-   "url": null,
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2605.02240",
    "cards": [
     {
      "model": "Claude Sonnet 5.5",
@@ -63579,12 +64304,12 @@
   {
    "name": "PMC-VQA",
    "radar_id": "pmc_vqa",
-   "released": null,
+   "released": "2023-05-17",
    "aliases": [
     "PMC-VQA"
    ],
-   "domain": "uncategorized",
-   "url": null,
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2305.10415",
    "cards": [
     {
      "model": "Qwen3.5-397B-A17B",
@@ -64515,6 +65240,18 @@
    ],
    "domain": "security",
    "url": "https://arxiv.org/abs/2608.02693",
+   "cards": [],
+   "scores": []
+  },
+  {
+   "name": "PubMedQA",
+   "radar_id": "pubmedqa",
+   "released": "2019-09-13",
+   "aliases": [
+    "PubMedQA"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/1909.06146",
    "cards": [],
    "scores": []
   },
@@ -74892,6 +75629,20 @@
    }
   },
   {
+   "name": "SDBench",
+   "radar_id": "sdbench",
+   "released": "2025-06-27",
+   "aliases": [
+    "SDBench",
+    "Sequential Diagnosis Benchmark",
+    "SD Bench"
+   ],
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2506.22405",
+   "cards": [],
+   "scores": []
+  },
+  {
    "name": "Seal-0",
    "radar_id": "seal_0",
    "released": null,
@@ -76381,12 +77132,12 @@
   {
    "name": "SLAKE",
    "radar_id": "slake",
-   "released": null,
+   "released": "2021-02-18",
    "aliases": [
     "SLAKE"
    ],
-   "domain": "uncategorized",
-   "url": null,
+   "domain": "health",
+   "url": "https://arxiv.org/abs/2102.09542",
    "cards": [
     {
      "model": "Qwen3.5-397B-A17B",
@@ -82897,6 +83648,20 @@
    "scores": []
   },
   {
+   "name": "TREC Clinical Trials Track 2021",
+   "radar_id": "trec_clinical_trials_2021",
+   "released": null,
+   "aliases": [
+    "TREC Clinical Trials 2021",
+    "TREC 2021 Clinical Trials Track",
+    "TREC CT 2021"
+   ],
+   "domain": "health",
+   "url": "https://www.trec-cds.org/2021.html",
+   "cards": [],
+   "scores": []
+  },
+  {
    "name": "Trident",
    "radar_id": "trident",
    "released": "2026-08-05",
@@ -84787,6 +85552,19 @@
      "kind": "release_post"
     }
    ],
+   "scores": []
+  },
+  {
+   "name": "VQA-RAD",
+   "radar_id": "vqa_rad",
+   "released": "2018-11-20",
+   "aliases": [
+    "VQA-RAD",
+    "VQA-Rad"
+   ],
+   "domain": "health",
+   "url": "https://www.nature.com/articles/sdata2018251",
+   "cards": [],
    "scores": []
   },
   {

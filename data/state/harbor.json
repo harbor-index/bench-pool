@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-31",
+ "as_of": "2027-01-01",
  "registry": [
   {
    "name": "ade-bench",
@@ -838,10 +838,10 @@
   {
    "slug": "archeval/archeval-bench",
    "title": "archeval-bench",
-   "version": "4.0.0",
+   "version": "4.0.1",
    "tasks": 15,
    "description": "15 architecture design tasks. Score thirteen locally or use --disable-verification for development on all 15.",
-   "published": "2026-12-30",
+   "published": "2026-12-31",
    "links": []
   },
   {
@@ -2420,10 +2420,10 @@
   {
    "slug": "infrathon/infrathon",
    "title": "infrathon",
-   "version": "2.0.0",
+   "version": "2.0.1",
    "tasks": 25,
    "description": "25 real-world, long-horizon AI infrastructure optimization tasks: GPU kernels, inference engines and training systems on H100s, 12 to 24 hours each",
-   "published": "2026-12-30",
+   "published": "2027-01-01",
    "links": []
   },
   {
@@ -4503,6 +4503,24 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/broadcast-media-engineering",
+   "title": "broadcast-media-engineering",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline FFmpeg 8.1.4, FFprobe 8.1.4, and SoX 14.4.2 broadcast media engineering tasks across 20 shared transmission, streaming, postproduction, and live production workspaces covering EBU R128 loudness, HLS rendition switching, podcast mixing, subtitle timing, cinema channel mapping, ingest drif",
+   "published": "2027-01-01",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/building-information-modeling",
+   "title": "building-information-modeling",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline IfcOpenShell 0.9 and IfcTester 0.9 Building Information Modeling tasks across 20 shared IFC4 and IFC4X3_ADD2 project workspaces covering IDS compliance, 3D clash coordination, spatial topology, code compliance, and void-aware geometric quantity takeoff across office towers, hospitals, sc",
+   "published": "2026-12-31",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/business-automation",
    "title": "business-automation",
    "version": "1.1.0",
@@ -4608,6 +4626,15 @@
    "tasks": 12,
    "description": "12 tasks on a live PostgreSQL 16 production host: recovery, migrations, access control and tuning. Graded on the final database and host state, with the app run as its own roles.",
    "published": "2026-12-10",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/database-vector-operations",
+   "title": "database-vector-operations",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline PostgreSQL 17, pgvector, and PgBouncer database administration, vector indexing, security, and recovery tasks across 20 shared production workspaces covering HNSW/IVFFlat/halfvec/binary vector indexing, hybrid FTS+RRF search, multi-tenant RLS, partition pruning, deadlock resolution, zero",
+   "published": "2026-12-31",
    "links": []
   },
   {
@@ -4908,6 +4935,15 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/manufacturing-erp-workflows",
+   "title": "manufacturing-erp-workflows",
+   "version": "1.0.1",
+   "tasks": 100,
+   "description": "100 offline Temporal CLI 1.11.0, Temporal Python SDK 1.38.0, and SQLite 3.46.1 manufacturing ERP tasks across 20 shared planning, purchasing, warehouse, production, and accounting workspaces covering bill-of-materials expansion, credit reservations, lot picking, supplier awards, stock counts, return",
+   "published": "2027-01-01",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/marketplace-balancing",
    "title": "marketplace-balancing",
    "version": "1.0.0",
@@ -4998,6 +5034,15 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/olap-analytics-engineering",
+   "title": "olap-analytics-engineering",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline ClickHouse 26.8 OLAP analytics engineering, schema design, materialized view, and reconciliation tasks across 20 shared production workspaces covering windowFunnel attribution, AggregatingMergeTree and SummingMergeTree rollups, primary sort key granule pruning, WITH FILL and CODEC teleme",
+   "published": "2026-12-31",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/opa-libreoffice-legal-compliance",
    "title": "opa-libreoffice-legal-compliance",
    "version": "1.0.0",
@@ -5022,6 +5067,24 @@
    "tasks": 12,
    "description": "12 tasks in which the agent writes the operating policy for an organisation's recurring decision from its business documents and simulator. The policy runs isolated over hidden seeded scenarios, scored from current practice (0) to a perfect-hindsight plan (1), and 0 on any hard-rule breach.",
    "published": "2026-12-01",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/parametric-cad-modeling",
+   "title": "parametric-cad-modeling",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline build123d 0.15.0 and OpenCascade parametric 3D CAD modeling tasks across 20 shared mechanical engineering workspaces covering flanged pump housings, planetary gear carriers, sheetmetal enclosures, linear rail carriages, CNC bike stem clamps, heat sink extrusions, drone gimbal yokes, hydr",
+   "published": "2026-12-31",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/power-grid-operations",
+   "title": "power-grid-operations",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline PyPSA 1.2, HiGHS 1.16, and pandapower 3.1 power grid operations tasks across 20 shared transmission, distribution, microgrid, storage, and market workspaces covering AC power flow, IEC 60909 short-circuit studies, N-1 contingency screening, battery arbitrage, EV depot smart charging, cas",
+   "published": "2026-12-31",
    "links": []
   },
   {
@@ -5169,6 +5232,24 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/robotics-scene-engineering",
+   "title": "robotics-scene-engineering",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline MuJoCo 4.0.1 and headless Blender 4.3.2 robotics scene engineering tasks across 20 shared multi-file robotics workspaces covering PCB pick-place, warehouse bin picking, biolab pipetting, articulated kitchen cabinets, bimanual cable harness routing, palletizing cells, surgical peg transfe",
+   "published": "2026-12-31",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/rtl-silicon-verification",
+   "title": "rtl-silicon-verification",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline SystemVerilog RTL design, simulation, synthesis, and formal verification tasks across 20 shared silicon IP workspaces running Verilator, Yosys, Icarus Verilog, and cocotb 2.0.1, covering AXI4-Lite/APB bridges, async CDC Gray FIFOs, Quad-SPI controllers, RV32I pipelines, I2C multi-master ",
+   "published": "2026-12-31",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/rust-verification",
    "title": "rust-verification",
    "version": "3.0.0",
@@ -5268,6 +5349,24 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/sre-observability-infrastructure",
+   "title": "sre-observability-infrastructure",
+   "version": "1.0.1",
+   "tasks": 100,
+   "description": "100 offline Prometheus 3.5.0, OpenTofu 1.10.6, and NGINX 1.28.2 site reliability engineering tasks across 20 shared monitoring, infrastructure, edge, and service workspaces covering SLO burn rates, metric cardinality, state migration, canary routing, Kubernetes memory pressure, Kafka consumer lag, d",
+   "published": "2027-01-01",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/supply-chain-optimization",
+   "title": "supply-chain-optimization",
+   "version": "1.0.1",
+   "tasks": 100,
+   "description": "100 offline OR-Tools 9.15.6755, Pyomo 6.11.0, and HiGHS 1.16.1 supply chain optimization tasks across 20 shared manufacturing, logistics, healthcare, agriculture, and infrastructure workspaces covering CNC job scheduling, multi-echelon flows, cold-chain routing, nurse rostering, coil cutting, lot si",
+   "published": "2027-01-01",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/supply-chain-security",
    "title": "supply-chain-security",
    "version": "3.0.0",
@@ -5286,6 +5385,15 @@
    "links": []
   },
   {
+   "slug": "reactive-labs/technical-document-publishing",
+   "title": "technical-document-publishing",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline Typst 0.15.1, WeasyPrint 70.0, and Pandoc 3.9 technical document publishing tasks across 20 shared editorial, engineering, finance, and regulatory workspaces covering investor letters, conference pagination, multilingual instructions, receiver datasheets, journal metadata, invoice batche",
+   "published": "2027-01-01",
+   "links": []
+  },
+  {
    "slug": "reactive-labs/threat-hunting",
    "title": "threat-hunting",
    "version": "1.0.0",
@@ -5301,6 +5409,15 @@
    "tasks": 15,
    "description": "15 tasks in which the agent, within a fixed session time, writes an analysis program for an instrument group's raw data from its procedures and logs. The program runs isolated under a per-dataset compute limit on further datasets with known true values.",
    "published": "2026-12-02",
+   "links": []
+  },
+  {
+   "slug": "reactive-labs/urban-traffic-engineering",
+   "title": "urban-traffic-engineering",
+   "version": "1.0.0",
+   "tasks": 100,
+   "description": "100 offline Eclipse SUMO 1.29.0 urban traffic engineering tasks across 20 shared arterial, freeway, transit, interchange, and multimodal workspaces covering signal coordination, ramp metering, transit priority, work zones, one-way grids, port drayage, school zones, airport curbside loops, evacuation",
+   "published": "2027-01-01",
    "links": []
   },
   {
@@ -5897,10 +6014,10 @@
   {
    "slug": "sregym/sregym-2.0",
    "title": "sregym-2.0",
-   "version": "7.0.1",
+   "version": "8.0.0",
    "tasks": 16,
    "description": "SREGym 2.0 Harbor tasks for diagnosing and mitigating failures in live Kubernetes applications.",
-   "published": "2026-12-30",
+   "published": "2026-12-31",
    "links": []
   },
   {
@@ -6041,7 +6158,7 @@
   {
    "slug": "tanweiping/message-manager-bench",
    "title": "message-manager-bench",
-   "version": "12.0.5",
+   "version": "13.0.0",
    "tasks": 5,
    "description": "TikTok Message Ads 商家私信助理评测集：模拟 5 个线索行业商家连续 28–30 天经营，共 44 项真实业务交付与红线考核。",
    "published": "2026-12-31",
@@ -6054,6 +6171,15 @@
    "tasks": 2,
    "description": "个人助理评测：跨三天的出行与生活场景，100 道 0/1 小题",
    "published": "2026-12-09",
+   "links": []
+  },
+  {
+   "slug": "taskswe/taskswe",
+   "title": "taskswe",
+   "version": "1.0.0",
+   "tasks": 40,
+   "description": "40 coding and everyday computer tasks that show what an AI model can do and what it can't.",
+   "published": "2026-12-31",
    "links": []
   },
   {
@@ -6453,6 +6579,15 @@
    "links": []
   },
   {
+   "slug": "veridionmarkets/finance-sec-filings",
+   "title": "finance-sec-filings",
+   "version": "1.0.0",
+   "tasks": 50,
+   "description": "50 finance research tasks on real SEC insider filings. Each answer draws on 3 to 331 filings. Reward 1 or 0, no judge model.",
+   "published": "2027-01-01",
+   "links": []
+  },
+  {
    "slug": "vernobench/tool-misuse",
    "title": "tool-misuse",
    "version": "3.0.0",
@@ -6711,10 +6846,10 @@
   {
    "slug": "zeredy879/syz-pulse-bench",
    "title": "syz-pulse-bench",
-   "version": "20.0.0",
-   "tasks": 187,
-   "description": "Syz Pulse Bench runtime snapshot 123ac5c5957ef1cd",
-   "published": "2026-12-30",
+   "version": "21.0.0",
+   "tasks": 189,
+   "description": "Syz Pulse Bench runtime snapshot 92a9071ccf1187d4",
+   "published": "2026-12-31",
    "links": []
   },
   {
